@@ -152,6 +152,17 @@ The profile runs TP8 with vLLM's default torch.compile and CUDA graphs, 131,072-
 
 The installer builds the two wheels, repacks the stock image's exact-version MetaX packages (torch, triton, flash-attn, mcoplib 0.4.13 and others) from `/opt/conda` into wheels, takes the rest from PyPI through the image's Aliyun mirror, and pins mcoplib to `0.4.13+gcdc10b7.maca3.8.2.6.torch2.10`. `/root/glm53-runtime/VALIDATED.json` records the environment, source revisions, and wheel sizes; `requirements.lock` and `requirements-hashes.lock` list every package. An unvalidated `/root/glm53-runtime` is renamed to `glm53-runtime.failed-<time>` on the next run, never deleted.
 
+## GLM-5.3-Flash under SGLang
+
+The `glm-5.3-flash-w8a8-int8-v2-sglang` profile serves the same checkpoint as `glm-5.3-flash-w8a8-int8-v2`, but with SGLang 0.5.19 instead of vLLM. It needs a C550 image that has SGLang 0.5.19 and MACA 3.10.1 in `/opt/conda`; the stock image does not. With these settings, a run on 1 December 2026 served 1 to 128 concurrent requests without preemptions and reached 1,891 output tokens/s ([evidence](../../glm/evidence/20261201-glm53-c550-sglang-spec-mamba132/README.md)). That run used its own launch script. On 30 November 2026 (server time), `dsctl.sh` started this profile from a live RAM copy in 240 s, `test` passed, and `stop` freed all eight GPUs ([smoke test](../results/20261201-glm53-sglang-dsctl-smoke/README.md)).
+
+```bash
+MODEL=glm-5.3-flash-w8a8-int8-v2-sglang ./dsctl.sh start
+MODEL=glm-5.3-flash-w8a8-int8-v2-sglang ./dsctl.sh test
+```
+
+`DCP_SIZE=8` in front of `start` spreads the attention cache across the 8 GPUs, which raises the cache from 482,432 to 2,040,320 tokens. It needs a patch to the installed SGLang ([`sglang-dcp-norope-kv.diff`](../../metax-runtime/patches/README.md)): without it, an SGLang kernel writes the MLA cache without DCP's slot division, so it writes past the per-GPU cache of 255,040 slots and every prompt longer than about 250,000 tokens hangs after exactly 249,833 tokens of prefill, with SGLang's 300 s watchdog shutting the server down ([diagnosis](../results/20261201-glm53-sglang-dsctl-smoke/README.md#cause)). With the patch, also set `GPU_MEM_UTIL=0.74`, which gives a 1,109,504-token cache: a 256,140-token prompt then answers in 43 s, and a 999,380-token prompt still runs out of memory during prefill. Without `DCP_SIZE`, the cache holds 482,432 tokens in total, shared by every request running at once: about 3,770 each at 128 requests, or room for about 14 requests of 32,000 tokens. The profile file explains each SGLang flag in a comment.
+
 ## Copy files between the PC and the server
 
 `xfer.sh` copies one file or folder, resumes broken copies, and checks at the end that every copy matches the source's size and modification time. Run it from PowerShell in the workspace folder:
@@ -202,6 +213,9 @@ Each model has a profile `models/<name>.env`. The file name is the served model 
 | `VLLM_ARGS=(…)` | Model-specific vLLM flags. They come after the generic flags (8 GPUs, ports, memory, batch sizes); `EXTRA_ARGS` comes last. |
 | `TEST_KWARGS` | Extra JSON fields for the `test` request |
 | `RUNTIME` | Optional venv prefix from `scripts/install-glm-runtime.sh`. `start` refuses until its `VALIDATED.json` exists, then runs vLLM through its `activate` script. Empty means `/opt/conda`'s vLLM 0.28 |
+| `ENGINE` | `vllm` (default) or `sglang`. With `sglang`, `start` runs `PYTHON -m sglang.launch_server` and passes `GPU_MEM_UTIL`, `MAX_NUM_SEQS`, `MAX_BATCHED_TOKENS` and `MAX_MODEL_LEN` as `--mem-fraction-static`, `--max-running-requests`, `--chunked-prefill-size` and `--context-length` |
+| `PYTHON` | Python that runs SGLang; default `python` |
+| `SGLANG_ENV=(…)`, `SGLANG_ARGS=(…)` | Like `VLLM_ENV` and `VLLM_ARGS`, for an `ENGINE=sglang` profile |
 
 1. On the PC, copy `projects/deepseek/server/models/deepseek-v4-flash-w8a8.env` to `models/<name>.env`.
 2. Set `REPO` and `REVISION`, and set `SRC` to a new folder under the tenant folder `$MODEL_STORE/`. Replace `VLLM_ENV`, `VLLM_ARGS` and `TEST_KWARGS` with that model's own settings; the DeepSeek ones only fit DeepSeek V4.
@@ -262,15 +276,20 @@ pkill -TERM -x vllm
 | `NOT COPIED: a different file is already at these paths` | Look at the listed files. To replace them, rerun with `--replace` (xfer) or `--update` (bootstrap). |
 | `Missing … run bootstrap.sh from the PC` or `No profile …` | Run the bootstrap command; it copies the scripts, profiles and `control.json`. |
 | `curl: command not found`, or `start` waits until it times out | The image lacks curl. Run the bootstrap command, or on the server `bash /root/deepseek-w8a8/scripts/server-packages.sh`. |
+| `MiniMax H3 requires ffmpeg and ffprobe … missing executables: ffprobe` | The MetaX image ships no `ffprobe`, and its `/usr/bin/ffmpeg` is a MetaX build that cannot load `libxcb-shm.so.0`. Run `bash /root/deepseek-w8a8/scripts/server-packages.sh`; it installs Ubuntu's `ffmpeg` package over both. |
+| Every H3 request fails with `No such file or directory: 'ninja'` | The same script installs `ninja-build`, which SGLang needs to compile the fused QKNorm+RoPE kernel on first use. |
+| `Failed to fetch … mirrors.huaweicloud.com … Connection refused` | The instance's outbound path is not up yet. Wait, then run `server-packages.sh` again; it installs nothing until the mirror answers. |
+| `Dependency upgrades proposed` from `server-packages.sh` | Record the versions and rerun with `ALLOW_DEPENDENCY_UPGRADES=1 APT_EVIDENCE_DIR=/root/apt-evidence-$(date +%Y%m%d-%H%M%S)`. |
+| H3 reports `Could not find model at …` and tries to download from Hugging Face | SGLang reads the pipeline from the folder name, so `--model-path` must be a folder whose name contains `minimax-h3` and which holds `FL2VA/`, not `FL2VA/` itself. `--model-id` and `--pipeline-class-name` do not override this. See `models/minimax-h3-fl2va.env`. |
 | `Inference disabled` | Set `"allow_inference": true` in `/root/deepseek-w8a8/control.json`. |
 | `Download into … is not complete` | `MODEL=<name> ./dsctl.sh download`; it resumes. |
 | `No REVISION in …` | Add `REVISION=${REVISION:-<commit id>}` to the profile, or run `REVISION=<commit id> ./dsctl.sh download`. |
 | `… already has files that dsctl did not download` | That folder was filled another way. Download into a new, empty `SRC` instead. |
 | `Still incomplete after 20 rounds` | Read the log for `ms-hub`'s error. Then run `./dsctl.sh download` again; partial files are kept. |
-| `vLLM processes exist but are not healthy` | `./dsctl.sh stop`, then `./dsctl.sh start`. |
+| `Server processes exist but are not healthy` | `./dsctl.sh stop`, then `./dsctl.sh start`. |
 | `Port 8000 is used by another program` | `ss -ltnp 'sport = :8000'` shows which program. |
 | `Port 8000 already serves …` | Another model is running. `./dsctl.sh stop` first. |
-| `vLLM exited during startup` | Read the printed log lines; the full log path is printed too. |
+| `vLLM exited during startup` or `sglang exited during startup` | Read the printed log lines; the full log path is printed too. |
 | `RAM copy stopped before READY` | Read the printed log lines. A `MemoryError` means less than about 341 GiB of container memory is free. |
 | `Not healthy after 1200s` | `./dsctl.sh logs` shows the vLLM log. |
 | Still running after `stop` | Run the printed `kill -9` command for the listed PIDs. |

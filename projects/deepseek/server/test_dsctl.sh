@@ -16,6 +16,7 @@ unset MAX_MODEL_LEN MAX_NUM_SEQS MAX_BATCHED_TOKENS GPU_MEM_UTIL PORT EXTRA_ARGS
     REVISION DOWNLOAD_ROUNDS
 BASE=$PWD/.cache/quality/dsctl-tests/$(date +%Y%m%d-%H%M%S)-$$
 STAGER=$here/../../../lib/ram_stage.py
+eval "real_$(declare -f cmd_stage)" # kept for the RECURSIVE check; the start checks stub cmd_stage out
 mkdir -p "$BASE/models" "$BASE/logs"
 cp "$here"/models/*.env "$BASE/models/"
 cat > "$BASE/models/fixture.env" << 'EOF'
@@ -26,7 +27,31 @@ VLLM_ENV=(FIXTURE_ENV=1)
 VLLM_ARGS=(--profile-flag a --dup-flag profile)
 TEST_KWARGS='"chat_template_kwargs":{"x":1}'
 EOF
+cat > "$BASE/models/fixture-sglang.env" << 'EOF'
+ENGINE=sglang
+SRC=/root/fixture-src
+PYTHON=/opt/conda/bin/python
+GPU_MEM_UTIL=${GPU_MEM_UTIL:-0.78}
+MAX_NUM_SEQS=${MAX_NUM_SEQS:-128}
+SGLANG_ENV=(SGLANG_FIXTURE_ENV=1)
+SGLANG_ARGS=(--profile-flag a)
+if [ -n "${DCP_SIZE:-}" ]; then SGLANG_ARGS+=(--dcp-size "$DCP_SIZE"); fi
+EOF
+cat > "$BASE/models/fixture-diffusion.env" << 'EOF'
+ENGINE=diffusion
+LINK_NAME=Fixture-Model
+SRC=/root/fixture-src
+PYTHON=/opt/conda/bin/python
+NUM_GPUS=${NUM_GPUS:-4}
+OUTPUT_PATH=${OUTPUT_PATH:-$BASE/fixture-out}
+SGLANG_ENV=(SGLANG_FIXTURE_ENV=1)
+SGLANG_ARGS=(--sp-degree "$NUM_GPUS" --profile-flag a)
+EOF
+echo 'ENGINE=diffusion
+SRC=/root/fixture-src' > "$BASE/models/badlink.env"
 echo 'SRC=/staff/x' > "$BASE/models/staff.env"
+echo 'ENGINE=tgi
+SRC=/root/fixture-src' > "$BASE/models/badengine.env"
 echo '{"allow_inference": true}' > "$BASE/control.json"
 fails=0
 
@@ -64,13 +89,13 @@ check "every profile in models/ loads" "$broken" ""
 MODEL=fixture
 load_profile
 check "session names follow MODEL" "$SESSION $STAGE_SESSION" "vllm-fixture ram-fixture"
-check "bad MODEL and staff folder refused" \
-    "$( (MODEL=bad/name load_profile) 2>/dev/null && echo loaded || echo refused) $( (MODEL=staff load_profile) 2>/dev/null && echo loaded || echo refused)" \
-    "refused refused"
+check "bad MODEL, staff folder and unknown ENGINE refused" \
+    "$( (MODEL=bad/name load_profile) 2>/dev/null && echo loaded || echo refused) $( (MODEL=staff load_profile) 2>/dev/null && echo loaded || echo refused) $( (MODEL=badengine load_profile) 2>/dev/null && echo loaded || echo refused)" \
+    "refused refused refused"
 
 # start: capture the command handed to launch instead of running it.
 api() { return 1; }
-vllm_pids() { :; }
+server_pids() { :; }
 listening() { return 1; }
 cmd_stage() { :; }
 ready_stage() { echo /root/ram-stage-dir; }
@@ -90,6 +115,85 @@ check "profile flags follow the controller's, EXTRA_ARGS come last" \
     "$(($(at --host) < $(at --profile-flag))) $(val --dup-flag) ${new[*]: -2}" "1 extra --dup-flag extra"
 (MAX_NUM_SEQS=12 && load_profile && cmd_start) > /dev/null 2>&1 && seqs=started || seqs=refused
 check "MAX_NUM_SEQS that is not 1, 2, 4 or a multiple of 8 refused" "$seqs" refused
+
+# An ENGINE=sglang profile: the same knobs reach SGLang under its own flag names, and DCP_SIZE is
+# off unless it is set.
+(unset MAX_NUM_SEQS GPU_MEM_UTIL MAX_BATCHED_TOKENS && MODEL=fixture-sglang && load_profile && cmd_start) > /dev/null
+mapfile -d '' new < "$BASE/launch.txt"
+check "sglang launcher serves the RAM stage under MODEL" \
+    "$(val -m) $(val --model-path) $(val --served-model-name)" \
+    "sglang.launch_server /root/ram-stage-dir fixture-sglang"
+check "the profile's knobs reach sglang" \
+    "$(val --mem-fraction-static) $(val --max-running-requests) $(val --chunked-prefill-size) $(val --tp)" \
+    "0.78 128 4096 8"
+check "sglang environment and flags, no vLLM ones" \
+    "$(($(at SGLANG_FIXTURE_ENV=1) < $(at /opt/conda/bin/python))) $(($(at --profile-flag) > 0)) $(at --gpu-memory-utilization) $(at --dcp-size)" \
+    "1 1 -1 -1"
+(unset MAX_NUM_SEQS GPU_MEM_UTIL MAX_BATCHED_TOKENS && MODEL=fixture-sglang DCP_SIZE=8 && load_profile && cmd_start) > /dev/null
+mapfile -d '' new < "$BASE/launch.txt"
+check "DCP_SIZE adds --dcp-size" "$(val --dcp-size)" 8
+
+# An ENGINE=diffusion profile: the video entry point, served through the LINK_NAME symlink so
+# SGLang's registry recognizes the folder name, with NUM_GPUS reaching both the flag and the profile.
+(
+    fails=0 # the subshell reports only its own failures
+    unset NUM_GPUS OUTPUT_PATH # defaults from the profiles loaded above, as the other knobs are
+    # MSYS ln copies instead of linking, so record the call rather than inspect the result.
+    ln() { printf '%s\n' "$*" > "$BASE/ln.txt"; }
+    (MODEL=fixture-diffusion && load_profile && cmd_start) > /dev/null
+    mapfile -d '' new < "$BASE/launch.txt"
+    check "diffusion serves the stage through the LINK_NAME symlink" \
+        "$(val -m) $(val --model-path) $(cat "$BASE/ln.txt")" \
+        "sglang.multimodal_gen.runtime.entrypoints.cli.main $BASE/run/Fixture-Model -sfn /root/ram-stage-dir $BASE/run/Fixture-Model"
+    check "NUM_GPUS reaches the flag and the profile" "$(val --num-gpus) $(val --sp-degree)" "4 4"
+    check "diffusion environment and profile flags, no text-server ones" \
+        "$(($(at SGLANG_FIXTURE_ENV=1) < $(at /opt/conda/bin/python))) $(($(at --profile-flag) > 0)) $(at --served-model-name)" \
+        "1 1 -1"
+    (MODEL=badlink && load_profile && cmd_start) > /dev/null 2>&1 && nolink=started || nolink=refused
+    check "diffusion profile without LINK_NAME refused" "$nolink" refused
+    exit "$fails"
+) || fails=$((fails + $?))
+
+# verify_clip on synthetic clips. sglang #34227 writes dark frames and noise audio and still exits
+# cleanly, so each of those has to fail here; limited-range black is luma 16, not 0.
+if command -v ffmpeg > /dev/null && command -v ffprobe > /dev/null; then
+    (
+        fails=0 # the subshell reports only its own failures
+        unset -f mkdir
+        clips=$BASE/clips
+        command mkdir -p "$clips"
+        # A 440 Hz tone crosses zero about 0.03 of the time, as generated speech and effects do.
+        good="sine=frequency=440:sample_rate=32000:duration=1"
+        make_clip() { # make_clip FILE VIDEO_SOURCE [AUDIO_SOURCE]
+            local out=$1 vsrc=$2 asrc=${3:-}
+            if [ -n "$asrc" ]; then
+                ffmpeg -y -v error -f lavfi -i "$vsrc" -f lavfi -i "$asrc" \
+                    -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest "$out"
+            else
+                ffmpeg -y -v error -f lavfi -i "$vsrc" -c:v libx264 -pix_fmt yuv420p "$out"
+            fi
+        }
+        verdict() { # verdict FILE -> pass|fail
+            if (verify_clip "$1") > /dev/null 2>&1; then echo pass; else echo fail; fi
+        }
+        make_clip "$clips/ok.mp4" "testsrc2=size=64x64:rate=24:duration=1" "$good"
+        make_clip "$clips/black.mp4" "color=black:size=64x64:rate=24:duration=1" \
+            "anoisesrc=d=1:sample_rate=32000"
+        make_clip "$clips/silent.mp4" "testsrc2=size=64x64:rate=24:duration=1" \
+            "anullsrc=sample_rate=32000"
+        make_clip "$clips/noisy.mp4" "testsrc2=size=64x64:rate=24:duration=1" \
+            "anoisesrc=d=1:sample_rate=32000"
+        make_clip "$clips/mute.mp4" "testsrc2=size=64x64:rate=24:duration=1"
+        check "verify_clip passes a clip with picture and sound" "$(verdict "$clips/ok.mp4")" pass
+        check "verify_clip fails black frames and noise" "$(verdict "$clips/black.mp4")" fail
+        check "verify_clip fails silent audio" "$(verdict "$clips/silent.mp4")" fail
+        check "verify_clip fails noise audio" "$(verdict "$clips/noisy.mp4")" fail
+        check "verify_clip fails a clip with no audio stream" "$(verdict "$clips/mute.mp4")" fail
+        exit "$fails"
+    ) || fails=$((fails + $?))
+else
+    echo "skip verify_clip checks: ffmpeg or ffprobe is not installed here"
+fi
 
 # A profile with RUNTIME: refused until it is validated, then the runtime's activate script wraps vLLM.
 rt=$BASE/fixture-runtime
@@ -164,6 +268,23 @@ check "complete download left alone" "$(cmd_download | grep -c 'Already complete
         "-u -m modelscope_hub.cli.main download $REPO --revision $REVISION --local-dir $SRC --max-workers 4 --include a.json --include B/*"
     check "receipt names INCLUDE" "$(grep -o '"include": \[[^]]*\]' "$SRC/.download/complete.json")" \
         '"include": ["a.json", "B/*"]'
+    exit "$fails"
+) || fails=$((fails + $?))
+
+# A profile's RECURSIVE reaches ram_stage.py as --recursive and accepts weights under a subfolder.
+(
+    fails=0 # the subshell reports only its own failures
+    unset -f mkdir # stubbed out above, and cmd_stage needs the real one
+    RECURSIVE=1
+    SRC=$BASE/recursive
+    mkdir -p "$SRC/FL2VA/transformer"
+    echo x > "$SRC/FL2VA/transformer/a.safetensors"
+    ready_stage() { return 1; }
+    keepers() { :; } # no keeper yet, so cmd_stage launches one and then gives up waiting for it
+    (real_cmd_stage) > /dev/null 2>&1 || true # its own subshell: cmd_stage ends in die, which exits
+    mapfile -d '' staged < "$BASE/launch.txt"
+    check "stage command with RECURSIVE" "${staged[0]} ${staged[*]: -3}" \
+        "nice --source $SRC --recursive"
     exit "$fails"
 ) || fails=$((fails + $?))
 

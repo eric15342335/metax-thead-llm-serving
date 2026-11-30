@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# RAM-first vLLM control for 8x MetaX C550, one profile per model in models/NAME.env.
+# RAM-first vLLM or SGLang control for 8x MetaX C550, one profile per model in models/NAME.env.
 # Usage: [MODEL=name] ./dsctl.sh status|download|stage|start|stop|test|logs   (walkthrough: README.md)
 set -euo pipefail
 
@@ -43,9 +43,17 @@ listening() {
         awk -v p=":$(printf '%04X' "$1")" 'substr($2, length($2) - 4) == p && $4 == "0A" { f = 1 } END { exit !f }'
 }
 
-# Read models/$MODEL.env (SRC, REPO, REVISION, INCLUDE, RUNTIME, VLLM_ENV, VLLM_ARGS, TEST_KWARGS), then
-# fill in defaults. INCLUDE lists ms-hub --include globs; empty downloads the whole repository.
+# Read models/$MODEL.env (SRC, REPO, REVISION, INCLUDE, RECURSIVE, RUNTIME, ENGINE, PYTHON, VLLM_ENV,
+# VLLM_ARGS, SGLANG_ENV, SGLANG_ARGS, TEST_KWARGS), then fill in defaults.
+# INCLUDE lists ms-hub --include globs; empty downloads the whole repository.
+# RECURSIVE copies subfolders into RAM as well, for a checkpoint whose weights sit under one.
 # RUNTIME is a venv prefix from scripts/install-glm-runtime.sh; empty means /opt/conda's vLLM.
+# ENGINE picks the server: vllm, or sglang, which reads the same knobs under its own flag names and
+# is started by PYTHON -m sglang.launch_server, or diffusion for a video model, which runs SGLang's
+# sglang.multimodal_gen entry point on NUM_GPUS cards and reads the same SGLANG_ENV and SGLANG_ARGS.
+# LINK_NAME is the folder name a diffusion server sees: SGLang picks the pipeline from the model
+# path's basename, so the RAM copy is served through a symlink called LINK_NAME.
+# OUTPUT_PATH is where a diffusion server writes its clips.
 # A profile sets its own default as VAR=${VAR:-value}, so VAR=... on the command line still wins.
 load_profile() {
     local profile=$BASE/models/$MODEL.env
@@ -54,19 +62,33 @@ load_profile() {
     REPO=''
     SRC=''
     RUNTIME=''
+    RECURSIVE=''
+    LINK_NAME=''
     TEST_KWARGS=''
+    ENGINE=vllm
+    PYTHON=python
     INCLUDE=()
     VLLM_ENV=()
     VLLM_ARGS=()
+    SGLANG_ENV=()
+    SGLANG_ARGS=()
     # shellcheck source=/dev/null
     . "$profile"
     SRC=${SRC%/}
     [[ $SRC =~ ^/[A-Za-z0-9._/+=@-]+$ ]] || die "SRC in $profile must be an absolute path without spaces"
     [ -z "$FORBIDDEN" ] || case $SRC/ in "$FORBIDDEN"/*) die "$FORBIDDEN is staff-maintained; never use it" ;; esac
+    case $ENGINE in vllm | sglang | diffusion) ;; *) die "ENGINE in $profile must be vllm, sglang or diffusion" ;; esac
+    if [ "$ENGINE" = diffusion ]; then
+        [[ $LINK_NAME =~ ^[A-Za-z0-9._-]+$ ]] && [ "$LINK_NAME" != . ] && [ "$LINK_NAME" != .. ] ||
+            die "LINK_NAME in $profile must be a plain folder name"
+    fi
     : "${MAX_MODEL_LEN:=}" "${MAX_NUM_SEQS:=4}" "${MAX_BATCHED_TOKENS:=4096}"
     : "${GPU_MEM_UTIL:=0.85}" "${PORT:=8000}" "${EXTRA_ARGS:=}" "${START_TIMEOUT:=1200}"
     : "${REVISION:=}" "${DOWNLOAD_ROUNDS:=20}"
-    SESSION=vllm-$MODEL
+    : "${NUM_GPUS:=8}" "${OUTPUT_PATH:=/root/$MODEL-out}"
+    : "${TEST_SHORT_EDGE:=768}" "${TEST_DURATION:=4.0}" "${GEN_TIMEOUT:=3600}"
+    [[ $NUM_GPUS =~ ^[1-9][0-9]*$ ]] || die "NUM_GPUS must be a positive whole number, got $NUM_GPUS"
+    SESSION=$ENGINE-$MODEL
     STAGE_SESSION=ram-$MODEL
     DOWNLOAD_SESSION=download-$MODEL
 }
@@ -84,7 +106,7 @@ stage_args() {
 # "PID DIR SOURCE" for each live RAM keeper (the python process holding a model in RAM).
 keepers() {
     local pid args
-    for pid in $(pgrep -f '^[^ ]*python[0-9.]* -u [^ ]*/ram_stage[0-9a-z_]*\.py ' || true); do
+    for pid in $(pgrep -f '^[^ ]*python[0-9.]* (-u )?[^ ]*/ram_stage[0-9a-z_]*\.py ' || true); do
         alive "$pid" || continue
         args=$(stage_args 2>/dev/null < "/proc/$pid/cmdline") || continue
         if [ -n "$args" ]; then echo "$pid $args"; fi
@@ -108,10 +130,13 @@ ready_stage() {
 
 served_model() { api /v1/models 2>/dev/null | grep -oE '"id":"[^"]*"' | head -n 1 | cut -d'"' -f4 || true; }
 
-# Live vLLM processes: API servers (comm "vllm") plus engine/worker processes.
-vllm_pids() {
+# Live server processes: vLLM API servers (comm "vllm") plus engine/worker processes, or SGLang's
+# launcher plus its children, which retitle themselves sglang::scheduler_TP0, sglang::detoken...
+server_pids() {
     local pid
-    for pid in $(pgrep -x vllm || true) $(pgrep -f '^VLLM::' || true); do
+    for pid in $(pgrep -x vllm || true) $(pgrep -f '^VLLM::' || true) \
+        $(pgrep -f ' -m sglang\.launch_server ' || true) $(pgrep -f '^sglang::' || true) \
+        $(pgrep -f ' -m sglang\.multimodal_gen\.' || true) $(pgrep -f '^sgl_diffusion::' || true); do
         if alive "$pid"; then echo "$pid"; fi
     done
 }
@@ -131,12 +156,12 @@ cmd_status() {
         fi
         echo "keeper PID $pid  $state  $dir  from $src"
     done < <(keepers)
-    echo "== vLLM server (port $PORT)"
+    echo "== $ENGINE server (port $PORT)"
     if api /health >/dev/null 2>&1; then
         echo "UP: http://127.0.0.1:$PORT/v1  model=$(served_model)  $(api /v1/models | grep -oE '"max_model_len":[0-9]+' || true)"
-        api /metrics | grep -E '^vllm:num_requests_(running|waiting)' || true
-    elif [ -n "$(vllm_pids)" ]; then
-        echo "STARTING or UNHEALTHY: vLLM processes exist but /health fails. Next: ./dsctl.sh logs"
+        api /metrics | grep -E '^(vllm:num_requests_(running|waiting)|sglang:num_(running|queue)_reqs)' || true
+    elif [ -n "$(server_pids)" ]; then
+        echo "STARTING or UNHEALTHY: server processes exist but /health fails. Next: ./dsctl.sh logs"
     else
         echo "DOWN. Next: ./dsctl.sh start"
     fi
@@ -228,19 +253,23 @@ cmd_stage() {
         if [ -e "$SRC/.download" ] && [ ! -e "$SRC/.download/complete.json" ]; then
             die "Download into $SRC is not complete. Next: ./dsctl.sh download (it resumes)"
         fi
-        compgen -G "$SRC/*.safetensors" >/dev/null || die "No *.safetensors files in $SRC"
-        sub=$(find "$SRC" -mindepth 1 -maxdepth 1 -type d ! -name .download -printf '%f ')
-        [ -z "$sub" ] || log "WARNING: subfolders are not copied into RAM: $sub"
+        if [ -n "$RECURSIVE" ]; then
+            [ -n "$(find "$SRC" -name '*.safetensors' -print -quit)" ] || die "No *.safetensors files in $SRC"
+        else
+            compgen -G "$SRC/*.safetensors" >/dev/null || die "No *.safetensors files in $SRC"
+            sub=$(find "$SRC" -mindepth 1 -maxdepth 1 -type d ! -name .download -printf '%f ')
+            [ -z "$sub" ] || log "WARNING: subfolders are not copied into RAM: $sub"
+        fi
         stamp=$(date +%Y%m%d-%H%M%S)
         dir=$BASE/model-ram-$MODEL-$stamp
         slog=$BASE/logs/ram-stage-$MODEL-$stamp.log
         log "Copying $SRC into RAM at $dir (about 10 min per 300 GB; log $slog)"
-        launch "$STAGE_SESSION" "$slog" nice -n 10 python -u "$STAGER" "$dir" --source "$SRC"
+        launch "$STAGE_SESSION" "$slog" nice -n 10 python -u "$STAGER" "$dir" --source "$SRC" ${RECURSIVE:+--recursive}
         sleep 3
         read -r pid _ < <(keepers | grep -F " $dir ") || die "RAM keeper did not start; see $slog"
     fi
     slog=$(readlink "/proc/$pid/fd/1")
-    total=$(find "$SRC" -maxdepth 1 -type f | wc -l)
+    total=$(find "$SRC" ${RECURSIVE:--maxdepth 1} -type f ! -path "$SRC/.download/*" | wc -l)
     until stage_ok "$pid" "$dir"; do
         if ! alive "$pid"; then
             tail -n 20 "$slog" >&2
@@ -252,58 +281,92 @@ cmd_stage() {
     log "RAM stage READY: $dir (keeper PID $pid)"
 }
 
+# What /v1/models reports for this profile: the model name, or for a diffusion server the symlink
+# it was started from.
+served_want() {
+    if [ "$ENGINE" = diffusion ]; then echo "$BASE/run/$LINK_NAME"; else echo "$MODEL"; fi
+}
+
 cmd_start() {
-    local dir vlog served args run waited=0
+    local dir vlog served args senv run waited=0
     [ -r "$BASE/control.json" ] || die "Missing $BASE/control.json; run bootstrap.sh from the PC"
     grep -q '"allow_inference": *true' "$BASE/control.json" ||
         die "Inference disabled: set allow_inference to true in $BASE/control.json"
     if api /health >/dev/null 2>&1; then
         served=$(served_model)
-        [ "$served" = "$MODEL" ] || die "Port $PORT already serves $served. Stop it first: ./dsctl.sh stop"
+        [ "$served" = "$(served_want)" ] || die "Port $PORT already serves $served. Stop it first: ./dsctl.sh stop"
         log "Server already running"
         cmd_status
         return 0
     fi
-    [ -z "$(vllm_pids)" ] || die "vLLM processes exist but are not healthy. Run ./dsctl.sh stop first"
+    [ -z "$(server_pids)" ] || die "Server processes exist but are not healthy. Run ./dsctl.sh stop first"
     if listening "$PORT"; then die "Port $PORT is used by another program"; fi
     if [ -n "$RUNTIME" ] && [ ! -r "$RUNTIME/VALIDATED.json" ]; then
         die "Runtime $RUNTIME is not installed and validated. Next: bash $BASE/scripts/install-glm-runtime.sh"
     fi
-    case $MAX_NUM_SEQS in
-        1 | 2 | 4) ;;
-        *) [ $((MAX_NUM_SEQS % 8)) -eq 0 ] || die "MAX_NUM_SEQS must be 1, 2, 4 or a multiple of 8" ;;
-    esac
+    if [ "$ENGINE" != diffusion ]; then # a video server batches by request, not by sequence
+        case $MAX_NUM_SEQS in
+            1 | 2 | 4) ;;
+            *) [ $((MAX_NUM_SEQS % 8)) -eq 0 ] || die "MAX_NUM_SEQS must be 1, 2, 4 or a multiple of 8" ;;
+        esac
+    fi
     cmd_stage
     dir=$(ready_stage) || die "No READY RAM stage"
-    vlog=$BASE/logs/vllm-$(date +%Y%m%d-%H%M%S).log
+    vlog=$BASE/logs/$ENGINE-$(date +%Y%m%d-%H%M%S).log
     mkdir -p /root/.cache/{tmp,huggingface,torchinductor,triton,cuda,tilelang}
-    args=(vllm serve "$dir" --served-model-name "$MODEL" --tensor-parallel-size 8
-        --distributed-executor-backend mp --gpu-memory-utilization "$GPU_MEM_UTIL"
-        --max-num-seqs "$MAX_NUM_SEQS" --max-num-batched-tokens "$MAX_BATCHED_TOKENS"
-        --host 127.0.0.1 --port "$PORT")
-    if [ -n "$MAX_MODEL_LEN" ]; then args+=(--max-model-len "$MAX_MODEL_LEN"); fi
-    # Profile flags come after these and EXTRA_ARGS last; vLLM keeps the last value of a flag.
-    # shellcheck disable=SC2206  # EXTRA_ARGS is split into separate flags on purpose
-    args+=("${VLLM_ARGS[@]}" $EXTRA_ARGS)
+    # Profile flags come after the controller's and EXTRA_ARGS last; both engines keep a flag's last value.
+    if [ "$ENGINE" = diffusion ]; then
+        # SGLang resolves the pipeline from the model path's basename, and a RAM stage is named
+        # model-ram-*, which resolves to the generic loader instead.
+        mkdir -p "$BASE/run" "$OUTPUT_PATH"
+        # ln -sfn into an existing directory would link inside it and serve that directory instead.
+        [ ! -e "$BASE/run/$LINK_NAME" ] || [ -L "$BASE/run/$LINK_NAME" ] ||
+            die "$BASE/run/$LINK_NAME exists and is not a symlink; move it aside"
+        ln -sfn "$dir" "$BASE/run/$LINK_NAME"
+        args=("$PYTHON" -m sglang.multimodal_gen.runtime.entrypoints.cli.main serve
+            --model-path "$BASE/run/$LINK_NAME" --num-gpus "$NUM_GPUS"
+            --output-path "$OUTPUT_PATH" --host 127.0.0.1 --port "$PORT")
+        # shellcheck disable=SC2206  # EXTRA_ARGS is split into separate flags on purpose
+        args+=("${SGLANG_ARGS[@]}" $EXTRA_ARGS)
+        senv=("${SGLANG_ENV[@]}")
+    elif [ "$ENGINE" = sglang ]; then
+        args=("$PYTHON" -m sglang.launch_server --model-path "$dir" --served-model-name "$MODEL" --tp 8
+            --mem-fraction-static "$GPU_MEM_UTIL"
+            --max-running-requests "$MAX_NUM_SEQS" --chunked-prefill-size "$MAX_BATCHED_TOKENS"
+            --host 127.0.0.1 --port "$PORT")
+        if [ -n "$MAX_MODEL_LEN" ]; then args+=(--context-length "$MAX_MODEL_LEN"); fi
+        # shellcheck disable=SC2206  # EXTRA_ARGS is split into separate flags on purpose
+        args+=("${SGLANG_ARGS[@]}" $EXTRA_ARGS)
+        senv=("${SGLANG_ENV[@]}")
+    else
+        args=(vllm serve "$dir" --served-model-name "$MODEL" --tensor-parallel-size 8
+            --distributed-executor-backend mp --gpu-memory-utilization "$GPU_MEM_UTIL"
+            --max-num-seqs "$MAX_NUM_SEQS" --max-num-batched-tokens "$MAX_BATCHED_TOKENS"
+            --host 127.0.0.1 --port "$PORT")
+        if [ -n "$MAX_MODEL_LEN" ]; then args+=(--max-model-len "$MAX_MODEL_LEN"); fi
+        # shellcheck disable=SC2206  # EXTRA_ARGS is split into separate flags on purpose
+        args+=("${VLLM_ARGS[@]}" $EXTRA_ARGS)
+        senv=("${VLLM_ENV[@]}")
+    fi
     run=(env NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost
         TMPDIR=/root/.cache/tmp HF_HOME=/root/.cache/huggingface XDG_CACHE_HOME=/root/.cache
         TORCHINDUCTOR_CACHE_DIR=/root/.cache/torchinductor TRITON_CACHE_DIR=/root/.cache/triton
         CUDA_CACHE_PATH=/root/.cache/cuda TILELANG_CACHE_DIR=/root/.cache/tilelang
-        "${VLLM_ENV[@]}" "${args[@]}")
+        "${senv[@]}" "${args[@]}")
     # The runtime's activate script sets the MACA paths and puts its venv's vllm first on PATH.
     if [ -n "$RUNTIME" ]; then run=(bash -c '. "$0/activate" && exec "$@"' "$RUNTIME" "${run[@]}"); fi
     echo "# $(date -Is) $(printf '%q ' "${run[@]}")" > "$vlog"
-    log "Starting vLLM for $MODEL from RAM stage $dir (about 2 min; log $vlog)"
+    log "Starting $ENGINE for $MODEL from RAM stage $dir (about 2 min; log $vlog)"
     launch "$SESSION" "$vlog" "${run[@]}"
     until api /health >/dev/null 2>&1; do
         if ! running "$SESSION"; then
             tail -n 30 "$vlog" >&2
-            die "vLLM exited during startup; full log $vlog"
+            die "$ENGINE exited during startup; full log $vlog"
         fi
         [ "$waited" -lt "$START_TIMEOUT" ] ||
             die "Not healthy after ${START_TIMEOUT}s; left running. Inspect: ./dsctl.sh logs"
         if [ $((waited % 30)) -eq 0 ]; then
-            log "Waiting for vLLM (${waited}s) $(grep -oE 'Loading weights took [0-9.]+ seconds|Capturing CUDA graphs' "$vlog" | tail -n 1 || true)"
+            log "Waiting for $ENGINE (${waited}s) $(grep -oE 'Loading weights took [0-9.]+ seconds|Capturing CUDA graphs' "$vlog" | tail -n 1 || true)"
         fi
         sleep 5
         waited=$((waited + 5))
@@ -315,25 +378,110 @@ cmd_start() {
 cmd_stop() {
     local pids waited=0
     pids=$(for p in $(pgrep -x vllm || true); do if alive "$p"; then echo "$p"; fi; done)
-    [ -n "$pids" ] || pids=$(vllm_pids)
-    if [ -z "$pids" ]; then log "No vLLM server running"; return 0; fi
-    log "Stopping vLLM PIDs $(echo $pids) (graceful, up to 2 min)"
+    [ -n "$pids" ] || pids=$(server_pids)
+    if [ -z "$pids" ]; then log "No server running"; return 0; fi
+    log "Stopping server PIDs $(echo $pids) (graceful, up to 2 min)"
     # shellcheck disable=SC2086  # one PID per word
     kill -TERM $pids
-    while [ -n "$(vllm_pids)" ]; do
+    while [ -n "$(server_pids)" ]; do
         [ "$waited" -lt 120 ] ||
-            die "Still running after 120s: $(vllm_pids | tr '\n' ' '). Force with: kill -9 <those PIDs>"
+            die "Still running after 120s: $(server_pids | tr '\n' ' '). Force with: kill -9 <those PIDs>"
         sleep 2
         waited=$((waited + 2))
     done
-    log "vLLM stopped after ${waited}s; GPUs free. RAM stage kept for the next fast start."
+    log "Server stopped after ${waited}s; GPUs free. RAM stage kept for the next fast start."
+}
+
+# Inspect a generated clip. sglang #34227 exited cleanly while writing dark frames and noise audio,
+# so a completed status is not a result: decode both streams and measure them.
+verify_clip() {
+    local f=$1 streams errs luma mean min frames audio peak zcr
+    command -v ffprobe > /dev/null || die "ffprobe is missing. Next: bash $BASE/scripts/server-packages.sh"
+    command -v ffmpeg > /dev/null || die "ffmpeg is missing. Next: bash $BASE/scripts/server-packages.sh"
+    [ -s "$f" ] || die "No output file $f"
+    streams=$(ffprobe -v error -show_entries stream=codec_type,width,height,nb_frames,sample_rate \
+        -of csv=p=0 "$f") || die "ffprobe cannot read $f"
+    log "Streams: $(tr '\n' ' ' <<< "$streams")"
+    grep -q '^video' <<< "$streams" || die "No video stream in $f"
+    grep -q '^audio' <<< "$streams" || die "No audio stream in $f; H3 output is audio plus video"
+    # Captured, not piped into grep: under pipefail a pipeline reports ffmpeg's status, so a crash
+    # or a missing ffmpeg would skip the message and surface as a bare non-zero exit.
+    errs=$(ffmpeg -v error -i "$f" -f null - 2>&1) || die "ffmpeg failed on $f: ${errs:0:200}"
+    [ -z "$errs" ] || die "Stream errors while decoding $f: ${errs:0:200}"
+    luma=$(ffmpeg -v error -nostats -i "$f" \
+        -vf "signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-" -f null - 2>/dev/null |
+        grep -oE 'YAVG=[0-9.]+' | cut -d= -f2 |
+        awk 'NR == 1 || $1 < m { m = $1 } { s += $1; n++ }
+            END { if (n == 0) exit 1; printf "%.1f %.1f %d", s / n, m, n }') ||
+        die "No video frames decoded from $f"
+    read -r mean min frames <<< "$luma"
+    log "Video: mean luma $mean, darkest frame $min, $frames frames"
+    # Limited-range black is 16, not 0, so a threshold of 16 lets a fully black clip through. A
+    # verified clip's darkest frame sits above 110.
+    awk -v m="$min" 'BEGIN { exit !(m <= 24) }' && die "Darkest frame of $f is luma $min, near black"
+    audio=$(ffmpeg -hide_banner -nostats -i "$f" -af 'volumedetect,astats=metadata=1' -f null - 2>&1) ||
+        die "ffmpeg cannot measure the audio of $f"
+    peak=$(grep -aoE 'max_volume: -?[0-9.]+' <<< "$audio" | head -n 1 | awk '{ print $2 }') || true
+    zcr=$(grep -aoE 'Zero crossings rate: [0-9.]+' <<< "$audio" |
+        awk '{ if ($4 > m) m = $4 } END { printf "%.4f", m }') || true
+    [ -n "$peak" ] && [ -n "$zcr" ] || die "Could not measure the audio of $f"
+    log "Audio: peak $peak dB, zero-crossing rate up to $zcr"
+    awk -v p="$peak" 'BEGIN { exit !(p < -60) }' && die "Audio in $f is silent at $peak dB"
+    # White noise crosses zero about half the time; a verified clip stays near 0.05.
+    awk -v z="$zcr" 'BEGIN { exit !(z > 0.25) }' && die "Audio in $f is noise: zero-crossing rate $zcr"
+    log "PASS: $f"
+}
+
+cmd_test_diffusion() {
+    local id job status file waited=0 misses=0
+    [[ $TEST_SHORT_EDGE =~ ^[0-9]+$ ]] || die "TEST_SHORT_EDGE must be a whole number, got $TEST_SHORT_EDGE"
+    [[ $TEST_DURATION =~ ^[0-9]+(\.[0-9]+)?$ ]] || die "TEST_DURATION must be a number, got $TEST_DURATION"
+    command -v ffprobe > /dev/null && command -v ffmpeg > /dev/null ||
+        die "No ffmpeg or ffprobe to check the clip with. Next: bash $BASE/scripts/server-packages.sh"
+    log "Generating a ${TEST_DURATION}s clip at short edge $TEST_SHORT_EDGE (several minutes)"
+    job=$(curl --noproxy '*' -fsS --max-time 60 "http://127.0.0.1:$PORT/v1/videos" \
+        -H 'Content-Type: application/json' \
+        -d "{\"task\":\"t2va\",\"conditions\":[],\"target\":{\"short_edge\":$TEST_SHORT_EDGE,\"aspect_ratio\":\"16:9\",\"duration_seconds\":$TEST_DURATION},\"prompt\":\"A golden retriever runs along a beach at sunset, waves crashing, barking happily.\",\"seed\":42}") ||
+        die "The server rejected the request; see ./dsctl.sh logs"
+    id=$(grep -oE '"id": *"[^"]*"' <<< "$job" | head -n 1 | cut -d'"' -f4) || true
+    [ -n "$id" ] || die "No job id in the reply: ${job:0:200}"
+    log "Job $id; polling every 10s for up to ${GEN_TIMEOUT}s"
+    while :; do
+        # Not api(): its 5s budget expires while the server is busy denoising.
+        if job=$(curl --noproxy '*' -fsS --max-time 30 "http://127.0.0.1:$PORT/v1/videos/$id"); then
+            misses=0
+            status=$(grep -oE '"status": *"[^"]*"' <<< "$job" | head -n 1 | cut -d'"' -f4) || true
+            # Anything but a terminal status means keep waiting; GEN_TIMEOUT bounds it either way.
+            case $status in
+                completed) break ;;
+                failed | cancelled | error) die "Job $id $status: $(grep -oE '"error":.{0,300}' <<< "$job" || true). Next: ./dsctl.sh logs" ;;
+            esac
+        else
+            misses=$((misses + 1))
+            [ "$misses" -lt 5 ] || die "No answer about job $id in five tries. Next: ./dsctl.sh status"
+            log "Poll $misses did not answer; retrying"
+        fi
+        [ "$waited" -lt "$GEN_TIMEOUT" ] ||
+            die "Job $id is still $status after ${GEN_TIMEOUT}s; left running. Inspect: ./dsctl.sh logs"
+        sleep 10
+        waited=$((waited + 10))
+    done
+    log "Completed in $(grep -oE '"inference_time_s":[0-9.]+' <<< "$job" | cut -d: -f2 || true)s, peak $(grep -oE '"peak_memory_mb":[0-9.]+' <<< "$job" | cut -d: -f2 || true) MiB"
+    file=$(grep -oE '"file_path": *"[^"]*"' <<< "$job" | head -n 1 | cut -d'"' -f4) || true
+    [ -n "$file" ] || die "Job $id completed without naming an output file: ${job:0:300}"
+    verify_clip "$file"
 }
 
 cmd_test() {
     local reply served
     api /health >/dev/null 2>&1 || die "Server is not running. Next: ./dsctl.sh start"
     served=$(served_model)
-    [ "$served" = "$MODEL" ] || die "Port $PORT serves $served, not $MODEL. Use: MODEL=$served ./dsctl.sh test"
+    if [ "$served" != "$(served_want)" ]; then
+        # A diffusion server reports its model path, which is no profile name to suggest.
+        [ "$ENGINE" = diffusion ] && die "Port $PORT serves $served, not $MODEL. Stop it first: ./dsctl.sh stop"
+        die "Port $PORT serves $served, not $MODEL. Use: MODEL=$served ./dsctl.sh test"
+    fi
+    if [ "$ENGINE" = diffusion ]; then cmd_test_diffusion; return $?; fi
     log "Asking: What is 17*23-19*7? (expected 258, usually under 1 min)"
     reply=$(curl --noproxy '*' -fsS --max-time 600 "http://127.0.0.1:$PORT/v1/chat/completions" \
         -H 'Content-Type: application/json' \
@@ -349,8 +497,8 @@ cmd_test() {
 
 cmd_logs() {
     local f
-    f=$(ls -t "$BASE"/logs/vllm-*.log 2>/dev/null | head -n 1 || true)
-    [ -n "$f" ] || die "No vLLM log yet"
+    f=$(ls -t "$BASE"/logs/vllm-*.log "$BASE"/logs/sglang-*.log "$BASE"/logs/diffusion-*.log 2>/dev/null | head -n 1 || true)
+    [ -n "$f" ] || die "No server log yet"
     log "Following $f (Ctrl-C stops watching; the server keeps running)"
     tail -n 40 -f "$f"
 }
@@ -366,14 +514,16 @@ Usage: [MODEL=name] ./dsctl.sh COMMAND
   download  ms-hub download of REPO at REVISION (only the INCLUDE globs, if set) into SRC, in the background
             (about 17 h per 300 GB; rerun resumes)
   stage     copy SRC into RAM (about 10 min per 300 GB; reused while alive)
-  start     stage if needed, then start vLLM from RAM and wait until healthy (about 2 min)
-  test      one short chat request; expects 258
-  stop      stop every vLLM process gracefully; keeps the RAM copy
-  logs      follow the newest vLLM log
+  start     stage if needed, then start the profile's engine from RAM and wait until healthy (about 2 min)
+  test      one short chat request (expects 258), or for a video model one clip, decoded and measured
+  stop      stop every vLLM or SGLang process gracefully; keeps the RAM copy
+  logs      follow the newest server log
 Model:    MODEL=name reads models/name.env (default deepseek-v4-flash-w8a8)
 Settings: MAX_MODEL_LEN MAX_NUM_SEQS=4 MAX_BATCHED_TOKENS=4096 GPU_MEM_UTIL=0.85 PORT=8000 EXTRA_ARGS=
           REVISION (download) DOWNLOAD_ROUNDS=20
+Video:    NUM_GPUS=8 OUTPUT_PATH TEST_SHORT_EDGE=768 TEST_DURATION=4.0
 Example:  MAX_NUM_SEQS=32 ./dsctl.sh start
+          MODEL=minimax-h3-fl2va NUM_GPUS=4 ./dsctl.sh start && MODEL=minimax-h3-fl2va ./dsctl.sh test
 EOF
         exit 1
         ;;
