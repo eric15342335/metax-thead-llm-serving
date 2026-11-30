@@ -1,0 +1,9 @@
+*
+!Dockerfile
+!mcoplib-*.tar.gz
+!plugin-*.tar.gz
+!vllm-*.tar.gz
+!patches
+!patches/**
+!wheelhouse
+!wheelhouse/**

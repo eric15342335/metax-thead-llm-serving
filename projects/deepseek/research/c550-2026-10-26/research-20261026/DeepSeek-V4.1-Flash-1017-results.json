@@ -1,0 +1,9 @@
+{
+  "label": "DeepSeek-V4.1-Flash-1017",
+  "config_dir": "/root/dsv4-dummy-smoke/research-20261026/DeepSeek-V4.1-Flash-1017",
+  "started_at": 1793025020.6415386,
+  "status": "failed",
+  "error": "RuntimeError('Server exited 1')",
+  "ended_at": 1793025091.7540162,
+  "exit_code": 1
+}

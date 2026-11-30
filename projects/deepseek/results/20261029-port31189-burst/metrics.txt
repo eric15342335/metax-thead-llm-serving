@@ -1,0 +1,135 @@
+1793259801
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259802
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 1.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259803
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 1.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 83.0
+1793259804
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 1.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 35.0
+1793259805
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 1.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 3.0
+1793259806
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259807
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259808
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259809
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259810
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259811
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259812
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259813
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259814
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259815
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259816
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259817
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259818
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259819
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259820
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259821
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259823
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259824
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259825
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259826
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259827
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259828
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259829
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259830
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259831
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259832
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259833
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259834
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259835
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259836
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259837
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259838
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259839
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259840
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259841
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259842
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259843
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259844
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259845
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+1793259846
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-w8a8"} 0.0

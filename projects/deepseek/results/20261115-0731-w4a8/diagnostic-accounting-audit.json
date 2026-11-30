@@ -1,0 +1,41 @@
+[
+  {
+    "case": "correctness-resumed/ctx-32768/c4",
+    "requests": 4,
+    "exact": 0,
+    "natural_stops": 3,
+    "generated_tokens": 12785.0,
+    "server_generated_tokens": 12785.0,
+    "input_tokens": 131084.0,
+    "server_input_tokens": 131084.0,
+    "preemptions": 0.0,
+    "cache_hit_tokens": 65280.0,
+    "accounting_passed": true
+  },
+  {
+    "case": "correctness-short/ctx-4000/c1",
+    "requests": 4,
+    "exact": 1,
+    "natural_stops": 2,
+    "generated_tokens": 23572.0,
+    "server_generated_tokens": 23572.0,
+    "input_tokens": 15944.0,
+    "server_input_tokens": 15944.0,
+    "preemptions": 0.0,
+    "cache_hit_tokens": 0.0,
+    "accounting_passed": true
+  },
+  {
+    "case": "correctness-short/ctx-16000/c1",
+    "requests": 4,
+    "exact": 0,
+    "natural_stops": 1,
+    "generated_tokens": 26418.0,
+    "server_generated_tokens": 26418.0,
+    "input_tokens": 64480.0,
+    "server_input_tokens": 64480.0,
+    "preemptions": 0.0,
+    "cache_hit_tokens": 768.0,
+    "accounting_passed": true
+  }
+]

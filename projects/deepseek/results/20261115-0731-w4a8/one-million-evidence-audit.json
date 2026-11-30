@@ -1,0 +1,11 @@
+{
+  "server_generated_tokens": 256.0,
+  "requests": 1,
+  "case": "1M",
+  "prompt_tokens": 998863,
+  "prefix_cache_hit_tokens": 0.0,
+  "preemptions": 0.0,
+  "generated_tokens": 256,
+  "server_prompt_tokens": 998863.0,
+  "passed": true
+}

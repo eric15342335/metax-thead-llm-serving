@@ -1,0 +1,13 @@
+9 upgraded, 43 newly installed, 0 to remove and 78 not upgraded.
+Inst libnss-systemd [249.11-0ubuntu3.22] (249.11-0ubuntu3.23 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64]) []
+Inst systemd-timesyncd [249.11-0ubuntu3.22] (249.11-0ubuntu3.23 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64]) []
+Inst systemd-sysv [249.11-0ubuntu3.22] (249.11-0ubuntu3.23 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64]) []
+Inst libpam-systemd [249.11-0ubuntu3.22] (249.11-0ubuntu3.23 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64]) []
+Inst systemd [249.11-0ubuntu3.22] (249.11-0ubuntu3.23 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64]) []
+Inst libsystemd0 [249.11-0ubuntu3.22] (249.11-0ubuntu3.23 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Inst libncurses6 [6.3-2ubuntu0.1] (6.3-2ubuntu0.3 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64]) []
+Inst libncursesw6 [6.3-2ubuntu0.1] (6.3-2ubuntu0.3 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64]) []
+Inst libtinfo6 [6.3-2ubuntu0.1] (6.3-2ubuntu0.3 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Dependency upgrades proposed; stop and obtain authorization before setting ALLOW_DEPENDENCY_UPGRADES=1
+10a9066c8bddea1a5b2da44a5421a539d438d3a2d9384534986f59c450a29e04  -
+12681216

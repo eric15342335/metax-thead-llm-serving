@@ -1,0 +1,12 @@
+{
+    "total_bytes": 510286023000,
+    "bytes_by_group": {
+        "vision": 970506240,
+        "embed_head": 2647654400,
+        "other_dense": 6884081088,
+        "routed_experts": 288777830400,
+        "mtp_dspark": 7932874632,
+        "engram_table": 202758032400,
+        "engram_other": 315043840
+    }
+}

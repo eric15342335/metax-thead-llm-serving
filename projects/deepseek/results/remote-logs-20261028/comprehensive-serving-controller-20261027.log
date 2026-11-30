@@ -1,0 +1,23 @@
+2026-10-27T23:00:13+08:00 Waiting for already-running four-sequence anchor sweep
+2026-10-27T23:13:29+08:00 Anchor complete; beginning broader sequence sweep
+2026-10-27T23:13:29+08:00 Stopping API 423678
+2026-10-27T23:13:31+08:00 Server listener and workers exited
+2026-10-27T23:13:31+08:00 Launching seq32-b4096 maxseq=32 batch=4096 context=1048576 prefix=on
+2026-10-27T23:15:39+08:00 Healthy seq32-b4096 API=529291
+2026-10-27T23:15:39+08:00 Measuring seq32-short16 client concurrency=1,2,4,8,16
+2026-10-27T23:33:06+08:00 Completed seq32-short16
+2026-10-27T23:33:06+08:00 Measuring seq32-short64 client concurrency=8,16,32,64
+2026-10-27T23:47:41+08:00 Completed seq32-short64
+2026-10-27T23:47:41+08:00 Stopping API 529291
+2026-10-27T23:47:43+08:00 Server listener and workers exited
+2026-10-27T23:47:43+08:00 Launching prefill-b4096 maxseq=4 batch=4096 context=1048576 prefix=off
+2026-10-27T23:49:31+08:00 Healthy prefill-b4096 API=641063
+2026-10-27T23:49:31+08:00 Measuring context-32768 client concurrency=1
+2026-10-27T23:49:49+08:00 Completed context-32768
+2026-10-27T23:49:49+08:00 Measuring context-131072 client concurrency=1
+2026-10-27T23:50:30+08:00 Completed context-131072
+2026-10-27T23:50:30+08:00 Measuring context-262144 client concurrency=1
+2026-10-27T23:51:42+08:00 Completed context-262144
+2026-10-27T23:51:42+08:00 Measuring context-1000000 client concurrency=1
+2026-10-28T00:03:00+08:00 Completed context-1000000
+2026-10-28T00:03:00+08:00 Measuring prefill-b4096-eight client concurrency=4

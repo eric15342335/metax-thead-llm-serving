@@ -1,0 +1,9 @@
+# GLM TP4 baseline and MTP attempt
+
+29 October 2026, SSH port 30802; four PPU-ZW810 cards. The RAM keeper PID 8200 staged the checkpoint and remains alive. The baseline launch reused its READY hashes instead of rereading model bytes; the image's `Model mount SHA256 verified` messages refer to those reused hashes, not a new hash pass. Model-file verification was subsequently disabled in workspace loading code at the user's request.
+
+Baseline: TP4, BF16 KV, static memory fraction 0.90, maximum 16 running requests and 80 Mamba slots. KV pool: 634,880 tokens. FP32 recurrent state. With 128 output tokens per request and max reasoning, one request produced 52.8507 output tokens/s. At 256 clients, all 256 requests completed at 490.6629 output tokens/s; only 16 could run simultaneously. The single baseline arithmetic check answered 323 for 17 × 19. These short tests do not establish long-context correctness.
+
+The collector was `lib/serving_sweep.py`, SHA-256 `349583266d746a8a8b61575f818d0a36530ba76afeaaaf42df5c750ddf96b78b`. The C1 dataset was `c1.jsonl`; C256 used `benchmarks-20261029/short-c256.jsonl` on the server. Arguments were `--concurrency 1` or `--concurrency 256`, `--effort max`, `--max-output-tokens 128`, and the respective `--dataset` and `--output` paths. Summaries, request records, telemetry and server logs are in this folder.
+
+MTP attempt: same baseline settings plus `--speculative-algorithm EAGLE --speculative-num-steps 5 --speculative-eagle-topk 1 --speculative-num-draft-tokens 6 --disable-overlap-schedule`. The `Glm5NextForConditionalGenerationNextN` draft loaded, then 80,384 KV tokens were allocated. Decode graph capture failed with `PPU SM80 fixed-shape Kpool BF16 adapter: max_context_len must be an integer1..262208`. No MTP server or accuracy check succeeded. The API stopped; the RAM keeper remained alive. See `tp4-mtp-20261029.log`.

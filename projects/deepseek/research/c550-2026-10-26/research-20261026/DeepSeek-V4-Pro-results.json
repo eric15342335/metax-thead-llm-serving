@@ -1,0 +1,22 @@
+{
+  "label": "DeepSeek-V4-Pro",
+  "config_dir": "/root/dsv4-dummy-smoke/research-20261026/DeepSeek-V4-Pro",
+  "started_at": 1793024718.1681235,
+  "model_info": {
+    "model_path": "/root/dsv4-dummy-smoke/research-20261026/DeepSeek-V4-Pro",
+    "tokenizer_path": "/root/dsv4-dummy-smoke/research-20261026/DeepSeek-V4-Pro",
+    "is_generation": true,
+    "preferred_sampling_params": null,
+    "weight_version": "default",
+    "has_image_understanding": false,
+    "has_audio_understanding": false,
+    "model_type": "deepseek_v4",
+    "architectures": [
+      "DeepseekV4ForCausalLM"
+    ]
+  },
+  "status": "failed",
+  "error": "RuntimeError('No SSE result')",
+  "ended_at": 1793024794.6050837,
+  "exit_code": -9
+}

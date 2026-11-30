@@ -1,0 +1,72 @@
+{
+  "label": "DeepSeek-V4-Flash-0731",
+  "config_dir": "/root/dsv4-dummy-smoke/research-20261026/DeepSeek-V4-Flash-0731",
+  "started_at": 1793024628.2863247,
+  "model_info": {
+    "model_path": "/root/dsv4-dummy-smoke/research-20261026/DeepSeek-V4-Flash-0731",
+    "tokenizer_path": "/root/dsv4-dummy-smoke/research-20261026/DeepSeek-V4-Flash-0731",
+    "is_generation": true,
+    "preferred_sampling_params": null,
+    "weight_version": "default",
+    "has_image_understanding": false,
+    "has_audio_understanding": false,
+    "model_type": "deepseek_v4",
+    "architectures": [
+      "DeepseekV4ForCausalLM"
+    ]
+  },
+  "smoke": {
+    "status": 200,
+    "input_tokens": 4,
+    "output_tokens": 4,
+    "elapsed_s": 4.852234944701195,
+    "ttft_s": 4.829579679295421,
+    "decode_tokens_per_s": 133.21877590729449,
+    "output_tokens_per_s_e2e": 0.8243623908541642,
+    "events": [
+      {
+        "at_s": 4.829579679295421,
+        "count": 1
+      },
+      {
+        "at_s": 4.8368670754134655,
+        "count": 2
+      },
+      {
+        "at_s": 4.844153359532356,
+        "count": 3
+      },
+      {
+        "at_s": 4.852099027484655,
+        "count": 4
+      }
+    ],
+    "result": {
+      "output_ids": [
+        3236,
+        44,
+        3236,
+        44
+      ],
+      "meta_info": {
+        "id": "126492ff564a4c7ead0d8e06a91fb8d8",
+        "finish_reason": {
+          "type": "length",
+          "length": 4
+        },
+        "prompt_tokens": 4,
+        "weight_version": "default",
+        "num_retractions": 0,
+        "reasoning_tokens": 0,
+        "completion_tokens": 4,
+        "cached_tokens": 0,
+        "cached_tokens_details": null,
+        "dp_rank": null,
+        "e2e_latency": 4.8457621317356825
+      }
+    }
+  },
+  "status": "pass",
+  "ended_at": 1793024717.410124,
+  "exit_code": -9
+}

@@ -1,0 +1,74 @@
+{
+  "tested_at": 1795331200.4501197,
+  "model": "model",
+  "endpoint": "http://127.0.0.1:8000",
+  "http_status": 200,
+  "elapsed_seconds": 1.064,
+  "models": {
+    "object": "list",
+    "data": [
+      {
+        "id": "model",
+        "object": "model",
+        "created": 1795331199,
+        "owned_by": "sglang",
+        "root": "model",
+        "parent": null,
+        "max_model_len": 1048576
+      }
+    ]
+  },
+  "request": {
+    "model": "model",
+    "messages": [
+      {
+        "role": "user",
+        "content": "请直接回答：1加1等于几？"
+      }
+    ],
+    "max_tokens": 256,
+    "temperature": 0,
+    "stream": false,
+    "chat_template_kwargs": {
+      "reasoning_effort": "low"
+    }
+  },
+  "completion": {
+    "id": "d377ee0cb28b435092a6cd30489f2222",
+    "object": "chat.completion",
+    "created": 1795331200,
+    "model": "model",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "1加1等于2。",
+          "reasoning_content": null,
+          "tool_calls": null
+        },
+        "logprobs": null,
+        "finish_reason": "stop",
+        "matched_stop": 154827
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 22,
+      "total_tokens": 30,
+      "completion_tokens": 8,
+      "prompt_tokens_details": null,
+      "reasoning_tokens": 1
+    },
+    "metadata": {
+      "weight_version": "default",
+      "weight_versions": [
+        {
+          "version": "default",
+          "start": 0,
+          "end": 8
+        }
+      ]
+    }
+  },
+  "verified": true
+}

@@ -1,0 +1,5 @@
+{
+  "status": 200,
+  "body": "{\"output_ids\":[508,30,508,30],\"meta_info\":{\"id\":\"5d7f09bdfd1646fa8df29593189fe53c\",\"finish_reason\":{\"type\":\"length\",\"length\":4},\"prompt_tokens\":4,\"weight_version\":\"default\",\"num_retractions\":0,\"reasoning_tokens\":0,\"completion_tokens\":4,\"cached_tokens\":0,\"cached_tokens_details\":null,\"dp_rank\":null,\"e2e_latency\":75.45077809691429,\"response_sent_to_client_ts\":1793023955.4751256}}",
+  "elapsed_s": 75.45358612202108
+}

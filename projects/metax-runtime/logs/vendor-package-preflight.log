@@ -1,0 +1,7 @@
+Using Python 3.12.15 environment at: /opt/venv
+error: No solution found when resolving dependencies
+  cause: Because mooncake-transfer-engine==0.3.12+geb7daa.d20260903.maca3.8.2.104 has no wheels with a matching platform tag (e.g., `manylinux_2_31_x86_64`) and you require mooncake-transfer-engine==0.3.12+geb7daa.d20260903.maca3.8.2.104, we can conclude that your requirements are unsatisfiable.
+
+hint: `mooncake-transfer-engine` was found on https://repos.metax-tech.com/r/maca-pypi/simple, but not at the requested version (mooncake-transfer-engine==0.3.12+geb7daa.d20260903.maca3.8.2.104). A compatible version may be available on a subsequent index (e.g., https://pypi.org/simple). By default, uv will only consider versions that are published on the first index that contains a given package, to avoid dependency confusion attacks. If all indexes are equally trusted, use `--index-strategy unsafe-best-match` to consider all versions from all indexes, regardless of the order in which they were defined.
+
+hint: Wheels are available for `mooncake-transfer-engine` (v0.3.12+geb7daa.d20260903.maca3.8.2.104) on the following platform: `manylinux_2_35_x86_64`

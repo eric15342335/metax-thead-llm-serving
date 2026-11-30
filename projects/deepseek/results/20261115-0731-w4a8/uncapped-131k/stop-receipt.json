@@ -1,0 +1,14 @@
+{
+  "phase": "stopped_by_user",
+  "output_limit": null,
+  "completed_response": false,
+  "generated_tokens_before_abort": 66255,
+  "request_records": 0,
+  "reason": "User: Stop and report. Wrap things up soon",
+  "remaining_tests_not_run": [
+    "uncapped262K",
+    "uncapped1M",
+    "four simultaneous near295K cold/warm"
+  ],
+  "note": "Collector writes responses after completion. No generated text was flushed for this interrupted request; server counters and telemetry are retained. Original status.json is preserved even though it says running."
+}

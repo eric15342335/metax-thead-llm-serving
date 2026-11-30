@@ -1,0 +1,7 @@
+Using CPython 3.12.14
+Resolved 1 package in 1ms
+Downloading mcoplib (199.7MiB)
+ Downloaded mcoplib
+Prepared 1 package in 8.10s
+Installed 1 package in 18ms
+ + mcoplib==0.4.11+ga3b69de.maca3.8.0.25.torch2.10

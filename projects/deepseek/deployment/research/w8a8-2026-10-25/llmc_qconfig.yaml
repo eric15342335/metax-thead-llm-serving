@@ -1,0 +1,107 @@
+base: !!python/object/new:easydict.EasyDict
+    dictitems:
+        seed: 42
+    state:
+        seed: 42
+calib: !!python/object/new:easydict.EasyDict
+    dictitems:
+        bs: 1
+        download: false
+        n_samples: 128
+        name: pileval
+        path: /mxstorage/pde_ai/models/model_quant_opt/calibrate_datasets/pileval/
+        preproc: txt_general_preproc
+        seed: 42
+        seq_len: 512
+    state:
+        bs: 1
+        download: false
+        n_samples: 128
+        name: pileval
+        path: /mxstorage/pde_ai/models/model_quant_opt/calibrate_datasets/pileval/
+        preproc: txt_general_preproc
+        seed: 42
+        seq_len: 512
+ignored_layers: !!python/object/new:easydict.EasyDict
+    dictitems:
+        block_ids: &id001
+        - all
+        layer_names: &id002
+        - re:.*gate$
+        - re:.*wo_a$
+        - re:.*compressor.wkv$
+        - re:.*weights_proj$
+        - re:.*e_proj$
+        - re:.*h_proj$
+    state:
+        block_ids: *id001
+        layer_names: *id002
+model: !!python/object/new:easydict.EasyDict
+    dictitems:
+        path: /mxstorage/pde_ai/models/llm/DeepSeek/DeepSeek-V4-Flash-BF16-ZY_1/
+        tokenizer_mode: fast
+        torch_dtype: auto
+        type: DeepseekV4
+        use_mtp: true
+    state:
+        path: /mxstorage/pde_ai/models/llm/DeepSeek/DeepSeek-V4-Flash-BF16-ZY_1/
+        tokenizer_mode: fast
+        torch_dtype: auto
+        type: DeepseekV4
+        use_mtp: true
+quant: !!python/object/new:easydict.EasyDict
+    dictitems:
+        act: &id003 !!python/object/new:easydict.EasyDict
+            dictitems:
+                bit: 8
+                granularity: per_token
+                symmetric: true
+                tp: 1
+            state:
+                bit: 8
+                granularity: per_token
+                symmetric: true
+                tp: 1
+        method: FlexSmoothQuant
+        modality: language
+        special: &id004 !!python/object/new:easydict.EasyDict
+            dictitems:
+                act_mean: true
+                chunk_eval: false
+                flex_type: awq
+                fuse_up_down: false
+                prune_rate: 0.08
+                save_scale: true
+                scale_path: /sw_home/diwang/workspace/inference_engine/LightCompress/assets/jsonl/DeepSeek-V4-Flash-W8A8-FlexSMQ-AWQ_PCPT.jsonl
+            state:
+                act_mean: true
+                chunk_eval: false
+                flex_type: awq
+                fuse_up_down: false
+                prune_rate: 0.08
+                save_scale: true
+                scale_path: /sw_home/diwang/workspace/inference_engine/LightCompress/assets/jsonl/DeepSeek-V4-Flash-W8A8-FlexSMQ-AWQ_PCPT.jsonl
+        weight: &id005 !!python/object/new:easydict.EasyDict
+            dictitems:
+                bit: 8
+                granularity: per_channel
+                symmetric: true
+                tp: 1
+            state:
+                bit: 8
+                granularity: per_channel
+                symmetric: true
+                tp: 1
+    state:
+        act: *id003
+        method: FlexSmoothQuant
+        modality: language
+        special: *id004
+        weight: *id005
+save: !!python/object/new:easydict.EasyDict
+    dictitems:
+        save_path: /mxstorage/pde_ai/models/model_quant_opt/DeepSeek/DeepSeek-V4-Flash_FlexSMQ-AWQ_W8A8/
+        save_vllm: true
+    state:
+        save_path: /mxstorage/pde_ai/models/model_quant_opt/DeepSeek/DeepSeek-V4-Flash_FlexSMQ-AWQ_W8A8/
+        save_vllm: true

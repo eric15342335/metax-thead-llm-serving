@@ -1,0 +1,5 @@
+nvtop version 3.3.2
+METAX_SUPPORT:BOOL=ON
+/root/nvtop/build/src/nvtop
+a6f3df5615aa69853bb13b5b9641d6620944f05827d092eb16395c04377f88de  /root/nvtop-source.tar.gz
+137aaff37877c5d4550c9c877c1fe10e09e3745773ca5c539bf0a9c7ffc66eb3  /root/nvtop/build/src/nvtop

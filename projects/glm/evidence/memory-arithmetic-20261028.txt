@@ -1,0 +1,43 @@
+[
+  {
+    "slots": 1,
+    "temporal_bytes_per_rank": 17825792,
+    "convolution_bytes_per_rank": 626688,
+    "total_bytes_per_rank": 18452480,
+    "total_bytes_tp8": 147619840,
+    "exact_gib_per_rank": "4505/262144"
+  },
+  {
+    "slots": 2,
+    "temporal_bytes_per_rank": 35651584,
+    "convolution_bytes_per_rank": 1253376,
+    "total_bytes_per_rank": 36904960,
+    "total_bytes_tp8": 295239680,
+    "exact_gib_per_rank": "4505/131072"
+  },
+  {
+    "slots": 6,
+    "temporal_bytes_per_rank": 106954752,
+    "convolution_bytes_per_rank": 3760128,
+    "total_bytes_per_rank": 110714880,
+    "total_bytes_tp8": 885719040,
+    "exact_gib_per_rank": "13515/131072"
+  },
+  {
+    "slots": 1010,
+    "temporal_bytes_per_rank": 18004049920,
+    "convolution_bytes_per_rank": 632954880,
+    "total_bytes_per_rank": 18637004800,
+    "total_bytes_tp8": 149096038400,
+    "exact_gib_per_rank": "2275025/131072"
+  }
+]
+{
+  "logical_kv_bytes_per_rank": 11811160064,
+  "logical_index_bytes_per_rank": 380633088,
+  "logical_cache_plus_one_state_per_rank": 12210245632,
+  "padded_main_and_index_bytes_per_rank": 12194769664,
+  "padded_cache_plus_six_states_per_rank": 12305484544,
+  "deepseek_prior_physical_cache_bytes_per_rank": 9226494464,
+  "deepseek_prior_estimator_bytes_per_rank": 9678265344
+}

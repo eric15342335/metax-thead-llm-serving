@@ -1,0 +1,11 @@
+Local changes: optional recursive file discovery and relative link/manifest paths in lib/ram_stage.py; existing flat behavior retained.
+Quality gate: tools/quality/check.ps1 -Files lib/ram_stage.py,lib/test_ram_stage.py
+PASS: Ruff including import sorting, Ruff format, Pylint 10.00/10, strict mypy, pyscn, whole-workspace duplicate check (90 code files, 0 known left).
+Unit tests: .venv-benchmark-checks/Scripts/python.exe -B -m unittest discover -s lib -p test_ram_stage.py
+PASS: 2 tests. Tests cover byte copying and nested partition paths with repeated filenames while retaining flat defaults.
+The initial tempfile-based fixture failed sandbox permissions; changed to a private workspace fixture with inherited permissions; reran gate and tests successfully.
+Changed stager was not uploaded or executed remotely. No model-file verification was performed.
+These checks cover the changed Python files; they do not certify historical scripts or vendor code.
+Tool SHA-256 values (code only):
+C59BFE696C56A71AC0B9EEF61C43E3D7F194335B0B144EFE80BB2510AF8F0F36  <workspace>\lib\ram_stage.py
+86B46A86A29B91CDF97D77F9D688DF4FB400975FE30E3D403320F2FEB3763159  <workspace>\lib\test_ram_stage.py

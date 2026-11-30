@@ -1,0 +1,38 @@
+{
+  "model": "model",
+  "source": "https://www.rfc-editor.org/rfc/rfc9293.txt",
+  "workload": "Repeated RFC text with three inserted retrieval records",
+  "token_note": "Exact max-reasoning chat token count",
+  "expected": {
+    "alpha": "RIVER-8427",
+    "beta": "CEDAR-5193",
+    "gamma": "ORBIT-2068"
+  },
+  "cases": [
+    {
+      "target": 262144,
+      "chat_prompt_tokens": 262144,
+      "dataset": "exact-context/context-262144.jsonl"
+    },
+    {
+      "target": 524288,
+      "chat_prompt_tokens": 524288,
+      "dataset": "exact-context/context-524288.jsonl"
+    },
+    {
+      "target": 786432,
+      "chat_prompt_tokens": 786432,
+      "dataset": "exact-context/context-786432.jsonl"
+    },
+    {
+      "target": 999392,
+      "chat_prompt_tokens": 999392,
+      "dataset": "exact-context/context-999392.jsonl"
+    },
+    {
+      "target": 1048000,
+      "chat_prompt_tokens": 1048000,
+      "dataset": "exact-context/context-1048000.jsonl"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "Concurrency": 1,
+    "EmptyAnswers": 0,
+    "MissingReasoning": 0,
+    "CompletionTokens": 25589.0,
+    "ReasoningTokens": 9764.0,
+    "ReasoningFraction": 0.3815702059478682
+  },
+  {
+    "Concurrency": 2,
+    "EmptyAnswers": 0,
+    "MissingReasoning": 0,
+    "CompletionTokens": 26465.0,
+    "ReasoningTokens": 11098.0,
+    "ReasoningFraction": 0.4193463064424712
+  },
+  {
+    "Concurrency": 3,
+    "EmptyAnswers": 0,
+    "MissingReasoning": 0,
+    "CompletionTokens": 28439.0,
+    "ReasoningTokens": 10684.0,
+    "ReasoningFraction": 0.37568128274552554
+  },
+  {
+    "Concurrency": 4,
+    "EmptyAnswers": 0,
+    "MissingReasoning": 0,
+    "CompletionTokens": 27419.0,
+    "ReasoningTokens": 9559.0,
+    "ReasoningFraction": 0.34862686458295344
+  },
+  {
+    "Concurrency": 8,
+    "EmptyAnswers": 0,
+    "MissingReasoning": 0,
+    "CompletionTokens": 26607.0,
+    "ReasoningTokens": 9970.0,
+    "ReasoningFraction": 0.37471342128011426
+  }
+]

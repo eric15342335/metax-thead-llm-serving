@@ -1,0 +1,25 @@
+Using CPython 3.12.14
+error: Failed to build `vllm-omni-metax @ file:///<workspace>/.cache/minimax-h3/sources/vllm-omni-metax`
+  cause: The build backend returned an error
+  cause: Call to `setuptools.build_meta.get_requires_for_build_wheel` failed (exit code: 1)
+
+         [stderr]
+         Traceback (most recent call last):
+           File "<string>", line 14, in <module>
+           File "<workspace>\.cache\uv\builds-v0\.tmprQ8ylU\Lib\site-packages\setuptools\build_meta.py", line 333, in get_requires_for_build_wheel
+             return self._get_build_requires(config_settings, requirements=[])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+           File "<workspace>\.cache\uv\builds-v0\.tmprQ8ylU\Lib\site-packages\setuptools\build_meta.py", line 301, in _get_build_requires
+             self.run_setup()
+           File "<workspace>\.cache\uv\builds-v0\.tmprQ8ylU\Lib\site-packages\setuptools\build_meta.py", line 317, in run_setup
+             exec(code, locals())  # noqa: S102 # exec is intentional here
+             ^^^^^^^^^^^^^^^^^^^^
+           File "<string>", line 12, in <module>
+         ModuleNotFoundError: No module named 'torch'
+
+hint: This error likely indicates that `vllm-omni-metax` depends on `torch`, but doesn't declare it as a build dependency. If `vllm-omni-metax` is a first-party package, consider adding `torch` to its `build-system.requires`. Otherwise, either add it to your `pyproject.toml` under:
+
+[tool.uv.extra-build-dependencies]
+vllm-omni-metax = ["torch"]
+
+or `uv pip install torch` into the environment and re-run with `--no-build-isolation`.

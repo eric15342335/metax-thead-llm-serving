@@ -1,0 +1,6 @@
+{"phase": "downloading_weights", "unix_time": 1792935712.4950974}
+START model-00001-of-00030.safetensors 0/12112262132
+START model-00002-of-00030.safetensors 0/9994904800
+START model-00003-of-00030.safetensors 0/9992110320
+START model-00004-of-00030.safetensors 0/9992613656
+PROGRESS 1048576 bytes

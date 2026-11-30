@@ -1,0 +1,37 @@
+{
+  "installed": {
+    "vllm": "0.28.0",
+    "vllm_metax": "0.28.0+g666b8f.d20260929.maca3.8.2.401.torch2.10.0",
+    "mcop": "0.4.13",
+    "mcop_build_commit": "cdc10b7",
+    "maca": "3.8.2.6",
+    "torch": "2.10.0+metax3.8.2.2"
+  },
+  "source_paths": [
+    "/opt/conda/lib/python3.10/site-packages/vllm_metax/models/deepseek_v4/metax/model.py",
+    "/opt/conda/lib/python3.10/site-packages/vllm_metax/registry/quant_config/fp8.py",
+    "/opt/conda/lib/python3.10/site-packages/vllm_metax/platform.py",
+    "/opt/conda/lib/python3.10/site-packages/vllm_metax/envs.py",
+    "/opt/conda/lib/python3.10/site-packages/vllm/model_executor/layers/quantization/mxfp4.py",
+    "/opt/conda/lib/python3.10/site-packages/vllm/model_executor/layers/fused_moe/oracle/mxfp4.py",
+    "/opt/conda/lib/python3.10/site-packages/vllm/model_executor/layers/fused_moe/experts/ocp_mx_emulation_moe.py"
+  ],
+  "public_primary_sources": [
+    {
+      "url": "https://github.com/MetaX-MACA/sglang/blob/21b326b3d748412389789953bb65a28ee42779b3/docs/docs/basic_usage/metax_popular_model_usage.md",
+      "revision": "21b326b3d748412389789953bb65a28ee42779b3"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/v0.28.0/vllm/model_executor/layers/fused_moe/oracle/mxfp4.py",
+      "revision": "v0.28.0"
+    },
+    {
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash/blob/main/config.json",
+      "revision": "main"
+    },
+    {
+      "url": "https://github.com/sgl-project/sglang/blob/main/docs/cookbook/autoregressive/DeepSeek/DeepSeek-V4.mdx",
+      "revision": "main"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{"model":"deepseek-v4-flash-w8a8","messages":[{"role":"user","content":"Reply with the number 2."}],"max_tokens":16,"chat_template_kwargs":{"thinking":false}}

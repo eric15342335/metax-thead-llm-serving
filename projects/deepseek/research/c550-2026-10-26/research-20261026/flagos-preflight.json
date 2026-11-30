@@ -1,0 +1,36 @@
+[
+  {
+    "package": "DeepSeek-V4-Flash-metax-FlagOS",
+    "has_config_json": false,
+    "weight_files": 16,
+    "listed_weight_bytes": 643387205192,
+    "sample_weight_names": [
+      "model0-mp16.safetensors",
+      "model1-mp16.safetensors",
+      "model10-mp16.safetensors"
+    ],
+    "file_list_keys": [
+      "Files",
+      "IsVisual",
+      "LatestCommitter"
+    ],
+    "status": "blocked: vendor sharded checkpoint / dedicated FlagOS runtime; no weights downloaded"
+  },
+  {
+    "package": "DeepSeek-V4-Pro-metax-FlagOS",
+    "has_config_json": false,
+    "weight_files": 64,
+    "listed_weight_bytes": 2597966988640,
+    "sample_weight_names": [
+      "model0-mp64.safetensors",
+      "model1-mp64.safetensors",
+      "model10-mp64.safetensors"
+    ],
+    "file_list_keys": [
+      "Files",
+      "IsVisual",
+      "LatestCommitter"
+    ],
+    "status": "blocked: vendor sharded checkpoint / dedicated FlagOS runtime; no weights downloaded"
+  }
+]

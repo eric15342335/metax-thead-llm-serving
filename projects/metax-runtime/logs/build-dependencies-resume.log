@@ -1,0 +1,73 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 DONE 0.0s
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 3.83kB 0.0s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for cr.metax-tech.com/public-library/maca@sha256:31ac057dffb45ccad26c8d8b3d1d6da9910f829ce77c26f7187ffab3c0836960
+#2 ...
+
+#3 [auth] public-library/maca:pull token for cr.metax-tech.com
+#3 DONE 0.0s
+
+#4 [auth] public-library/maca:pull token for cr.metax-tech.com
+#4 DONE 0.0s
+
+#2 [internal] load metadata for cr.metax-tech.com/public-library/maca@sha256:31ac057dffb45ccad26c8d8b3d1d6da9910f829ce77c26f7187ffab3c0836960
+#2 DONE 0.8s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 122B 0.0s done
+#5 DONE 0.1s
+
+#6 [internal] load build context
+#6 DONE 0.0s
+
+#7 [auth] public-library/maca:pull token for cr.metax-tech.com
+#7 DONE 0.0s
+
+#8 [auth] public-library/maca:pull token for cr.metax-tech.com
+#8 DONE 0.0s
+
+#9 [foundation 1/7] FROM cr.metax-tech.com/public-library/maca@sha256:31ac057dffb45ccad26c8d8b3d1d6da9910f829ce77c26f7187ffab3c0836960
+#9 resolve cr.metax-tech.com/public-library/maca@sha256:31ac057dffb45ccad26c8d8b3d1d6da9910f829ce77c26f7187ffab3c0836960 0.1s done
+#9 DONE 0.2s
+
+#6 [internal] load build context
+#6 transferring context: 62.42MB 4.1s done
+#6 DONE 4.2s
+
+#10 [foundation 5/7] WORKDIR /root/build
+#10 CACHED
+
+#11 [foundation 7/7] RUN mkdir -p /root/build/mcoplib /root/build/plugin /root/build/vllm /root/wheels && tar -xf archives/mcoplib-1089e4b.tar.gz -C mcoplib --strip-components=1 && tar -xf archives/plugin-7031727.tar.gz -C plugin --strip-components=1 && tar -xf archives/vllm-5df63a7.tar.gz -C vllm --strip-components=1
+#11 CACHED
+
+#12 [foundation 6/7] COPY mcoplib-1089e4b.tar.gz plugin-7031727.tar.gz vllm-5df63a7.tar.gz /root/build/archives/
+#12 CACHED
+
+#13 [foundation 2/7] RUN apt-get update && apt-get install -y --no-install-recommends python3-pip ca-certificates git build-essential libnuma-dev libssl-dev pkg-config
+#13 CACHED
+
+#14 [foundation 3/7] RUN python3 -m pip install uv==0.13.5
+#14 CACHED
+
+#15 [foundation 4/7] RUN uv python install 3.12 && uv venv /opt/venv --python 3.12 --seed
+#15 CACHED
+
+#16 [dependencies 1/1] RUN uv pip install --python /opt/venv/bin/python 'torch==2.10.0+metax3.9.0.8' 'triton==3.6.0+metax3.9.0.8' 'cmake==3.26.3' ninja 'setuptools==79.0.1' 'setuptools-scm>=8' 'pybind11>=2.13.1' packaging wheel build pyyaml pydantic regex
+#16 CACHED
+
+#17 exporting to image
+#17 exporting layers
+#17 exporting layers 193.5s done
+#17 exporting manifest sha256:94e5ed18a9eb4f63eafcabed23590c1f02d15eb498dbcf1f5fb517de2be2250e 0.1s done
+#17 exporting config sha256:4550d8de4adf84992cb89b15b0383a5eadea675eafb759f3a4bb98647085ad37 0.1s done
+#17 exporting attestation manifest sha256:d31844ddde407b62b1b7f7db004e1e3ca6ac8748211c7a8731593da5991fd60c 0.1s done
+#17 exporting manifest list sha256:e557828a0594599d4e5dcfc40461b7df7fce17f84432a4ddbcca93a481153e81
+#17 exporting manifest list sha256:e557828a0594599d4e5dcfc40461b7df7fce17f84432a4ddbcca93a481153e81 0.0s done
+#17 naming to docker.io/library/metax-v41:dependencies-20261027 done
+#17 unpacking to docker.io/library/metax-v41:dependencies-20261027

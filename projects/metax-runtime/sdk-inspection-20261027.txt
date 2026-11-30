@@ -1,0 +1,44 @@
+NAME="Ubuntu"
+VERSION="20.04.6 LTS (Focal Fossa)"
+ID=ubuntu
+ID_LIKE=debian
+PRETTY_NAME="Ubuntu 20.04.6 LTS"
+VERSION_ID="20.04"
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+VERSION_CODENAME=focal
+UBUNTU_CODENAME=focal
+
+SDK directories
+lrwxrwxrwx 1 root root   15 Sep 29 02:40 /opt/maca -> /opt/maca-3.9.1
+drwxr-xr-x 1 root root 4096 Sep 29 02:40 /opt/maca-3.9.1
+drwxr-xr-x 5 root root 4096 Sep 29 02:35 /opt/mxdriver
+drwxr-xr-x 1 root root 4096 Sep 29 02:37 /usr/local/bin
+drwxr-xr-x 2 root root 4096 Oct  3  2023 /usr/local/etc
+drwxr-xr-x 2 root root 4096 Oct  3  2023 /usr/local/games
+drwxr-xr-x 2 root root 4096 Oct  3  2023 /usr/local/include
+drwxr-xr-x 1 root root 4096 Sep 29 02:37 /usr/local/lib
+lrwxrwxrwx 1 root root    9 Oct  3  2023 /usr/local/man -> share/man
+drwxr-xr-x 2 root root 4096 Oct  3  2023 /usr/local/sbin
+drwxr-xr-x 1 root root 4096 Sep 29 02:37 /usr/local/share
+drwxr-xr-x 2 root root 4096 Oct  3  2023 /usr/local/src
+
+SDK version files
+/opt/maca/Version.txt
+Version:3.9.1.6
+
+Tools
+/usr/bin/python3
+/usr/bin/gcc
+
+Packaged wheels and inference libraries
+/opt/maca-3.9.1/share/mxsml/pymxsml-2.3.4-py3-none-any.whl
+/opt/maca-3.9.1/mxgpu_llvm/extensions/mcgpufort/version.json
+/opt/maca-3.9.1/wheel/mx_exporter-2.2.6-py3-none-any.whl
+
+Python package metadata
+3.8.10 (default, Mar 18 2025, 20:04:55) 
+[GCC 9.4.0]
+

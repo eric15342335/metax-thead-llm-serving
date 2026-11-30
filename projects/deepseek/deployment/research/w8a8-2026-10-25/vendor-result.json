@@ -1,0 +1,31 @@
+{
+  "weights_downloaded": false,
+  "stage": "complete",
+  "ok": true,
+  "selector": {
+    "backend": "TRITON",
+    "class": "vllm_metax.model_executor.layers.fused_moe.experts.triton_moe.TritonExperts",
+    "experts": 256,
+    "top_k": 6,
+    "hidden": 4096,
+    "intermediate": 2048,
+    "tp": 1,
+    "kernel_executed_at_model_shape": false
+  },
+  "kernel_executed": true,
+  "small": {
+    "experts": 8,
+    "hidden": 128,
+    "intermediate": 128,
+    "tokens": 4,
+    "top_k": 6,
+    "relative_rms_error": 0.013634300790727139,
+    "relative_rms_limit": 0.05,
+    "max_abs_error": 0.0004742746241390705,
+    "finite": true,
+    "output_shape": [
+      4,
+      128
+    ]
+  }
+}

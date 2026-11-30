@@ -1,0 +1,47 @@
+[
+  {
+    "Concurrency": 1,
+    "Rows": 16,
+    "NaturalStops": 16,
+    "TokenCountMatches": true,
+    "TokensPerSecond": 56.69730880956799,
+    "P50FirstTextSeconds": 0.17043619602918625,
+    "P95FirstTextSeconds": 0.1991365854628384
+  },
+  {
+    "Concurrency": 2,
+    "Rows": 16,
+    "NaturalStops": 16,
+    "TokenCountMatches": true,
+    "TokensPerSecond": 106.18885059388167,
+    "P50FirstTextSeconds": 0.18546479661017656,
+    "P95FirstTextSeconds": 0.25484185572713614
+  },
+  {
+    "Concurrency": 3,
+    "Rows": 16,
+    "NaturalStops": 16,
+    "TokenCountMatches": true,
+    "TokensPerSecond": 141.46700361319742,
+    "P50FirstTextSeconds": 0.2011522902175784,
+    "P95FirstTextSeconds": 0.5030997479334474
+  },
+  {
+    "Concurrency": 4,
+    "Rows": 16,
+    "NaturalStops": 16,
+    "TokenCountMatches": true,
+    "TokensPerSecond": 172.4775492099941,
+    "P50FirstTextSeconds": 0.20150994416326284,
+    "P95FirstTextSeconds": 0.5070724315010011
+  },
+  {
+    "Concurrency": 8,
+    "Rows": 16,
+    "NaturalStops": 16,
+    "TokenCountMatches": true,
+    "TokensPerSecond": 177.17159676456305,
+    "P50FirstTextSeconds": 27.115980413742363,
+    "P95FirstTextSeconds": 45.85707229282707
+  }
+]

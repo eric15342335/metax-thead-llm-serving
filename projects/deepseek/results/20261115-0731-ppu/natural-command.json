@@ -1,0 +1,17 @@
+{
+  "tool": "lib/serving_sweep.py",
+  "dataset_sha256": "dbf77035d31c8239a485194227a16fc1d777e89b4f19895fd6f3687a03dd5b16",
+  "dataset": "projects/deepseek/benchmarks/real_queries_20261027.jsonl",
+  "tool_sha256": "349583266d746a8a8b61575f818d0a36530ba76afeaaaf42df5c750ddf96b78b",
+  "output_cap": null,
+  "arguments": [
+    "--dataset",
+    "/root/deepseek-ppu/scripts/real_queries_20261027.jsonl",
+    "--output",
+    "/root/deepseek-ppu/results/natural",
+    "--concurrency",
+    "1,4,16",
+    "--effort",
+    "low"
+  ]
+}

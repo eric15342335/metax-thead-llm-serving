@@ -1,0 +1,47 @@
+[
+  {
+    "Context": 262144,
+    "PhysicalGiBEach": 4.030586719512939453125,
+    "ConservativeGiBEach": 4.22794246673583984375,
+    "PhysicalFullSequences": 3.0,
+    "ConservativeFullSequences": 3.0,
+    "ThreeConservativeGiB": 12.68382740020751953125,
+    "ThreeConservativeHeadroomGiB": 1.79153323173528046875
+  },
+  {
+    "Context": 300000,
+    "PhysicalGiBEach": 4.250382900238037,
+    "ConservativeGiBEach": 4.458500862121582,
+    "PhysicalFullSequences": 3.0,
+    "ConservativeFullSequences": 3.0,
+    "ThreeConservativeGiB": 13.375502586364746,
+    "ThreeConservativeHeadroomGiB": 1.099858045578003
+  },
+  {
+    "Context": 307200,
+    "PhysicalGiBEach": 4.291965961456298828125,
+    "ConservativeGiBEach": 4.50212001800537109375,
+    "PhysicalFullSequences": 3.0,
+    "ConservativeFullSequences": 3.0,
+    "ThreeConservativeGiB": 13.50636005401611328125,
+    "ThreeConservativeHeadroomGiB": 0.96900057792668671875
+  },
+  {
+    "Context": 327680,
+    "PhysicalGiBEach": 4.410774707794189453125,
+    "ConservativeGiBEach": 4.62674617767333984375,
+    "PhysicalFullSequences": 3.0,
+    "ConservativeFullSequences": 3.0,
+    "ThreeConservativeGiB": 13.88023853302001953125,
+    "ThreeConservativeHeadroomGiB": 0.59512209892278046875
+  },
+  {
+    "Context": 393216,
+    "PhysicalGiBEach": 4.790962696075439453125,
+    "ConservativeGiBEach": 5.02554988861083984375,
+    "PhysicalFullSequences": 3.0,
+    "ConservativeFullSequences": 2.0,
+    "ThreeConservativeGiB": 15.07664966583251953125,
+    "ThreeConservativeHeadroomGiB": -0.60128903388971953125
+  }
+]

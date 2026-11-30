@@ -1,0 +1,113 @@
+2026-11-15T05:43:41+08:00
+i4p--055fc35c46f8-yeyatuyxaj
+PRETTY_NAME="Ubuntu 24.04.2 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.2 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=noble
+LOGO=ubuntu-logo
+192
+               total        used        free      shared  buff/cache   available
+Mem:     2164105113600 678822154240 884610072576 307629113344 921073520640 1485282959360
+Swap:              0           0           0
+750545534976
+Sun Nov 15 05:43:41 2026
++---------------------------------------------------------------------------------+
+| PPU-SMI 1.31          Driver Version: 1.5.3-5239a4  HGGC Version: 13.3          |
++---------------------------------+------------------------+----------------------+
+| PPU  Name        Persistence M. | Bus-Id                 | Volatile Uncorr. ECC |
+| Fan  Temp  Perf   Pwr:Usage/Cap | Memory-Usage           | PPU-Util  Compute M. |
+|                                 |                        |               MIG M. |
++=================================+========================+======================+
+| 0  PPU-ZW810         N/A        | 00000001:10:00.0       |                    0 |
+| N/A  23C   N/A       74W / 400W | 146MiB / 98304MiB      |   0%        Default  |
+|                                 |                        |             Disabled |
++---------------------------------+------------------------+----------------------+
+| 1  PPU-ZW810         N/A        | 00000001:86:00.0       |                    0 |
+| N/A  26C   N/A       76W / 400W | 146MiB / 98304MiB      |   0%        Default  |
+|                                 |                        |             Disabled |
++---------------------------------+------------------------+----------------------+
+| 2  PPU-ZW810         N/A        | 00000001:AA:00.0       |                    0 |
+| N/A  26C   N/A       80W / 400W | 146MiB / 98304MiB      |   0%        Default  |
+|                                 |                        |             Disabled |
++---------------------------------+------------------------+----------------------+
+| 3  PPU-ZW810         N/A        | 00000001:CE:00.0       |                    0 |
+| N/A  28C   N/A       77W / 400W | 146MiB / 98304MiB      |   0%        Default  |
+|                                 |                        |             Disabled |
++---------------------------------+------------------------+----------------------+
+
++---------------------------------------------------------------------------------+
+| Processes:                                                                      |
+| PPU    GI   CI   PID      Type  Process name                         PPU Memory |
+|        ID   ID                                                       Usage      |
++=================================================================================+
+| No running processes found                                                      |
++---------------------------------------------------------------------------------+
+	GPU0	GPU1	GPU2	GPU3	NIC0	NIC1	NIC2	NIC3	NIC4	NIC5	NIC6	NIC7	NIC8	NIC9	NIC10	CPU Affinity	NUMA Affinity	GPU NUMA ID
+GPU0	X	NV1	NV1	NV1	SYS	SYS	SYS	SYS	SYS	SYS	SYS	SYS	SYS	SYS	SYS	48-95,144-191		2-3		2
+GPU1	NV1	X	NV1	NV1	SYS	SYS	SYS	SYS	SYS	SYS	SYS	SYS	PIX	PIX	SYS	48-95,144-191		2-3		2
+GPU2	NV1	NV1	X	NV1	SYS	SYS	SYS	SYS	SYS	SYS	SYS	SYS	SYS	SYS	SYS	48-95,144-191		2-3		3
+GPU3	NV1	NV1	NV1	X	SYS	SYS	PIX	PIX	SYS	SYS	SYS	SYS	SYS	SYS	SYS	48-95,144-191		2-3		3
+NIC0	SYS	SYS	SYS	SYS	X	PIX	SYS	SYS	SYS	SYS	SYS	SYS	SYS	SYS	SYS	0-47,96-143		0-1		
+NIC1	SYS	SYS	SYS	SYS	PIX	X	SYS	SYS	SYS	SYS	SYS	SYS	SYS	SYS	SYS	0-47,96-143		0-1		
+NIC2	SYS	SYS	SYS	PIX	SYS	SYS	X	PIX	SYS	SYS	SYS	SYS	SYS	SYS	SYS	48-95,144-191		2-3		
+NIC3	SYS	SYS	SYS	PIX	SYS	SYS	PIX	X	SYS	SYS	SYS	SYS	SYS	SYS	SYS	48-95,144-191		2-3		
+NIC4	SYS	SYS	SYS	SYS	SYS	SYS	SYS	SYS	X	PIX	SYS	SYS	SYS	SYS	SYS	0-47,96-143		0-1		
+NIC5	SYS	SYS	SYS	SYS	SYS	SYS	SYS	SYS	PIX	X	SYS	SYS	SYS	SYS	SYS	0-47,96-143		0-1		
+NIC6	SYS	SYS	SYS	SYS	SYS	SYS	SYS	SYS	SYS	SYS	X	PIX	SYS	SYS	SYS	0-47,96-143		0-1		
+NIC7	SYS	SYS	SYS	SYS	SYS	SYS	SYS	SYS	SYS	SYS	PIX	X	SYS	SYS	SYS	0-47,96-143		0-1		
+NIC8	SYS	PIX	SYS	SYS	SYS	SYS	SYS	SYS	SYS	SYS	SYS	SYS	X	PIX	SYS	48-95,144-191		2-3		
+NIC9	SYS	PIX	SYS	SYS	SYS	SYS	SYS	SYS	SYS	SYS	SYS	SYS	PIX	X	SYS	48-95,144-191		2-3		
+NIC10	SYS	SYS	SYS	SYS	SYS	SYS	SYS	SYS	SYS	SYS	SYS	SYS	SYS	SYS	X	48-95,144-191		2-3		
+
+Legend:
+Legend:
+
+  X    = Self
+  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)
+  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node
+  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)
+  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)
+  PIX  = Connection traversing at most a single PCIe bridge
+  NV#  = Connection traversing a bonded set of # NVLinks
+
+NIC Legend:
+
+  NIC0: mlx5_0
+  NIC1: mlx5_1
+  NIC2: mlx5_10
+  NIC3: mlx5_11
+  NIC4: mlx5_2
+  NIC5: mlx5_3
+  NIC6: mlx5_4
+  NIC7: mlx5_5
+  NIC8: mlx5_8
+  NIC9: mlx5_9
+  NIC10: mlx5_bond_0
+
+GPU Rear Group:
+
+  Rear ID 0: GPU 0,1,2,3
+WARNING: Package(s) not found: sgl-kernel
+Name: torch
+Version: 2.11.0
+Location: /usr/local/lib/python3.12/site-packages
+Name: sglang
+Version: 0.5.17
+Location: /usr/local/lib/python3.12/site-packages
+Name: compressed-tensors
+Version: 0.19.0
+Location: /usr/local/lib/python3.12/site-packages
+Name: transformers
+Version: 5.12.1
+Location: /usr/local/lib/python3.12/site-packages
+Name: acext
+Version: 1.1.0
+Location: /usr/local/lib/python3.12/site-packages

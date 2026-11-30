@@ -1,0 +1,14 @@
+2026-11-13 13:20:16 push 4 file(s): .cache/minimax-h3/vendor-wheels -> /root/minimax-h3/vendor-wheels
+2026-11-13 13:20:17 Copying 4 file(s) with sftp (round 1)
+Connected to <ssh-host>.
+sftp> -mkdir '/root'
+sftp> -mkdir '/root/minimax-h3'
+remote mkdir "/root": Failure
+remote mkdir "/root/minimax-h3": Failure
+sftp> -mkdir '/root/minimax-h3/vendor-wheels'
+sftp> put -p '.cache/minimax-h3/vendor-wheels/deep_gemm-0.2.0+maca0.4.11.1-py3-none-any.whl' '/root/minimax-h3/vendor-wheels/deep_gemm-0.2.0+maca0.4.11.1-py3-none-any.whl'
+Uploading .cache/minimax-h3/vendor-wheels/deep_gemm-0.2.0+maca0.4.11.1-py3-none-any.whl to /root/minimax-h3/vendor-wheels/deep_gemm-0.2.0+maca0.4.11.1-py3-none-any.whl
+sftp> put -p '.cache/minimax-h3/vendor-wheels/lmcache-0.5.3+maca3.8.2.201-cp310-cp310-linux_x86_64.whl' '/root/minimax-h3/vendor-wheels/lmcache-0.5.3+maca3.8.2.201-cp310-cp310-linux_x86_64.whl'
+Uploading .cache/minimax-h3/vendor-wheels/lmcache-0.5.3+maca3.8.2.201-cp310-cp310-linux_x86_64.whl to /root/minimax-h3/vendor-wheels/lmcache-0.5.3+maca3.8.2.201-cp310-cp310-linux_x86_64.whl
+sftp> put -p '.cache/minimax-h3/vendor-wheels/mooncake_transfer_engine-0.3.12+geb7daa.d20260903.maca3.8.2.104-cp310-cp310-manylinux_2_35_x86_64.whl' '/root/minimax-h3/vendor-wheels/mooncake_transfer_engine-0.3.12+geb7daa.d20260903.maca3.8.2.104-cp310-cp310-manylinux_2_35_x86_64.whl'
+Uploading .cache/minimax-h3/vendor-wheels/mooncake_transfer_engine-0.3.12+geb7daa.d20260903.maca3.8.2.104-cp310-cp310-manylinux_2_35_x86_64.whl to /root/minimax-h3/vendor-wheels/mooncake_transfer_engine-0.3.12+geb7daa.d20260903.maca3.8.2.104-cp310-cp310-manylinux_2_35_x86_64.whl

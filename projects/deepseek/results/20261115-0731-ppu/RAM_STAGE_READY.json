@@ -1,0 +1,251 @@
+{
+  "pid": 8727,
+  "seconds": 210.69287577830255,
+  "model_file_verification": "disabled",
+  "files": [
+    {
+      "name": ".download_done",
+      "bytes": 0
+    },
+    {
+      "name": ".gitattributes",
+      "bytes": 2197
+    },
+    {
+      "name": ".msc",
+      "bytes": 4681
+    },
+    {
+      "name": ".mv",
+      "bytes": 36
+    },
+    {
+      "name": "LICENSE",
+      "bytes": 1084
+    },
+    {
+      "name": "README.md",
+      "bytes": 6529
+    },
+    {
+      "name": "config.json",
+      "bytes": 13745
+    },
+    {
+      "name": "configuration.json",
+      "bytes": 26
+    },
+    {
+      "name": "generation_config.json",
+      "bytes": 170
+    },
+    {
+      "name": "llmc_qconfig.yaml",
+      "bytes": 2942
+    },
+    {
+      "name": "model-layers-00000.safetensors",
+      "bytes": 6624054872
+    },
+    {
+      "name": "model-layers-00001.safetensors",
+      "bytes": 6624054872
+    },
+    {
+      "name": "model-layers-00002.safetensors",
+      "bytes": 6653979496
+    },
+    {
+      "name": "model-layers-00003.safetensors",
+      "bytes": 6626502632
+    },
+    {
+      "name": "model-layers-00004.safetensors",
+      "bytes": 6647774208
+    },
+    {
+      "name": "model-layers-00005.safetensors",
+      "bytes": 6626502632
+    },
+    {
+      "name": "model-layers-00006.safetensors",
+      "bytes": 6647774208
+    },
+    {
+      "name": "model-layers-00007.safetensors",
+      "bytes": 6626502632
+    },
+    {
+      "name": "model-layers-00008.safetensors",
+      "bytes": 6647774208
+    },
+    {
+      "name": "model-layers-00009.safetensors",
+      "bytes": 6626502632
+    },
+    {
+      "name": "model-layers-00010.safetensors",
+      "bytes": 6647775776
+    },
+    {
+      "name": "model-layers-00011.safetensors",
+      "bytes": 6626504200
+    },
+    {
+      "name": "model-layers-00012.safetensors",
+      "bytes": 6647775776
+    },
+    {
+      "name": "model-layers-00013.safetensors",
+      "bytes": 6626504200
+    },
+    {
+      "name": "model-layers-00014.safetensors",
+      "bytes": 6647775776
+    },
+    {
+      "name": "model-layers-00015.safetensors",
+      "bytes": 6626504200
+    },
+    {
+      "name": "model-layers-00016.safetensors",
+      "bytes": 6647775776
+    },
+    {
+      "name": "model-layers-00017.safetensors",
+      "bytes": 6626504200
+    },
+    {
+      "name": "model-layers-00018.safetensors",
+      "bytes": 6647775776
+    },
+    {
+      "name": "model-layers-00019.safetensors",
+      "bytes": 6626504200
+    },
+    {
+      "name": "model-layers-00020.safetensors",
+      "bytes": 6647775776
+    },
+    {
+      "name": "model-layers-00021.safetensors",
+      "bytes": 6626504200
+    },
+    {
+      "name": "model-layers-00022.safetensors",
+      "bytes": 6647775776
+    },
+    {
+      "name": "model-layers-00023.safetensors",
+      "bytes": 6626504200
+    },
+    {
+      "name": "model-layers-00024.safetensors",
+      "bytes": 6647775776
+    },
+    {
+      "name": "model-layers-00025.safetensors",
+      "bytes": 6626504200
+    },
+    {
+      "name": "model-layers-00026.safetensors",
+      "bytes": 6647775776
+    },
+    {
+      "name": "model-layers-00027.safetensors",
+      "bytes": 6626504200
+    },
+    {
+      "name": "model-layers-00028.safetensors",
+      "bytes": 6647775776
+    },
+    {
+      "name": "model-layers-00029.safetensors",
+      "bytes": 6626504200
+    },
+    {
+      "name": "model-layers-00030.safetensors",
+      "bytes": 6647775776
+    },
+    {
+      "name": "model-layers-00031.safetensors",
+      "bytes": 6626504200
+    },
+    {
+      "name": "model-layers-00032.safetensors",
+      "bytes": 6647775776
+    },
+    {
+      "name": "model-layers-00033.safetensors",
+      "bytes": 6626504200
+    },
+    {
+      "name": "model-layers-00034.safetensors",
+      "bytes": 6647775776
+    },
+    {
+      "name": "model-layers-00035.safetensors",
+      "bytes": 6626504200
+    },
+    {
+      "name": "model-layers-00036.safetensors",
+      "bytes": 6647775776
+    },
+    {
+      "name": "model-layers-00037.safetensors",
+      "bytes": 6626504200
+    },
+    {
+      "name": "model-layers-00038.safetensors",
+      "bytes": 6647775776
+    },
+    {
+      "name": "model-layers-00039.safetensors",
+      "bytes": 6626504200
+    },
+    {
+      "name": "model-layers-00040.safetensors",
+      "bytes": 6647775776
+    },
+    {
+      "name": "model-layers-00041.safetensors",
+      "bytes": 6626504200
+    },
+    {
+      "name": "model-layers-00042.safetensors",
+      "bytes": 6647775776
+    },
+    {
+      "name": "model-mtp-00000.safetensors",
+      "bytes": 6718517440
+    },
+    {
+      "name": "model-mtp-00001.safetensors",
+      "bytes": 6617845736
+    },
+    {
+      "name": "model-mtp-00002.safetensors",
+      "bytes": 6750508212
+    },
+    {
+      "name": "model.safetensors.index.json",
+      "bytes": 5690710
+    },
+    {
+      "name": "model_exclude_layers.safetensors",
+      "bytes": 2118394372
+    },
+    {
+      "name": "special_tokens_map.json",
+      "bytes": 485
+    },
+    {
+      "name": "tokenizer.json",
+      "bytes": 10071664
+    },
+    {
+      "name": "tokenizer_config.json",
+      "bytes": 254269
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+2026-11-13T12:45:10+08:00
+inference-video--1046106c8bc5-onyuttqivt
+mx-smi  version: 2.3.1
+
+=================== MetaX System Management Interface Log ===================
+Timestamp                                         : Fri Nov 13 12:45:10 2026
+
+Attached GPUs                                     : 4
++---------------------------------------------------------------------------------+
+| MX-SMI 2.3.1                       Kernel Mode Driver Version: 3.8.30           |
+| MACA Version: 3.8.2.6              BIOS Version: 1.33.5.0                       |
+|------------------+-----------------+---------------------+----------------------|
+| Board       Name | GPU   Persist-M | Bus-id              | GPU-Util      sGPU-M |
+| Pwr:Usage/Cap    | Temp       Perf | Memory-Usage        | GPU-State            |
+|==================+=================+=====================+======================|
+| 0     MetaX C550 | 0           Off | 0000:87:00.0        | 0%          Disabled |
+| 92W / 450W       | 30C          P0 | 858/65536 MiB       | Available            |
++------------------+-----------------+---------------------+----------------------+
+| 1     MetaX C550 | 1           Off | 0000:ae:00.0        | 0%          Disabled |
+| 94W / 450W       | 31C          P0 | 858/65536 MiB       | Available            |
++------------------+-----------------+---------------------+----------------------+
+| 2     MetaX C550 | 2           Off | 0000:c2:00.0        | 0%          Disabled |
+| 91W / 450W       | 31C          P0 | 858/65536 MiB       | Available            |
++------------------+-----------------+---------------------+----------------------+
+| 3     MetaX C550 | 3           Off | 0000:d7:00.0        | 0%          Disabled |
+| 92W / 450W       | 29C          P0 | 858/65536 MiB       | Available            |
++------------------+-----------------+---------------------+----------------------+
+
++---------------------------------------------------------------------------------+
+| Process:                                                                        |
+|  GPU                    PID         Process Name                 GPU Memory     |
+|                                                                  Usage(MiB)     |
+|=================================================================================|
+|  no process found                                                               |
++---------------------------------------------------------------------------------+
+
+End of Log
+               total        used        free      shared  buff/cache   available
+Mem:           2.0Ti       123Gi       1.3Ti       181Mi       581Gi       1.8Ti
+Swap:             0B          0B          0B
+Filesystem      Size  Used Avail Use% Mounted on
+tmpfs           699G     0  699G   0% /dev/shm
+-rw-r--r-- 1 root root 12681216 Nov 13 12:45 /root/minimax-h3/python.tar.gz.part

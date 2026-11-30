@@ -1,0 +1,31 @@
+{
+  "mcoplib": {
+    "target_links": [],
+    "recent_other_links": [
+      "../../packages/mcoplib/0.4.6+maca3.7.1.5.torch2.8/mcoplib-0.4.6+maca3.7.1.5.torch2.8-cp310-cp310-linux_x86_64.whl#sha256=64d30ffa7e012f8b3b0eaa64205aef51112cef9a7e9b66ca930f37f83ed76fa4",
+      "../../packages/mcoplib/0.4.6+maca3.7.1.5.torch2.8/mcoplib-0.4.6+maca3.7.1.5.torch2.8-cp312-cp312-linux_x86_64.whl#sha256=258d4ababcc45c498e6726cf0aefede6e9ae9b596d1fccd7531e238ccc525c56",
+      "../../packages/mcoplib/0.4.7+maca3.8.0.23.torch2.10/mcoplib-0.4.7+maca3.8.0.23.torch2.10-cp310-cp310-linux_x86_64.whl#sha256=001de388539ea0ec04618eaf4d12e7a533390427490b0cc993616e74ddcd1c96",
+      "../../packages/mcoplib/0.4.7+maca3.8.0.23.torch2.10/mcoplib-0.4.7+maca3.8.0.23.torch2.10-cp312-cp312-linux_x86_64.whl#sha256=ef12930b1478ab8ea7dbe9437a16efde25d11ba3822546a32cebdccf923678ae",
+      "../../packages/mcoplib/0.4.7+maca3.8.0.23.torch2.8/mcoplib-0.4.7+maca3.8.0.23.torch2.8-cp310-cp310-linux_x86_64.whl#sha256=baf2fe0c25466ccd8e389333f04a313cf4c3808a7d9a8c51cde38dc7806e8bb7",
+      "../../packages/mcoplib/0.4.7+maca3.8.0.23.torch2.8/mcoplib-0.4.7+maca3.8.0.23.torch2.8-cp312-cp312-linux_x86_64.whl#sha256=5d43bffaa2767a0107c27a2f16843fd9fa64c88a2dd79a77fac3aa515c1f5bb8",
+      "../../packages/mcoplib/0.4.8+maca3.8.0.25.torch2.10/mcoplib-0.4.8+maca3.8.0.25.torch2.10-cp310-cp310-linux_x86_64.whl#sha256=edce1ddbac4e5e595672a4ca40d0f7cc7e5599b65e9f46e5029c1cd5bbcc1b62",
+      "../../packages/mcoplib/0.4.8+maca3.8.0.25.torch2.10/mcoplib-0.4.8+maca3.8.0.25.torch2.10-cp312-cp312-linux_x86_64.whl#sha256=57870ebc011ef38a26af28acfcc662a0cd000d55997999c010ce050479988857",
+      "../../packages/mcoplib/0.4.8+maca3.8.0.25.torch2.8/mcoplib-0.4.8+maca3.8.0.25.torch2.8-cp310-cp310-linux_x86_64.whl#sha256=e450b7654c03ca55116748446cccfedd0e07648c3f28d24ded2ee97b3ae995f1",
+      "../../packages/mcoplib/0.4.8+maca3.8.0.25.torch2.8/mcoplib-0.4.8+maca3.8.0.25.torch2.8-cp312-cp312-linux_x86_64.whl#sha256=99378c550555e0dc56328acc720d2b59dd386b1aa93820fdb0ddbd6fffa08708",
+      "../../packages/mcoplib/0.4.9+g8b5bd8b.maca3.8.0.25.torch2.10/mcoplib-0.4.9+g8b5bd8b.maca3.8.0.25.torch2.10-cp310-cp310-linux_x86_64.whl#sha256=8907f61364939315fe80fd5be414da04465f6ee972ac7484cf5738779beb34d7",
+      "../../packages/mcoplib/0.4.9+g8b5bd8b.maca3.8.0.25.torch2.10/mcoplib-0.4.9+g8b5bd8b.maca3.8.0.25.torch2.10-cp312-cp312-linux_x86_64.whl#sha256=c8478233016d30d9c0772ef01a2a5ca493cafd80cb40291bec14b21d9499415e"
+    ],
+    "index_link_count": 54
+  },
+  "tilelang": {
+    "target_links": [
+      "../../packages/tilelang/0.1.12+maca/tilelang-0.1.12+maca-cp39-abi3-linux_x86_64.whl#sha256=db7c995d60c8033d1125333a7d15bda9597e3adcb9f17411451b47e9a8809169"
+    ],
+    "recent_other_links": [
+      "../../packages/tilelang/0.1.12+maca/tilelang-0.1.12+maca-cp39-abi3-linux_x86_64.whl#sha256=db7c995d60c8033d1125333a7d15bda9597e3adcb9f17411451b47e9a8809169",
+      "../../packages/tilelang/0.1.9+maca/tilelang-0.1.9+maca-cp38-abi3-linux_x86_64.whl#sha256=34831662fb33f68f8385acb3104980d97e655dd086563bcbddcec85df8c92078",
+      "../../packages/tilelang/0.1.9+maca/tilelang-0.1.9+maca-cp39-abi3-linux_x86_64.whl#sha256=84f1f0b1a4520fb1a5ee21204e5edd664a30287388be823802a42b80b091348e"
+    ],
+    "index_link_count": 3
+  }
+}

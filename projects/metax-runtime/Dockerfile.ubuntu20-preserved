@@ -1,0 +1,39 @@
+FROM cr.metax-tech.com/public-library/maca@sha256:31ac057dffb45ccad26c8d8b3d1d6da9910f829ce77c26f7187ffab3c0836960 AS foundation
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends python3-pip ca-certificates git build-essential libnuma-dev libssl-dev pkg-config
+RUN python3 -m pip install uv==0.13.5
+ENV UV_PYTHON_INSTALL_DIR=/opt/python UV_CACHE_DIR=/root/.cache/uv
+RUN uv python install 3.12 && uv venv /opt/venv --python 3.12 --seed
+ENV PATH=/opt/venv/bin:/opt/maca/mxgpu_llvm/bin:/opt/maca/bin:/opt/maca/tools/cu-bridge/tools:/opt/maca/tools/cu-bridge/bin:$PATH
+ENV MACA_PATH=/opt/maca CUCC_PATH=/opt/maca/tools/cu-bridge CUDA_PATH=/root/cu-bridge/CUDA_DIR CUCC_CMAKE_ENTRY=2
+ENV LD_LIBRARY_PATH=/opt/maca/lib:/opt/maca/ompi/lib:/opt/maca/mxgpu_llvm/lib:/opt/maca/ucx/lib
+ENV MAX_JOBS=2 CMAKE_BUILD_PARALLEL_LEVEL=2 CUCC_TARGETS=xcore1000,xcore1089,xcore1500,xcore1501
+WORKDIR /root/build
+COPY mcoplib-1089e4b.tar.gz plugin-7031727.tar.gz vllm-5df63a7.tar.gz /root/build/archives/
+RUN mkdir -p /root/build/mcoplib /root/build/plugin /root/build/vllm /root/wheels && tar -xf archives/mcoplib-1089e4b.tar.gz -C mcoplib --strip-components=1 && tar -xf archives/plugin-7031727.tar.gz -C plugin --strip-components=1 && tar -xf archives/vllm-5df63a7.tar.gz -C vllm --strip-components=1
+
+FROM foundation AS dependencies
+ENV UV_EXTRA_INDEX_URL=https://repos.metax-tech.com/r/maca-pypi/simple UV_INDEX_STRATEGY=unsafe-best-match
+RUN uv pip install --python /opt/venv/bin/python 'torch==2.10.0+metax3.9.0.8' 'triton==3.6.0+metax3.9.0.8' 'cmake==3.26.3' ninja 'setuptools==79.0.1' 'setuptools-scm>=8' 'pybind11>=2.13.1' packaging wheel build pyyaml pydantic regex
+
+FROM dependencies AS kernels
+RUN mkdir -p /root/build-tools && printf '#!/bin/sh\nexec /opt/venv/bin/ninja -j1 "$@"\n' > /root/build-tools/ninja && chmod +x /root/build-tools/ninja
+ENV PATH=/root/build-tools:$PATH MAX_JOBS=1 CMAKE_BUILD_PARALLEL_LEVEL=1
+ENV BUILD_LMDEPLOY_SUBMODULE=OFF BUILD_SGLANG_SUBMODULE=ON BUILD_VLLM_SUBMODULE=ON BUILD_DEFAULT_OP_SUBMODULE=ON
+RUN cd /root/build/mcoplib && python -m build --wheel --no-isolation --outdir /root/wheels && uv pip install --python /opt/venv/bin/python /root/wheels/mcoplib*.whl
+
+FROM kernels AS runtime
+# Explicit experimental dependency override; retain both original requirements and real 0.4.15 metadata.
+RUN python -c 'from pathlib import Path; p=Path("/root/build/plugin/requirements/maca_private.txt"); s=p.read_text(); assert s.count("mcoplib==0.4.14")==1; p.with_suffix(".txt.original").write_text(s); p.write_text(s.replace("mcoplib==0.4.14", "mcoplib==0.4.15"))'
+RUN uv pip install --python /opt/venv/bin/python -r /root/build/plugin/requirements/build.txt setuptools-rust && uv pip install --python /opt/venv/bin/python -r /root/build/plugin/requirements/maca.txt
+ENV SETUPTOOLS_SCM_PRETEND_VERSION=0.32.0
+RUN cd /root/build/vllm && python use_existing_pytorch.py && VLLM_TARGET_DEVICE=empty python -m pip wheel --no-deps --no-build-isolation --wheel-dir /root/wheels . && uv pip install --python /opt/venv/bin/python /root/wheels/vllm-*.whl
+ENV USE_PRECOMPILED_KERNEL=1
+RUN cd /root/build/plugin && python -m pip wheel --no-deps --no-build-isolation --wheel-dir /root/wheels . && uv pip install --python /opt/venv/bin/python /root/wheels/vllm_metax-*.whl
+ENV HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+LABEL org.opencontainers.image.title="Experimental MetaX DeepSeek V4.1 runtime" \
+      metax.sdk="3.9.1.6" metax.mcoplib.source="1089e4bafb1096cc1faf41dc683b2d35ca577a15" \
+      metax.plugin.source="703172700abbd84143e530c7c4a723e06619327a" \
+      metax.vllm.source="5df63a7203cdb9328d824a27b682e77c7b9928be" \
+      metax.compatibility="mcoplib0.4.15 override; C550 GPU execution unvalidated"
+CMD ["/bin/bash"]

@@ -1,0 +1,109 @@
+$ mx-smi topo -m
+mx-smi  version: 2.3.1
+
+=================== MetaX System Management Interface Log ===================
+Timestamp                                         : Sun Nov 15 06:50:39 2026
+
+Attached GPUs                                     : 4
+Device link type matrix
+        GPU0    GPU1    GPU2    GPU3    Node Affinity  CPU Affinity
+GPU0    X       MX      MX      MX      1              56-111,168-223
+GPU1    MX      X       MX      MX      1              56-111,168-223
+GPU2    MX      MX      X       MX      1              56-111,168-223
+GPU3    MX      MX      MX      X       1              56-111,168-223
+
+Legend:
+  X    = Self
+  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)
+  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node
+  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)
+  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)
+  PIX  = Connection traversing at most a single PCIe bridge
+  MX   = Connection traversing MetaXLink
+  ETH  = Connection traversing Eth
+  NA   = Connection type is unknown
+
+$ mx-smi mxlk --show-peer
+mx-smi  version: 2.3.1
+
+=================== MetaX System Management Interface Log ===================
+Timestamp                                         : Sun Nov 15 06:50:39 2026
+
+Attached GPUs                                     : 4
+GPU#0  MXC550  0000:87:00.0
+    MetaXLink Connected Devices
+        Link3                                     : GPU#3 0000:d7:00.0 
+        Link5                                     : GPU#1 0000:ae:00.0 
+        Link6                                     : GPU#2 0000:c2:00.0 
+
+GPU#1  MXC550  0000:ae:00.0
+    MetaXLink Connected Devices
+        Link3                                     : GPU#2 0000:c2:00.0 
+        Link4                                     : GPU#3 0000:d7:00.0 
+        Link5                                     : GPU#0 0000:87:00.0 
+
+GPU#2  MXC550  0000:c2:00.0
+    MetaXLink Connected Devices
+        Link3                                     : GPU#1 0000:ae:00.0 
+        Link4                                     : GPU#3 0000:d7:00.0 
+        Link6                                     : GPU#0 0000:87:00.0 
+
+GPU#3  MXC550  0000:d7:00.0
+    MetaXLink Connected Devices
+        Link3                                     : GPU#0 0000:87:00.0 
+        Link4                                     : GPU#1 0000:ae:00.0 
+        Link6                                     : GPU#2 0000:c2:00.0 
+
+End of Log
+$ mx-smi mxlk --show-state
+mx-smi  version: 2.3.1
+
+=================== MetaX System Management Interface Log ===================
+Timestamp                                         : Sun Nov 15 06:50:39 2026
+
+Attached GPUs                                     : 4
+GPU#0  MXC550  0000:87:00.0
+    MetaXLink State
+        State                                     : enabled 
+        Port1                                     : up 
+        Port2                                     : up 
+        Port3                                     : up 
+        Port4                                     : up 
+        Port5                                     : up 
+        Port6                                     : up 
+        Port7                                     : up 
+
+GPU#1  MXC550  0000:ae:00.0
+    MetaXLink State
+        State                                     : enabled 
+        Port1                                     : up 
+        Port2                                     : up 
+        Port3                                     : up 
+        Port4                                     : up 
+        Port5                                     : up 
+        Port6                                     : up 
+        Port7                                     : up 
+
+GPU#2  MXC550  0000:c2:00.0
+    MetaXLink State
+        State                                     : enabled 
+        Port1                                     : up 
+        Port2                                     : up 
+        Port3                                     : up 
+        Port4                                     : up 
+        Port5                                     : up 
+        Port6                                     : up 
+        Port7                                     : up 
+
+GPU#3  MXC550  0000:d7:00.0
+    MetaXLink State
+        State                                     : enabled 
+        Port1                                     : up 
+        Port2                                     : up 
+        Port3                                     : up 
+        Port4                                     : up 
+        Port5                                     : up 
+        Port6                                     : up 
+        Port7                                     : up 
+
+End of Log

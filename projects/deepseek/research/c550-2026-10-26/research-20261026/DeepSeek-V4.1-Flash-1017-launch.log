@@ -1,0 +1,64 @@
+W1026 22:30:42.837000 107819 site-packages/torch/utils/cpp_extension.py:2533] TORCH_CUDA_ARCH_LIST is not set, all archs for visible cards are included for compilation. 
+W1026 22:30:42.837000 107819 site-packages/torch/utils/cpp_extension.py:2533] If this is not desired, please set os.environ['TORCH_CUDA_ARCH_LIST'] to specific architectures.
+/opt/conda/lib/python3.10/site-packages/torchvision/datapoints/__init__.py:12: UserWarning: The torchvision.datapoints and torchvision.transforms.v2 namespaces are still Beta. While we do not expect major breaking changes, some APIs may still change according to user feedback. Please submit any feedback you may have in this issue: https://github.com/pytorch/vision/issues/6753, and you can also check out https://github.com/pytorch/vision/issues/7319 to learn more about the APIs that we suspect might involve future changes. You can silence this warning by calling torchvision.disable_beta_transforms_warning().
+  warnings.warn(_BETA_TRANSFORMS_WARNING)
+/opt/conda/lib/python3.10/site-packages/torchvision/transforms/v2/__init__.py:54: UserWarning: The torchvision.datapoints and torchvision.transforms.v2 namespaces are still Beta. While we do not expect major breaking changes, some APIs may still change according to user feedback. Please submit any feedback you may have in this issue: https://github.com/pytorch/vision/issues/6753, and you can also check out https://github.com/pytorch/vision/issues/7319 to learn more about the APIs that we suspect might involve future changes. You can silence this warning by calling torchvision.disable_beta_transforms_warning().
+  warnings.warn(_BETA_TRANSFORMS_WARNING)
+/workspace/sglang/python/sglang/launch_server.py:60: UserWarning: 'python -m sglang.launch_server' is still supported, but 'sglang serve' is the recommended entrypoint.
+  Example: sglang serve --model-path <model> [options]
+  warnings.warn(
+Traceback (most recent call last):
+  File "/opt/conda/lib/python3.10/site-packages/transformers/models/auto/configuration_auto.py", line 407, in from_pretrained
+    config_class = CONFIG_MAPPING[config_dict["model_type"]]
+  File "/opt/conda/lib/python3.10/site-packages/transformers/models/auto/configuration_auto.py", line 107, in __getitem__
+    raise KeyError(key)
+KeyError: 'deepseek_v41'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/conda/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/opt/conda/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/workspace/sglang/python/sglang/launch_server.py", line 72, in <module>
+    server_args = prepare_server_args(sys.argv[1:])
+  File "/workspace/sglang/python/sglang/srt/server_args.py", line 7851, in prepare_server_args
+    return ServerArgs.from_cli_args(raw_args)
+  File "/workspace/sglang/python/sglang/srt/server_args.py", line 7235, in from_cli_args
+    return cls(**{attr: getattr(args, attr) for attr in attrs})
+  File "<string>", line 385, in __init__
+  File "/workspace/sglang/python/sglang/srt/server_args.py", line 918, in __post_init__
+    self._handle_piecewise_cuda_graph()
+  File "/workspace/sglang/python/sglang/srt/server_args.py", line 1331, in _handle_piecewise_cuda_graph
+    if self.get_model_config().is_piecewise_cuda_graph_disabled_model:
+  File "/workspace/sglang/python/sglang/srt/server_args.py", line 7285, in get_model_config
+    self.model_config = ModelConfig.from_server_args(self)
+  File "/workspace/sglang/python/sglang/srt/configs/model_config.py", line 429, in from_server_args
+    return ModelConfig(
+  File "/workspace/sglang/python/sglang/srt/configs/model_config.py", line 240, in __init__
+    self.hf_config = get_config(
+  File "/workspace/sglang/python/sglang/srt/utils/common.py", line 3458, in wrapper
+    result = func(*args, **kwargs)
+  File "/workspace/sglang/python/sglang/srt/utils/hf_transformers/config.py", line 251, in get_config
+    config = parser.parse(
+  File "/workspace/sglang/python/sglang/srt/utils/hf_transformers/config.py", line 76, in parse
+    config = AutoConfig.from_pretrained(
+  File "/opt/conda/lib/python3.10/site-packages/transformers/models/auto/configuration_auto.py", line 409, in from_pretrained
+    raise ValueError(
+ValueError: The checkpoint you are trying to load has model type `deepseek_v41` but Transformers does not recognize this architecture. This could be because of an issue with the checkpoint, or because your version of Transformers is out of date.
+
+You can update Transformers with the command `pip install --upgrade transformers`. If this does not work, and the checkpoint is very new, then there may not be a release version that supports this model yet. In this case, you can get the most up-to-date code by installing Transformers from source with the command `pip install git+https://github.com/huggingface/transformers.git`
+INFO Print the version information of mcoplib during compilation.
+
+Version info:Mcoplib_Version = '0.4.7'
+Build_Maca_Version = '3.7.1.13.dsv4'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = 'cd8baab'
+Vllm Op Version = 0.22.0
+SGlang Op Version  = 0.5.12 
+
+INFO Staring Check the current MACA version of the operating environment.
+
+INFO: Release major.minor matching,  successful:3.7. 
+

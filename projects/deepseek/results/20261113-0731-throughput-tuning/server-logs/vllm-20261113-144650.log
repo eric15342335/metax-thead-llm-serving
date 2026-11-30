@@ -1,0 +1,1041 @@
+# 2026-11-13T14:46:50+08:00 env NO_PROXY=127.0.0.1\,localhost no_proxy=127.0.0.1\,localhost TMPDIR=/root/.cache/tmp HF_HOME=/root/.cache/huggingface XDG_CACHE_HOME=/root/.cache TORCHINDUCTOR_CACHE_DIR=/root/.cache/torchinductor TRITON_CACHE_DIR=/root/.cache/triton CUDA_CACHE_PATH=/root/.cache/cuda TILELANG_CACHE_DIR=/root/.cache/tilelang MACA_SMALL_PAGESIZE_ENABLE=1 TILELANG_CLEANUP_TEMP_FILES=0 vllm serve /root/deepseek-w8a8/model-ram-deepseek-v4-flash-0731-w8a8-20261113-130830 --served-model-name deepseek-v4-flash-0731-w8a8 --tensor-parallel-size 8 --distributed-executor-backend mp --gpu-memory-utilization 0.90 --max-num-seqs 384 --max-num-batched-tokens 4096 --host 127.0.0.1 --port 8000 --max-model-len 1048576 --quantization compressed-tensors --dtype bfloat16 --kv-cache-dtype bfloat16 --block-size 256 --tokenizer-mode deepseek_v4 --trust-remote-code --compilation-config \{\"cudagraph_mode\":\"FULL_DECODE_ONLY\"\} --reasoning-parser deepseek_v4 --tool-call-parser deepseek_v4 --enable-auto-tool-choice --async-scheduling 
+INFO 11-13 14:46:52 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 11-13 14:46:52 [__init__.py:54] - metax -> vllm_metax:register
+INFO 11-13 14:46:52 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-13 14:46:52 [__init__.py:254] Platform plugin metax is activated
+INFO 11-13 14:46:52 [envs.py:136] vllm-metax would try to sets VLLM_USE_FLASHINFER_SAMPLER default to False. Reason: controlled by VLLM_METAX_USE_FLASHINFER_SAMPLER; disabled by default
+INFO 11-13 14:46:52 [envs.py:136] vllm-metax would try to sets VLLM_ENGINE_READY_TIMEOUT_S default to 7200. Reason: set timeout to 7200s for model loading
+INFO 11-13 14:46:52 [envs.py:136] vllm-metax would try to sets VLLM_FLOAT32_MATMUL_PRECISION default to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+INFO 11-13 14:46:52 [envs.py:136] vllm-metax would try to sets VLLM_USE_V2_MODEL_RUNNER default to False. Reason: v2 model runner is still under development and not fully tested on Maca platform, disable it by default
+INFO 11-13 14:46:52 [envs.py:136] vllm-metax would try to sets VLLM_USE_DEEP_GEMM_E8M0 default to False. Reason: USE_DEEP_GEMM_E8M0 default to false on Maca platform
+INFO 11-13 14:46:52 [envs.py:136] vllm-metax would try to sets VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS default to False. Reason: disable CUDA graph memory estimate in the KV cache budget on Maca platform
+/opt/conda/lib/python3.10/site-packages/flashinfer/gdn_prefill.py:27: UserWarning: fla package is not installed, gdn_prefill module will not be available. Install via: pip install flash_linear_attention-*.whl
+  warnings.warn(
+Version info:Mcoplib_Version = '0.4.13'
+Build_Maca_Version = '3.8.2.6'
+Build_Torch_Version = '2.10.0+metax3.8.2.2'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = 'cdc10b7'
+Vllm Op Version = 0.28.0
+SGlang Op Version  = 0.5.17 
+
+INFO mcoplib version: None
+
+INFO: Torch version compatibility check passed: build=2.10.0+metax3.8.2.2, runtime=2.10.0+metax3.8.2.2.
+
+INFO: Release major.minor matching,  successful:3.8. 
+
+INFO: MACA minimum compatibility check passed: 3.8.2 >= 3.7.0.
+
+(APIServer pid=1781252) INFO 11-13 14:47:10 [api_utils.py:333] 
+(APIServer pid=1781252) INFO 11-13 14:47:10 [api_utils.py:333]        █     █     █▄   ▄█
+(APIServer pid=1781252) INFO 11-13 14:47:10 [api_utils.py:333]  ▄▄ ▄█ █     █     █ ▀▄▀ █  version 0.28.0
+(APIServer pid=1781252) INFO 11-13 14:47:10 [api_utils.py:333]   █▄█▀ █     █     █     █  model   /root/deepseek-w8a8/model-ram-deepseek-v4-flash-0731-w8a8-20261113-130830
+(APIServer pid=1781252) INFO 11-13 14:47:10 [api_utils.py:333]    ▀▀  ▀▀▀▀▀ ▀▀▀▀▀ ▀     ▀
+(APIServer pid=1781252) INFO 11-13 14:47:10 [api_utils.py:333] 
+(APIServer pid=1781252) INFO 11-13 14:47:10 [api_utils.py:272] non-default args: {'model_tag': '/root/deepseek-w8a8/model-ram-deepseek-v4-flash-0731-w8a8-20261113-130830', 'enable_auto_tool_choice': True, 'tool_call_parser': 'deepseek_v4', 'host': '127.0.0.1', 'model': '/root/deepseek-w8a8/model-ram-deepseek-v4-flash-0731-w8a8-20261113-130830', 'tokenizer_mode': 'deepseek_v4', 'trust_remote_code': True, 'dtype': 'bfloat16', 'max_model_len': 1048576, 'quantization': 'compressed-tensors', 'served_model_name': ['deepseek-v4-flash-0731-w8a8'], 'reasoning_parser': 'deepseek_v4', 'distributed_executor_backend': 'mp', 'tensor_parallel_size': 8, 'block_size': 256, 'gpu_memory_utilization': 0.9, 'kv_cache_dtype': 'bfloat16', 'max_num_batched_tokens': 4096, 'max_num_seqs': 384, 'async_scheduling': True, 'compilation_config': {'mode': None, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': [], 'ir_enable_torch_wrap': None, 'splitting_ops': None, 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': None, 'compile_ranges_endpoints': None, 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'size_asserts': False, 'alignment_asserts': False, 'scalar_asserts': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_DECODE_ONLY: (2, 0)>, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': None, 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': None, 'pass_config': {}, 'max_cudagraph_capture_size': None, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': None, 'static_all_moe_layers': []}}
+(APIServer pid=1781252) INFO 11-13 14:47:10 [model.py:672] Resolved architecture: DeepseekV4ForCausalLM
+(APIServer pid=1781252) INFO 11-13 14:47:10 [model.py:1965] Using max model len 1048576
+(APIServer pid=1781252) INFO 11-13 14:47:10 [scheduler.py:242] Chunked prefill is enabled with max_num_batched_tokens=4096.
+(APIServer pid=1781252) /opt/conda/lib/python3.10/site-packages/compressed_tensors/quantization/quant_args.py:380: UserWarning: No observer is used for dynamic quant., setting to None
+(APIServer pid=1781252)   warnings.warn(
+(APIServer pid=1781252) INFO 11-13 14:47:10 [vllm.py:1334] Auto-enabling VLLM_USE_BREAKABLE_CUDAGRAPH=1. Set VLLM_USE_BREAKABLE_CUDAGRAPH=0 to opt out.
+(APIServer pid=1781252) INFO 11-13 14:47:10 [kernel.py:308] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'])
+(APIServer pid=1781252) INFO 11-13 14:47:10 [platform.py:329] Switching sleep_mode_backend from 'cumem' to 'macamem' for Maca platform
+(APIServer pid=1781252) INFO 11-13 14:47:10 [envs.py:136] vllm-metax would try to sets VLLM_TUNED_CONFIG_FOLDER default to /opt/conda/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096. Reason: set FusedMoE tuned config dir by hidden_size=4096
+(APIServer pid=1781252) INFO 11-13 14:47:11 [compilation.py:329] Enabled custom fusions: norm_quant, act_quant
+INFO 11-13 14:47:12 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 11-13 14:47:12 [__init__.py:54] - metax -> vllm_metax:register
+INFO 11-13 14:47:12 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-13 14:47:12 [__init__.py:254] Platform plugin metax is activated
+INFO 11-13 14:47:12 [envs.py:136] vllm-metax would try to sets VLLM_USE_FLASHINFER_SAMPLER default to False. Reason: controlled by VLLM_METAX_USE_FLASHINFER_SAMPLER; disabled by default
+WARNING 11-13 14:47:12 [envs.py:145] Detected VLLM_USE_FLASHINFER_SAMPLER was manually set to 0.
+WARNING 11-13 14:47:12 [envs.py:151] Not overriding VLLM_USE_FLASHINFER_SAMPLER to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:12 [envs.py:136] vllm-metax would try to sets VLLM_ENGINE_READY_TIMEOUT_S default to 7200. Reason: set timeout to 7200s for model loading
+WARNING 11-13 14:47:12 [envs.py:145] Detected VLLM_ENGINE_READY_TIMEOUT_S was manually set to 7200.
+WARNING 11-13 14:47:12 [envs.py:151] Not overriding VLLM_ENGINE_READY_TIMEOUT_S to 7200 because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:12 [envs.py:136] vllm-metax would try to sets VLLM_FLOAT32_MATMUL_PRECISION default to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+WARNING 11-13 14:47:12 [envs.py:145] Detected VLLM_FLOAT32_MATMUL_PRECISION was manually set to high.
+WARNING 11-13 14:47:12 [envs.py:151] Not overriding VLLM_FLOAT32_MATMUL_PRECISION to high because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:12 [envs.py:136] vllm-metax would try to sets VLLM_USE_V2_MODEL_RUNNER default to False. Reason: v2 model runner is still under development and not fully tested on Maca platform, disable it by default
+WARNING 11-13 14:47:12 [envs.py:145] Detected VLLM_USE_V2_MODEL_RUNNER was manually set to 0.
+WARNING 11-13 14:47:12 [envs.py:151] Not overriding VLLM_USE_V2_MODEL_RUNNER to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:12 [envs.py:136] vllm-metax would try to sets VLLM_USE_DEEP_GEMM_E8M0 default to False. Reason: USE_DEEP_GEMM_E8M0 default to false on Maca platform
+WARNING 11-13 14:47:12 [envs.py:145] Detected VLLM_USE_DEEP_GEMM_E8M0 was manually set to 0.
+WARNING 11-13 14:47:12 [envs.py:151] Not overriding VLLM_USE_DEEP_GEMM_E8M0 to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:12 [envs.py:136] vllm-metax would try to sets VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS default to False. Reason: disable CUDA graph memory estimate in the KV cache budget on Maca platform
+WARNING 11-13 14:47:12 [envs.py:145] Detected VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS was manually set to 0.
+WARNING 11-13 14:47:12 [envs.py:151] Not overriding VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS to False because it was manually set. If you want to override it, set `forced=True`.
+(EngineCore pid=1782111) Current Python version 3.10 is below the recommended 3.11 version. It is recommended to upgrade to Python 3.11 or higher for the best experience.
+(EngineCore pid=1782111) torch.compile is not available in Python 3.10, using identity decorator instead
+(EngineCore pid=1782111) /opt/conda/lib/python3.10/site-packages/flashinfer/gdn_prefill.py:27: UserWarning: fla package is not installed, gdn_prefill module will not be available. Install via: pip install flash_linear_attention-*.whl
+(EngineCore pid=1782111)   warnings.warn(
+Version info:Mcoplib_Version = '0.4.13'
+Build_Maca_Version = '3.8.2.6'
+Build_Torch_Version = '2.10.0+metax3.8.2.2'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = 'cdc10b7'
+Vllm Op Version = 0.28.0
+SGlang Op Version  = 0.5.17 
+
+INFO mcoplib version: None
+
+INFO: Torch version compatibility check passed: build=2.10.0+metax3.8.2.2, runtime=2.10.0+metax3.8.2.2.
+
+INFO: Release major.minor matching,  successful:3.8. 
+
+INFO: MACA minimum compatibility check passed: 3.8.2 >= 3.7.0.
+
+(EngineCore pid=1782111) INFO 11-13 14:47:29 [core.py:122] Initializing a V1 LLM engine (v0.28.0) with config: model='/root/deepseek-w8a8/model-ram-deepseek-v4-flash-0731-w8a8-20261113-130830', speculative_config=None, tokenizer='/root/deepseek-w8a8/model-ram-deepseek-v4-flash-0731-w8a8-20261113-130830', skip_tokenizer_init=False, tokenizer_mode=deepseek_v4, revision=None, tokenizer_revision=None, trust_remote_code=True, dtype=torch.bfloat16, max_seq_len=1048576, download_dir=None, load_format=auto, tensor_parallel_size=8, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=True, quantization=compressed-tensors, quantization_config=None, enforce_eager=False, enable_return_routed_experts=False, kv_cache_dtype=bfloat16, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='deepseek_v4', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=deepseek-v4-flash-0731-w8a8, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [4096], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'size_asserts': False, 'alignment_asserts': False, 'scalar_asserts': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_DECODE_ONLY: (2, 0)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': True, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': True, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native']), enable_flashinfer_autotune=False, enable_cutedsl_warmup=False, enable_jit_warmup=False, enable_bf16x3_router_gemm=False, moe_backend='auto', linear_backend='auto')
+(EngineCore pid=1782111) INFO 11-13 14:47:29 [multiproc_executor.py:150] DP group leader: node_rank=0, node_rank_within_dp=0, master_addr=127.0.0.1, mq_connect_ip=<instance-ip> (local), world_size=8, local_world_size=8
+INFO 11-13 14:47:30 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 11-13 14:47:30 [__init__.py:54] - metax -> vllm_metax:register
+INFO 11-13 14:47:30 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-13 14:47:30 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 11-13 14:47:30 [__init__.py:54] - metax -> vllm_metax:register
+INFO 11-13 14:47:30 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-13 14:47:30 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 11-13 14:47:30 [__init__.py:54] - metax -> vllm_metax:register
+INFO 11-13 14:47:30 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-13 14:47:30 [__init__.py:254] Platform plugin metax is activated
+INFO 11-13 14:47:30 [__init__.py:254] Platform plugin metax is activated
+INFO 11-13 14:47:30 [__init__.py:254] Platform plugin metax is activated
+INFO 11-13 14:47:30 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 11-13 14:47:30 [__init__.py:54] - metax -> vllm_metax:register
+INFO 11-13 14:47:30 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-13 14:47:30 [__init__.py:254] Platform plugin metax is activated
+INFO 11-13 14:47:30 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 11-13 14:47:30 [__init__.py:54] - metax -> vllm_metax:register
+INFO 11-13 14:47:30 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-13 14:47:30 [__init__.py:254] Platform plugin metax is activated
+INFO 11-13 14:47:30 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 11-13 14:47:30 [__init__.py:54] - metax -> vllm_metax:register
+INFO 11-13 14:47:30 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_USE_FLASHINFER_SAMPLER default to False. Reason: controlled by VLLM_METAX_USE_FLASHINFER_SAMPLER; disabled by default
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_USE_FLASHINFER_SAMPLER was manually set to 0.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_USE_FLASHINFER_SAMPLER to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_ENGINE_READY_TIMEOUT_S default to 7200. Reason: set timeout to 7200s for model loading
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_ENGINE_READY_TIMEOUT_S was manually set to 7200.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_ENGINE_READY_TIMEOUT_S to 7200 because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_FLOAT32_MATMUL_PRECISION default to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_FLOAT32_MATMUL_PRECISION was manually set to high.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_FLOAT32_MATMUL_PRECISION to high because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_USE_V2_MODEL_RUNNER default to False. Reason: v2 model runner is still under development and not fully tested on Maca platform, disable it by default
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_USE_V2_MODEL_RUNNER was manually set to 0.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_USE_V2_MODEL_RUNNER to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_USE_DEEP_GEMM_E8M0 default to False. Reason: USE_DEEP_GEMM_E8M0 default to false on Maca platform
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_USE_DEEP_GEMM_E8M0 was manually set to 0.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_USE_DEEP_GEMM_E8M0 to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS default to False. Reason: disable CUDA graph memory estimate in the KV cache budget on Maca platform
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_USE_FLASHINFER_SAMPLER default to False. Reason: controlled by VLLM_METAX_USE_FLASHINFER_SAMPLER; disabled by default
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS was manually set to 0.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS to False because it was manually set. If you want to override it, set `forced=True`.
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_USE_FLASHINFER_SAMPLER was manually set to 0.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_USE_FLASHINFER_SAMPLER default to False. Reason: controlled by VLLM_METAX_USE_FLASHINFER_SAMPLER; disabled by default
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_USE_FLASHINFER_SAMPLER to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_ENGINE_READY_TIMEOUT_S default to 7200. Reason: set timeout to 7200s for model loading
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_USE_FLASHINFER_SAMPLER was manually set to 0.
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_ENGINE_READY_TIMEOUT_S was manually set to 7200.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_USE_FLASHINFER_SAMPLER to False because it was manually set. If you want to override it, set `forced=True`.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_ENGINE_READY_TIMEOUT_S to 7200 because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_ENGINE_READY_TIMEOUT_S default to 7200. Reason: set timeout to 7200s for model loading
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_FLOAT32_MATMUL_PRECISION default to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_FLOAT32_MATMUL_PRECISION was manually set to high.
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_ENGINE_READY_TIMEOUT_S was manually set to 7200.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_FLOAT32_MATMUL_PRECISION to high because it was manually set. If you want to override it, set `forced=True`.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_ENGINE_READY_TIMEOUT_S to 7200 because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_USE_V2_MODEL_RUNNER default to False. Reason: v2 model runner is still under development and not fully tested on Maca platform, disable it by default
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_FLOAT32_MATMUL_PRECISION default to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_USE_V2_MODEL_RUNNER was manually set to 0.
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_FLOAT32_MATMUL_PRECISION was manually set to high.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_USE_V2_MODEL_RUNNER to False because it was manually set. If you want to override it, set `forced=True`.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_FLOAT32_MATMUL_PRECISION to high because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_USE_DEEP_GEMM_E8M0 default to False. Reason: USE_DEEP_GEMM_E8M0 default to false on Maca platform
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_USE_V2_MODEL_RUNNER default to False. Reason: v2 model runner is still under development and not fully tested on Maca platform, disable it by default
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_USE_DEEP_GEMM_E8M0 was manually set to 0.
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_USE_V2_MODEL_RUNNER was manually set to 0.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_USE_DEEP_GEMM_E8M0 to False because it was manually set. If you want to override it, set `forced=True`.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_USE_V2_MODEL_RUNNER to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS default to False. Reason: disable CUDA graph memory estimate in the KV cache budget on Maca platform
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_USE_DEEP_GEMM_E8M0 default to False. Reason: USE_DEEP_GEMM_E8M0 default to false on Maca platform
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS was manually set to 0.
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_USE_DEEP_GEMM_E8M0 was manually set to 0.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS to False because it was manually set. If you want to override it, set `forced=True`.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_USE_DEEP_GEMM_E8M0 to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS default to False. Reason: disable CUDA graph memory estimate in the KV cache budget on Maca platform
+INFO 11-13 14:47:30 [__init__.py:254] Platform plugin metax is activated
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS was manually set to 0.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_USE_FLASHINFER_SAMPLER default to False. Reason: controlled by VLLM_METAX_USE_FLASHINFER_SAMPLER; disabled by default
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_USE_FLASHINFER_SAMPLER was manually set to 0.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_USE_FLASHINFER_SAMPLER to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_ENGINE_READY_TIMEOUT_S default to 7200. Reason: set timeout to 7200s for model loading
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_ENGINE_READY_TIMEOUT_S was manually set to 7200.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_ENGINE_READY_TIMEOUT_S to 7200 because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_FLOAT32_MATMUL_PRECISION default to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_FLOAT32_MATMUL_PRECISION was manually set to high.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_FLOAT32_MATMUL_PRECISION to high because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_USE_V2_MODEL_RUNNER default to False. Reason: v2 model runner is still under development and not fully tested on Maca platform, disable it by default
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_USE_V2_MODEL_RUNNER was manually set to 0.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_USE_V2_MODEL_RUNNER to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_USE_DEEP_GEMM_E8M0 default to False. Reason: USE_DEEP_GEMM_E8M0 default to false on Maca platform
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_USE_DEEP_GEMM_E8M0 was manually set to 0.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_USE_DEEP_GEMM_E8M0 to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS default to False. Reason: disable CUDA graph memory estimate in the KV cache budget on Maca platform
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS was manually set to 0.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 11-13 14:47:30 [__init__.py:54] - metax -> vllm_metax:register
+INFO 11-13 14:47:30 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_USE_FLASHINFER_SAMPLER default to False. Reason: controlled by VLLM_METAX_USE_FLASHINFER_SAMPLER; disabled by default
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_USE_FLASHINFER_SAMPLER was manually set to 0.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_USE_FLASHINFER_SAMPLER to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_ENGINE_READY_TIMEOUT_S default to 7200. Reason: set timeout to 7200s for model loading
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_ENGINE_READY_TIMEOUT_S was manually set to 7200.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_ENGINE_READY_TIMEOUT_S to 7200 because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_FLOAT32_MATMUL_PRECISION default to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_FLOAT32_MATMUL_PRECISION was manually set to high.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_FLOAT32_MATMUL_PRECISION to high because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_USE_V2_MODEL_RUNNER default to False. Reason: v2 model runner is still under development and not fully tested on Maca platform, disable it by default
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_USE_V2_MODEL_RUNNER was manually set to 0.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_USE_V2_MODEL_RUNNER to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_USE_DEEP_GEMM_E8M0 default to False. Reason: USE_DEEP_GEMM_E8M0 default to false on Maca platform
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_USE_DEEP_GEMM_E8M0 was manually set to 0.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_USE_DEEP_GEMM_E8M0 to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS default to False. Reason: disable CUDA graph memory estimate in the KV cache budget on Maca platform
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS was manually set to 0.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 11-13 14:47:30 [__init__.py:54] - metax -> vllm_metax:register
+INFO 11-13 14:47:30 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-13 14:47:30 [__init__.py:254] Platform plugin metax is activated
+INFO 11-13 14:47:30 [__init__.py:254] Platform plugin metax is activated
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_USE_FLASHINFER_SAMPLER default to False. Reason: controlled by VLLM_METAX_USE_FLASHINFER_SAMPLER; disabled by default
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_USE_FLASHINFER_SAMPLER was manually set to 0.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_USE_FLASHINFER_SAMPLER to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_ENGINE_READY_TIMEOUT_S default to 7200. Reason: set timeout to 7200s for model loading
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_ENGINE_READY_TIMEOUT_S was manually set to 7200.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_ENGINE_READY_TIMEOUT_S to 7200 because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_FLOAT32_MATMUL_PRECISION default to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_FLOAT32_MATMUL_PRECISION was manually set to high.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_FLOAT32_MATMUL_PRECISION to high because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_USE_V2_MODEL_RUNNER default to False. Reason: v2 model runner is still under development and not fully tested on Maca platform, disable it by default
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_USE_V2_MODEL_RUNNER was manually set to 0.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_USE_V2_MODEL_RUNNER to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_USE_DEEP_GEMM_E8M0 default to False. Reason: USE_DEEP_GEMM_E8M0 default to false on Maca platform
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_USE_DEEP_GEMM_E8M0 was manually set to 0.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_USE_DEEP_GEMM_E8M0 to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS default to False. Reason: disable CUDA graph memory estimate in the KV cache budget on Maca platform
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS was manually set to 0.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_USE_FLASHINFER_SAMPLER default to False. Reason: controlled by VLLM_METAX_USE_FLASHINFER_SAMPLER; disabled by default
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_USE_FLASHINFER_SAMPLER was manually set to 0.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_USE_FLASHINFER_SAMPLER to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_ENGINE_READY_TIMEOUT_S default to 7200. Reason: set timeout to 7200s for model loading
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_ENGINE_READY_TIMEOUT_S was manually set to 7200.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_ENGINE_READY_TIMEOUT_S to 7200 because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_FLOAT32_MATMUL_PRECISION default to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_FLOAT32_MATMUL_PRECISION was manually set to high.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_FLOAT32_MATMUL_PRECISION to high because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_USE_V2_MODEL_RUNNER default to False. Reason: v2 model runner is still under development and not fully tested on Maca platform, disable it by default
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_USE_V2_MODEL_RUNNER was manually set to 0.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_USE_V2_MODEL_RUNNER to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_USE_DEEP_GEMM_E8M0 default to False. Reason: USE_DEEP_GEMM_E8M0 default to false on Maca platform
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_USE_DEEP_GEMM_E8M0 was manually set to 0.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_USE_DEEP_GEMM_E8M0 to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS default to False. Reason: disable CUDA graph memory estimate in the KV cache budget on Maca platform
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS was manually set to 0.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_USE_FLASHINFER_SAMPLER default to False. Reason: controlled by VLLM_METAX_USE_FLASHINFER_SAMPLER; disabled by default
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_USE_FLASHINFER_SAMPLER was manually set to 0.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_USE_FLASHINFER_SAMPLER to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_ENGINE_READY_TIMEOUT_S default to 7200. Reason: set timeout to 7200s for model loading
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_ENGINE_READY_TIMEOUT_S was manually set to 7200.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_ENGINE_READY_TIMEOUT_S to 7200 because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_FLOAT32_MATMUL_PRECISION default to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_FLOAT32_MATMUL_PRECISION was manually set to high.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_FLOAT32_MATMUL_PRECISION to high because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_USE_V2_MODEL_RUNNER default to False. Reason: v2 model runner is still under development and not fully tested on Maca platform, disable it by default
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_USE_V2_MODEL_RUNNER was manually set to 0.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_USE_V2_MODEL_RUNNER to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_USE_DEEP_GEMM_E8M0 default to False. Reason: USE_DEEP_GEMM_E8M0 default to false on Maca platform
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_USE_DEEP_GEMM_E8M0 was manually set to 0.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_USE_DEEP_GEMM_E8M0 to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 14:47:30 [envs.py:136] vllm-metax would try to sets VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS default to False. Reason: disable CUDA graph memory estimate in the KV cache budget on Maca platform
+WARNING 11-13 14:47:30 [envs.py:145] Detected VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS was manually set to 0.
+WARNING 11-13 14:47:30 [envs.py:151] Not overriding VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS to False because it was manually set. If you want to override it, set `forced=True`.
+Current Python version 3.10 is below the recommended 3.11 version. It is recommended to upgrade to Python 3.11 or higher for the best experience.
+Current Python version 3.10 is below the recommended 3.11 version. It is recommended to upgrade to Python 3.11 or higher for the best experience.
+Current Python version 3.10 is below the recommended 3.11 version. It is recommended to upgrade to Python 3.11 or higher for the best experience.
+Current Python version 3.10 is below the recommended 3.11 version. It is recommended to upgrade to Python 3.11 or higher for the best experience.
+Current Python version 3.10 is below the recommended 3.11 version. It is recommended to upgrade to Python 3.11 or higher for the best experience.
+Current Python version 3.10 is below the recommended 3.11 version. It is recommended to upgrade to Python 3.11 or higher for the best experience.
+Current Python version 3.10 is below the recommended 3.11 version. It is recommended to upgrade to Python 3.11 or higher for the best experience.
+Current Python version 3.10 is below the recommended 3.11 version. It is recommended to upgrade to Python 3.11 or higher for the best experience.
+torch.compile is not available in Python 3.10, using identity decorator instead
+torch.compile is not available in Python 3.10, using identity decorator instead
+torch.compile is not available in Python 3.10, using identity decorator instead
+torch.compile is not available in Python 3.10, using identity decorator instead
+torch.compile is not available in Python 3.10, using identity decorator instead
+torch.compile is not available in Python 3.10, using identity decorator instead
+torch.compile is not available in Python 3.10, using identity decorator instead
+torch.compile is not available in Python 3.10, using identity decorator instead
+/opt/conda/lib/python3.10/site-packages/flashinfer/gdn_prefill.py:27: UserWarning: fla package is not installed, gdn_prefill module will not be available. Install via: pip install flash_linear_attention-*.whl
+  warnings.warn(
+/opt/conda/lib/python3.10/site-packages/flashinfer/gdn_prefill.py:27: UserWarning: fla package is not installed, gdn_prefill module will not be available. Install via: pip install flash_linear_attention-*.whl
+  warnings.warn(
+/opt/conda/lib/python3.10/site-packages/flashinfer/gdn_prefill.py:27: UserWarning: fla package is not installed, gdn_prefill module will not be available. Install via: pip install flash_linear_attention-*.whl
+  warnings.warn(
+/opt/conda/lib/python3.10/site-packages/flashinfer/gdn_prefill.py:27: UserWarning: fla package is not installed, gdn_prefill module will not be available. Install via: pip install flash_linear_attention-*.whl
+  warnings.warn(
+/opt/conda/lib/python3.10/site-packages/flashinfer/gdn_prefill.py:27: UserWarning: fla package is not installed, gdn_prefill module will not be available. Install via: pip install flash_linear_attention-*.whl
+  warnings.warn(
+/opt/conda/lib/python3.10/site-packages/flashinfer/gdn_prefill.py:27: UserWarning: fla package is not installed, gdn_prefill module will not be available. Install via: pip install flash_linear_attention-*.whl
+  warnings.warn(
+/opt/conda/lib/python3.10/site-packages/flashinfer/gdn_prefill.py:27: UserWarning: fla package is not installed, gdn_prefill module will not be available. Install via: pip install flash_linear_attention-*.whl
+  warnings.warn(
+/opt/conda/lib/python3.10/site-packages/flashinfer/gdn_prefill.py:27: UserWarning: fla package is not installed, gdn_prefill module will not be available. Install via: pip install flash_linear_attention-*.whl
+  warnings.warn(
+Version info:Mcoplib_Version = '0.4.13'
+Build_Maca_Version = '3.8.2.6'
+Build_Torch_Version = '2.10.0+metax3.8.2.2'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = 'cdc10b7'
+Vllm Op Version = 0.28.0
+SGlang Op Version  = 0.5.17 
+
+INFO mcoplib version: None
+
+INFO: Torch version compatibility check passed: build=2.10.0+metax3.8.2.2, runtime=2.10.0+metax3.8.2.2.
+
+INFO: Release major.minor matching,  successful:3.8. 
+
+INFO: MACA minimum compatibility check passed: 3.8.2 >= 3.7.0.
+
+(Worker pid=1783337) INFO 11-13 14:47:48 [parallel_state.py:1638] world_size=8 rank=1 local_rank=1 distributed_init_method=file:///root/.cache/tmp/vllm_dist_17c2ca4e46f9411a867902d43977bdbd backend=nccl
+Version info:Mcoplib_Version = '0.4.13'
+Build_Maca_Version = '3.8.2.6'
+Build_Torch_Version = '2.10.0+metax3.8.2.2'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = 'cdc10b7'
+Vllm Op Version = 0.28.0
+SGlang Op Version  = 0.5.17 
+
+INFO mcoplib version: None
+
+INFO: Torch version compatibility check passed: build=2.10.0+metax3.8.2.2, runtime=2.10.0+metax3.8.2.2.
+
+INFO: Release major.minor matching,  successful:3.8. 
+
+INFO: MACA minimum compatibility check passed: 3.8.2 >= 3.7.0.
+
+(Worker pid=1783338) INFO 11-13 14:47:48 [parallel_state.py:1638] world_size=8 rank=2 local_rank=2 distributed_init_method=file:///root/.cache/tmp/vllm_dist_17c2ca4e46f9411a867902d43977bdbd backend=nccl
+Version info:Mcoplib_Version = '0.4.13'
+Build_Maca_Version = '3.8.2.6'
+Build_Torch_Version = '2.10.0+metax3.8.2.2'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = 'cdc10b7'
+Vllm Op Version = 0.28.0
+SGlang Op Version  = 0.5.17 
+
+INFO mcoplib version: None
+
+INFO: Torch version compatibility check passed: build=2.10.0+metax3.8.2.2, runtime=2.10.0+metax3.8.2.2.
+
+INFO: Release major.minor matching,  successful:3.8. 
+
+INFO: MACA minimum compatibility check passed: 3.8.2 >= 3.7.0.
+
+(Worker pid=1783336) INFO 11-13 14:47:48 [parallel_state.py:1638] world_size=8 rank=0 local_rank=0 distributed_init_method=file:///root/.cache/tmp/vllm_dist_17c2ca4e46f9411a867902d43977bdbd backend=nccl
+Version info:Mcoplib_Version = '0.4.13'
+Build_Maca_Version = '3.8.2.6'
+Build_Torch_Version = '2.10.0+metax3.8.2.2'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = 'cdc10b7'
+Vllm Op Version = 0.28.0
+SGlang Op Version  = 0.5.17 
+
+INFO mcoplib version: None
+
+INFO: Torch version compatibility check passed: build=2.10.0+metax3.8.2.2, runtime=2.10.0+metax3.8.2.2.
+
+INFO: Release major.minor matching,  successful:3.8. 
+
+INFO: MACA minimum compatibility check passed: 3.8.2 >= 3.7.0.
+
+(Worker pid=1783341) INFO 11-13 14:47:48 [parallel_state.py:1638] world_size=8 rank=5 local_rank=5 distributed_init_method=file:///root/.cache/tmp/vllm_dist_17c2ca4e46f9411a867902d43977bdbd backend=nccl
+Version info:Mcoplib_Version = '0.4.13'
+Build_Maca_Version = '3.8.2.6'
+Build_Torch_Version = '2.10.0+metax3.8.2.2'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = 'cdc10b7'
+Vllm Op Version = 0.28.0
+SGlang Op Version  = 0.5.17 
+
+INFO mcoplib version: None
+
+INFO: Torch version compatibility check passed: build=2.10.0+metax3.8.2.2, runtime=2.10.0+metax3.8.2.2.
+
+INFO: Release major.minor matching,  successful:3.8. 
+
+INFO: MACA minimum compatibility check passed: 3.8.2 >= 3.7.0.
+
+(Worker pid=1783342) INFO 11-13 14:47:48 [parallel_state.py:1638] world_size=8 rank=6 local_rank=6 distributed_init_method=file:///root/.cache/tmp/vllm_dist_17c2ca4e46f9411a867902d43977bdbd backend=nccl
+Version info:Mcoplib_Version = '0.4.13'
+Build_Maca_Version = '3.8.2.6'
+Build_Torch_Version = '2.10.0+metax3.8.2.2'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = 'cdc10b7'
+Vllm Op Version = 0.28.0
+SGlang Op Version  = 0.5.17 
+
+INFO mcoplib version: None
+
+INFO: Torch version compatibility check passed: build=2.10.0+metax3.8.2.2, runtime=2.10.0+metax3.8.2.2.
+
+INFO: Release major.minor matching,  successful:3.8. 
+
+INFO: MACA minimum compatibility check passed: 3.8.2 >= 3.7.0.
+
+(Worker pid=1783340) INFO 11-13 14:47:48 [parallel_state.py:1638] world_size=8 rank=4 local_rank=4 distributed_init_method=file:///root/.cache/tmp/vllm_dist_17c2ca4e46f9411a867902d43977bdbd backend=nccl
+Version info:Mcoplib_Version = '0.4.13'
+Build_Maca_Version = '3.8.2.6'
+Build_Torch_Version = '2.10.0+metax3.8.2.2'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = 'cdc10b7'
+Vllm Op Version = 0.28.0
+SGlang Op Version  = 0.5.17 
+
+INFO mcoplib version: None
+
+INFO: Torch version compatibility check passed: build=2.10.0+metax3.8.2.2, runtime=2.10.0+metax3.8.2.2.
+
+INFO: Release major.minor matching,  successful:3.8. 
+
+INFO: MACA minimum compatibility check passed: 3.8.2 >= 3.7.0.
+
+(Worker pid=1783339) INFO 11-13 14:47:48 [parallel_state.py:1638] world_size=8 rank=3 local_rank=3 distributed_init_method=file:///root/.cache/tmp/vllm_dist_17c2ca4e46f9411a867902d43977bdbd backend=nccl
+Version info:Mcoplib_Version = '0.4.13'
+Build_Maca_Version = '3.8.2.6'
+Build_Torch_Version = '2.10.0+metax3.8.2.2'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = 'cdc10b7'
+Vllm Op Version = 0.28.0
+SGlang Op Version  = 0.5.17 
+
+INFO mcoplib version: None
+
+INFO: Torch version compatibility check passed: build=2.10.0+metax3.8.2.2, runtime=2.10.0+metax3.8.2.2.
+
+INFO: Release major.minor matching,  successful:3.8. 
+
+INFO: MACA minimum compatibility check passed: 3.8.2 >= 3.7.0.
+
+(Worker pid=1783343) INFO 11-13 14:47:48 [parallel_state.py:1638] world_size=8 rank=7 local_rank=7 distributed_init_method=file:///root/.cache/tmp/vllm_dist_17c2ca4e46f9411a867902d43977bdbd backend=nccl
+(Worker pid=1783336) INFO 11-13 14:47:48 [mccl.py:27] Found mccl from library libmccl.so
+(Worker pid=1783336) INFO 11-13 14:47:48 [pynccl.py:113] vLLM is using nccl==2.16.5
+(Worker pid=1783336) INFO 11-13 14:47:52 [cuda_communicator.py:266] Using ['PYNCCL'] all-reduce backends (in dispatch order) for group 'tp:0' out of potential backends: ['NCCL_SYMM_MEM', 'QUICK_REDUCE', 'FLASHINFER', 'AITER_CUSTOM', 'CUSTOM', 'SYMM_MEM', 'PYNCCL'].
+(Worker pid=1783336) INFO 11-13 14:47:56 [cuda_communicator.py:266] Using ['PYNCCL'] all-reduce backends (in dispatch order) for group 'ep:0' out of potential backends: ['NCCL_SYMM_MEM', 'QUICK_REDUCE', 'FLASHINFER', 'AITER_CUSTOM', 'CUSTOM', 'SYMM_MEM', 'PYNCCL'].
+(Worker pid=1783336) INFO 11-13 14:47:56 [parallel_state.py:1982] rank 0 in world size 8 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, EP rank 0, EPLB rank N/A
+(Worker_TP0 pid=1783336) INFO 11-13 14:47:57 [gpu_model_runner.py:5419] Starting to load model /root/deepseek-w8a8/model-ram-deepseek-v4-flash-0731-w8a8-20261113-130830...
+(Worker_TP0 pid=1783336) INFO 11-13 14:47:58 [__init__.py:755] Selected MctlassScaledMMLinearKernel for CompressedTensorsW8A8Int8
+(Worker_TP0 pid=1783336) INFO 11-13 14:47:58 [int8.py:202] Using TRITON Int8 MoE backend out of potential backends: ['TRITON', 'BATCHED_TRITON'].
+(Worker_TP0 pid=1783336) INFO 11-13 14:47:58 [attention.py:821] Using INT8 indexer cache for Lightning Indexer.
+(Worker_TP0 pid=1783336) INFO 11-13 14:47:58 [weight_utils.py:858] Filesystem type for checkpoints: OVERLAY. Checkpoint size: 286.47 GiB. Available RAM: 681.03 GiB.
+(Worker_TP0 pid=1783336) INFO 11-13 14:47:58 [weight_utils.py:881] Auto-prefetch is disabled because the filesystem (OVERLAY) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:   0% Completed | 0/47 [00:00<?, ?it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:   2% Completed | 1/47 [00:00<00:19,  2.37it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:   4% Completed | 2/47 [00:00<00:19,  2.34it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:   6% Completed | 3/47 [00:01<00:18,  2.33it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:   9% Completed | 4/47 [00:01<00:19,  2.24it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  11% Completed | 5/47 [00:02<00:19,  2.18it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  13% Completed | 6/47 [00:02<00:19,  2.16it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  15% Completed | 7/47 [00:03<00:18,  2.15it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  17% Completed | 8/47 [00:03<00:18,  2.13it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  19% Completed | 9/47 [00:04<00:18,  2.11it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  21% Completed | 10/47 [00:04<00:17,  2.16it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  23% Completed | 11/47 [00:05<00:16,  2.18it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  26% Completed | 12/47 [00:05<00:15,  2.23it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  28% Completed | 13/47 [00:05<00:15,  2.20it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  30% Completed | 14/47 [00:06<00:14,  2.21it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  32% Completed | 15/47 [00:06<00:14,  2.20it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  34% Completed | 16/47 [00:07<00:14,  2.16it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  36% Completed | 17/47 [00:07<00:14,  2.10it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  38% Completed | 18/47 [00:08<00:13,  2.10it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  40% Completed | 19/47 [00:08<00:13,  2.14it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  43% Completed | 20/47 [00:09<00:12,  2.17it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  45% Completed | 21/47 [00:09<00:11,  2.17it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  47% Completed | 22/47 [00:10<00:11,  2.25it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  49% Completed | 23/47 [00:10<00:10,  2.27it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  51% Completed | 24/47 [00:10<00:10,  2.30it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  53% Completed | 25/47 [00:11<00:09,  2.30it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  55% Completed | 26/47 [00:11<00:09,  2.29it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  57% Completed | 27/47 [00:12<00:08,  2.24it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  60% Completed | 28/47 [00:12<00:08,  2.26it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  62% Completed | 29/47 [00:13<00:08,  2.24it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  64% Completed | 30/47 [00:13<00:07,  2.29it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  66% Completed | 31/47 [00:14<00:07,  2.26it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  68% Completed | 32/47 [00:14<00:06,  2.27it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  70% Completed | 33/47 [00:14<00:06,  2.28it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  72% Completed | 34/47 [00:15<00:05,  2.30it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  74% Completed | 35/47 [00:15<00:05,  2.24it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  77% Completed | 36/47 [00:16<00:04,  2.26it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  79% Completed | 37/47 [00:16<00:04,  2.27it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  81% Completed | 38/47 [00:17<00:03,  2.33it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  83% Completed | 39/47 [00:17<00:03,  2.27it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  85% Completed | 40/47 [00:17<00:03,  2.29it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  87% Completed | 41/47 [00:18<00:02,  2.28it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  89% Completed | 42/47 [00:18<00:02,  2.35it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  91% Completed | 43/47 [00:19<00:01,  2.35it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards:  98% Completed | 46/47 [00:19<00:00,  4.80it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards: 100% Completed | 47/47 [00:19<00:00,  4.81it/s]
+(Worker_TP0 pid=1783336) Loading safetensors checkpoint shards: 100% Completed | 47/47 [00:19<00:00,  2.41it/s]
+(Worker_TP0 pid=1783336) 
+(Worker_TP0 pid=1783336) INFO 11-13 14:48:18 [default_loader.py:430] Loading weights took 19.56 seconds
+(Worker_TP0 pid=1783336) INFO 11-13 14:48:18 [int8.py:297] Using MoEPrepareAndFinalizeNoDPEPModular
+(Worker_TP0 pid=1783336) INFO 11-13 14:48:19 [gpu_model_runner.py:5515] Model loading took 35.51 GiB memory and 20.108066 seconds
+(Worker_TP0 pid=1783336) INFO 11-13 14:48:19 [breakable_cudagraph.py:288] Breakable CUDA graph enabled
+(EngineCore pid=1782111) INFO 11-13 14:48:19 [torch_utils.py:262] Reducing Torch threads from 16 to 1 for serving. Set OMP_NUM_THREADS in the external environment to override.
+(Worker_TP0 pid=1783336) INFO 11-13 14:48:23 [fused_moe.py:1466] User defined config folder: /opt/conda/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096
+(Worker_TP0 pid=1783336) INFO 11-13 14:48:23 [fused_moe.py:1484] Using configuration from /opt/conda/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/E=256,N=256,device_name=MXC550,dtype=int8_w8a8.json for MoE layer.
+(Worker_TP1 pid=1783337) INFO 11-13 14:48:30 [gpu_model_runner.py:6816] Profiling CUDA graph memory: FULL=43 (largest=384)
+(Worker_TP2 pid=1783338) INFO 11-13 14:48:30 [gpu_model_runner.py:6816] Profiling CUDA graph memory: FULL=43 (largest=384)
+(Worker_TP0 pid=1783336) INFO 11-13 14:48:30 [gpu_model_runner.py:6816] Profiling CUDA graph memory: FULL=43 (largest=384)
+(Worker_TP7 pid=1783343) INFO 11-13 14:48:30 [gpu_model_runner.py:6816] Profiling CUDA graph memory: FULL=43 (largest=384)
+(Worker_TP6 pid=1783342) INFO 11-13 14:48:30 [gpu_model_runner.py:6816] Profiling CUDA graph memory: FULL=43 (largest=384)
+(Worker_TP5 pid=1783341) INFO 11-13 14:48:30 [gpu_model_runner.py:6816] Profiling CUDA graph memory: FULL=43 (largest=384)
+(Worker_TP4 pid=1783340) INFO 11-13 14:48:31 [gpu_model_runner.py:6816] Profiling CUDA graph memory: FULL=43 (largest=384)
+(Worker_TP3 pid=1783339) INFO 11-13 14:48:31 [gpu_model_runner.py:6816] Profiling CUDA graph memory: FULL=43 (largest=384)
+(Worker_TP0 pid=1783336) INFO 11-13 14:48:31 [topk_global_indices_oob.py:170] vllm_metax topk global-indices OOB guard active (rows=384, cols=4096)
+(Worker_TP7 pid=1783343) INFO 11-13 14:48:31 [topk_global_indices_oob.py:170] vllm_metax topk global-indices OOB guard active (rows=384, cols=4096)
+(Worker_TP2 pid=1783338) INFO 11-13 14:48:31 [topk_global_indices_oob.py:170] vllm_metax topk global-indices OOB guard active (rows=384, cols=4096)
+(Worker_TP1 pid=1783337) INFO 11-13 14:48:31 [topk_global_indices_oob.py:170] vllm_metax topk global-indices OOB guard active (rows=384, cols=4096)
+(Worker_TP6 pid=1783342) INFO 11-13 14:48:31 [topk_global_indices_oob.py:170] vllm_metax topk global-indices OOB guard active (rows=384, cols=4096)
+(Worker_TP5 pid=1783341) INFO 11-13 14:48:31 [topk_global_indices_oob.py:170] vllm_metax topk global-indices OOB guard active (rows=384, cols=4096)
+(Worker_TP4 pid=1783340) INFO 11-13 14:48:32 [topk_global_indices_oob.py:170] vllm_metax topk global-indices OOB guard active (rows=384, cols=4096)
+(Worker_TP3 pid=1783339) INFO 11-13 14:48:32 [topk_global_indices_oob.py:170] vllm_metax topk global-indices OOB guard active (rows=384, cols=4096)
+(Worker_TP1 pid=1783337) INFO 11-13 14:48:33 [gpu_model_runner.py:6941] Estimated CUDA graph memory: 0.80 GiB total
+(Worker_TP1 pid=1783337) WARNING 11-13 14:48:33 [gpu_worker.py:610] CUDA graph memory profiling is disabled (VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0). Without it, CUDA graph memory is not accounted for during KV cache allocation, which may require lowering --gpu-memory-utilization to avoid OOM. Consider re-enabling it (the default as of v0.21.0) and increasing --gpu-memory-utilization from 0.9000 to 0.9126.
+(Worker_TP6 pid=1783342) INFO 11-13 14:48:33 [gpu_model_runner.py:6941] Estimated CUDA graph memory: 0.80 GiB total
+(Worker_TP6 pid=1783342) WARNING 11-13 14:48:33 [gpu_worker.py:610] CUDA graph memory profiling is disabled (VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0). Without it, CUDA graph memory is not accounted for during KV cache allocation, which may require lowering --gpu-memory-utilization to avoid OOM. Consider re-enabling it (the default as of v0.21.0) and increasing --gpu-memory-utilization from 0.9000 to 0.9125.
+(Worker_TP7 pid=1783343) INFO 11-13 14:48:33 [gpu_model_runner.py:6941] Estimated CUDA graph memory: 0.80 GiB total
+(Worker_TP7 pid=1783343) WARNING 11-13 14:48:33 [gpu_worker.py:610] CUDA graph memory profiling is disabled (VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0). Without it, CUDA graph memory is not accounted for during KV cache allocation, which may require lowering --gpu-memory-utilization to avoid OOM. Consider re-enabling it (the default as of v0.21.0) and increasing --gpu-memory-utilization from 0.9000 to 0.9126.
+(Worker_TP0 pid=1783336) INFO 11-13 14:48:33 [gpu_model_runner.py:6941] Estimated CUDA graph memory: 0.76 GiB total
+(Worker_TP0 pid=1783336) INFO 11-13 14:48:33 [gpu_worker.py:578] Available KV cache memory: 17.09 GiB
+(Worker_TP0 pid=1783336) WARNING 11-13 14:48:33 [gpu_worker.py:610] CUDA graph memory profiling is disabled (VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0). Without it, CUDA graph memory is not accounted for during KV cache allocation, which may require lowering --gpu-memory-utilization to avoid OOM. Consider re-enabling it (the default as of v0.21.0) and increasing --gpu-memory-utilization from 0.9000 to 0.9119.
+(Worker_TP5 pid=1783341) INFO 11-13 14:48:33 [gpu_model_runner.py:6941] Estimated CUDA graph memory: 0.80 GiB total
+(Worker_TP5 pid=1783341) WARNING 11-13 14:48:33 [gpu_worker.py:610] CUDA graph memory profiling is disabled (VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0). Without it, CUDA graph memory is not accounted for during KV cache allocation, which may require lowering --gpu-memory-utilization to avoid OOM. Consider re-enabling it (the default as of v0.21.0) and increasing --gpu-memory-utilization from 0.9000 to 0.9125.
+(Worker_TP2 pid=1783338) INFO 11-13 14:48:33 [gpu_model_runner.py:6941] Estimated CUDA graph memory: 0.80 GiB total
+(Worker_TP2 pid=1783338) WARNING 11-13 14:48:33 [gpu_worker.py:610] CUDA graph memory profiling is disabled (VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0). Without it, CUDA graph memory is not accounted for during KV cache allocation, which may require lowering --gpu-memory-utilization to avoid OOM. Consider re-enabling it (the default as of v0.21.0) and increasing --gpu-memory-utilization from 0.9000 to 0.9126.
+(Worker_TP3 pid=1783339) INFO 11-13 14:48:34 [gpu_model_runner.py:6941] Estimated CUDA graph memory: 0.80 GiB total
+(Worker_TP3 pid=1783339) WARNING 11-13 14:48:34 [gpu_worker.py:610] CUDA graph memory profiling is disabled (VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0). Without it, CUDA graph memory is not accounted for during KV cache allocation, which may require lowering --gpu-memory-utilization to avoid OOM. Consider re-enabling it (the default as of v0.21.0) and increasing --gpu-memory-utilization from 0.9000 to 0.9125.
+(Worker_TP4 pid=1783340) INFO 11-13 14:48:34 [gpu_model_runner.py:6941] Estimated CUDA graph memory: 0.80 GiB total
+(Worker_TP4 pid=1783340) WARNING 11-13 14:48:34 [gpu_worker.py:610] CUDA graph memory profiling is disabled (VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0). Without it, CUDA graph memory is not accounted for during KV cache allocation, which may require lowering --gpu-memory-utilization to avoid OOM. Consider re-enabling it (the default as of v0.21.0) and increasing --gpu-memory-utilization from 0.9000 to 0.9125.
+(EngineCore pid=1782111) INFO 11-13 14:48:34 [kv_cache_utils.py:1869] GPU KV cache size: 1,618,888 tokens, Maximum concurrency for 1,048,576 tokens per request: 1.54x
+(Worker_TP2 pid=1783338) INFO 11-13 14:48:34 [ll_bf16.py:30] cuteDSL (CUTLASS Python) not available, ll_bf16_gemm disabled
+(Worker_TP2 pid=1783338) INFO 11-13 14:48:34 [flashinfer_sparse_mla_warmup.py:233] Warming up DeepSeek V4 sparse MLA attention for mixed tokens=16.
+(Worker_TP3 pid=1783339) INFO 11-13 14:48:34 [ll_bf16.py:30] cuteDSL (CUTLASS Python) not available, ll_bf16_gemm disabled
+(Worker_TP3 pid=1783339) INFO 11-13 14:48:34 [flashinfer_sparse_mla_warmup.py:233] Warming up DeepSeek V4 sparse MLA attention for mixed tokens=16.
+(Worker_TP4 pid=1783340) INFO 11-13 14:48:34 [ll_bf16.py:30] cuteDSL (CUTLASS Python) not available, ll_bf16_gemm disabled
+(Worker_TP4 pid=1783340) INFO 11-13 14:48:34 [flashinfer_sparse_mla_warmup.py:233] Warming up DeepSeek V4 sparse MLA attention for mixed tokens=16.
+(Worker_TP0 pid=1783336) INFO 11-13 14:48:34 [ll_bf16.py:30] cuteDSL (CUTLASS Python) not available, ll_bf16_gemm disabled
+(Worker_TP0 pid=1783336) INFO 11-13 14:48:34 [flashinfer_sparse_mla_warmup.py:233] Warming up DeepSeek V4 sparse MLA attention for mixed tokens=16.
+(Worker_TP5 pid=1783341) INFO 11-13 14:48:34 [ll_bf16.py:30] cuteDSL (CUTLASS Python) not available, ll_bf16_gemm disabled
+(Worker_TP7 pid=1783343) INFO 11-13 14:48:34 [ll_bf16.py:30] cuteDSL (CUTLASS Python) not available, ll_bf16_gemm disabled
+(Worker_TP6 pid=1783342) INFO 11-13 14:48:34 [ll_bf16.py:30] cuteDSL (CUTLASS Python) not available, ll_bf16_gemm disabled
+(Worker_TP5 pid=1783341) INFO 11-13 14:48:34 [flashinfer_sparse_mla_warmup.py:233] Warming up DeepSeek V4 sparse MLA attention for mixed tokens=16.
+(Worker_TP7 pid=1783343) INFO 11-13 14:48:34 [flashinfer_sparse_mla_warmup.py:233] Warming up DeepSeek V4 sparse MLA attention for mixed tokens=16.
+(Worker_TP6 pid=1783342) INFO 11-13 14:48:34 [flashinfer_sparse_mla_warmup.py:233] Warming up DeepSeek V4 sparse MLA attention for mixed tokens=16.
+(Worker_TP1 pid=1783337) INFO 11-13 14:48:34 [ll_bf16.py:30] cuteDSL (CUTLASS Python) not available, ll_bf16_gemm disabled
+(Worker_TP1 pid=1783337) INFO 11-13 14:48:34 [flashinfer_sparse_mla_warmup.py:233] Warming up DeepSeek V4 sparse MLA attention for mixed tokens=16.
+(Worker_TP0 pid=1783336) INFO 11-13 14:48:35 [kernel_warmup.py:170] Skipping FlashInfer autotune because it is disabled.
+(Worker_TP0 pid=1783336) INFO 11-13 14:48:35 [gpu_model_runner.py:7002] Rank 0: Torch profiler disabled for CUDA graph capture
+(Worker_TP0 pid=1783336) Capturing CUDA graphs (decode, FULL):   0%|             | 0/43 [00:00<?, ?it/s]Capturing CUDA graphs (decode, FULL):   2%|     | 1/43 [00:00<00:21,  1.97it/s]Capturing CUDA graphs (decode, FULL):   5%|▏    | 2/43 [00:00<00:16,  2.47it/s]Capturing CUDA graphs (decode, FULL):   7%|▎    | 3/43 [00:01<00:15,  2.67it/s]Capturing CUDA graphs (decode, FULL):   9%|▍    | 4/43 [00:01<00:14,  2.75it/s]Capturing CUDA graphs (decode, FULL):  12%|▌    | 5/43 [00:01<00:13,  2.75it/s]Capturing CUDA graphs (decode, FULL):  14%|▋    | 6/43 [00:02<00:14,  2.61it/s]Capturing CUDA graphs (decode, FULL):  16%|▊    | 7/43 [00:02<00:13,  2.67it/s]Capturing CUDA graphs (decode, FULL):  19%|▉    | 8/43 [00:03<00:12,  2.72it/s]Capturing CUDA graphs (decode, FULL):  21%|█    | 9/43 [00:03<00:12,  2.74it/s]Capturing CUDA graphs (decode, FULL):  23%|▉   | 10/43 [00:03<00:12,  2.74it/s]Capturing CUDA graphs (decode, FULL):  26%|█   | 11/43 [00:04<00:11,  2.68it/s]Capturing CUDA graphs (decode, FULL):  28%|█   | 12/43 [00:04<00:11,  2.64it/s]Capturing CUDA graphs (decode, FULL):  30%|█▏  | 13/43 [00:04<00:11,  2.68it/s]Capturing CUDA graphs (decode, FULL):  33%|█▎  | 14/43 [00:05<00:11,  2.53it/s]Capturing CUDA graphs (decode, FULL):  35%|█▍  | 15/43 [00:05<00:10,  2.61it/s]Capturing CUDA graphs (decode, FULL):  37%|█▍  | 16/43 [00:06<00:10,  2.67it/s]Capturing CUDA graphs (decode, FULL):  40%|█▌  | 17/43 [00:06<00:09,  2.75it/s]Capturing CUDA graphs (decode, FULL):  42%|█▋  | 18/43 [00:06<00:08,  2.78it/s]Capturing CUDA graphs (decode, FULL):  44%|█▊  | 19/43 [00:07<00:08,  2.82it/s]Capturing CUDA graphs (decode, FULL):  47%|█▊  | 20/43 [00:07<00:08,  2.84it/s]Capturing CUDA graphs (decode, FULL):  49%|█▉  | 21/43 [00:07<00:07,  2.85it/s]Capturing CUDA graphs (decode, FULL):  51%|██  | 22/43 [00:08<00:07,  2.89it/s]Capturing CUDA graphs (decode, FULL):  53%|██▏ | 23/43 [00:08<00:06,  2.89it/s]Capturing CUDA graphs (decode, FULL):  56%|██▏ | 24/43 [00:08<00:06,  2.92it/s]Capturing CUDA graphs (decode, FULL):  58%|██▎ | 25/43 [00:09<00:06,  2.98it/s]Capturing CUDA graphs (decode, FULL):  60%|██▍ | 26/43 [00:09<00:05,  2.98it/s]Capturing CUDA graphs (decode, FULL):  63%|██▌ | 27/43 [00:09<00:05,  2.96it/s]Capturing CUDA graphs (decode, FULL):  65%|██▌ | 28/43 [00:10<00:05,  2.94it/s]Capturing CUDA graphs (decode, FULL):  67%|██▋ | 29/43 [00:10<00:04,  2.90it/s]Capturing CUDA graphs (decode, FULL):  70%|██▊ | 30/43 [00:10<00:04,  2.92it/s]Capturing CUDA graphs (decode, FULL):  72%|██▉ | 31/43 [00:11<00:04,  2.95it/s]Capturing CUDA graphs (decode, FULL):  74%|██▉ | 32/43 [00:11<00:03,  2.97it/s]Capturing CUDA graphs (decode, FULL):  77%|███ | 33/43 [00:11<00:03,  2.86it/s]Capturing CUDA graphs (decode, FULL):  79%|███▏| 34/43 [00:12<00:03,  2.71it/s]Capturing CUDA graphs (decode, FULL):  81%|███▎| 35/43 [00:12<00:02,  2.73it/s]Capturing CUDA graphs (decode, FULL):  84%|███▎| 36/43 [00:12<00:02,  2.78it/s]Capturing CUDA graphs (decode, FULL):  86%|███▍| 37/43 [00:13<00:02,  2.88it/s]Capturing CUDA graphs (decode, FULL):  88%|███▌| 38/43 [00:13<00:01,  2.88it/s]Capturing CUDA graphs (decode, FULL):  91%|███▋| 39/43 [00:13<00:01,  2.91it/s]Capturing CUDA graphs (decode, FULL):  93%|███▋| 40/43 [00:14<00:01,  2.95it/s]Capturing CUDA graphs (decode, FULL):  95%|███▊| 41/43 [00:15<00:00,  2.16it/s]Capturing CUDA graphs (decode, FULL):  98%|███▉| 42/43 [00:15<00:00,  2.32it/s]Capturing CUDA graphs (decode, FULL): 100%|████| 43/43 [00:15<00:00,  2.18it/s]Capturing CUDA graphs (decode, FULL): 100%|████| 43/43 [00:15<00:00,  2.70it/s]
+(Worker_TP5 pid=1783341) INFO 11-13 14:48:52 [gpu_worker.py:741] CUDA graph pool memory: 0.75 GiB (actual), 0.8 GiB (estimated), difference: 0.05 GiB (6.1%).
+(Worker_TP5 pid=1783341) INFO 11-13 14:48:52 [gpu_worker.py:804] Free memory on device (59.5/63.59 GiB) on startup. Desired GPU memory utilization is (0.9, 57.23 GiB). Actual usage is 38.78 GiB for consumed memory (weights + non-torch), 1.36 GiB for peak activation, and 0.75 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=17388312576` (16.19 GiB) to fit into requested memory, or `--kv-cache-memory=19819354112` (18.46 GiB) to fully utilize gpu memory. Current kv cache memory in use is 17.09 GiB.
+(Worker_TP6 pid=1783342) INFO 11-13 14:48:52 [gpu_worker.py:741] CUDA graph pool memory: 0.75 GiB (actual), 0.8 GiB (estimated), difference: 0.05 GiB (6.1%).
+(Worker_TP6 pid=1783342) INFO 11-13 14:48:52 [gpu_worker.py:804] Free memory on device (59.5/63.59 GiB) on startup. Desired GPU memory utilization is (0.9, 57.23 GiB). Actual usage is 38.78 GiB for consumed memory (weights + non-torch), 1.36 GiB for peak activation, and 0.75 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=17388312576` (16.19 GiB) to fit into requested memory, or `--kv-cache-memory=19819354112` (18.46 GiB) to fully utilize gpu memory. Current kv cache memory in use is 17.09 GiB.
+(Worker_TP2 pid=1783338) INFO 11-13 14:48:52 [gpu_worker.py:741] CUDA graph pool memory: 0.75 GiB (actual), 0.8 GiB (estimated), difference: 0.05 GiB (6.3%).
+(Worker_TP2 pid=1783338) INFO 11-13 14:48:52 [gpu_worker.py:804] Free memory on device (59.5/63.59 GiB) on startup. Desired GPU memory utilization is (0.9, 57.23 GiB). Actual usage is 38.78 GiB for consumed memory (weights + non-torch), 1.36 GiB for peak activation, and 0.75 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=17388771328` (16.19 GiB) to fit into requested memory, or `--kv-cache-memory=19819354112` (18.46 GiB) to fully utilize gpu memory. Current kv cache memory in use is 17.09 GiB.
+(Worker_TP7 pid=1783343) INFO 11-13 14:48:52 [gpu_worker.py:741] CUDA graph pool memory: 0.75 GiB (actual), 0.8 GiB (estimated), difference: 0.05 GiB (6.2%).
+(Worker_TP7 pid=1783343) INFO 11-13 14:48:52 [gpu_worker.py:804] Free memory on device (59.5/63.59 GiB) on startup. Desired GPU memory utilization is (0.9, 57.23 GiB). Actual usage is 38.78 GiB for consumed memory (weights + non-torch), 1.36 GiB for peak activation, and 0.75 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=17388312576` (16.19 GiB) to fit into requested memory, or `--kv-cache-memory=19819354112` (18.46 GiB) to fully utilize gpu memory. Current kv cache memory in use is 17.09 GiB.
+(Worker_TP1 pid=1783337) INFO 11-13 14:48:52 [gpu_worker.py:741] CUDA graph pool memory: 0.75 GiB (actual), 0.8 GiB (estimated), difference: 0.05 GiB (6.4%).
+(Worker_TP1 pid=1783337) INFO 11-13 14:48:52 [gpu_worker.py:804] Free memory on device (59.5/63.59 GiB) on startup. Desired GPU memory utilization is (0.9, 57.23 GiB). Actual usage is 38.78 GiB for consumed memory (weights + non-torch), 1.36 GiB for peak activation, and 0.75 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=17389639680` (16.2 GiB) to fit into requested memory, or `--kv-cache-memory=19820222464` (18.46 GiB) to fully utilize gpu memory. Current kv cache memory in use is 17.09 GiB.
+(Worker_TP0 pid=1783336) INFO 11-13 14:48:52 [gpu_model_runner.py:7048] Graph capturing finished in 17 secs, took 0.75 GiB
+(Worker_TP0 pid=1783336) INFO 11-13 14:48:52 [gpu_worker.py:741] CUDA graph pool memory: 0.75 GiB (actual), 0.76 GiB (estimated), difference: 0.01 GiB (1.0%).
+(Worker_TP0 pid=1783336) INFO 11-13 14:48:52 [gpu_worker.py:804] Free memory on device (59.5/63.59 GiB) on startup. Desired GPU memory utilization is (0.9, 57.23 GiB). Actual usage is 38.78 GiB for consumed memory (weights + non-torch), 1.36 GiB for peak activation, and 0.75 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=17388771328` (16.19 GiB) to fit into requested memory, or `--kv-cache-memory=19819354112` (18.46 GiB) to fully utilize gpu memory. Current kv cache memory in use is 17.09 GiB.
+(Worker_TP4 pid=1783340) INFO 11-13 14:48:52 [gpu_worker.py:741] CUDA graph pool memory: 0.75 GiB (actual), 0.8 GiB (estimated), difference: 0.05 GiB (6.1%).
+(Worker_TP4 pid=1783340) INFO 11-13 14:48:52 [gpu_worker.py:804] Free memory on device (59.5/63.59 GiB) on startup. Desired GPU memory utilization is (0.9, 57.23 GiB). Actual usage is 38.79 GiB for consumed memory (weights + non-torch), 1.36 GiB for peak activation, and 0.75 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=17382438912` (16.19 GiB) to fit into requested memory, or `--kv-cache-memory=19813480448` (18.45 GiB) to fully utilize gpu memory. Current kv cache memory in use is 17.09 GiB.
+(Worker_TP3 pid=1783339) INFO 11-13 14:48:52 [gpu_worker.py:741] CUDA graph pool memory: 0.75 GiB (actual), 0.8 GiB (estimated), difference: 0.05 GiB (6.1%).
+(Worker_TP3 pid=1783339) INFO 11-13 14:48:52 [gpu_worker.py:804] Free memory on device (59.5/63.59 GiB) on startup. Desired GPU memory utilization is (0.9, 57.23 GiB). Actual usage is 38.79 GiB for consumed memory (weights + non-torch), 1.36 GiB for peak activation, and 0.75 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=17379469312` (16.19 GiB) to fit into requested memory, or `--kv-cache-memory=19810510848` (18.45 GiB) to fully utilize gpu memory. Current kv cache memory in use is 17.08 GiB.
+(Worker_TP2 pid=1783338) INFO 11-13 14:48:52 [jit_monitor.py:85] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(Worker_TP7 pid=1783343) INFO 11-13 14:48:52 [jit_monitor.py:85] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(Worker_TP5 pid=1783341) INFO 11-13 14:48:52 [jit_monitor.py:85] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(Worker_TP6 pid=1783342) INFO 11-13 14:48:52 [jit_monitor.py:85] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(Worker_TP3 pid=1783339) INFO 11-13 14:48:52 [jit_monitor.py:85] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(Worker_TP1 pid=1783337) INFO 11-13 14:48:52 [jit_monitor.py:85] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(Worker_TP0 pid=1783336) INFO 11-13 14:48:52 [jit_monitor.py:85] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(Worker_TP4 pid=1783340) INFO 11-13 14:48:52 [jit_monitor.py:85] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(Worker_TP0 pid=1783336) INFO 11-13 14:48:53 [torch_utils.py:262] Reducing Torch threads from 16 to 1 for serving. Set OMP_NUM_THREADS in the external environment to override.
+(EngineCore pid=1782111) INFO 11-13 14:48:53 [core.py:354] init engine (profile, create kv cache, warmup model) took 33.86 s
+(EngineCore pid=1782111) INFO 11-13 14:48:54 [kernel.py:308] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'])
+(EngineCore pid=1782111) INFO 11-13 14:48:54 [envs.py:136] vllm-metax would try to sets VLLM_TUNED_CONFIG_FOLDER default to /opt/conda/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096. Reason: set FusedMoE tuned config dir by hidden_size=4096
+(EngineCore pid=1782111) WARNING 11-13 14:48:54 [envs.py:145] Detected VLLM_TUNED_CONFIG_FOLDER was manually set to /opt/conda/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(EngineCore pid=1782111) WARNING 11-13 14:48:54 [envs.py:159] Forced override is enabled. Overriding VLLM_TUNED_CONFIG_FOLDER to /opt/conda/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(EngineCore pid=1782111) INFO 11-13 14:48:54 [compilation.py:329] Enabled custom fusions: norm_quant, act_quant
+(APIServer pid=1781252) INFO 11-13 14:48:54 [api_server.py:653] Supported tasks: ['generate']
+(APIServer pid=1781252) INFO 11-13 14:48:54 [parser_manager.py:58] "auto" tool choice has been enabled.
+(APIServer pid=1781252) WARNING 11-13 14:48:54 [model.py:1713] Default vLLM sampling parameters have been overridden by the model's `generation_config.json`: `{'temperature': 1.0, 'top_p': 1.0}`. If this is not intended, please relaunch vLLM instance with `--generation-config vllm`.
+(APIServer pid=1781252) INFO 11-13 14:48:54 [api_server.py:657] Starting vLLM server on http://127.0.0.1:8000
+(APIServer pid=1781252) INFO 11-13 14:48:54 [launcher.py:51] Available routes are:
+(APIServer pid=1781252) INFO 11-13 14:48:54 [launcher.py:60] Route: /openapi.json, Methods: GET, HEAD
+(APIServer pid=1781252) INFO 11-13 14:48:54 [launcher.py:60] Route: /docs, Methods: GET, HEAD
+(APIServer pid=1781252) INFO 11-13 14:48:54 [launcher.py:60] Route: /docs/oauth2-redirect, Methods: GET, HEAD
+(APIServer pid=1781252) INFO 11-13 14:48:54 [launcher.py:60] Route: /redoc, Methods: GET, HEAD
+(APIServer pid=1781252) INFO 11-13 14:48:54 [launcher.py:60] Route: /load, Methods: GET
+(APIServer pid=1781252) INFO 11-13 14:48:54 [launcher.py:60] Route: /version, Methods: GET
+(APIServer pid=1781252) INFO 11-13 14:48:54 [launcher.py:60] Route: /health, Methods: GET
+(APIServer pid=1781252) INFO 11-13 14:48:54 [launcher.py:60] Route: /metrics, Methods: GET
+(APIServer pid=1781252) INFO 11-13 14:48:54 [launcher.py:60] Route: /tokenize, Methods: POST
+(APIServer pid=1781252) INFO 11-13 14:48:54 [launcher.py:60] Route: /detokenize, Methods: POST
+(APIServer pid=1781252) INFO 11-13 14:48:54 [launcher.py:60] Route: /v1/models, Methods: GET
+(APIServer pid=1781252) INFO 11-13 14:48:54 [launcher.py:60] Route: /ping, Methods: GET
+(APIServer pid=1781252) INFO 11-13 14:48:54 [launcher.py:60] Route: /ping, Methods: POST
+(APIServer pid=1781252) INFO 11-13 14:48:54 [launcher.py:60] Route: /invocations, Methods: POST
+(APIServer pid=1781252) INFO 11-13 14:48:54 [launcher.py:60] Route: /v1/chat/completions, Methods: POST
+(APIServer pid=1781252) INFO 11-13 14:48:54 [launcher.py:60] Route: /v1/chat/completions/batch, Methods: POST
+(APIServer pid=1781252) INFO 11-13 14:48:54 [launcher.py:60] Route: /v1/responses, Methods: POST
+(APIServer pid=1781252) INFO 11-13 14:48:54 [launcher.py:60] Route: /v1/responses/{response_id}, Methods: GET
+(APIServer pid=1781252) INFO 11-13 14:48:54 [launcher.py:60] Route: /v1/responses/{response_id}/cancel, Methods: POST
+(APIServer pid=1781252) INFO 11-13 14:48:54 [launcher.py:60] Route: /v1/completions, Methods: POST
+(APIServer pid=1781252) INFO 11-13 14:48:54 [launcher.py:60] Route: /v1/messages, Methods: POST
+(APIServer pid=1781252) INFO 11-13 14:48:54 [launcher.py:60] Route: /v1/messages/count_tokens, Methods: POST
+(APIServer pid=1781252) INFO 11-13 14:48:54 [launcher.py:60] Route: /generative_scoring, Methods: POST
+(APIServer pid=1781252) INFO 11-13 14:48:54 [launcher.py:60] Route: /scale_elastic_ep, Methods: POST
+(APIServer pid=1781252) INFO 11-13 14:48:54 [launcher.py:60] Route: /is_scaling_elastic_ep, Methods: POST
+(APIServer pid=1781252) INFO 11-13 14:48:54 [launcher.py:60] Route: /v1/chat/completions/render, Methods: POST
+(APIServer pid=1781252) INFO 11-13 14:48:54 [launcher.py:60] Route: /v1/completions/render, Methods: POST
+(APIServer pid=1781252) INFO 11-13 14:48:54 [launcher.py:60] Route: /v1/chat/completions/derender, Methods: POST
+(APIServer pid=1781252) INFO 11-13 14:48:54 [launcher.py:60] Route: /v1/completions/derender, Methods: POST
+(APIServer pid=1781252) INFO 11-13 14:48:54 [launcher.py:60] Route: /inference/v1/generate, Methods: POST
+(APIServer pid=1781252) INFO:     Started server process [1781252]
+(APIServer pid=1781252) INFO:     Waiting for application startup.
+(APIServer pid=1781252) INFO:     Application startup complete.
+(APIServer pid=1781252) INFO:     127.0.0.1:35604 - "GET /health HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35612 - "GET /health HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35622 - "GET /v1/models HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35628 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35644 - "GET /v1/models HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35646 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35652 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35666 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35690 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35678 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35658 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35694 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35696 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35698 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35710 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35716 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35718 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35722 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35726 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35732 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35738 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35744 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35756 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35760 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35764 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35780 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35796 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35798 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35808 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35818 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35820 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35826 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35840 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35844 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35860 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35866 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35878 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35884 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35886 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35896 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35906 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35914 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35922 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35926 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35934 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35954 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35944 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35960 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35962 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35978 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35980 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35986 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:35990 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36006 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36018 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36034 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36036 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36050 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36064 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36074 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36080 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36094 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36096 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36102 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36112 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36126 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36130 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36142 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36150 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36152 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36156 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36160 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36170 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36186 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36194 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36202 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36208 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36224 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36230 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36242 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36252 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36266 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36256 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36278 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36290 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36296 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36300 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36306 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36316 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36332 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36340 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36346 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36360 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36362 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36378 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36384 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36390 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36400 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36414 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36422 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36438 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36448 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36452 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36458 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36474 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36476 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36484 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36496 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36498 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(Worker_TP0 pid=1783336) WARNING 11-13 14:48:57 [jit_monitor.py:141] Triton kernel JIT compilation during inference: BuildPrefillChunkMetadataKernel.kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(APIServer pid=1781252) INFO:     127.0.0.1:36502 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36510 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36516 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36526 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36532 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36546 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36554 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(Worker_TP0 pid=1783336) WARNING 11-13 14:48:57 [jit_monitor.py:141] Triton kernel JIT compilation during inference: ComputePrefillMetadataKernel.kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(APIServer pid=1781252) INFO:     127.0.0.1:36568 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36570 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36584 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36588 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36604 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36608 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(Worker_TP0 pid=1783336) WARNING 11-13 14:48:57 [jit_monitor.py:141] Triton kernel JIT compilation during inference: _gather_k_cache_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(APIServer pid=1781252) INFO:     127.0.0.1:36618 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36628 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36634 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36650 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36660 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(Worker_TP0 pid=1783336) WARNING 11-13 14:48:57 [jit_monitor.py:141] Triton kernel JIT compilation during inference: CombineTopkSwaIndicesKernel.kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(APIServer pid=1781252) INFO:     127.0.0.1:36676 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36680 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36684 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36692 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36700 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36708 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36724 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36728 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36736 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36748 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36750 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36760 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36776 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36778 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36790 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36804 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36806 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36808 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36822 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36832 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36844 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36860 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36874 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36888 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36896 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36908 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36922 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36938 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36952 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36958 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36960 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36970 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36978 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:36994 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37010 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37024 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37028 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37044 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37050 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37062 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37078 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37084 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37096 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37104 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37112 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37124 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37132 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37136 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37142 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37144 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37156 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37162 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37178 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37194 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37202 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37214 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37224 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37236 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37246 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37248 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37264 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37276 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37286 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37288 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37296 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37312 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37326 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37340 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37352 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37356 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37364 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37366 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37378 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37392 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37396 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37410 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37432 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37418 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37442 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37452 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37466 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37472 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37480 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37488 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37494 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37496 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37498 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37504 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37510 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37520 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37522 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37530 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37534 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37540 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37550 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37566 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37580 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37582 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37586 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37600 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37602 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37606 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37622 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37630 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37644 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37658 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37678 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37668 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37690 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37692 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37702 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37712 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37726 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37738 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37742 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37748 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37764 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37772 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37782 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37784 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37800 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37816 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37824 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37832 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37838 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37848 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37864 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37878 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37880 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37906 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37888 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37914 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37896 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37930 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37940 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37952 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37966 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37982 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37990 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:37994 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38010 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38012 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38016 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38022 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38026 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38036 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38034 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38050 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38062 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38072 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38092 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38086 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38102 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38094 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38112 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38114 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38126 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38122 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38140 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38150 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38156 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38128 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38172 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38184 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38200 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38204 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38218 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38208 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38224 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38238 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38248 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38260 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38278 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38276 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38256 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38282 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38286 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38300 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38308 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38314 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38336 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38324 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38342 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38344 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38352 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38360 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38374 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38388 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38400 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38406 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38408 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38424 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38428 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38440 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38452 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38456 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38466 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38480 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38498 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38482 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38508 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38520 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38530 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38532 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38542 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38548 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38560 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38572 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38584 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38594 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38600 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38604 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38616 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38622 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38632 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38646 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38656 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38664 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38674 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38684 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38692 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38702 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38712 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38714 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38730 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38740 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38746 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38752 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38758 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38772 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38786 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38790 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38796 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38806 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38822 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38828 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38830 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38838 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38840 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38850 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38864 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38878 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38894 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38902 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38910 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38918 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38926 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38930 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38938 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38940 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38952 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38962 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38976 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38982 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38984 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38988 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:38998 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:39002 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:39004 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:39016 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:39028 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:39040 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:39048 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO 11-13 14:49:04 [loggers.py:310] Engine 000: Avg prompt throughput: 1101.3 tokens/s, Avg generation throughput: 2450.9 tokens/s, Running: 384 reqs, Waiting: 0 reqs, GPU KV cache usage: 68.6%, Prefix cache hit rate: 0.0%
+(APIServer pid=1781252) INFO:     127.0.0.1:36196 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO 11-13 14:49:14 [loggers.py:310] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3876.0 tokens/s, Running: 384 reqs, Waiting: 0 reqs, GPU KV cache usage: 90.1%, Prefix cache hit rate: 0.0%
+(APIServer pid=1781252) INFO:     127.0.0.1:40772 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO 11-13 14:49:24 [loggers.py:310] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3837.5 tokens/s, Running: 384 reqs, Waiting: 0 reqs, GPU KV cache usage: 93.5%, Prefix cache hit rate: 0.0%
+(APIServer pid=1781252) INFO:     127.0.0.1:47946 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO 11-13 14:49:34 [loggers.py:310] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3799.1 tokens/s, Running: 384 reqs, Waiting: 0 reqs, GPU KV cache usage: 93.5%, Prefix cache hit rate: 0.0%
+(APIServer pid=1781252) INFO:     127.0.0.1:46256 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO 11-13 14:49:44 [loggers.py:310] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3799.0 tokens/s, Running: 384 reqs, Waiting: 0 reqs, GPU KV cache usage: 93.5%, Prefix cache hit rate: 0.0%
+(APIServer pid=1781252) INFO:     127.0.0.1:40334 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO:     127.0.0.1:40336 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=1781252) INFO 11-13 14:49:54 [loggers.py:310] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1774.2 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 0.0%
+(APIServer pid=1781252) INFO 11-13 14:50:04 [loggers.py:310] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 0.0%

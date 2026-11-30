@@ -1,0 +1,1 @@
+{"phase": "stopped", "started_unix": 1795729629.3492484, "model": "deepseek-v4-flash-0731-w8a8", "effort": "low", "requests_per_case": 256, "concurrency": [256], "output_limit": 512, "temperature": 1.0, "cases": {}, "current_concurrency": 256, "error": "RemoteDisconnected('Remote end closed connection without response')", "updated_unix": 1795729717.7421217}

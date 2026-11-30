@@ -1,0 +1,68 @@
+[
+  {
+    "repo": "deepseek-ai/DeepSeek-V4-Flash",
+    "listed_weight_files": 46,
+    "listed_weight_bytes": 159617149040,
+    "data_keys": [
+      "Files",
+      "IsVisual",
+      "LatestCommitter"
+    ],
+    "file_count": 78
+  },
+  {
+    "repo": "deepseek-ai/DeepSeek-V4-Flash-0731",
+    "listed_weight_files": 48,
+    "listed_weight_bytes": 166886535336,
+    "data_keys": [
+      "Files",
+      "IsVisual",
+      "LatestCommitter"
+    ],
+    "file_count": 78
+  },
+  {
+    "repo": "deepseek-ai/DeepSeek-V4-Pro-0813",
+    "listed_weight_files": 66,
+    "listed_weight_bytes": 892744322880,
+    "data_keys": [
+      "Files",
+      "IsVisual",
+      "LatestCommitter"
+    ],
+    "file_count": 96
+  },
+  {
+    "repo": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "listed_weight_files": 48,
+    "listed_weight_bytes": 510296708312,
+    "data_keys": [
+      "Files",
+      "IsVisual",
+      "LatestCommitter"
+    ],
+    "file_count": 89
+  },
+  {
+    "repo": "metax-tech/DeepSeek-V4-Flash-FlexSMQ-AWQ-W8A8",
+    "listed_weight_files": 30,
+    "listed_weight_bytes": 297368500848,
+    "data_keys": [
+      "Files",
+      "IsVisual",
+      "LatestCommitter"
+    ],
+    "file_count": 40
+  },
+  {
+    "repo": "metax-tech/DeepSeek-V4-Flash-0731-W8A8",
+    "listed_weight_files": 47,
+    "listed_weight_bytes": 307592943544,
+    "data_keys": [
+      "Files",
+      "IsVisual",
+      "LatestCommitter"
+    ],
+    "file_count": 61
+  }
+]

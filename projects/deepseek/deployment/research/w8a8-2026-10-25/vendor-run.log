@@ -1,0 +1,40 @@
+INFO 10-25 21:29:02 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 10-25 21:29:02 [__init__.py:54] - metax -> vllm_metax:register
+INFO 10-25 21:29:02 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 10-25 21:29:02 [__init__.py:254] Platform plugin metax is activated
+INFO 10-25 21:29:02 [envs.py:136] vllm-metax would try to sets VLLM_USE_FLASHINFER_SAMPLER default to False. Reason: controlled by VLLM_METAX_USE_FLASHINFER_SAMPLER; disabled by default
+INFO 10-25 21:29:02 [envs.py:136] vllm-metax would try to sets VLLM_ENGINE_READY_TIMEOUT_S default to 7200. Reason: set timeout to 7200s for model loading
+INFO 10-25 21:29:02 [envs.py:136] vllm-metax would try to sets VLLM_FLOAT32_MATMUL_PRECISION default to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+INFO 10-25 21:29:02 [envs.py:136] vllm-metax would try to sets VLLM_USE_V2_MODEL_RUNNER default to False. Reason: v2 model runner is still under development and not fully tested on Maca platform, disable it by default
+INFO 10-25 21:29:02 [envs.py:136] vllm-metax would try to sets VLLM_USE_DEEP_GEMM_E8M0 default to False. Reason: USE_DEEP_GEMM_E8M0 default to false on Maca platform
+INFO 10-25 21:29:02 [envs.py:136] vllm-metax would try to sets VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS default to False. Reason: disable CUDA graph memory estimate in the KV cache budget on Maca platform
+Current Python version 3.10 is below the recommended 3.11 version. It is recommended to upgrade to Python 3.11 or higher for the best experience.
+torch.compile is not available in Python 3.10, using identity decorator instead
+/opt/conda/lib/python3.10/site-packages/flashinfer/gdn_prefill.py:27: UserWarning: fla package is not installed, gdn_prefill module will not be available. Install via: pip install flash_linear_attention-*.whl
+  warnings.warn(
+Version info:Mcoplib_Version = '0.4.13'
+Build_Maca_Version = '3.8.2.6'
+Build_Torch_Version = '2.10.0+metax3.8.2.2'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = 'cdc10b7'
+Vllm Op Version = 0.28.0
+SGlang Op Version  = 0.5.17 
+
+INFO mcoplib version: None
+
+INFO: Torch version compatibility check passed: build=2.10.0+metax3.8.2.2, runtime=2.10.0+metax3.8.2.2.
+
+INFO: Release major.minor matching,  successful:3.8. 
+
+INFO: MACA minimum compatibility check passed: 3.8.2 >= 3.7.0.
+
+INFO 10-25 21:29:19 [scheduler.py:242] Chunked prefill is enabled with max_num_batched_tokens=2048.
+INFO 10-25 21:29:19 [kernel.py:308] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'])
+INFO 10-25 21:29:19 [compilation.py:329] Enabled custom fusions: norm_quant
+INFO 10-25 21:29:19 [int8.py:202] Using TRITON Int8 MoE backend out of potential backends: ['TRITON', 'BATCHED_TRITON'].
+MODEL_SELECTOR_PASS {'backend': 'TRITON', 'class': 'vllm_metax.model_executor.layers.fused_moe.experts.triton_moe.TritonExperts', 'experts': 256, 'top_k': 6, 'hidden': 4096, 'intermediate': 2048, 'tp': 1, 'kernel_executed_at_model_shape': False}
+INFO 10-25 21:29:19 [int8.py:297] Using MoEPrepareAndFinalizeNoDPEPModular
+INFO 10-25 21:29:19 [fused_moe.py:1466] User defined config folder: None
+WARNING 10-25 21:29:19 [fused_moe.py:1497] Using default MoE config. Performance might be sub-optimal! Config file not found at /opt/conda/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/E=8,N=128,device_name=MXC550,dtype=int8_w8a8.json
+VENDOR_W8A8_RESULT {"weights_downloaded": false, "stage": "complete", "ok": true, "selector": {"backend": "TRITON", "class": "vllm_metax.model_executor.layers.fused_moe.experts.triton_moe.TritonExperts", "experts": 256, "top_k": 6, "hidden": 4096, "intermediate": 2048, "tp": 1, "kernel_executed_at_model_shape": false}, "kernel_executed": true, "small": {"experts": 8, "hidden": 128, "intermediate": 128, "tokens": 4, "top_k": 6, "relative_rms_error": 0.013634300790727139, "relative_rms_limit": 0.05, "max_abs_error": 0.0004742746241390705, "finite": true, "output_shape": [4, 128]}}

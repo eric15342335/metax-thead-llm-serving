@@ -1,0 +1,8 @@
+{"prompt": "Explain TCP slow start in about 150 words."}
+{"prompt": "Explain the TCP three-way handshake in about 150 words."}
+{"prompt": "Explain TCP congestion avoidance in about 150 words."}
+{"prompt": "Explain TCP fast retransmit in about 150 words."}
+{"prompt": "Explain the TCP sliding window in about 150 words."}
+{"prompt": "Explain TCP keepalive in about 150 words."}
+{"prompt": "Explain Nagle's algorithm in about 150 words."}
+{"prompt": "Explain TCP selective acknowledgment in about 150 words."}

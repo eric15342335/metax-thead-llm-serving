@@ -1,0 +1,120 @@
+{
+ "fingerprint": "arch=x86_64 os=22.04 glibc=2.35 python=cp310 maca=3.8.2.6 kmd=3.8.30 torch=2.10.0+metax3.8.2.2 torchaudio=2.4.1+metax3.8.2.2 foretoken=13d6c123a1b39a30717433d2516e66f7c7a33f45 uv=0.12.22",
+ "validated": "2026-11-12T22:32:43.778224+00:00",
+ "install_seconds": 335,
+ "gpus_seen": 8,
+ "log": "/root/glm53-cache/logs/install-20261113-062708.log",
+ "source_archive_sha256": {
+  "foretoken": "5b9fbd45104bbf92d169d97f648f0ca182af2ecd3b0dfd4d0599d83403f9689e",
+  "vllm-metax": "607aca8545d62223fa89d2fdacf0260b2f42811153698610c830c7bd40ece156",
+  "vllm": "49c3ed3ebae83697a6c621cfec578cac2fcb380bf8e452d6783fe2c63cc3ea32"
+ },
+ "constraints": [
+  "mcoplib==0.4.13+gcdc10b7.maca3.8.2.6.torch2.10",
+  "torch==2.10.0+metax3.8.2.2"
+ ],
+ "wheels": {
+  "wheels/vllm-0.30.0.dev0-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "ed1fd28c1bd232d0ca6c6ac2023124247acf2837a869c4ed93cfcf226ec3f32c",
+   "bytes": 10290329
+  },
+  "wheels/vllm_metax-0.29.0.dev0+maca3.8.2.6.torch2.10.0-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "bd84cfe52fae0ac17c4710c7726896ce045a3c01a9bdd6998a2fccb407ee4d0d",
+   "bytes": 772945
+  },
+  "sdk-wheels/apache_tvm_ffi-0.1.11+maca-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "e3973c9c154501760c8e30ca1691568679b65c8678226b2dc65fd5fff1708745",
+   "bytes": 8904014
+  },
+  "sdk-wheels/apex-0.1+metax3.8.2.2-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "a157abd9d97f2618ec14a7c2fa7848877be35310ccecc8fea878808a47a6323b",
+   "bytes": 35814574
+  },
+  "sdk-wheels/block_sparse_attn-0.0.2+metax3.8.2.2-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "798093862b625267623de498f51704a4d69cccb3e6a54323fbc7dff67b9ee21f",
+   "bytes": 264952592
+  },
+  "sdk-wheels/causal_conv1d-1.5.4+metax3.8.2.2torch2.10-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "d33b6c93cd1e67073ec236984476575f403996cd190d337403879f6d2210e374",
+   "bytes": 212025178
+  },
+  "sdk-wheels/deep_ep-1.0.0+metax3.8.2.1torch2.10-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "cf885cc910c831c6586903426f9afc7098355f7b0f937040c249e1b3cc9c1259",
+   "bytes": 140064932
+  },
+  "sdk-wheels/dropout_layer_norm-0.1+metax3.8.2.2torch2.10-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "3f50705f5aeb8557b144bb37b558900a7177cfce886fc19e0795be74b963607f",
+   "bytes": 705613124
+  },
+  "sdk-wheels/flash_attn-2.6.3+metax3.8.2.2torch2.10-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "741a36ad3a98939ff7d3643642d0a64a7f5453ef9ddf28567193521d671a7e1b",
+   "bytes": 1493930230
+  },
+  "sdk-wheels/flash_attn_3-3.0.0+metax3.8.2.2torch2.10-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "542c566d062ec683e085f2e87b13141c5bf81e667d660d8abd06c0133c9e6908",
+   "bytes": 131016479
+  },
+  "sdk-wheels/flash_mla-1.0.1+metax3.8.2.2torch2.10-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "31bc7ccb8d262606720a8dfec0444bd22b5ffa0aef94554a6b8f0940d672351b",
+   "bytes": 71613821
+  },
+  "sdk-wheels/flashinfer-0.2.6+metax3.8.2.2torch2.10-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "a0e52b4e1b2b1c1f183f2b0c988899be22683fd9f87d2dd5f6e4c621f3a348c1",
+   "bytes": 175479009
+  },
+  "sdk-wheels/fused_dense_lib-2.6.3+metax3.8.2.2torch2.10-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "57b621633f3e9ced7864ff6705c9e387191bfe7fce60320f1bf0f76ee851845b",
+   "bytes": 301780
+  },
+  "sdk-wheels/maca_python-0.0.1-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "42bcd44292b3f409a71170bd99adf911becb093c3dc3ceb52d7725d7ddc580e2",
+   "bytes": 15637028
+  },
+  "sdk-wheels/mamba_ssm-2.2.4+metax3.8.2.2torch2.10-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "dbe190d28c4bb4e684069b6d1acd56b566d5c0b5f4f8f209bb137a078f7f0713",
+   "bytes": 640987242
+  },
+  "sdk-wheels/mcoplib-0.4.13+gcdc10b7.maca3.8.2.6.torch2.10-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "ab8ef75b1c35d92d5244cd04d44f2603d1c88165307cbf7a49395b56db194a72",
+   "bytes": 398483281
+  },
+  "sdk-wheels/mctlassEx-0.1.1+metax3.8.2.2torch2.10-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "bdfdbd8dcfd4db01276ccd89a471eb174215ad8781959684a61f84f6a187b141",
+   "bytes": 1175541
+  },
+  "sdk-wheels/rotary_emb-0.1+metax3.8.2.2torch2.10-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "f1c60c2939d51d30a9613c0b5687afe6f80b56dcc0e21b7f950c6dc9fa58c8a6",
+   "bytes": 22520359
+  },
+  "sdk-wheels/tilelang-0.1.12+maca-cp39-abi3-linux_x86_64.whl": {
+   "sha256": "6b487242dee899a1845e24d5553ab10b04ee2326833835c1b8267443957ea53f",
+   "bytes": 175909496
+  },
+  "sdk-wheels/torch-2.10.0+metax3.8.2.2-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "f68f3b0070eaf32f72c387dc296dd5c1b3808e7199b1ff04e6038c8c122b2259",
+   "bytes": 1339507779
+  },
+  "sdk-wheels/torchaudio-2.4.1+metax3.8.2.2-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "5638d1ff468188d26f87466752f860c383eba53574e6aba84303716c4edf797a",
+   "bytes": 1994902
+  },
+  "sdk-wheels/torchcodec-0.6.0+metax3.8.2.2-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "e248643021fee052bd6ef1564ba278a336629a2ef162f9034ce1672b36828e27",
+   "bytes": 1352066
+  },
+  "sdk-wheels/torchvision-0.25.0+metax3.8.2.2-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "63bb240f2f2aa035e9309d2401ef4201d49bf7e6f9a931d624189c306248d83e",
+   "bytes": 6518775
+  },
+  "sdk-wheels/triton-3.6.0+metax3.8.2.2-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "ce299c20a44edfda6e13764db3680942ff3da4b29712d898e96f4b3a041ff470",
+   "bytes": 2566254892
+  },
+  "sdk-wheels/xentropy_cuda_lib-0.1+metax3.8.2.2torch2.10-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "181885850433ebbfb7893b8342cf4bda96517345bfef769c83cbfa1279e4e6d2",
+   "bytes": 488818
+  }
+ },
+ "lock": "requirements.lock",
+ "hash_lock": "requirements-hashes.lock"
+}

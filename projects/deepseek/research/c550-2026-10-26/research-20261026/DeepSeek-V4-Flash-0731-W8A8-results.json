@@ -1,0 +1,72 @@
+{
+  "label": "DeepSeek-V4-Flash-0731-W8A8",
+  "config_dir": "/root/dsv4-dummy-smoke/research-20261026/DeepSeek-V4-Flash-0731-W8A8",
+  "started_at": 1793025180.9335923,
+  "model_info": {
+    "model_path": "/root/dsv4-dummy-smoke/research-20261026/DeepSeek-V4-Flash-0731-W8A8",
+    "tokenizer_path": "/root/dsv4-dummy-smoke/research-20261026/DeepSeek-V4-Flash-0731-W8A8",
+    "is_generation": true,
+    "preferred_sampling_params": null,
+    "weight_version": "default",
+    "has_image_understanding": false,
+    "has_audio_understanding": false,
+    "model_type": "deepseek_v4",
+    "architectures": [
+      "DeepseekV4ForCausalLM"
+    ]
+  },
+  "smoke": {
+    "status": 200,
+    "input_tokens": 4,
+    "output_tokens": 4,
+    "elapsed_s": 4.740460587665439,
+    "ttft_s": 4.7151979599148035,
+    "decode_tokens_per_s": 119.36730168146036,
+    "output_tokens_per_s_e2e": 0.8437998641752029,
+    "events": [
+      {
+        "at_s": 4.7151979599148035,
+        "count": 1
+      },
+      {
+        "at_s": 4.723269674926996,
+        "count": 2
+      },
+      {
+        "at_s": 4.731750473380089,
+        "count": 3
+      },
+      {
+        "at_s": 4.740330470725894,
+        "count": 4
+      }
+    ],
+    "result": {
+      "output_ids": [
+        3236,
+        44,
+        3236,
+        44
+      ],
+      "meta_info": {
+        "id": "bdd43ecbfca343e48209d455687b9c9a",
+        "finish_reason": {
+          "type": "length",
+          "length": 4
+        },
+        "prompt_tokens": 4,
+        "weight_version": "default",
+        "num_retractions": 0,
+        "reasoning_tokens": 0,
+        "completion_tokens": 4,
+        "cached_tokens": 0,
+        "cached_tokens_details": null,
+        "dp_rank": null,
+        "e2e_latency": 4.73394981585443
+      }
+    }
+  },
+  "status": "pass",
+  "ended_at": 1793025269.9488633,
+  "exit_code": -9
+}

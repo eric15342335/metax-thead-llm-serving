@@ -1,0 +1,10 @@
+Using CPython 3.12.14
+Resolved 5 packages in 2ms
+Downloading mcoplib (199.8MiB)
+Downloading torch (710.0MiB)
+Downloading torchvision (1.7MiB)
+Downloading torchaudio (1.9MiB)
+Downloading triton (850.7MiB)
+ Downloaded torchvision
+ Downloaded torchaudio
+ Downloaded mcoplib

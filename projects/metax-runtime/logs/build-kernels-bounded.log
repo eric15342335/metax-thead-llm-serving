@@ -1,0 +1,335 @@
+Using Python 3.12.15 environment at: /opt/venv
+Resolved 26 packages in 1m 20s
+Downloading torch (820.6MiB)
+Downloading triton (915.4MiB)
+Downloading sympy (6.0MiB)
+Downloading networkx (2.0MiB)
+Downloading pydantic-core (2.1MiB)
+Downloading setuptools (1.2MiB)
+Downloading cmake (22.9MiB)
+ Downloaded sympy
+ Downloaded setuptools
+ Downloaded networkx
+ Downloaded pydantic-core
+ Downloaded cmake
+ Downloaded torch
+ Downloaded triton
+Prepared 26 packages in 1m 17s
+Installed 26 packages in 1.33s
+ + annotated-types==0.8.0
+ + build==1.6.1
+ + cmake==3.26.3
+ + filelock==4.2.4
+ + fsspec==2026.9.0
+ + jinja2==3.1.6
+ + markupsafe==3.0.4
+ + mpmath==1.3.0
+ + networkx==3.7
+ + ninja==1.13.2
+ + packaging==26.3
+ + pybind11==3.1.0
+ + pydantic==2.14.1
+ + pydantic-core==2.50.1
+ + pyproject-hooks==1.3.3
+ + pyyaml==6.0.3
+ + regex==2026.9.29
+ + setuptools==79.0.1
+ + setuptools-scm==10.3.4
+ + sympy==1.14.0
+ + torch==2.10.0+metax3.9.0.8
+ + triton==3.6.0+metax3.9.0.8
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.4
+ + vcs-versioning==2.6.0
+ + wheel==0.48.0
+* Getting build dependencies for wheel...
+W1027 05:44:42.600000 84 torch/utils/cpp_extension.py:165] No CUDA runtime is found, using CUDA_HOME='/root/cu-bridge/CUDA_DIR'
+INFO: MACA minimum compatibility check passed: 3.9.1.6 >= 3.7.0.
+
+[info] Added safe.directory = /root/build/mcoplib to global git config.
+get_git_branch_commit: not a git repo or git unavailable: Command '['git', 'rev-parse', '--git-dir']' returned non-zero exit status 128.
+[warn ] canont Get mcoplib project Git info in directory:/root/build/mcoplib.
+running egg_info
+creating mcoplib.egg-info
+writing mcoplib.egg-info/PKG-INFO
+writing dependency_links to mcoplib.egg-info/dependency_links.txt
+writing entry points to mcoplib.egg-info/entry_points.txt
+writing requirements to mcoplib.egg-info/requires.txt
+writing top-level names to mcoplib.egg-info/top_level.txt
+writing manifest file 'mcoplib.egg-info/SOURCES.txt'
+reading manifest file 'mcoplib.egg-info/SOURCES.txt'
+reading manifest template 'MANIFEST.in'
+warning: manifest_maker: MANIFEST.in, line 8: 'recursive-include' expects <dir> <pattern1> <pattern2> ...
+
+adding license file 'LICENSE'
+writing manifest file 'mcoplib.egg-info/SOURCES.txt'
+WARNING Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /workspace/framework/mcPytorch/torch/csrc/utils/tensor_numpy.cpp:84.)
+WARNING Could not find flash_attn package installed. Please try to install flash_attn whl pacakge using pip command and make sure it can be imported properly
+WARNING CUDA initialization: CUDA driver initialization failed, you might not have a CUDA gpu. (Triggered internally at /workspace/framework/mcPytorch/c10/cuda/CUDAFunctions.cpp:119.)
+WARNING `project.license` as a TOML table is deprecated
+!!
+
+        ********************************************************************************
+        Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+
+        This deprecation is overdue, please update your project and remove deprecated
+        calls to avoid build errors in the future.
+
+        See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+        ********************************************************************************
+
+!!
+* Building wheel...
+W1027 05:44:53.176000 94 torch/utils/cpp_extension.py:165] No CUDA runtime is found, using CUDA_HOME='/root/cu-bridge/CUDA_DIR'
+INFO: MACA minimum compatibility check passed: 3.9.1.6 >= 3.7.0.
+
+get_git_branch_commit: not a git repo or git unavailable: Command '['git', 'rev-parse', '--git-dir']' returned non-zero exit status 128.
+[warn ] canont Get mcoplib project Git info in directory:/root/build/mcoplib.
+running bdist_wheel
+running build
+running build_py
+creating build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/triton_dequantize_and_gather_k_cache.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/triton_quantize_k_cache.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/triton_dsv4.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/mhc.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/fused_bias_dropout.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/triton_causal_conv1d_fwd.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/triton_sglang_chunk_delta_h.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/triton_rope_quant_insert_kernel.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/triton_fused_moe.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/triton_quant_group_gemm_reduce_sum.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/triton_fused_recurrent_gated_delta_rule.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/triton_fused_sigmoid_gating_delta_rule_update.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/triton_sglang_moe_fused_gate.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/triton_indexer_k_norm_rope_quant_store_kernel.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/marlin_utils.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/tilelang_sparse_attention.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/triton_flash_attn_fwd_with_block_score.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/triton_sglang_mhc.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/fused_mla.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/triton_sglang_chunk_intra_token_parallel.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/triton_sglang_per_token_quant_int8.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/format24.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/fused_gelu.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/triton_sglang_score_kernel.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/triton_moe_quant_group_gemm_combine.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/fused_bias_swiglu.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/fused_repeat_kv.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/quant_utils.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/custom_ops.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/__init__.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/marlin_24_perms.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/tilelang_mhc_post.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/tilelang_mhc_pre.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/fused_router_drop.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/triton_situ_and_mul.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/triton_silu_mul_fp8_quant_deep_gemm.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/triton_chunk_kda_fwd_kernel_inter_solve_fused.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/profiler.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/tilelang_fp8_paged_mqa_logits_kernel.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/triton_dsv4_dequantize_k_cache_paged.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/marlin_perms.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+copying mcoplib/triton_gumbel_sample.py -> build/lib.linux-x86_64-cpython-312/mcoplib
+running egg_info
+writing mcoplib.egg-info/PKG-INFO
+writing dependency_links to mcoplib.egg-info/dependency_links.txt
+writing entry points to mcoplib.egg-info/entry_points.txt
+writing requirements to mcoplib.egg-info/requires.txt
+writing top-level names to mcoplib.egg-info/top_level.txt
+reading manifest file 'mcoplib.egg-info/SOURCES.txt'
+reading manifest template 'MANIFEST.in'
+warning: manifest_maker: MANIFEST.in, line 8: 'recursive-include' expects <dir> <pattern1> <pattern2> ...
+
+adding license file 'LICENSE'
+writing manifest file 'mcoplib.egg-info/SOURCES.txt'
+copying mcoplib/version -> build/lib.linux-x86_64-cpython-312/mcoplib
+creating build/lib.linux-x86_64-cpython-312/mcoplib/triton_utils
+copying mcoplib/triton_utils/__init__.py -> build/lib.linux-x86_64-cpython-312/mcoplib/triton_utils
+copying mcoplib/triton_utils/importing.py -> build/lib.linux-x86_64-cpython-312/mcoplib/triton_utils
+running build_ext
+going to execute cmake from cmake_mock
+-- The CXX compiler identification is GNU 9.4.0
+-- The CUDA compiler identification is NVIDIA 11.6.55
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /root/cu-bridge/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Detecting CUDA compiler ABI info
+-- Detecting CUDA compiler ABI info - done
+-- Check for working CUDA compiler: /root/cu-bridge/CUDA_DIR/bin/nvcc - skipped
+-- Detecting CUDA compile features
+-- Detecting CUDA compile features - done
+-- Found Python: /opt/venv/bin/python3.12 (found version "3.12.15") found components: Interpreter Development.Module 
+pybind11_DIR = /opt/venv/lib/python3.12/site-packages/pybind11/share/cmake/pybind11
+-- PYTHON CMAKE ENVS Python_EXECUTABLE:/opt/venv/bin/python3.12 Python_LIBRARIES: Python_SITELIB:/opt/venv/lib/python3.12/site-packages Python_INCLUDE_DIRS:/opt/python/cpython-3.12.15-linux-x86_64-gnu/include/python3.12 Python_SITEARCH:/opt/venv/lib/python3.12/site-packages Python_VERSION:3.12.15
+-- Python package path: /opt/venv/lib/python3.12/site-packages
+-- Performing Test HAS_FLTO_AUTO
+-- Performing Test HAS_FLTO_AUTO - Success
+-- Found pybind11: /opt/venv/lib/python3.12/site-packages/pybind11/include (found version "3.1.0")
+-- Found CUDA: /root/cu-bridge/CUDA_DIR (found version "11.6") 
+-- Found CUDAToolkit: /root/cu-bridge/CUDA_DIR/include (found version "11.6.55") 
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Failed
+-- Looking for pthread_create in pthreads
+-- Looking for pthread_create in pthreads - not found
+-- Looking for pthread_create in pthread
+-- Looking for pthread_create in pthread - found
+-- Found Threads: TRUE  
+-- PyTorch: CUDA detected: 11.6
+-- PyTorch: CUDA nvcc is: /root/cu-bridge/CUDA_DIR/bin/nvcc
+-- PyTorch: CUDA toolkit directory: /root/cu-bridge/CUDA_DIR
+-- Caffe2: Header version now is: 11.6
+-- Found version in version.txt: 3.9.1.6
+-- Final MACA_VERSION value: 3.9.1.6
+-- Found Python: /opt/venv/bin/python3.12 (found version "3.12.15") found components: Interpreter 
+CMake Warning at /opt/venv/lib/python3.12/site-packages/torch/share/cmake/Caffe2/public/cuda.cmake:189 (message):
+  Failed to compute shorthash for libnvrtc.so
+Call Stack (most recent call first):
+  /opt/venv/lib/python3.12/site-packages/torch/share/cmake/Caffe2/Caffe2Config.cmake:86 (include)
+  /opt/venv/lib/python3.12/site-packages/torch/share/cmake/Torch/TorchConfig.cmake:68 (find_package)
+  CMakeLists.txt:52 (find_package)
+
+
+-- USE_CUDNN is set to 0. Compiling without cuDNN support
+-- USE_CUSPARSELT is set to 0. Compiling without cuSPARSELt support
+-- USE_CUDSS is set to 0. Compiling without cuDSS support
+-- USE_CUFILE is set to 0. Compiling without cuFile support
+-- Automatic GPU detection failed. Building for common architectures.
+-- Autodetected CUDA architecture(s): 3.5;5.0;8.0;8.6;8.6+PTX
+CMake Warning at /opt/venv/lib/python3.12/site-packages/torch/share/cmake/Caffe2/public/cuda.cmake:374 (message):
+  pytorch is not compatible with `CMAKE_CUDA_ARCHITECTURES` and will ignore
+  its value.  Please configure `TORCH_CUDA_ARCH_LIST` instead.
+Call Stack (most recent call first):
+  /opt/venv/lib/python3.12/site-packages/torch/share/cmake/Caffe2/Caffe2Config.cmake:86 (include)
+  /opt/venv/lib/python3.12/site-packages/torch/share/cmake/Torch/TorchConfig.cmake:68 (find_package)
+  CMakeLists.txt:52 (find_package)
+
+
+-- Added CUDA NVCC flags for: -gencode;arch=compute_35,code=sm_35;-gencode;arch=compute_50,code=sm_50;-gencode;arch=compute_80,code=sm_80;-gencode;arch=compute_86,code=sm_86;-gencode;arch=compute_86,code=compute_86
+CMake Warning at /opt/venv/lib/python3.12/site-packages/torch/share/cmake/Torch/TorchConfig.cmake:22 (message):
+  static library kineto_LIBRARY-NOTFOUND not found.
+Call Stack (most recent call first):
+  /opt/venv/lib/python3.12/site-packages/torch/share/cmake/Torch/TorchConfig.cmake:125 (append_torchlib_if_found)
+  CMakeLists.txt:52 (find_package)
+
+
+-- Found Torch: /opt/venv/lib/python3.12/site-packages/torch/lib/libtorch.so  
+-- torch compile env TORCH_INSTALL_PREFIX:/opt/venv/lib/python3.12/site-packages/torch
+-- ###########################
+-- Detected Using MACA
+-- ###########################
+-- MACA version: 3.9.1.6
+-- MACA found at /opt/maca
+-- Found Python: /opt/venv/bin/python (found version "3.12.15") found components: Interpreter Development.Module Development.SABIModule 
+-- Found python matching: /opt/venv/bin/python.
+-- CUDA target architectures CUDA_ARCHS: 3.5;5.0;8.0;8.6 CUDA_ARCH_FLAGS:-gencode arch=compute_35,code=sm_35;-gencode arch=compute_50,code=sm_50;-gencode arch=compute_80,code=sm_80;-gencode arch=compute_86,code=sm_86;-gencode arch=compute_86,code=compute_86 CMAKE_CUDA_FLAGS:  -Xcudafe --diag_suppress=cc_clobber_ignored,--diag_suppress=field_without_dll_interface,--diag_suppress=base_class_has_different_dll_interface,--diag_suppress=dll_interface_conflict_none_assumed,--diag_suppress=dll_interface_conflict_dllexport_assumed,--diag_suppress=bad_friend_decl --expt-relaxed-constexpr --expt-extended-lambda     -D__FAST_BLOCK_RED__ -compress 
+-- CUDA supported target architectures: CUDA_ARCHS: 8.0;8.6 CUDA_SUPPORTED_ARCHS:8.0;8.6;8.7;8.9;9.0
+CMake Warning at cmake/utils.cmake:64 (message):
+-- Starting to build vllm op kernels submodule...
+  Use MACA, Overwrite GPU_FLAGS.
+Call Stack (most recent call first):
+  CMakeLists.txt:128 (get_torch_gpu_compiler_flags)
+
+
+-- Enabling C extension.
+-- Enabling moe extension.
+-- Blas API for fused moe enabled
+-- Starting to build default op kernels submodule...
+-- Enabling lmdeploy_ops extension.
+-- Starting to build sglang op kernels submodule...
+-- Enabling mcoplib  grouped_gemm_cuda extension.
+-- Configuring done (23.5s)
+-- Generating done (0.1s)
+-- Build files have been written to: /root/build/mcoplib/build/temp.linux-x86_64-cpython-312
+CMake Warning:
+  Manually-specified variables were not used by the project:
+
+    FETCHCONTENT_BASE_DIR
+    MCOPLIB_TARGET_DEVICE
+    VLLM_PYTHON_PATH
+
+
+going to execute cmake from cmake_mock
+dir:., transfer param:, cmd:ninja_maca   
+[1/159] Building CUDA object CMakeFiles/_C.dir/op/vllm/mamba/mamba_ssm/selective_scan_fwd.cu.o
+[2/159] Building CUDA object CMakeFiles/_C.dir/op/vllm/cache_kernels.cu.o
+[3/159] Building CUDA object CMakeFiles/_C.dir/op/vllm/cache_kernels_fused.cu.o
+ninja: build stopped: interrupted by user.
+/root/build/mcoplib/build/temp.linux-x86_64-cpython-312
+going to execute cmake from cmake_mock
+-- Install configuration: "RelWithDebInfo"
+CMake Error at cmake_install.cmake:93 (file):
+  file INSTALL cannot find
+  "/root/build/mcoplib/build/temp.linux-x86_64-cpython-312/op.cpython-312-x86_64-linux-gnu.so":
+  No such file or directory.
+
+
+Traceback (most recent call last):
+  File "/opt/venv/lib/python3.12/site-packages/pyproject_hooks/_in_process/_in_process.py", line 406, in <module>
+    main()
+  File "/opt/venv/lib/python3.12/site-packages/pyproject_hooks/_in_process/_in_process.py", line 381, in main
+    json_out["return_val"] = hook(**hook_input["kwargs"])
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/pyproject_hooks/_in_process/_in_process.py", line 286, in build_wheel
+    return _build_backend().build_wheel(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/setuptools/build_meta.py", line 432, in build_wheel
+    return _build(['bdist_wheel'])
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/setuptools/build_meta.py", line 423, in _build
+    return self._build_with_temp_dir(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/setuptools/build_meta.py", line 404, in _build_with_temp_dir
+    self.run_setup()
+  File "/opt/venv/lib/python3.12/site-packages/setuptools/build_meta.py", line 317, in run_setup
+    exec(code, locals())
+  File "<string>", line 878, in <module>
+  File "/opt/venv/lib/python3.12/site-packages/setuptools/__init__.py", line 117, in setup
+    return distutils.core.setup(**attrs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/setuptools/_distutils/core.py", line 186, in setup
+    return run_commands(dist)
+           ^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/setuptools/_distutils/core.py", line 202, in run_commands
+    dist.run_commands()
+  File "/opt/venv/lib/python3.12/site-packages/setuptools/_distutils/dist.py", line 1002, in run_commands
+    self.run_command(cmd)
+  File "/opt/venv/lib/python3.12/site-packages/setuptools/dist.py", line 1104, in run_command
+    super().run_command(command)
+  File "/opt/venv/lib/python3.12/site-packages/setuptools/_distutils/dist.py", line 1021, in run_command
+    cmd_obj.run()
+  File "/opt/venv/lib/python3.12/site-packages/setuptools/command/bdist_wheel.py", line 370, in run
+    self.run_command("build")
+  File "/opt/venv/lib/python3.12/site-packages/setuptools/_distutils/cmd.py", line 357, in run_command
+    self.distribution.run_command(command)
+  File "/opt/venv/lib/python3.12/site-packages/setuptools/dist.py", line 1104, in run_command
+    super().run_command(command)
+  File "/opt/venv/lib/python3.12/site-packages/setuptools/_distutils/dist.py", line 1021, in run_command
+    cmd_obj.run()
+  File "/opt/venv/lib/python3.12/site-packages/setuptools/_distutils/command/build.py", line 135, in run
+    self.run_command(cmd_name)
+  File "/opt/venv/lib/python3.12/site-packages/setuptools/_distutils/cmd.py", line 357, in run_command
+    self.distribution.run_command(command)
+  File "/opt/venv/lib/python3.12/site-packages/setuptools/dist.py", line 1104, in run_command
+    super().run_command(command)
+  File "/opt/venv/lib/python3.12/site-packages/setuptools/_distutils/dist.py", line 1021, in run_command
+    cmd_obj.run()
+  File "<string>", line 350, in run
+  File "/opt/venv/lib/python3.12/site-packages/setuptools/command/build_ext.py", line 99, in run
+    _build_ext.run(self)
+  File "/opt/venv/lib/python3.12/site-packages/setuptools/_distutils/command/build_ext.py", line 368, in run
+    self.build_extensions()
+  File "/opt/venv/lib/python3.12/site-packages/setuptools/_distutils/command/build_ext.py", line 484, in build_extensions
+    self._build_extensions_serial()
+  File "/opt/venv/lib/python3.12/site-packages/setuptools/_distutils/command/build_ext.py", line 510, in _build_extensions_serial
+    self.build_extension(ext)
+  File "<string>", line 281, in build_extension
+  File "<string>", line 345, in _build_all_cmake_extensions
+  File "/opt/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/subprocess.py", line 413, in check_call
+    raise CalledProcessError(retcode, cmd)
+subprocess.CalledProcessError: Command '['cmake_maca', '--install', '.', '--prefix', PosixPath('/root/build/mcoplib/build/lib.linux-x86_64-cpython-312'), '--component', 'op']' returned non-zero exit status 1.
+TIP pass --env-dir and --sdist-extract-dir to keep the build environment and sources, then see https://build.pypa.io/en/stable/how-to/troubleshooting.html#debug-a-failed-build for help debugging a failed build
+
+ERROR Backend subprocess exited when trying to invoke build_wheel

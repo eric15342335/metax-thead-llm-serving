@@ -1,0 +1,92 @@
+{
+ "request": {
+  "model": "Qwen3.8-Flash-Next",
+  "max_tokens": 4096,
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "tools": [
+   {
+    "type": "function",
+    "function": {
+     "name": "add_integers",
+     "description": "Add two integers.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "a": {
+        "type": "integer"
+       },
+       "b": {
+        "type": "integer"
+       }
+      },
+      "required": [
+       "a",
+       "b"
+      ]
+     }
+    }
+   }
+  ],
+  "tool_choice": "auto",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Use add_integers to add 17 and 19."
+   }
+  ]
+ },
+ "response": {
+  "id": "chatcmpl-9e06da14ae95b021",
+  "object": "chat.completion",
+  "created": 1795726319,
+  "model": "Qwen3.8-Flash-Next",
+  "choices": [
+   {
+    "index": 0,
+    "message": {
+     "role": "assistant",
+     "content": null,
+     "refusal": null,
+     "annotations": null,
+     "audio": null,
+     "function_call": null,
+     "tool_calls": [
+      {
+       "id": "chatcmpl-tool-95ff98ecb7091727",
+       "type": "function",
+       "function": {
+        "name": "add_integers",
+        "arguments": "{\"a\": 17, \"b\": 19}"
+       }
+      }
+     ],
+     "reasoning": null
+    },
+    "logprobs": null,
+    "finish_reason": "tool_calls",
+    "stop_reason": null,
+    "token_ids": null,
+    "routed_experts": null
+   }
+  ],
+  "service_tier": null,
+  "system_fingerprint": "vllm-0.31.1.dev0+gdb9527a46.d20261022-tp4-c36eb89d",
+  "usage": {
+   "prompt_tokens": 294,
+   "total_tokens": 333,
+   "completion_tokens": 39,
+   "prompt_tokens_details": null,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "prompt_logprobs": null,
+  "prompt_token_ids": null,
+  "prompt_text": null,
+  "kv_transfer_params": null,
+  "ec_transfer_params": null,
+  "metrics": null
+ },
+ "seconds": 0.41835808753967285
+}

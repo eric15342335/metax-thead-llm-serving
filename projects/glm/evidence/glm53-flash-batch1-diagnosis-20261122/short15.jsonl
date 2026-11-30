@@ -1,0 +1,15 @@
+{"prompt": "Explain TCP slow start in about 150 words."}
+{"prompt": "Explain the TCP three-way handshake in about 150 words."}
+{"prompt": "Explain TCP congestion avoidance in about 150 words."}
+{"prompt": "Explain TCP fast retransmit in about 150 words."}
+{"prompt": "Explain the TCP sliding window in about 150 words."}
+{"prompt": "Explain TCP keepalive in about 150 words."}
+{"prompt": "Explain the Nagle algorithm in about 150 words."}
+{"prompt": "Explain TCP selective acknowledgement in about 150 words."}
+{"prompt": "Explain TCP delayed acknowledgement in about 150 words."}
+{"prompt": "Explain the TCP window scale option in about 150 words."}
+{"prompt": "Explain the TCP time-wait state in about 150 words."}
+{"prompt": "Explain TCP maximum segment size negotiation in about 150 words."}
+{"prompt": "Explain TCP retransmission timeout estimation in about 150 words."}
+{"prompt": "Explain TCP path MTU discovery in about 150 words."}
+{"prompt": "Explain TCP explicit congestion notification in about 150 words."}

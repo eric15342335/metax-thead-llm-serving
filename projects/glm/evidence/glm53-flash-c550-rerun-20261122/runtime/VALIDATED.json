@@ -1,0 +1,303 @@
+{
+ "fingerprint": "arch=x86_64 os=22.04 glibc=2.35 python=cp310 maca=3.8.2.6 kmd=3.8.30 torch=2.10.0+metax3.8.2.2 torchaudio=2.4.1+metax3.8.2.2 foretoken=13d6c123a1b39a30717433d2516e66f7c7a33f45 uv=0.12.22",
+ "validated": "2026-11-21T22:04:13.697813+00:00",
+ "install_seconds": 315,
+ "gpus_seen": 8,
+ "log": "/root/glm53-cache/logs/install-20261122-055858.log",
+ "source_archive_sha256": {
+  "foretoken": "5b9fbd45104bbf92d169d97f648f0ca182af2ecd3b0dfd4d0599d83403f9689e",
+  "vllm-metax": "607aca8545d62223fa89d2fdacf0260b2f42811153698610c830c7bd40ece156",
+  "vllm": "49c3ed3ebae83697a6c621cfec578cac2fcb380bf8e452d6783fe2c63cc3ea32"
+ },
+ "constraints": [
+  "mcoplib==0.4.13+gcdc10b7.maca3.8.2.6.torch2.10",
+  "torch==2.10.0+metax3.8.2.2",
+  "agent-detector==2.0.0",
+  "aiofile==3.9.0",
+  "aiofiles==25.1.0",
+  "aiohappyeyeballs==2.7.1",
+  "aiohttp==3.14.5",
+  "aiosignal==1.4.0",
+  "annotated-doc==0.0.6",
+  "annotated-types==0.8.0",
+  "anthropic==2.8.0",
+  "anyio==4.16.0",
+  "astor==0.8.1",
+  "async-timeout==5.0.1",
+  "attrs==26.1.0",
+  "awscrt==0.38.1",
+  "blake3==1.0.10",
+  "build==1.6.1",
+  "cachetools==7.3.0",
+  "caio==0.9.25",
+  "cbor2==6.2.1",
+  "certifi==2026.10.23",
+  "cffi==2.1.1",
+  "charset-normalizer==3.5.2",
+  "click==8.5.1",
+  "cloudpickle==3.1.2",
+  "cmake==4.4.4",
+  "compressed-tensors==0.17.0",
+  "cryptography==50.0.2",
+  "deep-gemm==0.2.0+maca0.4.9.2",
+  "depyf==0.20.0",
+  "detect-installer==0.2.1",
+  "dill==0.4.1",
+  "dnspython==2.8.0",
+  "docstring-parser==0.18.0",
+  "einops==0.8.2",
+  "email-validator==2.3.0",
+  "exceptiongroup==1.3.1",
+  "fastapi==0.136.3",
+  "fastapi-cli==0.0.33",
+  "fastapi-cloud-cli==0.28.0",
+  "fastar==0.12.0",
+  "filelock==4.1.0",
+  "frozenlist==1.8.0",
+  "fsspec==2026.9.0",
+  "google-api-core==2.34.0",
+  "google-auth==2.62.2",
+  "google-cloud-bigtable==2.50.2",
+  "google-cloud-core==2.8.0",
+  "google-cloud-monitoring==2.32.0",
+  "google-crc32c==1.9.0",
+  "googleapis-common-protos==1.76.0",
+  "grpc-google-iam-v1==0.14.6",
+  "grpcio==1.85.1",
+  "grpcio-status==1.85.1",
+  "h11==0.16.0",
+  "hf-xet==1.8.0",
+  "httpcore==1.0.9",
+  "httpcore2==2.14.0",
+  "httptools==0.9.0",
+  "httpx==0.28.1",
+  "httpx2==2.14.0",
+  "huggingface-hub==2.4.0",
+  "idna==3.20",
+  "ijson==3.6.0",
+  "importlib-metadata==8.7.1",
+  "iniconfig==2.3.1",
+  "interegular==0.3.3",
+  "jinja2==3.1.6",
+  "jiter==0.18.0",
+  "jmespath==1.1.0",
+  "jsonschema==4.26.0",
+  "jsonschema-specifications==2025.9.1",
+  "lark==1.2.2",
+  "llguidance==1.7.6",
+  "llvmlite==0.47.0",
+  "lm-format-enforcer==0.11.3",
+  "lmcache==0.5.1+maca3.8.2.5",
+  "loguru==0.8.0",
+  "markdown-it-py==4.3.0",
+  "markupsafe==3.0.4",
+  "mcp==2.3.0",
+  "mcp-types==2.3.0",
+  "mdurl==0.1.2",
+  "mistral-common==1.12.0",
+  "ml-dtypes==0.6.0",
+  "model-hosting-container-standards==0.1.16",
+  "mooncake-transfer-engine==0.3.12+geb7daa.d20260903.maca3.8.2.103",
+  "mpmath==1.3.0",
+  "msgpack==1.2.4",
+  "msgspec==0.22.0",
+  "multidict==7.1.0",
+  "networkx==3.4.2",
+  "ninja==1.13.2",
+  "nixl==1.0.0+maca3.8.2.108",
+  "numba==0.65.0",
+  "numpy==2.2.6",
+  "openai==3.49.0",
+  "openai-harmony==0.0.8",
+  "opencv-python-headless==5.0.0.93",
+  "opentelemetry-api==1.40.0",
+  "opentelemetry-exporter-otlp==1.40.0",
+  "opentelemetry-exporter-otlp-proto-common==1.40.0",
+  "opentelemetry-exporter-otlp-proto-grpc==1.40.0",
+  "opentelemetry-exporter-otlp-proto-http==1.40.0",
+  "opentelemetry-exporter-prometheus==0.61b0",
+  "opentelemetry-proto==1.40.0",
+  "opentelemetry-sdk==1.40.0",
+  "opentelemetry-semantic-conventions==0.61b0",
+  "opentelemetry-semantic-conventions-ai==0.5.1",
+  "outlines-core==0.2.14",
+  "packaging==26.3",
+  "partial-json-parser==0.2.1.1.post7",
+  "pillow==12.3.0",
+  "pluggy==1.7.0",
+  "prometheus-client==0.24.1",
+  "prometheus-fastapi-instrumentator==8.1.0",
+  "propcache==0.5.4",
+  "proto-plus==1.29.0",
+  "protobuf==6.33.6",
+  "psutil==7.2.2",
+  "py-cpuinfo==9.0.0",
+  "pyasn1==0.6.5",
+  "pyasn1-modules==0.4.2",
+  "pybase64==1.5.2",
+  "pybind11==3.1.0",
+  "pycountry==26.2.16",
+  "pycparser==3.11",
+  "pydantic==2.14.3",
+  "pydantic-core==2.50.4",
+  "pydantic-extra-types==2.11.1",
+  "pydantic-settings==2.15.0",
+  "pygments==2.21.0",
+  "pyjwt==2.15.1",
+  "pyproject-hooks==1.3.3",
+  "pytest==9.2.0",
+  "python-dotenv==1.2.4",
+  "python-json-logger==4.2.0",
+  "python-multipart==0.0.32",
+  "pyyaml==6.0.3",
+  "pyzmq==27.3.0",
+  "redis==8.1.0",
+  "referencing==0.37.0",
+  "regex==2026.9.29",
+  "requests==2.34.2",
+  "rich==15.0.0",
+  "rich-toolkit==0.20.6",
+  "rignore==0.8.1",
+  "rpds-py==0.30.0",
+  "safetensors==0.8.0",
+  "semantic-version==2.10.0",
+  "sentencepiece==0.2.3",
+  "sentry-sdk==2.75.0",
+  "setproctitle==1.3.8",
+  "setuptools==80.10.2",
+  "setuptools-rust==1.13.0",
+  "setuptools-scm==10.3.4",
+  "shellingham==1.5.4",
+  "sniffio==1.3.1",
+  "sortedcontainers==2.4.0",
+  "sse-starlette==3.5.1",
+  "starlette==1.7.0",
+  "supervisor==4.3.0",
+  "sympy==1.14.0",
+  "tiktoken==0.14.0",
+  "tokenizers==0.23.3",
+  "tomli==2.5.0",
+  "torch-c-dlpack-ext==0.1.5",
+  "tqdm==4.70.1",
+  "transformers==5.20.2",
+  "truststore==0.10.5",
+  "typer==0.29.1",
+  "typing-extensions==4.16.0",
+  "typing-inspection==0.4.5",
+  "urllib3==2.8.0",
+  "uvicorn==0.54.0",
+  "uvloop==0.23.0",
+  "vcs-versioning==2.6.0",
+  "watchfiles==1.3.0",
+  "websockets==16.1.1",
+  "wheel==0.48.0",
+  "xgrammar==0.2.7",
+  "yarl==1.25.1",
+  "z3-solver==4.15.4.0",
+  "zipp==4.1.2"
+ ],
+ "wheels": {
+  "wheels/vllm-0.30.0.dev0-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "a9e5a61c8983b4b151f11486c9bdd6b4139084cd01a6a4dd052c53ace6212822",
+   "bytes": 10290329
+  },
+  "wheels/vllm_metax-0.29.0.dev0+maca3.8.2.6.torch2.10.0-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "af345a57b83cd1e83332a471320a36aeffa37fb27f92738d0f881e4d11b36068",
+   "bytes": 772945
+  },
+  "sdk-wheels/apache_tvm_ffi-0.1.11+maca-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "7c56b0b1a74c8d7fc17525533ac5ef5a4c475622b5ecf9cc964bc993202041b9",
+   "bytes": 8904014
+  },
+  "sdk-wheels/apex-0.1+metax3.8.2.2-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "bc9942f6a4483525a4f06addfb7ae161a2a32b4113d39ce33e802184d14122fe",
+   "bytes": 35814574
+  },
+  "sdk-wheels/block_sparse_attn-0.0.2+metax3.8.2.2-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "a7a56c2d1a70b199fa25a71f34e3bf2aff80d9ee4b869e92a2873889e73bbb92",
+   "bytes": 264952592
+  },
+  "sdk-wheels/causal_conv1d-1.5.4+metax3.8.2.2torch2.10-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "d085177493db9ef9ad72689c90f28adf667c3e09f80bb9d340e38657a888c889",
+   "bytes": 212025178
+  },
+  "sdk-wheels/deep_ep-1.0.0+metax3.8.2.1torch2.10-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "9c6078526ce9783fcc02778a99014f40c7aaad71b5f59e11ba915343393cf146",
+   "bytes": 140064932
+  },
+  "sdk-wheels/dropout_layer_norm-0.1+metax3.8.2.2torch2.10-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "c5db50fbd6de01a99ce7d586ea333e84d1d6f9f204864617f3f76aee646e5ff6",
+   "bytes": 705613124
+  },
+  "sdk-wheels/flash_attn-2.6.3+metax3.8.2.2torch2.10-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "345dcf99d85ad75833ecec02fbe002f8aa7736fa95358844d44009c1b188fa46",
+   "bytes": 1493930230
+  },
+  "sdk-wheels/flash_attn_3-3.0.0+metax3.8.2.2torch2.10-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "18610ba746c377113d4eeaaecd617765619e5ae7e77c93846d82382b14961f4b",
+   "bytes": 131016479
+  },
+  "sdk-wheels/flash_mla-1.0.1+metax3.8.2.2torch2.10-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "2e25ce6578af1af1dc6df436866cf929b02ac1d148c97b1f941017170363de0b",
+   "bytes": 71613821
+  },
+  "sdk-wheels/flashinfer-0.2.6+metax3.8.2.2torch2.10-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "fee841d893aaf01038ed00b8c440810e09064cfbbab92ab7bff3bd7db76da9f0",
+   "bytes": 175479009
+  },
+  "sdk-wheels/fused_dense_lib-2.6.3+metax3.8.2.2torch2.10-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "02511342a641b77c4d2f950e48340216b30e7223d925f63516881f2d6339da6e",
+   "bytes": 301780
+  },
+  "sdk-wheels/maca_python-0.0.1-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "dad367c2bf4399562da1cf1c69c198ec7d10cbc3e402f836dd9812cf8e7f4be2",
+   "bytes": 15637028
+  },
+  "sdk-wheels/mamba_ssm-2.2.4+metax3.8.2.2torch2.10-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "c9ab26dd6d2afbada61ac19dd7d9c3074966bc0d402bdb7a98dfd1038a1acdf4",
+   "bytes": 640987242
+  },
+  "sdk-wheels/mcoplib-0.4.13+gcdc10b7.maca3.8.2.6.torch2.10-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "aaa382721766293ea5d2c5dd10e6b6974d6f9ff97320c3b8763ba8927c860e6e",
+   "bytes": 398483281
+  },
+  "sdk-wheels/mctlassEx-0.1.1+metax3.8.2.2torch2.10-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "2dc95f9fc29c868413dc68e75e9364b5e718a1b95954cbb15b4a723cf37da3dc",
+   "bytes": 1175541
+  },
+  "sdk-wheels/rotary_emb-0.1+metax3.8.2.2torch2.10-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "1c2ea4eb8a5587314bc40d776c4e6c7aa5cbfd912b1dea18fa24fce686e1104f",
+   "bytes": 22520359
+  },
+  "sdk-wheels/tilelang-0.1.12+maca-cp39-abi3-linux_x86_64.whl": {
+   "sha256": "2d75d8ccf5cd09258f70023ff5c8d7d32dcce14f738ad5c36b0addddc894a023",
+   "bytes": 175909496
+  },
+  "sdk-wheels/torch-2.10.0+metax3.8.2.2-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "51094ed1fa58b287050aaae414843a1b9619da30f8f19f4d7d54d43fbe1083ae",
+   "bytes": 1339507779
+  },
+  "sdk-wheels/torchaudio-2.4.1+metax3.8.2.2-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "ba3ed15b2a86c963174c87d110cf713d2f8bd1cb8bd10b5c584abb739803bc63",
+   "bytes": 1994902
+  },
+  "sdk-wheels/torchcodec-0.6.0+metax3.8.2.2-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "a8bc7c1c92ad26c6743538688eaf791c6e1028a690103c26b9fb113c81e5a720",
+   "bytes": 1352066
+  },
+  "sdk-wheels/torchvision-0.25.0+metax3.8.2.2-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "5bfb4fc9998921395957f813dd059b1328357feb90fbc7840b29cca3cbdcf7b6",
+   "bytes": 6518775
+  },
+  "sdk-wheels/triton-3.6.0+metax3.8.2.2-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "6b98eadb830b5c08a78e65ed892c4591f48b8a03ea86d9ec0a7a350cbdacd000",
+   "bytes": 2566254892
+  },
+  "sdk-wheels/xentropy_cuda_lib-0.1+metax3.8.2.2torch2.10-cp310-cp310-linux_x86_64.whl": {
+   "sha256": "f1064c076e554741f90ced95fe19ddfe9c22fb747ec003cb3698e7825e3471f9",
+   "bytes": 488818
+  }
+ },
+ "lock": "requirements.lock",
+ "hash_lock": "requirements-hashes.lock"
+}

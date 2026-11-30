@@ -1,0 +1,37 @@
+{
+  "argv": [
+    "bench_matrix.py",
+    "--output",
+    "/root/qwen38/results/bench-20261117-181304",
+    "--short-levels",
+    "1,2,4,8,16,32,64,128,256",
+    "--context-source",
+    "rfc9293.txt",
+    "--context-targets",
+    "4000,16000,64000,131072,250000"
+  ],
+  "arguments": {
+    "output": "/root/qwen38/results/bench-20261117-181304",
+    "effort": "low",
+    "short_levels": "1,2,4,8,16,32,64,128,256",
+    "short_waves": "2",
+    "short_min_requests": "16",
+    "short_words": "400",
+    "short_max_output": "512",
+    "context_source": "rfc9293.txt",
+    "context_targets": "4000,16000,64000,131072,250000",
+    "context_levels": "1,2,4",
+    "context_requests": "4",
+    "context_max_batch_tokens": "1048576",
+    "context_max_output": "256"
+  },
+  "model": "Qwen3.8-Flash-Next",
+  "server_version": "{\"version\":\"0.31.1.dev0+gdb9527a46.d20261022\"}",
+  "tool_sha256": {
+    "bench_matrix.py": "d6c76d5e65e62936388bd0a243afb309aa2416725f55e75a79ceacaa8c3f152e",
+    "serving_sweep.py": "349583266d746a8a8b61575f818d0a36530ba76afeaaaf42df5c750ddf96b78b",
+    "prepare_context_cases.py": "39946c10f09ef21097932d2f202cbd3feb45a633f6399a72e8de30903309292b"
+  },
+  "started_unix": 1794910384.3075004,
+  "stages": {}
+}

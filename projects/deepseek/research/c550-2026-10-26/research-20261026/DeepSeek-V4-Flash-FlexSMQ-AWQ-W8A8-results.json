@@ -1,0 +1,72 @@
+{
+  "label": "DeepSeek-V4-Flash-FlexSMQ-AWQ-W8A8",
+  "config_dir": "/root/dsv4-dummy-smoke/research-20261026/DeepSeek-V4-Flash-FlexSMQ-AWQ-W8A8",
+  "started_at": 1793025092.3213565,
+  "model_info": {
+    "model_path": "/root/dsv4-dummy-smoke/research-20261026/DeepSeek-V4-Flash-FlexSMQ-AWQ-W8A8",
+    "tokenizer_path": "/root/dsv4-dummy-smoke/research-20261026/DeepSeek-V4-Flash-FlexSMQ-AWQ-W8A8",
+    "is_generation": true,
+    "preferred_sampling_params": null,
+    "weight_version": "default",
+    "has_image_understanding": false,
+    "has_audio_understanding": false,
+    "model_type": "deepseek_v4",
+    "architectures": [
+      "DeepseekV4ForCausalLM"
+    ]
+  },
+  "smoke": {
+    "status": 200,
+    "input_tokens": 4,
+    "output_tokens": 4,
+    "elapsed_s": 4.799103409051895,
+    "ttft_s": 4.773593006655574,
+    "decode_tokens_per_s": 118.17950816111615,
+    "output_tokens_per_s_e2e": 0.8334890205648299,
+    "events": [
+      {
+        "at_s": 4.773593006655574,
+        "count": 1
+      },
+      {
+        "at_s": 4.782038163393736,
+        "count": 2
+      },
+      {
+        "at_s": 4.790277816355228,
+        "count": 3
+      },
+      {
+        "at_s": 4.798978118225932,
+        "count": 4
+      }
+    ],
+    "result": {
+      "output_ids": [
+        3236,
+        44,
+        3236,
+        44
+      ],
+      "meta_info": {
+        "id": "f05ca253df124a00bb47557143a8874f",
+        "finish_reason": {
+          "type": "length",
+          "length": 4
+        },
+        "prompt_tokens": 4,
+        "weight_version": "default",
+        "num_retractions": 0,
+        "reasoning_tokens": 0,
+        "completion_tokens": 4,
+        "cached_tokens": 0,
+        "cached_tokens_details": null,
+        "dp_rank": null,
+        "e2e_latency": 4.790064975619316
+      }
+    }
+  },
+  "status": "pass",
+  "ended_at": 1793025180.277429,
+  "exit_code": -9
+}

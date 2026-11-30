@@ -1,0 +1,122 @@
+[
+  {
+   "device_name": "MXC550",
+   "device_architecture": null,
+   "memory_type": null,
+   "gpu_clock": "1371MHz",
+   "mem_clock": "1800MHz",
+   "temp": "37C",
+   "fan_speed": "50%",
+   "power_draw": "171W",
+   "gpu_util": "27%",
+   "encode": "0%",
+   "decode": "0%",
+   "mem_util": "92%",
+   "mem_total": "68719476736",
+   "mem_used": "63775334400",
+   "mem_free": "4944142336",
+   "processes" : [
+     {
+       "pid": "25997",
+       "cmdline": "VLLM::Worker_TP0                                                                                                                           ",
+       "kind": "compute",
+       "user": "root",
+       "gpu_usage": null,
+       "gpu_mem_bytes_alloc": "62864228352",
+       "gpu_mem_usage": "91%",
+       "encode": null,
+       "decode": null
+     }
+   ]
+  },
+  {
+   "device_name": "MXC550",
+   "device_architecture": null,
+   "memory_type": null,
+   "gpu_clock": "1371MHz",
+   "mem_clock": "1800MHz",
+   "temp": "41C",
+   "fan_speed": "50%",
+   "power_draw": "176W",
+   "gpu_util": "27%",
+   "encode": "0%",
+   "decode": "0%",
+   "mem_util": "92%",
+   "mem_total": "68719476736",
+   "mem_used": "63775334400",
+   "mem_free": "4944142336",
+   "processes" : [
+     {
+       "pid": "25998",
+       "cmdline": "VLLM::Worker_TP1                                                                                                                           ",
+       "kind": "compute",
+       "user": "root",
+       "gpu_usage": null,
+       "gpu_mem_bytes_alloc": "62864228352",
+       "gpu_mem_usage": "91%",
+       "encode": null,
+       "decode": null
+     }
+   ]
+  },
+  {
+   "device_name": "MXC550",
+   "device_architecture": null,
+   "memory_type": null,
+   "gpu_clock": "1371MHz",
+   "mem_clock": "1800MHz",
+   "temp": "41C",
+   "fan_speed": "50%",
+   "power_draw": "172W",
+   "gpu_util": "27%",
+   "encode": "0%",
+   "decode": "0%",
+   "mem_util": "92%",
+   "mem_total": "68719476736",
+   "mem_used": "63775338496",
+   "mem_free": "4944138240",
+   "processes" : [
+     {
+       "pid": "25999",
+       "cmdline": "VLLM::Worker_TP2                                                                                                                           ",
+       "kind": "compute",
+       "user": "root",
+       "gpu_usage": null,
+       "gpu_mem_bytes_alloc": "62864228352",
+       "gpu_mem_usage": "91%",
+       "encode": null,
+       "decode": null
+     }
+   ]
+  },
+  {
+   "device_name": "MXC550",
+   "device_architecture": null,
+   "memory_type": null,
+   "gpu_clock": "1371MHz",
+   "mem_clock": "1800MHz",
+   "temp": "34C",
+   "fan_speed": "24%",
+   "power_draw": "170W",
+   "gpu_util": "27%",
+   "encode": "0%",
+   "decode": "0%",
+   "mem_util": "92%",
+   "mem_total": "68719476736",
+   "mem_used": "63775334400",
+   "mem_free": "4944142336",
+   "processes" : [
+     {
+       "pid": "26000",
+       "cmdline": "VLLM::Worker_TP3                                                                                                                           ",
+       "kind": "compute",
+       "user": "root",
+       "gpu_usage": null,
+       "gpu_mem_bytes_alloc": "62864228352",
+       "gpu_mem_usage": "91%",
+       "encode": null,
+       "decode": null
+     }
+   ]
+  }
+]

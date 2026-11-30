@@ -1,0 +1,68 @@
+{
+ "request": {
+  "model": "Qwen3.8-Flash-Next",
+  "max_tokens": 4096,
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "messages": [
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "image_url",
+      "image_url": {
+       "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAcAAAAHACAIAAAC6Ry8kAAAH7UlEQVR4nO3b227iShRAQTia//9lzgMRw5BAYPkG7qr3QHtbLG2DcjydTgcAXvff1gcA+FQCChAJKEAkoACRgAJEAgoQCShAJKAAkYACRAIKEAkoQCSgAJGAAkQCChAJKEAkoACRgAJEAgoQCShAJKAAkYACRAIKEAkoQCSgAJGAAkQCChAJKEAkoACRgAJEAgoQCShAJKAAkYACRAIKEAkoQCSgAJGAAkQCChAJKEAkoACRgAJEAgoQCShAJKAAkYACRAIKEAkoQCSgAJGAAkQCChAJKEAkoACRgAJEAgoQCShAJKAAkYACRAIKEAkoQPRns3c+Hjd76090Oi3ysu7CS9yFd7DQXUhsoACRgAJEAgoQCShAJKAAkYACRAIKEAkoQCSgAJGAAkQCChAJKEAkoACRgAJEAgoQCShAJKAAkYACRAIKEAkoQCSgAJGAAkQCChAJKEAkoACRgAJEAgoQCShAJKAAkYACRAIKEAkoQCSgAJGAAkQCChAJKEAkoACRgAJEAgoQCShAJKAAkYACRAIKEAkoQCSgAJGAAkQCChAJKEAkoACRgAJEAgoQCShAJKAAkYACRAIKEAkoQCSgAJGAAkQCChAJKEAkoACRgAJEAgoQCShAJKAAkYACRAIKEAkoQCSgAJGAAkQCChAJKEAkoACRgAJEAgoQCShAJKAAkYACRAIKEAkoQCSgAJGAAkQCChAJKEAkoACRgAJEAgoQCShAJKAAkYACRAIKEAkoQCSgAJGAAkQCChAJKEAkoACRgAJEAgoQCShAdDydTlufAeAj2UABIgEFiAQUIBJQgEhAASIBBYgEFCASUIBIQAEiAQWIBBQgElCASEABIgEFiAQUIBJQgEhAASIBBYgEFCASUIBIQAEiAQWIBBQgElCASEABIgEFiAQUIBJQgEhAASIBBYgEFCASUIBIQAEiAQWIBBQgElCASEABIgEFiAQUIBJQgEhAASIBBYgEFCASUIBIQAEiAQWIBBQgElCASEABIgEFiAQUIBJQgEhAASIBBYgEFCASUIBIQAEiAQWIBBQgElCASEABIgEFiAQUIBJQgEhAASIBBYgEFCASUIBIQAEiAQWIBBQgElCASEABIgEFiAQUIBJQgEhAASIBBYgEFCASUIBIQAEiAQWIBBQgElCASEABIgEFiAQUIBJQgEhAASIBBYgEFCASUIBIQAEiAQWIBBQgElCASEABIgEFiP5sfQD4cjy+/Cen0wLngKcJKJsJxXz8CnrKygSUVU2P5pMvLqasQEBZ3KLRfOZNxZSFCCgL2iSd352PIaPMTkCZ35t088blVErKXASUOb1nOm9YSJmLgDKPj0jnNRllOgFlqo9L5zUZZQr/icQkH13Pi31cBeuzgRLtLDpWUQIbKMXO6nmx1+tiITZQXrP7xFhFeZ4NlBfsvp4X41wpUwgozxqtKaNdL4FHeH43bEo8zvOYDZRfDFvPCxPgHgHlEe04Mwd+JKDcpRrXTIPvBJSf6cV3ZsINAeUHSnGPyXBNQLmlEY+ZDxcCyj/U4RmmxJmA8pcuPM+sOAgoQCagfLFSvcrEEFAOBy2ozG1wAooKTGJ6IxNQgEhAR2eBms4MhyWgQ/PJn4tJjklAASIBHZelaV7mOSABHZRP+xJMdTQCChAJ6IgsSssx26EIKEAkoMOxIi3NhMchoACRgI7FcrQOcx6EgAJEAgoQCehAPFeuybRHIKAAkYCOwkK0PjPfPQEFiAQUIBJQgEhAh+DLuK2Y/L4JKEAkoACRgAJEArp/vobblvnvmIACRAIKEAkoQCSgAJGA7pxfMN6Bu7BXAgoQCShAJKAAkYACRAIKEAkoQCSgAJGAAkQCChAJKEAkoACRgAJEAgoQCShAJKAAkYACRAK6c6fT1ifAXdgvAQWIBBQgElCASEABIgHdP79gbMv8d0xAASIBBYgEFCAS0CH4Gm4rJr9vAgoQCShAJKAAkYCOwpdx6zPz3RNQgEhAB2IhWpNpj0BAASIBBYgEdCyeK9dhzoMQUIBIQIdjOVqaCY9DQAEiAR2RFWk5ZjsUAQWIBHRQFqUlmOpoBHRcPu3zMs8BCShAJKBDszTNxSTHJKCj88mfzgyHJaAAkYBigZrE9EYmoBwOKlCZ2+AElC9a8CoTQ0ABIgHlLyvV88yKg4ByQxeeYUqcCSi31OEx8+FCQPmBRtxjMlwTUH6mFN+ZCTcElLv04ppp8J2A8ohqnJkDPxJQfqEdJsA9f7Y+AB/gXJDjcetzrE46ecwGyrNGq8lo10sgoLxgnKaMc6VM4RGe1+z+cV46eZ4NlGKvldnrdbEQGyjRzlZR6SSwgTLJPrqzj6tgfTZQpvroVVQ6mUJAmcfHZVQ6mU5AmdNHZFQ6mYuAMr9Lod6qpLrJ7ASUBb3JQiqdLERAWdx1v1aLqWiyAgFlVYvGVDRZmYCymZvehZ4qJtsSUN6FGvJx/CcSQCSgAJGAAkQCChAJKEAkoACRgAJEAgoQCShAJKAAkYACRAIKEAkoQCSgAJGAAkQCChAJKEAkoACRgAJEAgoQCShAJKAAkYACRAIKEAkoQCSgAJGAAkQCChAJKEAkoACRgAJEAgoQCShAJKAAkYACRAIKEAkoQCSgAJGAAkQCChAJKEAkoACRgAJEAgoQCShAJKAAkYACRAIKEAkoQCSgAJGAAkQCChAJKEAkoACRgAJEAgoQ/Q9SDcGpINPvUwAAAABJRU5ErkJggg=="
+      }
+     },
+     {
+      "type": "text",
+      "text": "How many red squares and how many blue circles are in this image? Answer as: red=N, blue=M."
+     }
+    ]
+   }
+  ]
+ },
+ "response": {
+  "id": "chatcmpl-bdcc8100f59aba34",
+  "object": "chat.completion",
+  "created": 1795726311,
+  "model": "Qwen3.8-Flash-Next",
+  "choices": [
+   {
+    "index": 0,
+    "message": {
+     "role": "assistant",
+     "content": "red=3, blue=1",
+     "refusal": null,
+     "annotations": null,
+     "audio": null,
+     "function_call": null,
+     "reasoning": null
+    },
+    "logprobs": null,
+    "finish_reason": "stop",
+    "stop_reason": null,
+    "token_ids": null,
+    "routed_experts": null
+   }
+  ],
+  "service_tier": null,
+  "system_fingerprint": "vllm-0.31.1.dev0+gdb9527a46.d20261022-tp4-c36eb89d",
+  "usage": {
+   "prompt_tokens": 233,
+   "total_tokens": 241,
+   "completion_tokens": 8,
+   "prompt_tokens_details": null,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "prompt_logprobs": null,
+  "prompt_token_ids": null,
+  "prompt_text": null,
+  "kv_transfer_params": null,
+  "ec_transfer_params": null,
+  "metrics": null
+ },
+ "seconds": 6.953680038452148
+}

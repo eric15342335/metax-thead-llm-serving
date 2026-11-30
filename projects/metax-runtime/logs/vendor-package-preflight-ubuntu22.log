@@ -1,0 +1,28 @@
+Using Python 3.12.15 environment at: /opt/venv
+Resolved 26 packages in 6ms
+Would download 24 packages
+Would install 24 packages
+ + apache-tvm-ffi==0.1.11+maca
+ + apex==0.1+metax3.9.0.8
+ + block-sparse-attn==0.0.2+metax3.9.0.8
+ + causal-conv1d==1.5.4+metax3.9.0.8torch2.10
+ + deep-ep==1.0.0+metax3.9.0.11torch2.10
+ + deep-gemm==0.2.0+maca0.4.11.1
+ + dropout-layer-norm==0.1+metax3.9.0.8torch2.10
+ + flash-attn==2.6.3+metax3.9.0.8torch2.10
+ + flash-attn-3==3.0.0+metax3.9.0.8torch2.10
+ + flash-mla==1.0.1+metax3.9.0.8torch2.10
+ + flashinfer==0.2.6+metax3.9.0.8torch2.10
+ + fused-dense-lib==2.6.3+metax3.9.0.8torch2.10
+ + lmcache==0.5.3+maca3.8.2.201
+ + maca-python==0.0.1
+ + mamba-ssm==2.2.4+metax3.9.0.8torch2.10
+ + mctlassex==0.1.1+metax3.9.0.8torch2.10
+ + mooncake-transfer-engine==0.3.12+geb7daa.d20260903.maca3.8.2.104
+ + nixl==1.0.0+maca3.8.2.208
+ + rotary-emb==0.1+metax3.9.0.8torch2.10
+ + tilelang==0.1.12+maca
+ + torchaudio==2.4.1+metax3.9.0.8torch2.10
+ + torchcodec==0.6.0+metax3.9.0.8torch2.10
+ + torchvision==0.25.0+metax3.9.0.8torch2.10
+ + xentropy-cuda-lib==0.1+metax3.9.0.8torch2.10

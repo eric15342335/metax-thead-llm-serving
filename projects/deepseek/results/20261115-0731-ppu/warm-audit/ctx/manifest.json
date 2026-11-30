@@ -1,0 +1,18 @@
+{
+  "model": "deepseek-v4-flash-0731-w8a8",
+  "source": "https://www.rfc-editor.org/rfc/rfc9293.txt",
+  "workload": "Repeated RFC text with three inserted retrieval records",
+  "token_note": "Raw tokenizer counts exclude chat template overhead",
+  "expected": {
+    "alpha": "RIVER-8427",
+    "beta": "CEDAR-5193",
+    "gamma": "ORBIT-2068"
+  },
+  "cases": [
+    {
+      "target": 64000,
+      "raw_prompt_tokens": 64089,
+      "dataset": "/root/deepseek-ppu/results/warm-audit/ctx/context-64000.jsonl"
+    }
+  ]
+}

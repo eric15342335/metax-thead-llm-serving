@@ -1,0 +1,1 @@
+Compute 1234 * 5678. Reply with only the integer.

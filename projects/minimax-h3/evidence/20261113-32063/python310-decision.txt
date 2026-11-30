@@ -1,0 +1,16 @@
+STATUS: BLOCKED: new adapter Python constraint.
+User authorization: Python 3.10; maca_private pins apache-tvm-ffi 0.1.11+maca and tilelang 0.1.12+maca; reuse existing SDK wheel repacker; stock mcoplib fallback if cp310 0.4.11 wheel exceeds 100 MB.
+mcoplib 0.4.11 cp310 download: 199.7 MiB, completed on PC in ignored .cache/minimax-h3/mcoplib-cp310. Stock 0.4.13 fallback selected, no binary upload.
+Isolated venv: /root/minimax-h3/.venv, Python 3.10.10. No packages built or installed there.
+Stock /opt/conda package-list SHA-256 before = after: 10a9066c8bddea1a5b2da44a5421a539d438d3a2d9384534986f59c450a29e04
+Server Git missing, so used authorized PC clone/upload fallback. Source commit: 35cc3687bba127a760331bea9466bf554dce028b
+Source: https://github.com/MetaX-MACA/vllm-omni-metax/blob/35cc3687bba127a760331bea9466bf554dce028b/pyproject.toml#L11
+Adapter installed source path (not installed package): /root/minimax-h3/src/vllm-omni-metax
+Source archive upload complete: 4446122 bytes.
+Dry-run command: env UV_CACHE_DIR=/root/minimax-h3/cache/uv MACA_PATH=/opt/maca VLLM_OMNI_VERSION_OVERRIDE=0.26.0 /root/minimax-h3/tools/bin/uv pip install --dry-run --python /opt/conda/bin/python --no-build-isolation --no-deps /root/minimax-h3/src/vllm-omni-metax
+Dry-run error: current Python version (3.10.10) does not satisfy Python>=3.12.
+No wheel repack, runtime build, RAM staging, operator preflight or inference attempted after this substantive failure.
+Proposed exact metadata change, not applied: requires-python = ">=3.12" becomes requires-python = ">=3.10".
+No further unsupported workaround was attempted.
+Clean final state: no installer, transfer, server or RAM keeper running. Existing Python 3.12 partial retained unchanged: /root/minimax-h3/python.tar.gz.part, 12681216 bytes.
+May I lower only the pinned H3 adapter's requires-python from >=3.12 to >=3.10 and validate it in the isolated venv?

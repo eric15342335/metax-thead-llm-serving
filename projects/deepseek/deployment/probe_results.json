@@ -1,0 +1,41 @@
+{
+  "target": "deepseek-ai/DeepSeek-V4-Flash",
+  "format": "official mixed FP4/FP8",
+  "runtime": {
+    "gpu": "MetaX C550",
+    "count": 8,
+    "gib_each": 63.59,
+    "capability": "8.0",
+    "maca": "3.8.2.6",
+    "torch": "2.10.0+metax3.8.2.2",
+    "vllm": "0.28.0",
+    "vllm_metax": "0.28.0+g666b8f.d20260929.maca3.8.2.401.torch2.10.0",
+    "mcop": "0.4.13",
+    "mcop_build_commit": "cdc10b7",
+    "transformers": "5.17.0",
+    "sglang_installed": false,
+    "VLLM_METAX_SUPPORTS_FP8": "unset; default false"
+  },
+  "auto_selector": {
+    "config": "256 experts, top-4, hidden 4096, intermediate 2048, DeepseekV4, BF16, cuda:0",
+    "error": "NotImplementedError: No MXFP4 MoE backend supports the deployment configuration."
+  },
+  "explicit_backends": {
+    "marlin": "kernel does not support current device maca",
+    "triton_unfused": "kernel does not support current device maca",
+    "humming": "kernel does not support current device maca",
+    "emulation": "kernel requires amd-quark package"
+  },
+  "emulation_followup": {
+    "actual_has_quark": false,
+    "process_local_quark_predicate_bypass": "on 8-expert/top-2/128x128 synthetic config, is_supported_config returned [true, null] for maca",
+    "kernel_executed": false,
+    "status": "pending"
+  },
+  "downloaded_weight_bytes": 0,
+  "packages_installed": false,
+  "base_environment_changed": false,
+  "model_server_running": false,
+  "active_download_process": false,
+  "remote_files_written": []
+}

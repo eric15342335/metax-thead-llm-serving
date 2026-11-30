@@ -1,0 +1,9 @@
+{
+  "rank": 2,
+  "backend": "nccl",
+  "tensor_bytes": 1048576,
+  "world_size": 8,
+  "expected": 36.0,
+  "value": 36.0,
+  "passed": true
+}

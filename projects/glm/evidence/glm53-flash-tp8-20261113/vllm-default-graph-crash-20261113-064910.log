@@ -1,0 +1,1214 @@
+# 2026-11-13T06:49:10+08:00 bash -c .\ \"\$0/activate\"\ \&\&\ exec\ \"\$@\" /root/glm53-runtime env NO_PROXY=127.0.0.1\,localhost no_proxy=127.0.0.1\,localhost TMPDIR=/root/.cache/tmp HF_HOME=/root/.cache/huggingface XDG_CACHE_HOME=/root/.cache TORCHINDUCTOR_CACHE_DIR=/root/.cache/torchinductor TRITON_CACHE_DIR=/root/.cache/triton CUDA_CACHE_PATH=/root/.cache/cuda TILELANG_CACHE_DIR=/root/.cache/tilelang MACA_DIRECT_DISPATCH=1 MACA_GRAPH_LAUNCH_MODE=5 vllm serve /root/deepseek-w8a8/model-ram-glm-5.3-flash-w8a8-20261113-051201 --served-model-name glm-5.3-flash-w8a8 --tensor-parallel-size 8 --distributed-executor-backend mp --gpu-memory-utilization 0.85 --max-num-seqs 1 --max-num-batched-tokens 4096 --host 127.0.0.1 --port 8000 --max-model-len 4096 --quantization compressed-tensors --dtype bfloat16 --enforce-eager --model-loader-extra-config \{\"enable_weights_track\":\ true\} --reasoning-parser glm47 --no-enforce-eager 
+INFO 11-13 06:49:11 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 11-13 06:49:11 [__init__.py:54] - metax -> vllm_metax:register
+INFO 11-13 06:49:11 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-13 06:49:11 [__init__.py:279] Platform plugin metax is activated
+INFO 11-13 06:49:11 [envs.py:126] vllm-metax would try to sets VLLM_USE_FLASHINFER_SAMPLER default to False. Reason: controlled by VLLM_METAX_USE_FLASHINFER_SAMPLER; disabled by default
+INFO 11-13 06:49:11 [envs.py:126] vllm-metax would try to sets VLLM_ENGINE_READY_TIMEOUT_S default to 7200. Reason: set timeout to 7200s for model loading
+INFO 11-13 06:49:11 [envs.py:126] vllm-metax would try to sets VLLM_FLOAT32_MATMUL_PRECISION default to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+INFO 11-13 06:49:11 [envs.py:126] vllm-metax would try to sets VLLM_USE_DEEP_GEMM_E8M0 default to False. Reason: USE_DEEP_GEMM_E8M0 default to false on Maca platform
+Version info:Mcoplib_Version = '0.4.13'
+Build_Maca_Version = '3.8.2.6'
+Build_Torch_Version = '2.10.0+metax3.8.2.2'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = 'cdc10b7'
+Vllm Op Version = 0.28.0
+SGlang Op Version  = 0.5.17 
+
+INFO mcoplib version: None
+
+INFO: Torch version compatibility check passed: build=2.10.0+metax3.8.2.2, runtime=2.10.0+metax3.8.2.2.
+
+INFO: Release major.minor matching,  successful:3.8. 
+
+INFO: MACA minimum compatibility check passed: 3.8.2 >= 3.7.0.
+
+WARNING 11-13 06:49:16 [indexer_topk.py:29] Failed to import the DeepSelect extension (vllm._deepselect_C): No module named 'vllm._deepselect_C'
+/root/glm53-runtime/.venv/lib/python3.10/site-packages/flashinfer/gdn_prefill.py:27: UserWarning: fla package is not installed, gdn_prefill module will not be available. Install via: pip install flash_linear_attention-*.whl
+  warnings.warn(
+(APIServer pid=334715) INFO 11-13 06:49:26 [api_utils.py:347] 
+(APIServer pid=334715) INFO 11-13 06:49:26 [api_utils.py:347]        █     █     █▄   ▄█
+(APIServer pid=334715) INFO 11-13 06:49:26 [api_utils.py:347]  ▄▄ ▄█ █     █     █ ▀▄▀ █  version 0.30.0.dev0
+(APIServer pid=334715) INFO 11-13 06:49:26 [api_utils.py:347]   █▄█▀ █     █     █     █  model   /root/deepseek-w8a8/model-ram-glm-5.3-flash-w8a8-20261113-051201
+(APIServer pid=334715) INFO 11-13 06:49:26 [api_utils.py:347]    ▀▀  ▀▀▀▀▀ ▀▀▀▀▀ ▀     ▀
+(APIServer pid=334715) INFO 11-13 06:49:26 [api_utils.py:347] 
+(APIServer pid=334715) INFO 11-13 06:49:26 [api_utils.py:286] non-default args: {'model_tag': '/root/deepseek-w8a8/model-ram-glm-5.3-flash-w8a8-20261113-051201', 'host': '127.0.0.1', 'model': '/root/deepseek-w8a8/model-ram-glm-5.3-flash-w8a8-20261113-051201', 'dtype': 'bfloat16', 'max_model_len': 4096, 'quantization': 'compressed-tensors', 'served_model_name': ['glm-5.3-flash-w8a8'], 'model_loader_extra_config': {'enable_weights_track': True}, 'reasoning_parser': 'glm47', 'distributed_executor_backend': 'mp', 'tensor_parallel_size': 8, 'gpu_memory_utilization': 0.85, 'max_num_batched_tokens': 4096, 'max_num_seqs': 1}
+(APIServer pid=334715) INFO 11-13 06:49:26 [model.py:691] Resolved architecture: Glm5NextForConditionalGeneration
+(APIServer pid=334715) INFO 11-13 06:49:26 [model.py:2024] Using max model len 4096
+(APIServer pid=334715) INFO 11-13 06:49:28 [scheduler.py:295] Chunked prefill is enabled with max_num_batched_tokens=4096.
+(APIServer pid=334715) INFO 11-13 06:49:28 [config.py:625] Mamba cache mode is set to 'align' for Glm5NextForConditionalGeneration by default when prefix caching is enabled
+(APIServer pid=334715) INFO 11-13 06:49:28 [vllm.py:781] Auto-enabling VLLM_USE_BREAKABLE_CUDAGRAPH=1. Set VLLM_USE_BREAKABLE_CUDAGRAPH=0 to opt out.
+(APIServer pid=334715) INFO 11-13 06:49:28 [kernel.py:408] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['native'])
+(APIServer pid=334715) INFO 11-13 06:49:28 [mccl.py:66] Excluding RoCE ports without namespace-visible GIDs: ['mlx5_0:1', 'mlx5_1:1', 'mlx5_10:1', 'mlx5_11:1', 'mlx5_2:1', 'mlx5_3:1', 'mlx5_4:1', 'mlx5_5:1', 'mlx5_6:1', 'mlx5_7:1', 'mlx5_bond_0:1']
+(APIServer pid=334715) INFO 11-13 06:49:28 [platform.py:333] Switching sleep_mode_backend from 'cumem' to 'macamem' for Maca platform
+(APIServer pid=334715) INFO 11-13 06:49:28 [envs.py:126] vllm-metax would try to sets VLLM_TUNED_CONFIG_FOLDER default to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096. Reason: set FusedMoE tuned config dir by hidden_size=4096
+(APIServer pid=334715) INFO 11-13 06:49:28 [compilation.py:331] Enabled custom fusions: norm_quant, act_quant
+(APIServer pid=334715) [transformers] The following generation flags are not valid and may be ignored: ['top_p']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+INFO 11-13 06:49:33 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 11-13 06:49:33 [__init__.py:54] - metax -> vllm_metax:register
+INFO 11-13 06:49:33 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-13 06:49:33 [__init__.py:279] Platform plugin metax is activated
+INFO 11-13 06:49:33 [envs.py:126] vllm-metax would try to sets VLLM_USE_FLASHINFER_SAMPLER default to False. Reason: controlled by VLLM_METAX_USE_FLASHINFER_SAMPLER; disabled by default
+WARNING 11-13 06:49:33 [envs.py:135] Detected VLLM_USE_FLASHINFER_SAMPLER was manually set to 0.
+WARNING 11-13 06:49:33 [envs.py:141] Not overriding VLLM_USE_FLASHINFER_SAMPLER to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:49:33 [envs.py:126] vllm-metax would try to sets VLLM_ENGINE_READY_TIMEOUT_S default to 7200. Reason: set timeout to 7200s for model loading
+WARNING 11-13 06:49:33 [envs.py:135] Detected VLLM_ENGINE_READY_TIMEOUT_S was manually set to 7200.
+WARNING 11-13 06:49:33 [envs.py:141] Not overriding VLLM_ENGINE_READY_TIMEOUT_S to 7200 because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:49:33 [envs.py:126] vllm-metax would try to sets VLLM_FLOAT32_MATMUL_PRECISION default to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+WARNING 11-13 06:49:33 [envs.py:135] Detected VLLM_FLOAT32_MATMUL_PRECISION was manually set to high.
+WARNING 11-13 06:49:33 [envs.py:141] Not overriding VLLM_FLOAT32_MATMUL_PRECISION to high because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:49:33 [envs.py:126] vllm-metax would try to sets VLLM_USE_DEEP_GEMM_E8M0 default to False. Reason: USE_DEEP_GEMM_E8M0 default to false on Maca platform
+WARNING 11-13 06:49:33 [envs.py:135] Detected VLLM_USE_DEEP_GEMM_E8M0 was manually set to 0.
+WARNING 11-13 06:49:33 [envs.py:141] Not overriding VLLM_USE_DEEP_GEMM_E8M0 to False because it was manually set. If you want to override it, set `forced=True`.
+(APIServer pid=334715) INFO 11-13 06:49:34 [base.py:261] Multi-modal warmup completed in 2.724s
+(APIServer pid=334715) INFO 11-13 06:49:37 [base.py:261] Readonly multi-modal warmup completed in 2.510s
+Version info:Mcoplib_Version = '0.4.13'
+Build_Maca_Version = '3.8.2.6'
+Build_Torch_Version = '2.10.0+metax3.8.2.2'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = 'cdc10b7'
+Vllm Op Version = 0.28.0
+SGlang Op Version  = 0.5.17 
+
+INFO mcoplib version: None
+
+INFO: Torch version compatibility check passed: build=2.10.0+metax3.8.2.2, runtime=2.10.0+metax3.8.2.2.
+
+INFO: Release major.minor matching,  successful:3.8. 
+
+INFO: MACA minimum compatibility check passed: 3.8.2 >= 3.7.0.
+
+WARNING 11-13 06:49:47 [indexer_topk.py:29] Failed to import the DeepSelect extension (vllm._deepselect_C): No module named 'vllm._deepselect_C'
+(EngineCore pid=335896) /root/glm53-runtime/.venv/lib/python3.10/site-packages/flashinfer/gdn_prefill.py:27: UserWarning: fla package is not installed, gdn_prefill module will not be available. Install via: pip install flash_linear_attention-*.whl
+(EngineCore pid=335896)   warnings.warn(
+(EngineCore pid=335896) INFO 11-13 06:49:48 [core.py:127] Initializing a V1 LLM engine (v0.30.0.dev0) with config: model='/root/deepseek-w8a8/model-ram-glm-5.3-flash-w8a8-20261113-051201', speculative_config=None, tokenizer='/root/deepseek-w8a8/model-ram-glm-5.3-flash-w8a8-20261113-051201', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=4096, download_dir=None, load_format=auto, tensor_parallel_size=8, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=True, quantization=compressed-tensors, quantization_config=None, enforce_eager=False, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='glm47', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=glm-5.3-flash-w8a8, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [4096], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'size_asserts': False, 'alignment_asserts': False, 'scalar_asserts': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': True, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 2, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': True, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['native']), enable_flashinfer_autotune=False, enable_cutedsl_warmup=False, enable_jit_warmup=False, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)
+(EngineCore pid=335896) INFO 11-13 06:49:48 [multiproc_executor.py:153] DP group leader: node_rank=0, node_rank_within_dp=0, master_addr=127.0.0.1, mq_connect_ip=<instance-ip> (local), world_size=8, local_world_size=8
+INFO 11-13 06:49:49 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 11-13 06:49:49 [__init__.py:54] - metax -> vllm_metax:register
+INFO 11-13 06:49:49 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-13 06:49:49 [__init__.py:279] Platform plugin metax is activated
+INFO 11-13 06:49:49 [envs.py:126] vllm-metax would try to sets VLLM_USE_FLASHINFER_SAMPLER default to False. Reason: controlled by VLLM_METAX_USE_FLASHINFER_SAMPLER; disabled by default
+WARNING 11-13 06:49:49 [envs.py:135] Detected VLLM_USE_FLASHINFER_SAMPLER was manually set to 0.
+WARNING 11-13 06:49:49 [envs.py:141] Not overriding VLLM_USE_FLASHINFER_SAMPLER to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:49:49 [envs.py:126] vllm-metax would try to sets VLLM_ENGINE_READY_TIMEOUT_S default to 7200. Reason: set timeout to 7200s for model loading
+WARNING 11-13 06:49:49 [envs.py:135] Detected VLLM_ENGINE_READY_TIMEOUT_S was manually set to 7200.
+WARNING 11-13 06:49:49 [envs.py:141] Not overriding VLLM_ENGINE_READY_TIMEOUT_S to 7200 because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:49:49 [envs.py:126] vllm-metax would try to sets VLLM_FLOAT32_MATMUL_PRECISION default to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+WARNING 11-13 06:49:49 [envs.py:135] Detected VLLM_FLOAT32_MATMUL_PRECISION was manually set to high.
+WARNING 11-13 06:49:49 [envs.py:141] Not overriding VLLM_FLOAT32_MATMUL_PRECISION to high because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:49:49 [envs.py:126] vllm-metax would try to sets VLLM_USE_DEEP_GEMM_E8M0 default to False. Reason: USE_DEEP_GEMM_E8M0 default to false on Maca platform
+WARNING 11-13 06:49:49 [envs.py:135] Detected VLLM_USE_DEEP_GEMM_E8M0 was manually set to 0.
+WARNING 11-13 06:49:49 [envs.py:141] Not overriding VLLM_USE_DEEP_GEMM_E8M0 to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:49:49 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 11-13 06:49:49 [__init__.py:54] - metax -> vllm_metax:register
+INFO 11-13 06:49:49 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-13 06:49:49 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 11-13 06:49:49 [__init__.py:54] - metax -> vllm_metax:register
+INFO 11-13 06:49:49 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-13 06:49:49 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 11-13 06:49:49 [__init__.py:54] - metax -> vllm_metax:register
+INFO 11-13 06:49:49 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-13 06:49:49 [__init__.py:279] Platform plugin metax is activated
+INFO 11-13 06:49:49 [__init__.py:279] Platform plugin metax is activated
+INFO 11-13 06:49:49 [__init__.py:279] Platform plugin metax is activated
+INFO 11-13 06:49:49 [envs.py:126] vllm-metax would try to sets VLLM_USE_FLASHINFER_SAMPLER default to False. Reason: controlled by VLLM_METAX_USE_FLASHINFER_SAMPLER; disabled by default
+WARNING 11-13 06:49:49 [envs.py:135] Detected VLLM_USE_FLASHINFER_SAMPLER was manually set to 0.
+WARNING 11-13 06:49:49 [envs.py:141] Not overriding VLLM_USE_FLASHINFER_SAMPLER to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:49:49 [envs.py:126] vllm-metax would try to sets VLLM_ENGINE_READY_TIMEOUT_S default to 7200. Reason: set timeout to 7200s for model loading
+WARNING 11-13 06:49:49 [envs.py:135] Detected VLLM_ENGINE_READY_TIMEOUT_S was manually set to 7200.
+WARNING 11-13 06:49:49 [envs.py:141] Not overriding VLLM_ENGINE_READY_TIMEOUT_S to 7200 because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:49:49 [envs.py:126] vllm-metax would try to sets VLLM_FLOAT32_MATMUL_PRECISION default to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+WARNING 11-13 06:49:49 [envs.py:135] Detected VLLM_FLOAT32_MATMUL_PRECISION was manually set to high.
+WARNING 11-13 06:49:49 [envs.py:141] Not overriding VLLM_FLOAT32_MATMUL_PRECISION to high because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:49:49 [envs.py:126] vllm-metax would try to sets VLLM_USE_DEEP_GEMM_E8M0 default to False. Reason: USE_DEEP_GEMM_E8M0 default to false on Maca platform
+WARNING 11-13 06:49:49 [envs.py:135] Detected VLLM_USE_DEEP_GEMM_E8M0 was manually set to 0.
+WARNING 11-13 06:49:49 [envs.py:141] Not overriding VLLM_USE_DEEP_GEMM_E8M0 to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:49:49 [envs.py:126] vllm-metax would try to sets VLLM_USE_FLASHINFER_SAMPLER default to False. Reason: controlled by VLLM_METAX_USE_FLASHINFER_SAMPLER; disabled by default
+WARNING 11-13 06:49:49 [envs.py:135] Detected VLLM_USE_FLASHINFER_SAMPLER was manually set to 0.
+WARNING 11-13 06:49:49 [envs.py:141] Not overriding VLLM_USE_FLASHINFER_SAMPLER to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:49:49 [envs.py:126] vllm-metax would try to sets VLLM_ENGINE_READY_TIMEOUT_S default to 7200. Reason: set timeout to 7200s for model loading
+WARNING 11-13 06:49:49 [envs.py:135] Detected VLLM_ENGINE_READY_TIMEOUT_S was manually set to 7200.
+WARNING 11-13 06:49:49 [envs.py:141] Not overriding VLLM_ENGINE_READY_TIMEOUT_S to 7200 because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:49:49 [envs.py:126] vllm-metax would try to sets VLLM_FLOAT32_MATMUL_PRECISION default to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+WARNING 11-13 06:49:49 [envs.py:135] Detected VLLM_FLOAT32_MATMUL_PRECISION was manually set to high.
+WARNING 11-13 06:49:49 [envs.py:141] Not overriding VLLM_FLOAT32_MATMUL_PRECISION to high because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:49:49 [envs.py:126] vllm-metax would try to sets VLLM_USE_DEEP_GEMM_E8M0 default to False. Reason: USE_DEEP_GEMM_E8M0 default to false on Maca platform
+WARNING 11-13 06:49:49 [envs.py:135] Detected VLLM_USE_DEEP_GEMM_E8M0 was manually set to 0.
+WARNING 11-13 06:49:49 [envs.py:141] Not overriding VLLM_USE_DEEP_GEMM_E8M0 to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:49:49 [envs.py:126] vllm-metax would try to sets VLLM_USE_FLASHINFER_SAMPLER default to False. Reason: controlled by VLLM_METAX_USE_FLASHINFER_SAMPLER; disabled by default
+WARNING 11-13 06:49:49 [envs.py:135] Detected VLLM_USE_FLASHINFER_SAMPLER was manually set to 0.
+WARNING 11-13 06:49:49 [envs.py:141] Not overriding VLLM_USE_FLASHINFER_SAMPLER to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:49:49 [envs.py:126] vllm-metax would try to sets VLLM_ENGINE_READY_TIMEOUT_S default to 7200. Reason: set timeout to 7200s for model loading
+WARNING 11-13 06:49:49 [envs.py:135] Detected VLLM_ENGINE_READY_TIMEOUT_S was manually set to 7200.
+WARNING 11-13 06:49:49 [envs.py:141] Not overriding VLLM_ENGINE_READY_TIMEOUT_S to 7200 because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:49:49 [envs.py:126] vllm-metax would try to sets VLLM_FLOAT32_MATMUL_PRECISION default to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+WARNING 11-13 06:49:49 [envs.py:135] Detected VLLM_FLOAT32_MATMUL_PRECISION was manually set to high.
+WARNING 11-13 06:49:49 [envs.py:141] Not overriding VLLM_FLOAT32_MATMUL_PRECISION to high because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:49:49 [envs.py:126] vllm-metax would try to sets VLLM_USE_DEEP_GEMM_E8M0 default to False. Reason: USE_DEEP_GEMM_E8M0 default to false on Maca platform
+WARNING 11-13 06:49:49 [envs.py:135] Detected VLLM_USE_DEEP_GEMM_E8M0 was manually set to 0.
+WARNING 11-13 06:49:49 [envs.py:141] Not overriding VLLM_USE_DEEP_GEMM_E8M0 to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:49:49 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 11-13 06:49:49 [__init__.py:54] - metax -> vllm_metax:register
+INFO 11-13 06:49:49 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-13 06:49:49 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 11-13 06:49:49 [__init__.py:54] - metax -> vllm_metax:register
+INFO 11-13 06:49:49 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-13 06:49:49 [__init__.py:279] Platform plugin metax is activated
+INFO 11-13 06:49:49 [__init__.py:279] Platform plugin metax is activated
+INFO 11-13 06:49:49 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 11-13 06:49:49 [__init__.py:54] - metax -> vllm_metax:register
+INFO 11-13 06:49:49 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-13 06:49:49 [__init__.py:279] Platform plugin metax is activated
+INFO 11-13 06:49:49 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 11-13 06:49:49 [__init__.py:54] - metax -> vllm_metax:register
+INFO 11-13 06:49:49 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-13 06:49:49 [envs.py:126] vllm-metax would try to sets VLLM_USE_FLASHINFER_SAMPLER default to False. Reason: controlled by VLLM_METAX_USE_FLASHINFER_SAMPLER; disabled by default
+INFO 11-13 06:49:49 [envs.py:126] vllm-metax would try to sets VLLM_USE_FLASHINFER_SAMPLER default to False. Reason: controlled by VLLM_METAX_USE_FLASHINFER_SAMPLER; disabled by default
+WARNING 11-13 06:49:49 [envs.py:135] Detected VLLM_USE_FLASHINFER_SAMPLER was manually set to 0.
+WARNING 11-13 06:49:49 [envs.py:141] Not overriding VLLM_USE_FLASHINFER_SAMPLER to False because it was manually set. If you want to override it, set `forced=True`.
+WARNING 11-13 06:49:49 [envs.py:135] Detected VLLM_USE_FLASHINFER_SAMPLER was manually set to 0.
+WARNING 11-13 06:49:49 [envs.py:141] Not overriding VLLM_USE_FLASHINFER_SAMPLER to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:49:49 [envs.py:126] vllm-metax would try to sets VLLM_ENGINE_READY_TIMEOUT_S default to 7200. Reason: set timeout to 7200s for model loading
+WARNING 11-13 06:49:49 [envs.py:135] Detected VLLM_ENGINE_READY_TIMEOUT_S was manually set to 7200.
+INFO 11-13 06:49:49 [envs.py:126] vllm-metax would try to sets VLLM_ENGINE_READY_TIMEOUT_S default to 7200. Reason: set timeout to 7200s for model loading
+WARNING 11-13 06:49:49 [envs.py:141] Not overriding VLLM_ENGINE_READY_TIMEOUT_S to 7200 because it was manually set. If you want to override it, set `forced=True`.
+WARNING 11-13 06:49:49 [envs.py:135] Detected VLLM_ENGINE_READY_TIMEOUT_S was manually set to 7200.
+INFO 11-13 06:49:49 [envs.py:126] vllm-metax would try to sets VLLM_FLOAT32_MATMUL_PRECISION default to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+WARNING 11-13 06:49:49 [envs.py:141] Not overriding VLLM_ENGINE_READY_TIMEOUT_S to 7200 because it was manually set. If you want to override it, set `forced=True`.
+WARNING 11-13 06:49:49 [envs.py:135] Detected VLLM_FLOAT32_MATMUL_PRECISION was manually set to high.
+WARNING 11-13 06:49:49 [envs.py:141] Not overriding VLLM_FLOAT32_MATMUL_PRECISION to high because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:49:49 [envs.py:126] vllm-metax would try to sets VLLM_FLOAT32_MATMUL_PRECISION default to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+WARNING 11-13 06:49:49 [envs.py:135] Detected VLLM_FLOAT32_MATMUL_PRECISION was manually set to high.
+INFO 11-13 06:49:49 [envs.py:126] vllm-metax would try to sets VLLM_USE_DEEP_GEMM_E8M0 default to False. Reason: USE_DEEP_GEMM_E8M0 default to false on Maca platform
+WARNING 11-13 06:49:49 [envs.py:141] Not overriding VLLM_FLOAT32_MATMUL_PRECISION to high because it was manually set. If you want to override it, set `forced=True`.
+WARNING 11-13 06:49:49 [envs.py:135] Detected VLLM_USE_DEEP_GEMM_E8M0 was manually set to 0.
+WARNING 11-13 06:49:49 [envs.py:141] Not overriding VLLM_USE_DEEP_GEMM_E8M0 to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:49:49 [envs.py:126] vllm-metax would try to sets VLLM_USE_DEEP_GEMM_E8M0 default to False. Reason: USE_DEEP_GEMM_E8M0 default to false on Maca platform
+WARNING 11-13 06:49:49 [envs.py:135] Detected VLLM_USE_DEEP_GEMM_E8M0 was manually set to 0.
+WARNING 11-13 06:49:49 [envs.py:141] Not overriding VLLM_USE_DEEP_GEMM_E8M0 to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:49:49 [__init__.py:279] Platform plugin metax is activated
+INFO 11-13 06:49:49 [envs.py:126] vllm-metax would try to sets VLLM_USE_FLASHINFER_SAMPLER default to False. Reason: controlled by VLLM_METAX_USE_FLASHINFER_SAMPLER; disabled by default
+WARNING 11-13 06:49:49 [envs.py:135] Detected VLLM_USE_FLASHINFER_SAMPLER was manually set to 0.
+WARNING 11-13 06:49:49 [envs.py:141] Not overriding VLLM_USE_FLASHINFER_SAMPLER to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:49:49 [envs.py:126] vllm-metax would try to sets VLLM_ENGINE_READY_TIMEOUT_S default to 7200. Reason: set timeout to 7200s for model loading
+WARNING 11-13 06:49:49 [envs.py:135] Detected VLLM_ENGINE_READY_TIMEOUT_S was manually set to 7200.
+WARNING 11-13 06:49:49 [envs.py:141] Not overriding VLLM_ENGINE_READY_TIMEOUT_S to 7200 because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:49:49 [envs.py:126] vllm-metax would try to sets VLLM_FLOAT32_MATMUL_PRECISION default to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+WARNING 11-13 06:49:49 [envs.py:135] Detected VLLM_FLOAT32_MATMUL_PRECISION was manually set to high.
+WARNING 11-13 06:49:49 [envs.py:141] Not overriding VLLM_FLOAT32_MATMUL_PRECISION to high because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:49:49 [envs.py:126] vllm-metax would try to sets VLLM_USE_DEEP_GEMM_E8M0 default to False. Reason: USE_DEEP_GEMM_E8M0 default to false on Maca platform
+WARNING 11-13 06:49:49 [envs.py:135] Detected VLLM_USE_DEEP_GEMM_E8M0 was manually set to 0.
+WARNING 11-13 06:49:49 [envs.py:141] Not overriding VLLM_USE_DEEP_GEMM_E8M0 to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:49:49 [envs.py:126] vllm-metax would try to sets VLLM_USE_FLASHINFER_SAMPLER default to False. Reason: controlled by VLLM_METAX_USE_FLASHINFER_SAMPLER; disabled by default
+WARNING 11-13 06:49:49 [envs.py:135] Detected VLLM_USE_FLASHINFER_SAMPLER was manually set to 0.
+WARNING 11-13 06:49:49 [envs.py:141] Not overriding VLLM_USE_FLASHINFER_SAMPLER to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:49:49 [envs.py:126] vllm-metax would try to sets VLLM_ENGINE_READY_TIMEOUT_S default to 7200. Reason: set timeout to 7200s for model loading
+WARNING 11-13 06:49:49 [envs.py:135] Detected VLLM_ENGINE_READY_TIMEOUT_S was manually set to 7200.
+WARNING 11-13 06:49:49 [envs.py:141] Not overriding VLLM_ENGINE_READY_TIMEOUT_S to 7200 because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:49:49 [envs.py:126] vllm-metax would try to sets VLLM_FLOAT32_MATMUL_PRECISION default to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+WARNING 11-13 06:49:49 [envs.py:135] Detected VLLM_FLOAT32_MATMUL_PRECISION was manually set to high.
+WARNING 11-13 06:49:49 [envs.py:141] Not overriding VLLM_FLOAT32_MATMUL_PRECISION to high because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:49:49 [envs.py:126] vllm-metax would try to sets VLLM_USE_DEEP_GEMM_E8M0 default to False. Reason: USE_DEEP_GEMM_E8M0 default to false on Maca platform
+WARNING 11-13 06:49:49 [envs.py:135] Detected VLLM_USE_DEEP_GEMM_E8M0 was manually set to 0.
+WARNING 11-13 06:49:49 [envs.py:141] Not overriding VLLM_USE_DEEP_GEMM_E8M0 to False because it was manually set. If you want to override it, set `forced=True`.
+Version info:Mcoplib_Version = '0.4.13'
+Build_Maca_Version = '3.8.2.6'
+Build_Torch_Version = '2.10.0+metax3.8.2.2'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = 'cdc10b7'
+Vllm Op Version = 0.28.0
+SGlang Op Version  = 0.5.17 
+
+INFO mcoplib version: None
+
+INFO: Torch version compatibility check passed: build=2.10.0+metax3.8.2.2, runtime=2.10.0+metax3.8.2.2.
+
+INFO: Release major.minor matching,  successful:3.8. 
+
+INFO: MACA minimum compatibility check passed: 3.8.2 >= 3.7.0.
+
+WARNING 11-13 06:50:04 [indexer_topk.py:29] Failed to import the DeepSelect extension (vllm._deepselect_C): No module named 'vllm._deepselect_C'
+Version info:Mcoplib_Version = '0.4.13'
+Build_Maca_Version = '3.8.2.6'
+Build_Torch_Version = '2.10.0+metax3.8.2.2'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = 'cdc10b7'
+Vllm Op Version = 0.28.0
+SGlang Op Version  = 0.5.17 
+
+INFO mcoplib version: None
+
+INFO: Torch version compatibility check passed: build=2.10.0+metax3.8.2.2, runtime=2.10.0+metax3.8.2.2.
+
+INFO: Release major.minor matching,  successful:3.8. 
+
+INFO: MACA minimum compatibility check passed: 3.8.2 >= 3.7.0.
+
+WARNING 11-13 06:50:04 [indexer_topk.py:29] Failed to import the DeepSelect extension (vllm._deepselect_C): No module named 'vllm._deepselect_C'
+Version info:Mcoplib_Version = '0.4.13'
+Build_Maca_Version = '3.8.2.6'
+Build_Torch_Version = '2.10.0+metax3.8.2.2'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = 'cdc10b7'
+Vllm Op Version = 0.28.0
+SGlang Op Version  = 0.5.17 
+
+INFO mcoplib version: None
+
+INFO: Torch version compatibility check passed: build=2.10.0+metax3.8.2.2, runtime=2.10.0+metax3.8.2.2.
+
+INFO: Release major.minor matching,  successful:3.8. 
+
+INFO: MACA minimum compatibility check passed: 3.8.2 >= 3.7.0.
+
+WARNING 11-13 06:50:04 [indexer_topk.py:29] Failed to import the DeepSelect extension (vllm._deepselect_C): No module named 'vllm._deepselect_C'
+Version info:Mcoplib_Version = '0.4.13'
+Build_Maca_Version = '3.8.2.6'
+Build_Torch_Version = '2.10.0+metax3.8.2.2'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = 'cdc10b7'
+Vllm Op Version = 0.28.0
+SGlang Op Version  = 0.5.17 
+
+INFO mcoplib version: None
+
+INFO: Torch version compatibility check passed: build=2.10.0+metax3.8.2.2, runtime=2.10.0+metax3.8.2.2.
+
+INFO: Release major.minor matching,  successful:3.8. 
+
+INFO: MACA minimum compatibility check passed: 3.8.2 >= 3.7.0.
+
+WARNING 11-13 06:50:04 [indexer_topk.py:29] Failed to import the DeepSelect extension (vllm._deepselect_C): No module named 'vllm._deepselect_C'
+Version info:Mcoplib_Version = '0.4.13'
+Build_Maca_Version = '3.8.2.6'
+Build_Torch_Version = '2.10.0+metax3.8.2.2'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = 'cdc10b7'
+Vllm Op Version = 0.28.0
+SGlang Op Version  = 0.5.17 
+
+INFO mcoplib version: None
+
+INFO: Torch version compatibility check passed: build=2.10.0+metax3.8.2.2, runtime=2.10.0+metax3.8.2.2.
+
+INFO: Release major.minor matching,  successful:3.8. 
+
+INFO: MACA minimum compatibility check passed: 3.8.2 >= 3.7.0.
+
+WARNING 11-13 06:50:04 [indexer_topk.py:29] Failed to import the DeepSelect extension (vllm._deepselect_C): No module named 'vllm._deepselect_C'
+Version info:Mcoplib_Version = '0.4.13'
+Build_Maca_Version = '3.8.2.6'
+Build_Torch_Version = '2.10.0+metax3.8.2.2'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = 'cdc10b7'
+Vllm Op Version = 0.28.0
+SGlang Op Version  = 0.5.17 
+
+INFO mcoplib version: None
+
+INFO: Torch version compatibility check passed: build=2.10.0+metax3.8.2.2, runtime=2.10.0+metax3.8.2.2.
+
+INFO: Release major.minor matching,  successful:3.8. 
+
+INFO: MACA minimum compatibility check passed: 3.8.2 >= 3.7.0.
+
+WARNING 11-13 06:50:04 [indexer_topk.py:29] Failed to import the DeepSelect extension (vllm._deepselect_C): No module named 'vllm._deepselect_C'
+/root/glm53-runtime/.venv/lib/python3.10/site-packages/flashinfer/gdn_prefill.py:27: UserWarning: fla package is not installed, gdn_prefill module will not be available. Install via: pip install flash_linear_attention-*.whl
+  warnings.warn(
+/root/glm53-runtime/.venv/lib/python3.10/site-packages/flashinfer/gdn_prefill.py:27: UserWarning: fla package is not installed, gdn_prefill module will not be available. Install via: pip install flash_linear_attention-*.whl
+  warnings.warn(
+Version info:Mcoplib_Version = '0.4.13'
+Build_Maca_Version = '3.8.2.6'
+Build_Torch_Version = '2.10.0+metax3.8.2.2'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = 'cdc10b7'
+Vllm Op Version = 0.28.0
+SGlang Op Version  = 0.5.17 
+
+INFO mcoplib version: None
+
+INFO: Torch version compatibility check passed: build=2.10.0+metax3.8.2.2, runtime=2.10.0+metax3.8.2.2.
+
+INFO: Release major.minor matching,  successful:3.8. 
+
+INFO: MACA minimum compatibility check passed: 3.8.2 >= 3.7.0.
+
+WARNING 11-13 06:50:04 [indexer_topk.py:29] Failed to import the DeepSelect extension (vllm._deepselect_C): No module named 'vllm._deepselect_C'
+Version info:Mcoplib_Version = '0.4.13'
+Build_Maca_Version = '3.8.2.6'
+Build_Torch_Version = '2.10.0+metax3.8.2.2'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = 'cdc10b7'
+Vllm Op Version = 0.28.0
+SGlang Op Version  = 0.5.17 
+
+INFO mcoplib version: None
+
+INFO: Torch version compatibility check passed: build=2.10.0+metax3.8.2.2, runtime=2.10.0+metax3.8.2.2.
+
+INFO: Release major.minor matching,  successful:3.8. 
+
+INFO: MACA minimum compatibility check passed: 3.8.2 >= 3.7.0.
+
+WARNING 11-13 06:50:04 [indexer_topk.py:29] Failed to import the DeepSelect extension (vllm._deepselect_C): No module named 'vllm._deepselect_C'
+/root/glm53-runtime/.venv/lib/python3.10/site-packages/flashinfer/gdn_prefill.py:27: UserWarning: fla package is not installed, gdn_prefill module will not be available. Install via: pip install flash_linear_attention-*.whl
+  warnings.warn(
+/root/glm53-runtime/.venv/lib/python3.10/site-packages/flashinfer/gdn_prefill.py:27: UserWarning: fla package is not installed, gdn_prefill module will not be available. Install via: pip install flash_linear_attention-*.whl
+  warnings.warn(
+/root/glm53-runtime/.venv/lib/python3.10/site-packages/flashinfer/gdn_prefill.py:27: UserWarning: fla package is not installed, gdn_prefill module will not be available. Install via: pip install flash_linear_attention-*.whl
+  warnings.warn(
+/root/glm53-runtime/.venv/lib/python3.10/site-packages/flashinfer/gdn_prefill.py:27: UserWarning: fla package is not installed, gdn_prefill module will not be available. Install via: pip install flash_linear_attention-*.whl
+  warnings.warn(
+/root/glm53-runtime/.venv/lib/python3.10/site-packages/flashinfer/gdn_prefill.py:27: UserWarning: fla package is not installed, gdn_prefill module will not be available. Install via: pip install flash_linear_attention-*.whl
+  warnings.warn(
+/root/glm53-runtime/.venv/lib/python3.10/site-packages/flashinfer/gdn_prefill.py:27: UserWarning: fla package is not installed, gdn_prefill module will not be available. Install via: pip install flash_linear_attention-*.whl
+  warnings.warn(
+(Worker pid=336644) INFO 11-13 06:50:06 [parallel_state.py:1817] world_size=8 rank=6 local_rank=6 distributed_init_method=file:///root/.cache/tmp/vllm_dist_6932755d3bd1473587cf757c6aff4099 backend=nccl
+(Worker pid=336645) INFO 11-13 06:50:06 [parallel_state.py:1817] world_size=8 rank=7 local_rank=7 distributed_init_method=file:///root/.cache/tmp/vllm_dist_6932755d3bd1473587cf757c6aff4099 backend=nccl
+(Worker pid=336638) INFO 11-13 06:50:07 [parallel_state.py:1817] world_size=8 rank=0 local_rank=0 distributed_init_method=file:///root/.cache/tmp/vllm_dist_6932755d3bd1473587cf757c6aff4099 backend=nccl
+(Worker pid=336643) INFO 11-13 06:50:07 [parallel_state.py:1817] world_size=8 rank=5 local_rank=5 distributed_init_method=file:///root/.cache/tmp/vllm_dist_6932755d3bd1473587cf757c6aff4099 backend=nccl
+(Worker pid=336642) INFO 11-13 06:50:07 [parallel_state.py:1817] world_size=8 rank=4 local_rank=4 distributed_init_method=file:///root/.cache/tmp/vllm_dist_6932755d3bd1473587cf757c6aff4099 backend=nccl
+(Worker pid=336639) INFO 11-13 06:50:07 [parallel_state.py:1817] world_size=8 rank=1 local_rank=1 distributed_init_method=file:///root/.cache/tmp/vllm_dist_6932755d3bd1473587cf757c6aff4099 backend=nccl
+(Worker pid=336641) INFO 11-13 06:50:07 [parallel_state.py:1817] world_size=8 rank=3 local_rank=3 distributed_init_method=file:///root/.cache/tmp/vllm_dist_6932755d3bd1473587cf757c6aff4099 backend=nccl
+(Worker pid=336640) INFO 11-13 06:50:07 [parallel_state.py:1817] world_size=8 rank=2 local_rank=2 distributed_init_method=file:///root/.cache/tmp/vllm_dist_6932755d3bd1473587cf757c6aff4099 backend=nccl
+(Worker pid=336638) INFO 11-13 06:50:07 [mccl.py:31] Found mccl from library libmccl.so
+(Worker pid=336638) INFO 11-13 06:50:07 [pynccl.py:148] vLLM is using nccl==2.16.5
+(Worker pid=336640) INFO 11-13 06:50:11 [flashinfer_all_reduce.py:360] FlashInfer All Reduce is disabled because flashinfer is not available
+(Worker pid=336644) INFO 11-13 06:50:11 [flashinfer_all_reduce.py:360] FlashInfer All Reduce is disabled because flashinfer is not available
+(Worker pid=336643) INFO 11-13 06:50:11 [flashinfer_all_reduce.py:360] FlashInfer All Reduce is disabled because flashinfer is not available
+(Worker pid=336642) INFO 11-13 06:50:11 [flashinfer_all_reduce.py:360] FlashInfer All Reduce is disabled because flashinfer is not available
+(Worker pid=336641) INFO 11-13 06:50:11 [flashinfer_all_reduce.py:360] FlashInfer All Reduce is disabled because flashinfer is not available
+(Worker pid=336639) INFO 11-13 06:50:11 [flashinfer_all_reduce.py:360] FlashInfer All Reduce is disabled because flashinfer is not available
+(Worker pid=336638) INFO 11-13 06:50:11 [flashinfer_all_reduce.py:360] FlashInfer All Reduce is disabled because flashinfer is not available
+(Worker pid=336645) INFO 11-13 06:50:11 [flashinfer_all_reduce.py:360] FlashInfer All Reduce is disabled because flashinfer is not available
+(Worker pid=336638) INFO 11-13 06:50:11 [cuda_communicator.py:326] Using ['PYNCCL'] all-reduce backends (in dispatch order) for group 'tp:0' out of potential backends: ['FLASHINFER_PCIE_IPC', 'FLASHINFER', 'NCCL_SYMM_MEM', 'QUICK_REDUCE', 'AITER_CUSTOM', 'CUSTOM', 'SYMM_MEM', 'PYNCCL'].
+(Worker pid=336638) INFO 11-13 06:50:15 [cuda_communicator.py:326] Using ['PYNCCL'] all-reduce backends (in dispatch order) for group 'ep:0' out of potential backends: ['FLASHINFER_PCIE_IPC', 'FLASHINFER', 'NCCL_SYMM_MEM', 'QUICK_REDUCE', 'AITER_CUSTOM', 'CUSTOM', 'SYMM_MEM', 'PYNCCL'].
+(Worker pid=336638) INFO 11-13 06:50:15 [parallel_state.py:2261] rank 0 in world size 8 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank 0, EPLB rank N/A
+(Worker pid=336638) INFO 11-13 06:50:15 [gpu_worker.py:445] Using V2 Model Runner
+(Worker_TP6 pid=336644) INFO 11-13 06:50:16 [kernel.py:408] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['native'])
+(Worker_TP6 pid=336644) INFO 11-13 06:50:16 [envs.py:126] vllm-metax would try to sets VLLM_TUNED_CONFIG_FOLDER default to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096. Reason: set FusedMoE tuned config dir by hidden_size=4096
+(Worker_TP6 pid=336644) WARNING 11-13 06:50:16 [envs.py:135] Detected VLLM_TUNED_CONFIG_FOLDER was manually set to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(Worker_TP6 pid=336644) WARNING 11-13 06:50:16 [envs.py:149] Forced override is enabled. Overriding VLLM_TUNED_CONFIG_FOLDER to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(Worker_TP2 pid=336640) INFO 11-13 06:50:16 [kernel.py:408] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['native'])
+(Worker_TP2 pid=336640) INFO 11-13 06:50:16 [envs.py:126] vllm-metax would try to sets VLLM_TUNED_CONFIG_FOLDER default to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096. Reason: set FusedMoE tuned config dir by hidden_size=4096
+(Worker_TP2 pid=336640) WARNING 11-13 06:50:16 [envs.py:135] Detected VLLM_TUNED_CONFIG_FOLDER was manually set to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(Worker_TP2 pid=336640) WARNING 11-13 06:50:16 [envs.py:149] Forced override is enabled. Overriding VLLM_TUNED_CONFIG_FOLDER to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(Worker_TP4 pid=336642) INFO 11-13 06:50:16 [kernel.py:408] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['native'])
+(Worker_TP4 pid=336642) INFO 11-13 06:50:16 [envs.py:126] vllm-metax would try to sets VLLM_TUNED_CONFIG_FOLDER default to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096. Reason: set FusedMoE tuned config dir by hidden_size=4096
+(Worker_TP4 pid=336642) WARNING 11-13 06:50:16 [envs.py:135] Detected VLLM_TUNED_CONFIG_FOLDER was manually set to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(Worker_TP4 pid=336642) WARNING 11-13 06:50:16 [envs.py:149] Forced override is enabled. Overriding VLLM_TUNED_CONFIG_FOLDER to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(Worker_TP5 pid=336643) INFO 11-13 06:50:16 [kernel.py:408] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['native'])
+(Worker_TP5 pid=336643) INFO 11-13 06:50:16 [envs.py:126] vllm-metax would try to sets VLLM_TUNED_CONFIG_FOLDER default to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096. Reason: set FusedMoE tuned config dir by hidden_size=4096
+(Worker_TP5 pid=336643) WARNING 11-13 06:50:16 [envs.py:135] Detected VLLM_TUNED_CONFIG_FOLDER was manually set to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(Worker_TP5 pid=336643) WARNING 11-13 06:50:16 [envs.py:149] Forced override is enabled. Overriding VLLM_TUNED_CONFIG_FOLDER to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(Worker_TP6 pid=336644) INFO 11-13 06:50:16 [platform.py:506] Valid backends: ['FLASHMLA_SPARSE']
+(Worker_TP7 pid=336645) INFO 11-13 06:50:16 [kernel.py:408] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['native'])
+(Worker_TP7 pid=336645) INFO 11-13 06:50:16 [envs.py:126] vllm-metax would try to sets VLLM_TUNED_CONFIG_FOLDER default to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096. Reason: set FusedMoE tuned config dir by hidden_size=4096
+(Worker_TP7 pid=336645) WARNING 11-13 06:50:16 [envs.py:135] Detected VLLM_TUNED_CONFIG_FOLDER was manually set to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(Worker_TP7 pid=336645) WARNING 11-13 06:50:16 [envs.py:149] Forced override is enabled. Overriding VLLM_TUNED_CONFIG_FOLDER to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(Worker_TP2 pid=336640) INFO 11-13 06:50:16 [platform.py:506] Valid backends: ['FLASHMLA_SPARSE']
+(Worker_TP3 pid=336641) INFO 11-13 06:50:16 [kernel.py:408] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['native'])
+(Worker_TP3 pid=336641) INFO 11-13 06:50:16 [envs.py:126] vllm-metax would try to sets VLLM_TUNED_CONFIG_FOLDER default to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096. Reason: set FusedMoE tuned config dir by hidden_size=4096
+(Worker_TP3 pid=336641) WARNING 11-13 06:50:16 [envs.py:135] Detected VLLM_TUNED_CONFIG_FOLDER was manually set to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(Worker_TP3 pid=336641) WARNING 11-13 06:50:16 [envs.py:149] Forced override is enabled. Overriding VLLM_TUNED_CONFIG_FOLDER to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(Worker_TP4 pid=336642) INFO 11-13 06:50:16 [platform.py:506] Valid backends: ['FLASHMLA_SPARSE']
+(Worker_TP5 pid=336643) INFO 11-13 06:50:16 [platform.py:506] Valid backends: ['FLASHMLA_SPARSE']
+(Worker_TP7 pid=336645) INFO 11-13 06:50:16 [platform.py:506] Valid backends: ['FLASHMLA_SPARSE']
+(Worker_TP3 pid=336641) INFO 11-13 06:50:16 [platform.py:506] Valid backends: ['FLASHMLA_SPARSE']
+(Worker_TP0 pid=336638) INFO 11-13 06:50:16 [model_runner.py:387] Loading model from scratch...
+(Worker_TP1 pid=336639) INFO 11-13 06:50:16 [kernel.py:408] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['native'])
+(Worker_TP1 pid=336639) INFO 11-13 06:50:16 [envs.py:126] vllm-metax would try to sets VLLM_TUNED_CONFIG_FOLDER default to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096. Reason: set FusedMoE tuned config dir by hidden_size=4096
+(Worker_TP1 pid=336639) WARNING 11-13 06:50:16 [envs.py:135] Detected VLLM_TUNED_CONFIG_FOLDER was manually set to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(Worker_TP1 pid=336639) WARNING 11-13 06:50:16 [envs.py:149] Forced override is enabled. Overriding VLLM_TUNED_CONFIG_FOLDER to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(Worker_TP0 pid=336638) INFO 11-13 06:50:16 [fa_utils.py:26] Using Maca version of flash attention, which only supports version 2.
+(Worker_TP0 pid=336638) INFO 11-13 06:50:16 [mm_encoder_attention.py:76] Using AttentionBackendEnum.FLASH_ATTN for MMEncoderAttention.
+(Worker_TP0 pid=336638) INFO 11-13 06:50:16 [mm_encoder_attention.py:79] Using AttentionBackendEnum.FLASH_ATTN for MacaMMEncoderAttention.
+(Worker_TP0 pid=336638) INFO 11-13 06:50:16 [kernel.py:408] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['native'])
+(Worker_TP0 pid=336638) INFO 11-13 06:50:16 [envs.py:126] vllm-metax would try to sets VLLM_TUNED_CONFIG_FOLDER default to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096. Reason: set FusedMoE tuned config dir by hidden_size=4096
+(Worker_TP0 pid=336638) WARNING 11-13 06:50:16 [envs.py:135] Detected VLLM_TUNED_CONFIG_FOLDER was manually set to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(Worker_TP0 pid=336638) WARNING 11-13 06:50:16 [envs.py:149] Forced override is enabled. Overriding VLLM_TUNED_CONFIG_FOLDER to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(Worker_TP1 pid=336639) INFO 11-13 06:50:16 [platform.py:506] Valid backends: ['FLASHMLA_SPARSE']
+(Worker_TP0 pid=336638) INFO 11-13 06:50:16 [compilation.py:331] Enabled custom fusions: norm_quant, act_quant
+(Worker_TP0 pid=336638) INFO 11-13 06:50:16 [__init__.py:795] Selected MctlassScaledMMLinearKernel for CompressedTensorsW8A8Int8
+(Worker_TP0 pid=336638) INFO 11-13 06:50:16 [platform.py:494] Some attention backends are not valid for maca with AttentionSelectorConfig(head_size=512, dtype=torch.bfloat16, kv_cache_dtype=auto, block_size=None, use_mla=True, has_sink=False, use_sparse=True, use_mm_prefix=False, use_per_head_quant_scales=False, attn_type=decoder, has_sliding_window=False, use_non_causal=False, use_batch_invariant=False, use_kv_connector=False, use_adaptive_verification=False, use_pcp=False, use_dcp=False, use_rswa=False). Reasons: {FLASHMLA: [head_size not supported, sparse not supported], TRITON_MLA: [sparse not supported]}.
+(Worker_TP0 pid=336638) INFO 11-13 06:50:16 [platform.py:506] Valid backends: ['FLASHMLA_SPARSE']
+(Worker_TP0 pid=336638) INFO 11-13 06:50:16 [platform.py:537] Using FLASHMLA_SPARSE attention backend out of potential backends: ('FLASHMLA_SPARSE',)
+(Worker_TP0 pid=336638) WARNING 11-13 06:50:16 [mla_attention.py:619] No MLA prefill backend supports this model; sparse MLA will use the top-k MQA path only (no dense-MHA prefill).
+(Worker_TP0 pid=336638) INFO 11-13 06:50:17 [deep_gemm.py:139] DeepGEMM E8M0 disabled on current configuration.
+(Worker_TP0 pid=336638) INFO 11-13 06:50:17 [int8.py:202] Using TRITON Int8 MoE backend out of potential backends: ['TRITON', 'BATCHED_TRITON'].
+(Worker_TP0 pid=336638) INFO 11-13 06:50:18 [weight_utils.py:900] Filesystem type for checkpoints: OVERLAY. Checkpoint size: 306.10 GiB. Available RAM: 983.02 GiB.
+(Worker_TP0 pid=336638) INFO 11-13 06:50:18 [weight_utils.py:923] Auto-prefetch is disabled because the filesystem (OVERLAY) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:   0% Completed | 0/62 [00:00<?, ?it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:   2% Completed | 1/62 [00:00<00:13,  4.44it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:   3% Completed | 2/62 [00:00<00:09,  6.13it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:   5% Completed | 3/62 [00:00<00:14,  3.99it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:   6% Completed | 4/62 [00:01<00:17,  3.28it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:   8% Completed | 5/62 [00:01<00:19,  2.94it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  10% Completed | 6/62 [00:01<00:19,  2.81it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  11% Completed | 7/62 [00:02<00:20,  2.71it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  13% Completed | 8/62 [00:02<00:19,  2.72it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  15% Completed | 9/62 [00:03<00:19,  2.73it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  16% Completed | 10/62 [00:03<00:18,  2.76it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  18% Completed | 11/62 [00:03<00:18,  2.76it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  19% Completed | 12/62 [00:04<00:18,  2.76it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  21% Completed | 13/62 [00:04<00:17,  2.80it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  23% Completed | 14/62 [00:04<00:17,  2.80it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  24% Completed | 15/62 [00:05<00:16,  2.81it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  26% Completed | 16/62 [00:05<00:16,  2.85it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  27% Completed | 17/62 [00:05<00:16,  2.79it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  29% Completed | 18/62 [00:06<00:15,  2.81it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  31% Completed | 19/62 [00:06<00:15,  2.81it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  32% Completed | 20/62 [00:06<00:14,  2.83it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  34% Completed | 21/62 [00:07<00:14,  2.85it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  35% Completed | 22/62 [00:07<00:14,  2.82it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  37% Completed | 23/62 [00:07<00:13,  2.85it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  39% Completed | 24/62 [00:08<00:13,  2.85it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  40% Completed | 25/62 [00:08<00:13,  2.84it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  42% Completed | 26/62 [00:09<00:12,  2.83it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  44% Completed | 27/62 [00:09<00:12,  2.84it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  45% Completed | 28/62 [00:09<00:12,  2.82it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  47% Completed | 29/62 [00:10<00:11,  2.80it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  48% Completed | 30/62 [00:10<00:11,  2.80it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  50% Completed | 31/62 [00:10<00:11,  2.80it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  52% Completed | 32/62 [00:11<00:10,  2.80it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  53% Completed | 33/62 [00:11<00:10,  2.78it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  55% Completed | 34/62 [00:11<00:09,  2.83it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  56% Completed | 35/62 [00:12<00:09,  2.78it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  58% Completed | 36/62 [00:12<00:09,  2.78it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  60% Completed | 37/62 [00:12<00:08,  2.83it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  61% Completed | 38/62 [00:13<00:08,  2.82it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  63% Completed | 39/62 [00:13<00:08,  2.84it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  65% Completed | 40/62 [00:14<00:07,  2.81it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  66% Completed | 41/62 [00:14<00:07,  2.86it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  68% Completed | 42/62 [00:14<00:07,  2.77it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  69% Completed | 43/62 [00:15<00:06,  2.72it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  71% Completed | 44/62 [00:15<00:06,  2.80it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  73% Completed | 45/62 [00:15<00:06,  2.80it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  74% Completed | 46/62 [00:16<00:05,  2.81it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  76% Completed | 47/62 [00:16<00:05,  2.82it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  77% Completed | 48/62 [00:16<00:04,  2.87it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  79% Completed | 49/62 [00:17<00:04,  2.91it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  81% Completed | 50/62 [00:17<00:04,  2.90it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  82% Completed | 51/62 [00:17<00:03,  2.92it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  84% Completed | 52/62 [00:18<00:03,  2.91it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  85% Completed | 53/62 [00:18<00:03,  2.88it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  87% Completed | 54/62 [00:18<00:02,  2.88it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  89% Completed | 55/62 [00:19<00:02,  2.90it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  90% Completed | 56/62 [00:19<00:02,  2.92it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  92% Completed | 57/62 [00:19<00:01,  2.89it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  94% Completed | 58/62 [00:20<00:01,  2.91it/s]
+(Worker_TP3 pid=336641) INFO 11-13 06:50:38 [model_runner.py:419] Model loading took 38.52 GiB memory and 22.597202 seconds
+(Worker_TP3 pid=336641) INFO 11-13 06:50:38 [interface.py:621] Setting kv cache block size to 64 for DEEPSEEK_V32_INDEXER backend.
+(Worker_TP3 pid=336641) INFO 11-13 06:50:38 [interface.py:918] Setting attention block size to 640 tokens to ensure that attention page size is >= mamba page size.
+(Worker_TP3 pid=336641) INFO 11-13 06:50:38 [interface.py:942] Padding mamba page size by 20.75% to ensure that mamba page size and attention page size are exactly equal.
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  95% Completed | 59/62 [00:20<00:01,  2.89it/s]
+(Worker_TP2 pid=336640) INFO 11-13 06:50:38 [model_runner.py:419] Model loading took 38.52 GiB memory and 23.137598 seconds
+(Worker_TP2 pid=336640) INFO 11-13 06:50:38 [interface.py:621] Setting kv cache block size to 64 for DEEPSEEK_V32_INDEXER backend.
+(Worker_TP2 pid=336640) INFO 11-13 06:50:38 [interface.py:918] Setting attention block size to 640 tokens to ensure that attention page size is >= mamba page size.
+(Worker_TP2 pid=336640) INFO 11-13 06:50:38 [interface.py:942] Padding mamba page size by 20.75% to ensure that mamba page size and attention page size are exactly equal.
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  97% Completed | 60/62 [00:20<00:00,  2.93it/s]
+(Worker_TP1 pid=336639) INFO 11-13 06:50:39 [model_runner.py:419] Model loading took 38.52 GiB memory and 23.198764 seconds
+(Worker_TP1 pid=336639) INFO 11-13 06:50:39 [interface.py:621] Setting kv cache block size to 64 for DEEPSEEK_V32_INDEXER backend.
+(Worker_TP1 pid=336639) INFO 11-13 06:50:39 [interface.py:918] Setting attention block size to 640 tokens to ensure that attention page size is >= mamba page size.
+(Worker_TP1 pid=336639) INFO 11-13 06:50:39 [interface.py:942] Padding mamba page size by 20.75% to ensure that mamba page size and attention page size are exactly equal.
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards:  98% Completed | 61/62 [00:21<00:00,  2.98it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards: 100% Completed | 62/62 [00:21<00:00,  3.65it/s]
+(Worker_TP0 pid=336638) Loading safetensors checkpoint shards: 100% Completed | 62/62 [00:21<00:00,  2.90it/s]
+(Worker_TP0 pid=336638) 
+(Worker_TP0 pid=336638) INFO 11-13 06:50:39 [default_loader.py:430] Loading weights took 21.42 seconds
+(Worker_TP0 pid=336638) INFO 11-13 06:50:39 [int8.py:297] Using MoEPrepareAndFinalizeNoDPEPModular
+(Worker_TP7 pid=336645) INFO 11-13 06:50:39 [model_runner.py:419] Model loading took 38.52 GiB memory and 23.731387 seconds
+(Worker_TP7 pid=336645) INFO 11-13 06:50:39 [interface.py:621] Setting kv cache block size to 64 for DEEPSEEK_V32_INDEXER backend.
+(Worker_TP7 pid=336645) INFO 11-13 06:50:39 [interface.py:918] Setting attention block size to 640 tokens to ensure that attention page size is >= mamba page size.
+(Worker_TP7 pid=336645) INFO 11-13 06:50:39 [interface.py:942] Padding mamba page size by 20.75% to ensure that mamba page size and attention page size are exactly equal.
+(Worker_TP5 pid=336643) INFO 11-13 06:50:39 [model_runner.py:419] Model loading took 38.52 GiB memory and 23.945065 seconds
+(Worker_TP5 pid=336643) INFO 11-13 06:50:39 [interface.py:621] Setting kv cache block size to 64 for DEEPSEEK_V32_INDEXER backend.
+(Worker_TP5 pid=336643) INFO 11-13 06:50:39 [interface.py:918] Setting attention block size to 640 tokens to ensure that attention page size is >= mamba page size.
+(Worker_TP5 pid=336643) INFO 11-13 06:50:39 [interface.py:942] Padding mamba page size by 20.75% to ensure that mamba page size and attention page size are exactly equal.
+(Worker_TP6 pid=336644) INFO 11-13 06:50:39 [model_runner.py:419] Model loading took 38.52 GiB memory and 24.163125 seconds
+(Worker_TP6 pid=336644) INFO 11-13 06:50:39 [interface.py:621] Setting kv cache block size to 64 for DEEPSEEK_V32_INDEXER backend.
+(Worker_TP6 pid=336644) INFO 11-13 06:50:39 [interface.py:918] Setting attention block size to 640 tokens to ensure that attention page size is >= mamba page size.
+(Worker_TP6 pid=336644) INFO 11-13 06:50:39 [interface.py:942] Padding mamba page size by 20.75% to ensure that mamba page size and attention page size are exactly equal.
+(Worker_TP4 pid=336642) INFO 11-13 06:50:39 [model_runner.py:419] Model loading took 38.52 GiB memory and 24.178414 seconds
+(Worker_TP4 pid=336642) INFO 11-13 06:50:39 [interface.py:621] Setting kv cache block size to 64 for DEEPSEEK_V32_INDEXER backend.
+(Worker_TP4 pid=336642) INFO 11-13 06:50:39 [interface.py:918] Setting attention block size to 640 tokens to ensure that attention page size is >= mamba page size.
+(Worker_TP4 pid=336642) INFO 11-13 06:50:39 [interface.py:942] Padding mamba page size by 20.75% to ensure that mamba page size and attention page size are exactly equal.
+(Worker_TP0 pid=336638) INFO 11-13 06:50:40 [model_runner.py:419] Model loading took 38.52 GiB memory and 23.940681 seconds
+(Worker_TP0 pid=336638) INFO 11-13 06:50:40 [interface.py:621] Setting kv cache block size to 64 for DEEPSEEK_V32_INDEXER backend.
+(Worker_TP0 pid=336638) INFO 11-13 06:50:40 [interface.py:918] Setting attention block size to 640 tokens to ensure that attention page size is >= mamba page size.
+(Worker_TP0 pid=336638) INFO 11-13 06:50:40 [interface.py:942] Padding mamba page size by 20.75% to ensure that mamba page size and attention page size are exactly equal.
+(EngineCore pid=335896) INFO 11-13 06:50:40 [torch_utils.py:286] Reducing Torch threads from 16 to 1 for serving. Set OMP_NUM_THREADS in the external environment to override.
+(EngineCore pid=335896) INFO 11-13 06:50:40 [utils.py:320] Using LBHNC KV cache layout.
+(Worker_TP0 pid=336638) INFO 11-13 06:50:42 [encoder_runner.py:131] Encoder cache will be initialized with a budget of 32242 tokens, and profiled with 1 video items of the maximum feature size.
+(Worker_TP0 pid=336638) INFO 11-13 06:50:50 [fused_moe.py:1471] User defined config folder: /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096
+(Worker_TP0 pid=336638) WARNING 11-13 06:50:50 [fused_moe.py:1502] Using default MoE config. Performance might be sub-optimal! Config file not found at /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096/H=4096,E=288,N=256,device_name=MXC550,dtype=int8_w8a8.json, /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/E=288,N=256,device_name=MXC550,dtype=int8_w8a8.json
+(Worker_TP0 pid=336638) INFO 11-13 06:50:53 [indexer.py:813] DSA indexer decode path: use_flattening=False supports_varlen=False (next_n=1, use_fp4_cache=False)
+(Worker_TP0 pid=336638) INFO 11-13 06:50:53 [breakable_cudagraph.py:293] Breakable CUDA graph enabled
+(Worker_TP0 pid=336638) Capturing CUDA graphs (PIECEWISE):   0%|          | 0/2 [00:00<?, ?it/s]WARNING:vllm_metax.v1.attention.backends.mla.flashmla_sparse:Padding num_heads from 8 to 64 for BF16 sparse decode kernel
+(Worker_TP0 pid=336638) Capturing CUDA graphs (PIECEWISE):  50%|█████     | 1/2 [00:03<00:03,  3.35s/it]Capturing CUDA graphs (PIECEWISE): 100%|██████████| 2/2 [00:04<00:00,  2.15s/it]Capturing CUDA graphs (PIECEWISE): 100%|██████████| 2/2 [00:04<00:00,  2.33s/it]
+(Worker_TP0 pid=336638) Capturing CUDA graphs (FULL):   0%|          | 0/1 [00:00<?, ?it/s]Capturing CUDA graphs (FULL): 100%|██████████| 1/1 [00:00<00:00,  1.89it/s]Capturing CUDA graphs (FULL): 100%|██████████| 1/1 [00:00<00:00,  1.89it/s]
+(Worker_TP2 pid=336640) INFO 11-13 06:50:58 [model_runner.py:1062] Graph capturing finished in 6 secs, took 0.16 GiB
+(Worker_TP3 pid=336641) INFO 11-13 06:50:59 [model_runner.py:1062] Graph capturing finished in 6 secs, took 0.16 GiB
+(Worker_TP1 pid=336639) INFO 11-13 06:50:59 [model_runner.py:1062] Graph capturing finished in 6 secs, took 0.16 GiB
+(Worker_TP6 pid=336644) INFO 11-13 06:50:59 [model_runner.py:1062] Graph capturing finished in 6 secs, took 0.16 GiB
+(Worker_TP5 pid=336643) INFO 11-13 06:50:59 [model_runner.py:1062] Graph capturing finished in 6 secs, took 0.16 GiB
+(Worker_TP0 pid=336638) INFO 11-13 06:50:59 [model_runner.py:1062] Graph capturing finished in 6 secs, took 0.16 GiB
+(Worker_TP4 pid=336642) INFO 11-13 06:50:59 [model_runner.py:1062] Graph capturing finished in 6 secs, took 0.16 GiB
+(Worker_TP7 pid=336645) INFO 11-13 06:50:59 [model_runner.py:1062] Graph capturing finished in 6 secs, took 0.16 GiB
+(Worker_TP1 pid=336639) INFO 11-13 06:50:59 [gpu_worker.py:660] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.8500 is equivalent to --gpu-memory-utilization=0.8475 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.8525. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.
+(Worker_TP3 pid=336641) INFO 11-13 06:50:59 [gpu_worker.py:660] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.8500 is equivalent to --gpu-memory-utilization=0.8475 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.8525. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.
+(Worker_TP5 pid=336643) INFO 11-13 06:50:59 [gpu_worker.py:660] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.8500 is equivalent to --gpu-memory-utilization=0.8475 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.8525. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.
+(Worker_TP6 pid=336644) INFO 11-13 06:50:59 [gpu_worker.py:660] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.8500 is equivalent to --gpu-memory-utilization=0.8475 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.8525. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.
+(Worker_TP0 pid=336638) INFO 11-13 06:50:59 [gpu_worker.py:645] Available KV cache memory: 11.99 GiB
+(Worker_TP0 pid=336638) INFO 11-13 06:50:59 [gpu_worker.py:660] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.8500 is equivalent to --gpu-memory-utilization=0.8475 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.8525. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.
+(Worker_TP4 pid=336642) INFO 11-13 06:50:59 [gpu_worker.py:660] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.8500 is equivalent to --gpu-memory-utilization=0.8475 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.8525. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.
+(Worker_TP7 pid=336645) INFO 11-13 06:50:59 [gpu_worker.py:660] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.8500 is equivalent to --gpu-memory-utilization=0.8475 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.8525. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.
+(Worker_TP2 pid=336640) INFO 11-13 06:50:59 [gpu_worker.py:660] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.8500 is equivalent to --gpu-memory-utilization=0.8475 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.8525. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.
+(EngineCore pid=335896) INFO 11-13 06:50:59 [kv_cache_utils.py:2435] GPU KV cache size: 442,624 tokens, Maximum concurrency for 4,096 tokens per request: 108.06x
+(Worker_TP3 pid=336641) INFO 11-13 06:50:59 [mamba_triton_warmup.py:42] Warmed Mamba batch_memcpy_kernel.
+(Worker_TP3 pid=336641) INFO 11-13 06:50:59 [ll_bf16.py:30] cuteDSL (CUTLASS Python) not available, ll_bf16_gemm disabled
+(Worker_TP0 pid=336638) INFO 11-13 06:50:59 [mamba_triton_warmup.py:42] Warmed Mamba batch_memcpy_kernel.
+(Worker_TP1 pid=336639) INFO 11-13 06:50:59 [mamba_triton_warmup.py:42] Warmed Mamba batch_memcpy_kernel.
+(Worker_TP2 pid=336640) INFO 11-13 06:50:59 [mamba_triton_warmup.py:42] Warmed Mamba batch_memcpy_kernel.
+(Worker_TP5 pid=336643) INFO 11-13 06:50:59 [mamba_triton_warmup.py:42] Warmed Mamba batch_memcpy_kernel.
+(Worker_TP7 pid=336645) INFO 11-13 06:50:59 [mamba_triton_warmup.py:42] Warmed Mamba batch_memcpy_kernel.
+(Worker_TP6 pid=336644) INFO 11-13 06:50:59 [mamba_triton_warmup.py:42] Warmed Mamba batch_memcpy_kernel.
+(Worker_TP4 pid=336642) INFO 11-13 06:50:59 [mamba_triton_warmup.py:42] Warmed Mamba batch_memcpy_kernel.
+(Worker_TP0 pid=336638) INFO 11-13 06:50:59 [ll_bf16.py:30] cuteDSL (CUTLASS Python) not available, ll_bf16_gemm disabled
+(Worker_TP1 pid=336639) INFO 11-13 06:50:59 [ll_bf16.py:30] cuteDSL (CUTLASS Python) not available, ll_bf16_gemm disabled
+(Worker_TP2 pid=336640) INFO 11-13 06:50:59 [ll_bf16.py:30] cuteDSL (CUTLASS Python) not available, ll_bf16_gemm disabled
+(Worker_TP5 pid=336643) INFO 11-13 06:50:59 [ll_bf16.py:30] cuteDSL (CUTLASS Python) not available, ll_bf16_gemm disabled
+(Worker_TP6 pid=336644) INFO 11-13 06:50:59 [ll_bf16.py:30] cuteDSL (CUTLASS Python) not available, ll_bf16_gemm disabled
+(Worker_TP7 pid=336645) INFO 11-13 06:50:59 [ll_bf16.py:30] cuteDSL (CUTLASS Python) not available, ll_bf16_gemm disabled
+(Worker_TP4 pid=336642) INFO 11-13 06:50:59 [ll_bf16.py:30] cuteDSL (CUTLASS Python) not available, ll_bf16_gemm disabled
+(Worker_TP0 pid=336638) INFO 11-13 06:50:59 [kernel_warmup.py:254] Skipping FlashInfer autotune because it is disabled.
+[06:50:59.964][MXC][E]memory violation(0x4): memory access offset is negative, out of bounds, or misaligned in kernel
+[06:50:59.964][MXC][E]memory violation(0x4): memory access offset is negative, out of bounds, or misaligned in kernel
+[06:50:59.964][MCR][E]mx_trapProcess.cpp       :130 : trapping pipeID=3,queueID=0!
+[06:50:59.964][MCR][E]mx_trapProcess.cpp       :131 : trapping virtualDevice=0x561830f2f330!
+[06:50:59.964][MCR][E]mx_trapProcess.cpp       :130 : trapping pipeID=3,queueID=0!
+[06:50:59.964][MCR][E]mx_trapProcess.cpp       :131 : trapping virtualDevice=0x557ae399e3f0!
+[06:50:59.964][MXC][E]memory violation(0x4): memory access offset is negative, out of bounds, or misaligned in kernel
+[06:50:59.964][MCR][E]mx_trapProcess.cpp       :130 : trapping pipeID=3,queueID=0!
+[06:50:59.964][MCR][E]mx_trapProcess.cpp       :131 : trapping virtualDevice=0x55954eb14640!
+[06:50:59.965][MCR][E]mx_trapProcess.cpp       :1003: Node ID is 8
+[06:50:59.965][MCR][E]mx_trapProcess.cpp       :1021: debug info: 0xa0,0x01,0x00,0x00,0x00,0x00,0x00,0x00,0x01,0x20,0x00,0x00,0x50,0x01,0x00,0x00,
+[06:50:59.965][MCR][E]mx_device.cpp            :10571: trap:precise positioning.
+[06:50:59.965][MCR][E]mx_device.cpp            :10576: trapping: kernelName: triton_poi_fused__softmax_add_div_exp_mul_rsqrt_select_slice_sub_view_5 ,commandIndex: 9112 , trapType: Memory Violation(0x4)
+[06:50:59.965][MCR][E]mx_trapProcess.cpp       :918 : Memory violation(0x4) exception happened in the shader, the mcruntime api will be disabled
+[06:50:59.965][MCR][E]mc_runtime_api.cpp       :215 : 336644: [7fe23745e740] mcGetDevice: Returned mcErrorIllegalAddress
+[06:50:59.965][MCR][E]mx_trapProcess.cpp       :1003: Node ID is 9
+[06:50:59.966][MCR][E]mx_trapProcess.cpp       :1021: debug info: 0x05,0x20,0x00,0x00,0xac,0xc5,0x27,0x37,0xa0,0x01,0x00,0x00,0x00,0x00,0x00,0x00,
+[06:50:59.966][MCR][E]mx_device.cpp            :10571: trap:precise positioning.
+[06:50:59.966][MCR][E]mx_device.cpp            :10576: trapping: kernelName: triton_poi_fused__softmax_add_div_exp_mul_rsqrt_select_slice_sub_view_5 ,commandIndex: 9113 , trapType: Memory Violation(0x4)
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053] WorkerProc hit an exception.
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053] Traceback (most recent call last):
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/executor/multiproc_executor.py", line 1045, in _execute_worker_rpc
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     output = func(*args, **kwargs)
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return func(*args, **kwargs)
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/worker/gpu_worker.py", line 817, in compile_or_warm_up_model
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     warmup_kernels(self.model_runner, self.execute_model, self.sample_tokens)
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return func(*args, **kwargs)
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/worker/gpu/warmup.py", line 235, in warmup_kernels
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     _warmup_kernels(model_runner, worker_execute_model, worker_sample_tokens)
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/worker/gpu/warmup.py", line 355, in _warmup_kernels
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     worker_execute_model(prefill_output)
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return func(*args, **kwargs)
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/worker/gpu_worker.py", line 1216, in execute_model
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     output = self.model_runner.execute_model(
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return func(*args, **kwargs)
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/worker/gpu/model_runner.py", line 1954, in execute_model
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     model_output = self.model(**model_inputs)
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return self._call_impl(*args, **kwargs)
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return forward_call(*args, **kwargs)
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/model_executor/models/glm4_1v.py", line 2329, in forward
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     hidden_states = self.language_model.model(
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return self._call_impl(*args, **kwargs)
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return forward_call(*args, **kwargs)
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/models/glm5next/common/model.py", line 749, in forward
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     hidden_states, residual, post, comb = layer(
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return self._call_impl(*args, **kwargs)
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return forward_call(*args, **kwargs)
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/models/glm5next/common/model.py", line 521, in forward
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     residual, post, comb, x = self.hc_fused_post_pre(
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/models/glm5next/common/model.py", line 620, in hc_fused_post_pre
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return self.mhc_fused_post_pre_op(
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return self._call_impl(*args, **kwargs)
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return forward_call(*args, **kwargs)
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/model_executor/custom_op.py", line 134, in forward
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return self._forward_method(*args, **kwargs)
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/registry/custom_ops/mhc.py", line 144, in forward_oot
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     post_mix, comb_mix, layer_input = _pre_with_norm(
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/registry/custom_ops/mhc.py", line 65, in _pre_with_norm
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return post_mix, comb_mix, _apply_mhc_norm(layer_input, norm_weight, norm_eps)
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/model_executor/layers/mhc.py", line 92, in _apply_mhc_norm
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return ir.ops.rms_norm(layer_input, norm_weight, norm_eps)
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/ir/op.py", line 363, in __call__
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return self._inner_call(*args, **kwargs)
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/ir/op.py", line 308, in _inner_call
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return impl.func_impl_fn(*args, **kwargs)
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/ir/op.py", line 645, in func_impl_fn
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return self.impl_fn(*args, **kwargs)
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/kernels/vllm_c.py", line 42, in rms_norm
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     output = torch.empty(x.shape, device=x.device, dtype=x.dtype)
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053] torch.AcceleratorError: CUDA error: an illegal memory access was encountered
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053] Search for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053] CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053] For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053] Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+(Worker_TP6 pid=336644) ERROR 11-13 06:50:59 [multiproc_executor.py:1053] 
+[06:50:59.966][MCR][E]mx_trapProcess.cpp       :918 : Memory violation(0x4) exception happened in the shader, the mcruntime api will be disabled
+[06:50:59.966][MCR][E]mc_runtime_api.cpp       :215 : 336645: [7fd5c5789740] mcGetDevice: Returned mcErrorIllegalAddress
+[06:50:59.966][MCR][E]mc_runtime_api.cpp       :215 : 336644: [7fe23745e740] mcGetDevice: Returned mcErrorIllegalAddress
+terminate called after throwing an instance of 'c10::AcceleratorError'
+[06:50:59.966][MCR][E]mx_trapProcess.cpp       :1003: Node ID is 7
+[06:50:59.966][MCR][E]mx_trapProcess.cpp       :1021: debug info: 0x05,0x20,0x00,0x00,0xac,0xc5,0x27,0x37,0xa0,0x01,0x00,0x00,0x00,0x00,0x00,0x00,
+[06:50:59.966][MCR][E]mx_device.cpp            :10571: trap:precise positioning.
+[06:50:59.966][MCR][E]mx_device.cpp            :10576: trapping: kernelName: triton_poi_fused__softmax_add_div_exp_mul_rsqrt_select_slice_sub_view_5 ,commandIndex: 9113 , trapType: Memory Violation(0x4)
+[06:50:59.967][MCR][E]mx_trapProcess.cpp       :918 : Memory violation(0x4) exception happened in the shader, the mcruntime api will be disabled
+[06:50:59.967][MCR][E]mc_runtime_api.cpp       :215 : 336643: [7fa160f0d740] mcGetDevice: Returned mcErrorIllegalAddress
+  what():  CUDA error: an illegal memory access was encountered
+Search for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+
+Exception raised from ExchangeDevice at /workspace/framework/mcPytorch/c10/cuda/CUDAFunctions.cpp:346 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9c (0x7fe2357871cc in /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/lib/libc10.so)
+frame #1: <unknown function> + 0xd1d3 (0x7fe235b771d3 in /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/lib/libc10_cuda.so)
+frame #2: c10::cuda::ExchangeDevice(signed char) + 0x36 (0x7fe235bb1aa6 in /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/lib/libc10_cuda.so)
+frame #3: <unknown function> + 0x86fb80 (0x7fe1f8b49b80 in /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: <unknown function> + 0x84609 (0x7fe235769609 in /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/lib/libc10.so)
+frame #5: c10::TensorImpl::~TensorImpl() + 0x9 (0x7fe235763ac9 in /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/lib/libc10.so)
+frame #6: <unknown function> + 0x95a28d (0x7fe2314f828d in /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/lib/libtorch_python.so)
+frame #7: <unknown function> + 0x95a321 (0x7fe2314f8321 in /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/lib/libtorch_python.so)
+frame #8: <unknown function> + 0x150bb6 (0x5593fdd38bb6 in VLLM::Worker_TP6)
+frame #9: <unknown function> + 0x12d037 (0x5593fdd15037 in VLLM::Worker_TP6)
+frame #10: <unknown function> + 0x12d037 (0x5593fdd15037 in VLLM::Worker_TP6)
+frame #11: <unknown function> + 0x12d0a6 (0x5593fdd150a6 in VLLM::Worker_TP6)
+frame #12: <unknown function> + 0x150a6d (0x5593fdd38a6d in VLLM::Worker_TP6)
+frame #13: <unknown function> + 0x12d037 (0x5593fdd15037 in VLLM::Worker_TP6)
+frame #14: <unknown function> + 0x1398d8 (0x5593fdd218d8 in VLLM::Worker_TP6)
+frame #15: <unknown function> + 0x149bca (0x5593fdd31bca in VLLM::Worker_TP6)
+frame #16: <unknown function> + 0x149c2e (0x5593fdd31c2e in VLLM::Worker_TP6)
+frame #17: <unknown function> + 0x149c2e (0x5593fdd31c2e in VLLM::Worker_TP6)
+frame #18: <unknown function> + 0x149c2e (0x5593fdd31c2e in VLLM::Worker_TP6)
+frame #19: <unknown function> + 0x149c2e (0x5593fdd31c2e in VLLM::Worker_TP6)
+frame #20: <unknown function> + 0x149c2e (0x5593fdd31c2e in VLLM::Worker_TP6)
+frame #21: <unknown function> + 0x149c2e (0x5593fdd31c2e in VLLM::Worker_TP6)
+frame #22: <unknown function> + 0x149c2e (0x5593fdd31c2e in VLLM::Worker_TP6)
+frame #23: <unknown function> + 0x149c2e (0x5593fdd31c2e in VLLM::Worker_TP6)
+frame #24: <unknown function> + 0x149c2e (0x5593fdd31c2e in VLLM::Worker_TP6)
+frame #25: <unknown function> + 0x14f4ea (0x5593fdd374ea in VLLM::Worker_TP6)
+frame #26: <unknown function> + 0x150bb6 (0x5593fdd38bb6 in VLLM::Worker_TP6)
+frame #27: _PyEval_EvalFrameDefault + 0x4a21 (0x5593fdd1cf51 in VLLM::Worker_TP6)
+frame #28: _PyFunction_Vectorcall + 0x6f (0x5593fdd28b1f in VLLM::Worker_TP6)
+frame #29: _PyEval_EvalFrameDefault + 0x735 (0x5593fdd18c65 in VLLM::Worker_TP6)
+frame #30: _PyFunction_Vectorcall + 0x6f (0x5593fdd28b1f in VLLM::Worker_TP6)
+frame #31: _PyEval_EvalFrameDefault + 0x735 (0x5593fdd18c65 in VLLM::Worker_TP6)
+frame #32: _PyFunction_Vectorcall + 0x6f (0x5593fdd28b1f in VLLM::Worker_TP6)
+frame #33: PyObject_Call + 0xb8 (0x5593fdd350b8 in VLLM::Worker_TP6)
+frame #34: _PyEval_EvalFrameDefault + 0x2ec3 (0x5593fdd1b3f3 in VLLM::Worker_TP6)
+frame #35: _PyFunction_Vectorcall + 0x6f (0x5593fdd28b1f in VLLM::Worker_TP6)
+frame #36: _PyEval_EvalFrameDefault + 0x735 (0x5593fdd18c65 in VLLM::Worker_TP6)
+frame #37: _PyFunction_Vectorcall + 0x6f (0x5593fdd28b1f in VLLM::Worker_TP6)
+frame #38: _PyEval_EvalFrameDefault + 0x735 (0x5593fdd18c65 in VLLM::Worker_TP6)
+frame #39: _PyFunction_Vectorcall + 0x6f (0x5593fdd28b1f in VLLM::Worker_TP6)
+frame #40: _PyEval_EvalFrameDefault + 0x332 (0x5593fdd18862 in VLLM::Worker_TP6)
+frame #41: _PyFunction_Vectorcall + 0x6f (0x5593fdd28b1f in VLLM::Worker_TP6)
+frame #42: _PyEval_EvalFrameDefault + 0x13d0 (0x5593fdd19900 in VLLM::Worker_TP6)
+frame #43: <unknown function> + 0x1db6a2 (0x5593fddc36a2 in VLLM::Worker_TP6)
+frame #44: PyEval_EvalCode + 0x87 (0x5593fddc35e7 in VLLM::Worker_TP6)
+frame #45: <unknown function> + 0x20e3fc (0x5593fddf63fc in VLLM::Worker_TP6)
+frame #46: <unknown function> + 0x2092d4 (0x5593fddf12d4 in VLLM::Worker_TP6)
+frame #47: PyRun_StringFlags + 0x7d (0x5593fdde946d in VLLM::Worker_TP6)
+frame #48: PyRun_SimpleStringFlags + 0x3d (0x5593fdde928d in VLLM::Worker_TP6)
+frame #49: Py_RunMain + 0x272 (0x5593fdde8152 in VLLM::Worker_TP6)
+frame #50: Py_BytesMain + 0x39 (0x5593fddb5dc9 in VLLM::Worker_TP6)
+frame #51: <unknown function> + 0x29d90 (0x7fe23748ad90 in /lib/x86_64-linux-gnu/libc.so.6)
+frame #52: __libc_start_main + 0x80 (0x7fe23748ae40 in /lib/x86_64-linux-gnu/libc.so.6)
+frame #53: <unknown function> + 0x1cdcc1 (0x5593fddb5cc1 in VLLM::Worker_TP6)
+
+[06:50:59.967][MCR][E]mx_device.cpp            :6694: Unexpected command 0x561854814d70 status - -1.
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053] WorkerProc hit an exception.
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053] Traceback (most recent call last):
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/executor/multiproc_executor.py", line 1045, in _execute_worker_rpc
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     output = func(*args, **kwargs)
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return func(*args, **kwargs)
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/worker/gpu_worker.py", line 817, in compile_or_warm_up_model
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     warmup_kernels(self.model_runner, self.execute_model, self.sample_tokens)
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return func(*args, **kwargs)
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/worker/gpu/warmup.py", line 235, in warmup_kernels
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     _warmup_kernels(model_runner, worker_execute_model, worker_sample_tokens)
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/worker/gpu/warmup.py", line 355, in _warmup_kernels
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     worker_execute_model(prefill_output)
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return func(*args, **kwargs)
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/worker/gpu_worker.py", line 1216, in execute_model
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     output = self.model_runner.execute_model(
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return func(*args, **kwargs)
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/worker/gpu/model_runner.py", line 1954, in execute_model
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     model_output = self.model(**model_inputs)
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return self._call_impl(*args, **kwargs)
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return forward_call(*args, **kwargs)
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/model_executor/models/glm4_1v.py", line 2329, in forward
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     hidden_states = self.language_model.model(
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return self._call_impl(*args, **kwargs)
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return forward_call(*args, **kwargs)
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/models/glm5next/common/model.py", line 749, in forward
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     hidden_states, residual, post, comb = layer(
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return self._call_impl(*args, **kwargs)
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return forward_call(*args, **kwargs)
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/models/glm5next/common/model.py", line 561, in forward
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     x = self.mlp(x, already_sequence_parallel=self.is_sequence_parallel)
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return self._call_impl(*args, **kwargs)
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return forward_call(*args, **kwargs)
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/models/glm5next/common/model.py", line 267, in forward
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     final_hidden_states = self.experts(
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return self._call_impl(*args, **kwargs)
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return forward_call(*args, **kwargs)
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/model_executor/layers/fused_moe/runner/moe_runner.py", line 729, in forward
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     result = self._forward_entry(
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_ops.py", line 1209, in __call__
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return self._op(*args, **kwargs)
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/model_executor/layers/fused_moe/runner/moe_runner.py", line 164, in _moe_forward_shared
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     layer._forward_impl(
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/model_executor/layers/fused_moe/runner/moe_runner.py", line 891, in _forward_impl
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     shared_experts_overlapping = self._shared_experts.maybe_forward_async(
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/model_executor/layers/fused_moe/runner/shared_experts.py", line 137, in maybe_forward_async
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     self._input_ready_event[idx].record(current_stream())
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/cuda/streams.py", line 205, in record
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     super().record(stream)
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053] torch.AcceleratorError: CUDA error: an illegal memory access was encountered
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053] Search for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053] CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053] For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053] Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+(Worker_TP5 pid=336643) ERROR 11-13 06:50:59 [multiproc_executor.py:1053] 
+[06:50:59.968][MCR][E]mc_runtime_api.cpp       :215 : 336643: [7fa160f0d740] mcGetDevice: Returned mcErrorIllegalAddress
+terminate called after throwing an instance of 'c10::AcceleratorError'
+  what():  CUDA error: an illegal memory access was encountered
+Search for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+
+Exception raised from ExchangeDevice at /workspace/framework/mcPytorch/c10/cuda/CUDAFunctions.cpp:346 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9c (0x7fa15f5871cc in /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/lib/libc10.so)
+frame #1: <unknown function> + 0xd1d3 (0x7fa15f8931d3 in /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/lib/libc10_cuda.so)
+frame #2: c10::cuda::ExchangeDevice(signed char) + 0x36 (0x7fa15f8cdaa6 in /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/lib/libc10_cuda.so)
+frame #3: <unknown function> + 0x86fb80 (0x7fa122549b80 in /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: <unknown function> + 0x84609 (0x7fa15f569609 in /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/lib/libc10.so)
+frame #5: c10::TensorImpl::~TensorImpl() + 0x9 (0x7fa15f563ac9 in /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/lib/libc10.so)
+frame #6: <unknown function> + 0x95a28d (0x7fa15aef828d in /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/lib/libtorch_python.so)
+frame #7: <unknown function> + 0x95a321 (0x7fa15aef8321 in /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/lib/libtorch_python.so)
+frame #8: <unknown function> + 0x150bb6 (0x557991172bb6 in VLLM::Worker_TP5)
+frame #9: <unknown function> + 0x12d037 (0x55799114f037 in VLLM::Worker_TP5)
+frame #10: <unknown function> + 0x12d037 (0x55799114f037 in VLLM::Worker_TP5)
+frame #11: <unknown function> + 0x12d0a6 (0x55799114f0a6 in VLLM::Worker_TP5)
+frame #12: <unknown function> + 0x150a6d (0x557991172a6d in VLLM::Worker_TP5)
+frame #13: <unknown function> + 0x12d037 (0x55799114f037 in VLLM::Worker_TP5)
+frame #14: <unknown function> + 0x1398d8 (0x55799115b8d8 in VLLM::Worker_TP5)
+frame #15: <unknown function> + 0x149bca (0x55799116bbca in VLLM::Worker_TP5)
+frame #16: <unknown function> + 0x149c2e (0x55799116bc2e in VLLM::Worker_TP5)
+frame #17: <unknown function> + 0x149c2e (0x55799116bc2e in VLLM::Worker_TP5)
+frame #18: <unknown function> + 0x149c2e (0x55799116bc2e in VLLM::Worker_TP5)
+frame #19: <unknown function> + 0x149c2e (0x55799116bc2e in VLLM::Worker_TP5)
+frame #20: <unknown function> + 0x149c2e (0x55799116bc2e in VLLM::Worker_TP5)
+frame #21: <unknown function> + 0x149c2e (0x55799116bc2e in VLLM::Worker_TP5)
+frame #22: <unknown function> + 0x149c2e (0x55799116bc2e in VLLM::Worker_TP5)
+frame #23: <unknown function> + 0x149c2e (0x55799116bc2e in VLLM::Worker_TP5)
+frame #24: <unknown function> + 0x149c2e (0x55799116bc2e in VLLM::Worker_TP5)
+frame #25: <unknown function> + 0x14f4ea (0x5579911714ea in VLLM::Worker_TP5)
+frame #26: <unknown function> + 0x150bb6 (0x557991172bb6 in VLLM::Worker_TP5)
+frame #27: _PyEval_EvalFrameDefault + 0x4a21 (0x557991156f51 in VLLM::Worker_TP5)
+frame #28: _PyFunction_Vectorcall + 0x6f (0x557991162b1f in VLLM::Worker_TP5)
+frame #29: _PyEval_EvalFrameDefault + 0x735 (0x557991152c65 in VLLM::Worker_TP5)
+frame #30: _PyFunction_Vectorcall + 0x6f (0x557991162b1f in VLLM::Worker_TP5)
+frame #31: _PyEval_EvalFrameDefault + 0x735 (0x557991152c65 in VLLM::Worker_TP5)
+frame #32: _PyFunction_Vectorcall + 0x6f (0x557991162b1f in VLLM::Worker_TP5)
+frame #33: PyObject_Call + 0xb8 (0x55799116f0b8 in VLLM::Worker_TP5)
+frame #34: _PyEval_EvalFrameDefault + 0x2ec3 (0x5579911553f3 in VLLM::Worker_TP5)
+frame #35: _PyFunction_Vectorcall + 0x6f (0x557991162b1f in VLLM::Worker_TP5)
+frame #36: _PyEval_EvalFrameDefault + 0x735 (0x557991152c65 in VLLM::Worker_TP5)
+frame #37: _PyFunction_Vectorcall + 0x6f (0x557991162b1f in VLLM::Worker_TP5)
+frame #38: _PyEval_EvalFrameDefault + 0x735 (0x557991152c65 in VLLM::Worker_TP5)
+frame #39: _PyFunction_Vectorcall + 0x6f (0x557991162b1f in VLLM::Worker_TP5)
+frame #40: _PyEval_EvalFrameDefault + 0x332 (0x557991152862 in VLLM::Worker_TP5)
+frame #41: _PyFunction_Vectorcall + 0x6f (0x557991162b1f in VLLM::Worker_TP5)
+frame #42: _PyEval_EvalFrameDefault + 0x13d0 (0x557991153900 in VLLM::Worker_TP5)
+frame #43: <unknown function> + 0x1db6a2 (0x5579911fd6a2 in VLLM::Worker_TP5)
+frame #44: PyEval_EvalCode + 0x87 (0x5579911fd5e7 in VLLM::Worker_TP5)
+frame #45: <unknown function> + 0x20e3fc (0x5579912303fc in VLLM::Worker_TP5)
+frame #46: <unknown function> + 0x2092d4 (0x55799122b2d4 in VLLM::Worker_TP5)
+frame #47: PyRun_StringFlags + 0x7d (0x55799122346d in VLLM::Worker_TP5)
+frame #48: PyRun_SimpleStringFlags + 0x3d (0x55799122328d in VLLM::Worker_TP5)
+frame #49: Py_RunMain + 0x272 (0x557991222152 in VLLM::Worker_TP5)
+frame #50: Py_BytesMain + 0x39 (0x5579911efdc9 in VLLM::Worker_TP5)
+frame #51: <unknown function> + 0x29d90 (0x7fa160f39d90 in /lib/x86_64-linux-gnu/libc.so.6)
+frame #52: __libc_start_main + 0x80 (0x7fa160f39e40 in /lib/x86_64-linux-gnu/libc.so.6)
+frame #53: <unknown function> + 0x1cdcc1 (0x5579911efcc1 in VLLM::Worker_TP5)
+
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053] WorkerProc hit an exception.
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053] Traceback (most recent call last):
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/.cache/torchinductor/wz/cwzytp6ckf2lhavkc6afctlzsaev3kbktawidsvxvlpwfxdydoxt.py", line 797, in call
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     triton_poi_fused_add_div_sum_6.run(buf13, buf14, triton_poi_fused_add_div_sum_6_xnumel, stream=stream7)
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/runtime/triton_heuristics.py", line 1431, in run
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     result = launcher(
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "<string>", line 5, in launcher
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/triton/backends/metax/driver.py", line 496, in __call__
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     self.launch(gridX, gridY, gridZ, stream, function, global_scratch, profile_scratch, *args)
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053] RuntimeError: Triton Error [MACA]: an illegal memory access was encountered
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053] 
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053] During handling of the above exception, another exception occurred:
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053] 
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053] Traceback (most recent call last):
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/executor/multiproc_executor.py", line 1045, in _execute_worker_rpc
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     output = func(*args, **kwargs)
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return func(*args, **kwargs)
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/worker/gpu_worker.py", line 817, in compile_or_warm_up_model
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     warmup_kernels(self.model_runner, self.execute_model, self.sample_tokens)
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return func(*args, **kwargs)
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/worker/gpu/warmup.py", line 235, in warmup_kernels
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     _warmup_kernels(model_runner, worker_execute_model, worker_sample_tokens)
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/worker/gpu/warmup.py", line 355, in _warmup_kernels
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     worker_execute_model(prefill_output)
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return func(*args, **kwargs)
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/worker/gpu_worker.py", line 1216, in execute_model
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     output = self.model_runner.execute_model(
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return func(*args, **kwargs)
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/worker/gpu/model_runner.py", line 1954, in execute_model
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     model_output = self.model(**model_inputs)
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return self._call_impl(*args, **kwargs)
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return forward_call(*args, **kwargs)
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/model_executor/models/glm4_1v.py", line 2329, in forward
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     hidden_states = self.language_model.model(
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return self._call_impl(*args, **kwargs)
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return forward_call(*args, **kwargs)
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/models/glm5next/common/model.py", line 749, in forward
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     hidden_states, residual, post, comb = layer(
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return self._call_impl(*args, **kwargs)
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return forward_call(*args, **kwargs)
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/models/glm5next/common/model.py", line 547, in forward
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     residual, post, comb, x = self.hc_fused_post_pre(
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/models/glm5next/common/model.py", line 620, in hc_fused_post_pre
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return self.mhc_fused_post_pre_op(
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return self._call_impl(*args, **kwargs)
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return forward_call(*args, **kwargs)
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/model_executor/custom_op.py", line 134, in forward
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return self._forward_method(*args, **kwargs)
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/registry/custom_ops/mhc.py", line 144, in forward_oot
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     post_mix, comb_mix, layer_input = _pre_with_norm(
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/registry/custom_ops/mhc.py", line 54, in _pre_with_norm
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     post_mix, comb_mix, layer_input = pre(
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_dynamo/eval_frame.py", line 953, in compile_wrapper
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return fn(*args, **kwargs)
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/model_executor/kernels/mhc/torch.py", line 48, in mhc_pre_torch
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     def mhc_pre_torch(
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_dynamo/eval_frame.py", line 1181, in _fn
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return fn(*args, **kwargs)
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_functorch/aot_autograd.py", line 1148, in forward
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return compiled_fn(full_args)
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 1962, in __call__
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return self.compiled_fn(*args, **kwargs)
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 357, in runtime_wrapper
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     all_outs = call_func_at_runtime_with_args(
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_functorch/_aot_autograd/utils.py", line 134, in call_func_at_runtime_with_args
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     out = normalize_as_list(f(args))
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_functorch/_aot_autograd/runtime_wrappers.py", line 531, in wrapper
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return compiled_fn(runtime_args)
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/output_code.py", line 638, in __call__
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     return self.current_callable(inputs)
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/utils.py", line 3224, in run
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     out = model(new_inputs)
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/.cache/torchinductor/wz/cwzytp6ckf2lhavkc6afctlzsaev3kbktawidsvxvlpwfxdydoxt.py", line 726, in call
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     with torch.cuda._DeviceGuard(7):
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/cuda/__init__.py", line 542, in __exit__
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053]     self.idx = torch.cuda._maybe_exchange_device(self.prev_idx)
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053] torch.AcceleratorError: CUDA error: an illegal memory access was encountered
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053] Search for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053] CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053] For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053] Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+(Worker_TP7 pid=336645) ERROR 11-13 06:50:59 [multiproc_executor.py:1053] 
+[06:50:59.973][MCR][E]mc_runtime_api.cpp       :215 : 336645: [7fd5c5789740] mcGetDevice: Returned mcErrorIllegalAddress
+terminate called after throwing an instance of 'c10::AcceleratorError'
+  what():  CUDA error: an illegal memory access was encountered
+Search for `cudaErrorIllegalAddress' in https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__TYPES.html for more information.
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+
+Exception raised from ExchangeDevice at /workspace/framework/mcPytorch/c10/cuda/CUDAFunctions.cpp:346 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9c (0x7fd5c3b871cc in /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/lib/libc10.so)
+frame #1: <unknown function> + 0xd1d3 (0x7fd5c3efb1d3 in /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/lib/libc10_cuda.so)
+frame #2: c10::cuda::ExchangeDevice(signed char) + 0x36 (0x7fd5c3f35aa6 in /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/lib/libc10_cuda.so)
+frame #3: <unknown function> + 0x86fb80 (0x7fd586f49b80 in /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/lib/libtorch_cuda.so)
+frame #4: <unknown function> + 0x84609 (0x7fd5c3b69609 in /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/lib/libc10.so)
+frame #5: c10::TensorImpl::~TensorImpl() + 0x9 (0x7fd5c3b63ac9 in /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/lib/libc10.so)
+frame #6: <unknown function> + 0x95a28d (0x7fd5bf8f828d in /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/lib/libtorch_python.so)
+frame #7: <unknown function> + 0x95a321 (0x7fd5bf8f8321 in /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/lib/libtorch_python.so)
+frame #8: <unknown function> + 0x150bb6 (0x5616c0c62bb6 in VLLM::Worker_TP7)
+frame #9: <unknown function> + 0x12d037 (0x5616c0c3f037 in VLLM::Worker_TP7)
+frame #10: <unknown function> + 0x12d037 (0x5616c0c3f037 in VLLM::Worker_TP7)
+frame #11: <unknown function> + 0x12d0a6 (0x5616c0c3f0a6 in VLLM::Worker_TP7)
+frame #12: <unknown function> + 0x150a6d (0x5616c0c62a6d in VLLM::Worker_TP7)
+frame #13: <unknown function> + 0x12d037 (0x5616c0c3f037 in VLLM::Worker_TP7)
+frame #14: <unknown function> + 0x1398d8 (0x5616c0c4b8d8 in VLLM::Worker_TP7)
+frame #15: <unknown function> + 0x1399e8 (0x5616c0c4b9e8 in VLLM::Worker_TP7)
+frame #16: <unknown function> + 0x1399e8 (0x5616c0c4b9e8 in VLLM::Worker_TP7)
+frame #17: <unknown function> + 0x1399e8 (0x5616c0c4b9e8 in VLLM::Worker_TP7)
+frame #18: <unknown function> + 0x1399e8 (0x5616c0c4b9e8 in VLLM::Worker_TP7)
+frame #19: <unknown function> + 0x1399e8 (0x5616c0c4b9e8 in VLLM::Worker_TP7)
+frame #20: <unknown function> + 0x1399e8 (0x5616c0c4b9e8 in VLLM::Worker_TP7)
+frame #21: <unknown function> + 0x1399e8 (0x5616c0c4b9e8 in VLLM::Worker_TP7)
+frame #22: <unknown function> + 0x1399e8 (0x5616c0c4b9e8 in VLLM::Worker_TP7)
+frame #23: <unknown function> + 0x1399e8 (0x5616c0c4b9e8 in VLLM::Worker_TP7)
+frame #24: <unknown function> + 0x1399e8 (0x5616c0c4b9e8 in VLLM::Worker_TP7)
+frame #25: <unknown function> + 0x1399e8 (0x5616c0c4b9e8 in VLLM::Worker_TP7)
+frame #26: <unknown function> + 0x1399e8 (0x5616c0c4b9e8 in VLLM::Worker_TP7)
+frame #27: <unknown function> + 0x1399e8 (0x5616c0c4b9e8 in VLLM::Worker_TP7)
+frame #28: <unknown function> + 0x1399e8 (0x5616c0c4b9e8 in VLLM::Worker_TP7)
+frame #29: <unknown function> + 0x1399e8 (0x5616c0c4b9e8 in VLLM::Worker_TP7)
+frame #30: <unknown function> + 0x1399e8 (0x5616c0c4b9e8 in VLLM::Worker_TP7)
+frame #31: <unknown function> + 0x1399e8 (0x5616c0c4b9e8 in VLLM::Worker_TP7)
+frame #32: <unknown function> + 0x1399e8 (0x5616c0c4b9e8 in VLLM::Worker_TP7)
+frame #33: <unknown function> + 0x1399e8 (0x5616c0c4b9e8 in VLLM::Worker_TP7)
+frame #34: <unknown function> + 0x1399e8 (0x5616c0c4b9e8 in VLLM::Worker_TP7)
+frame #35: <unknown function> + 0x1399e8 (0x5616c0c4b9e8 in VLLM::Worker_TP7)
+frame #36: <unknown function> + 0x1399e8 (0x5616c0c4b9e8 in VLLM::Worker_TP7)
+frame #37: <unknown function> + 0x1399e8 (0x5616c0c4b9e8 in VLLM::Worker_TP7)
+frame #38: <unknown function> + 0x1399e8 (0x5616c0c4b9e8 in VLLM::Worker_TP7)
+frame #39: <unknown function> + 0x1399e8 (0x5616c0c4b9e8 in VLLM::Worker_TP7)
+frame #40: <unknown function> + 0x1399e8 (0x5616c0c4b9e8 in VLLM::Worker_TP7)
+frame #41: <unknown function> + 0x149bca (0x5616c0c5bbca in VLLM::Worker_TP7)
+frame #42: <unknown function> + 0x14f4ea (0x5616c0c614ea in VLLM::Worker_TP7)
+frame #43: <unknown function> + 0x14f420 (0x5616c0c61420 in VLLM::Worker_TP7)
+frame #44: <unknown function> + 0x150bb6 (0x5616c0c62bb6 in VLLM::Worker_TP7)
+frame #45: _PyEval_EvalFrameDefault + 0x4a21 (0x5616c0c46f51 in VLLM::Worker_TP7)
+frame #46: _PyFunction_Vectorcall + 0x6f (0x5616c0c52b1f in VLLM::Worker_TP7)
+frame #47: _PyEval_EvalFrameDefault + 0x735 (0x5616c0c42c65 in VLLM::Worker_TP7)
+frame #48: _PyFunction_Vectorcall + 0x6f (0x5616c0c52b1f in VLLM::Worker_TP7)
+frame #49: _PyEval_EvalFrameDefault + 0x735 (0x5616c0c42c65 in VLLM::Worker_TP7)
+frame #50: _PyFunction_Vectorcall + 0x6f (0x5616c0c52b1f in VLLM::Worker_TP7)
+frame #51: PyObject_Call + 0xb8 (0x5616c0c5f0b8 in VLLM::Worker_TP7)
+frame #52: _PyEval_EvalFrameDefault + 0x2ec3 (0x5616c0c453f3 in VLLM::Worker_TP7)
+frame #53: _PyFunction_Vectorcall + 0x6f (0x5616c0c52b1f in VLLM::Worker_TP7)
+frame #54: _PyEval_EvalFrameDefault + 0x735 (0x5616c0c42c65 in VLLM::Worker_TP7)
+frame #55: _PyFunction_Vectorcall + 0x6f (0x5616c0c52b1f in VLLM::Worker_TP7)
+frame #56: _PyEval_EvalFrameDefault + 0x735 (0x5616c0c42c65 in VLLM::Worker_TP7)
+frame #57: _PyFunction_Vectorcall + 0x6f (0x5616c0c52b1f in VLLM::Worker_TP7)
+frame #58: _PyEval_EvalFrameDefault + 0x332 (0x5616c0c42862 in VLLM::Worker_TP7)
+frame #59: _PyFunction_Vectorcall + 0x6f (0x5616c0c52b1f in VLLM::Worker_TP7)
+frame #60: _PyEval_EvalFrameDefault + 0x13d0 (0x5616c0c43900 in VLLM::Worker_TP7)
+frame #61: <unknown function> + 0x1db6a2 (0x5616c0ced6a2 in VLLM::Worker_TP7)
+frame #62: PyEval_EvalCode + 0x87 (0x5616c0ced5e7 in VLLM::Worker_TP7)
+
+(EngineCore pid=335896) ERROR 11-13 06:51:00 [multiproc_executor.py:314] Worker proc VllmWorker-5 died unexpectedly (exit code: None), shutting down executor.
+(EngineCore pid=335896) INFO 11-13 06:51:00 [multiproc_executor.py:472] [shutdown] Executor: waiting for worker exit count=8
+(Worker_TP0 pid=336638) INFO 11-13 06:51:00 [multiproc_executor.py:836] Parent process exited, terminating worker queues
+(EngineCore pid=335896) WARNING 11-13 06:51:05 [multiproc_executor.py:484] [shutdown] Executor: workers still running after grace period; sending SIGTERM count=5
+
+inference--857974c13bea-zdbsvr7jhy:336639:337788 [0] /workspace/out/Release/build/linux/x86_64/mccl/macaify/src/misc/socket.cc:39 MCCL WARN socketProgressOpt: Call to recv from <instance-ip><45423> failed : Connection reset by peer
+
+inference--857974c13bea-zdbsvr7jhy:336639:337788 [0] /workspace/out/Release/build/linux/x86_64/mccl/macaify/src/misc/socket.cc:39 MCCL WARN socketProgressOpt: Call to recv from <instance-ip><56027> failed : Connection reset by peer
+
+inference--857974c13bea-zdbsvr7jhy:336639:337788 [0] /workspace/out/Release/build/linux/x86_64/mccl/macaify/src/misc/socket.cc:568 MCCL WARN socketStartConnect: Connect to <instance-ip><45423> failed : Software caused connection abort
+
+inference--857974c13bea-zdbsvr7jhy:336639:337788 [0] /workspace/out/Release/build/linux/x86_64/mccl/macaify/src/misc/socket.cc:568 MCCL WARN socketStartConnect: Connect to <instance-ip><56027> failed : Software caused connection abort
+
+inference--857974c13bea-zdbsvr7jhy:336639:337788 [0] /workspace/out/Release/build/linux/x86_64/mccl/macaify/src/misc/socket.cc:568 MCCL WARN socketStartConnect: Connect to <instance-ip><45423> failed : Software caused connection abort
+
+inference--857974c13bea-zdbsvr7jhy:336639:337788 [0] /workspace/out/Release/build/linux/x86_64/mccl/macaify/src/misc/socket.cc:568 MCCL WARN socketStartConnect: Connect to <instance-ip><56027> failed : Software caused connection abort
+
+inference--857974c13bea-zdbsvr7jhy:336639:337788 [0] /workspace/out/Release/build/linux/x86_64/mccl/macaify/src/misc/socket.cc:568 MCCL WARN socketStartConnect: Connect to <instance-ip><45423> failed : Software caused connection abort
+
+inference--857974c13bea-zdbsvr7jhy:336639:337788 [0] /workspace/out/Release/build/linux/x86_64/mccl/macaify/src/misc/socket.cc:568 MCCL WARN socketStartConnect: Connect to <instance-ip><56027> failed : Software caused connection abort
+
+inference--857974c13bea-zdbsvr7jhy:336639:337788 [0] /workspace/out/Release/build/linux/x86_64/mccl/macaify/src/misc/socket.cc:568 MCCL WARN socketStartConnect: Connect to <instance-ip><45423> failed : Software caused connection abort
+
+inference--857974c13bea-zdbsvr7jhy:336639:337788 [0] /workspace/out/Release/build/linux/x86_64/mccl/macaify/src/misc/socket.cc:568 MCCL WARN socketStartConnect: Connect to <instance-ip><56027> failed : Software caused connection abort
+
+inference--857974c13bea-zdbsvr7jhy:336639:337788 [0] /workspace/out/Release/build/linux/x86_64/mccl/macaify/src/misc/socket.cc:568 MCCL WARN socketStartConnect: Connect to <instance-ip><45423> failed : Software caused connection abort
+
+inference--857974c13bea-zdbsvr7jhy:336639:337788 [0] /workspace/out/Release/build/linux/x86_64/mccl/macaify/src/misc/socket.cc:568 MCCL WARN socketStartConnect: Connect to <instance-ip><56027> failed : Software caused connection abort
+
+inference--857974c13bea-zdbsvr7jhy:336639:337788 [0] /workspace/out/Release/build/linux/x86_64/mccl/macaify/src/misc/socket.cc:568 MCCL WARN socketStartConnect: Connect to <instance-ip><45423> failed : Software caused connection abort
+
+inference--857974c13bea-zdbsvr7jhy:336639:337788 [0] /workspace/out/Release/build/linux/x86_64/mccl/macaify/src/misc/socket.cc:568 MCCL WARN socketStartConnect: Connect to <instance-ip><56027> failed : Software caused connection abort
+
+inference--857974c13bea-zdbsvr7jhy:336639:337788 [0] /workspace/out/Release/build/linux/x86_64/mccl/macaify/src/misc/socket.cc:568 MCCL WARN socketStartConnect: Connect to <instance-ip><45423> failed : Software caused connection abort
+
+inference--857974c13bea-zdbsvr7jhy:336639:337788 [0] /workspace/out/Release/build/linux/x86_64/mccl/macaify/src/misc/socket.cc:568 MCCL WARN socketStartConnect: Connect to <instance-ip><56027> failed : Software caused connection abort
+
+inference--857974c13bea-zdbsvr7jhy:336639:337788 [0] /workspace/out/Release/build/linux/x86_64/mccl/macaify/src/misc/socket.cc:568 MCCL WARN socketStartConnect: Connect to <instance-ip><45423> failed : Software caused connection abort
+
+inference--857974c13bea-zdbsvr7jhy:336639:337788 [0] /workspace/out/Release/build/linux/x86_64/mccl/macaif(EngineCore pid=335896) WARNING 11-13 06:51:09 [multiproc_executor.py:494] [shutdown] Executor: workers still running after SIGTERM; sending SIGKILL count=5
+(EngineCore pid=335896) ERROR 11-13 06:51:09 [core.py:1433] EngineCore failed to start.
+(EngineCore pid=335896) ERROR 11-13 06:51:09 [core.py:1433] Traceback (most recent call last):
+(EngineCore pid=335896) ERROR 11-13 06:51:09 [core.py:1433]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/engine/core.py", line 1395, in run_engine_core
+(EngineCore pid=335896) ERROR 11-13 06:51:09 [core.py:1433]     engine_core = EngineCoreProc(*args, engine_index=dp_rank, **kwargs)
+(EngineCore pid=335896) ERROR 11-13 06:51:09 [core.py:1433]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+(EngineCore pid=335896) ERROR 11-13 06:51:09 [core.py:1433]     return func(*args, **kwargs)
+(EngineCore pid=335896) ERROR 11-13 06:51:09 [core.py:1433]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/engine/core.py", line 1154, in __init__
+(EngineCore pid=335896) ERROR 11-13 06:51:09 [core.py:1433]     super().__init__(
+(EngineCore pid=335896) ERROR 11-13 06:51:09 [core.py:1433]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/engine/core.py", line 149, in __init__
+(EngineCore pid=335896) ERROR 11-13 06:51:09 [core.py:1433]     kv_cache_config = self._initialize_kv_caches(vllm_config)
+(EngineCore pid=335896) ERROR 11-13 06:51:09 [core.py:1433]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+(EngineCore pid=335896) ERROR 11-13 06:51:09 [core.py:1433]     return func(*args, **kwargs)
+(EngineCore pid=335896) ERROR 11-13 06:51:09 [core.py:1433]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/engine/core.py", line 361, in _initialize_kv_caches
+(EngineCore pid=335896) ERROR 11-13 06:51:09 [core.py:1433]     self.model_executor.compile_or_warm_up_model()
+(EngineCore pid=335896) ERROR 11-13 06:51:09 [core.py:1433]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/executor/abstract.py", line 128, in compile_or_warm_up_model
+(EngineCore pid=335896) ERROR 11-13 06:51:09 [core.py:1433]     compilation_times: list[CompilationTimes] = self.collective_rpc(
+(EngineCore pid=335896) ERROR 11-13 06:51:09 [core.py:1433]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/executor/multiproc_executor.py", line 448, in collective_rpc
+(EngineCore pid=335896) ERROR 11-13 06:51:09 [core.py:1433]     return future if non_block else future.result()
+(EngineCore pid=335896) ERROR 11-13 06:51:09 [core.py:1433]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/executor/multiproc_executor.py", line 99, in result
+(EngineCore pid=335896) ERROR 11-13 06:51:09 [core.py:1433]     return super().result()
+(EngineCore pid=335896) ERROR 11-13 06:51:09 [core.py:1433]   File "/opt/conda/lib/python3.10/concurrent/futures/_base.py", line 451, in result
+(EngineCore pid=335896) ERROR 11-13 06:51:09 [core.py:1433]     return self.__get_result()
+(EngineCore pid=335896) ERROR 11-13 06:51:09 [core.py:1433]   File "/opt/conda/lib/python3.10/concurrent/futures/_base.py", line 403, in __get_result
+(EngineCore pid=335896) ERROR 11-13 06:51:09 [core.py:1433]     raise self._exception
+(EngineCore pid=335896) ERROR 11-13 06:51:09 [core.py:1433]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/executor/multiproc_executor.py", line 103, in _wait_for_response
+(EngineCore pid=335896) ERROR 11-13 06:51:09 [core.py:1433]     response = self.aggregate(self.get_response())
+(EngineCore pid=335896) ERROR 11-13 06:51:09 [core.py:1433]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/executor/multiproc_executor.py", line 433, in get_response
+(EngineCore pid=335896) ERROR 11-13 06:51:09 [core.py:1433]     status, result = mq.dequeue(timeout=dequeue_timeout)
+(EngineCore pid=335896) ERROR 11-13 06:51:09 [core.py:1433]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/distributed/device_communicators/shm_broadcast.py", line 900, in dequeue
+(EngineCore pid=335896) ERROR 11-13 06:51:09 [core.py:1433]     with self.acquire_read(timeout, indefinite) as buf:
+(EngineCore pid=335896) ERROR 11-13 06:51:09 [core.py:1433]   File "/opt/conda/lib/python3.10/contextlib.py", line 135, in __enter__
+(EngineCore pid=335896) ERROR 11-13 06:51:09 [core.py:1433]     return next(self.gen)
+(EngineCore pid=335896) ERROR 11-13 06:51:09 [core.py:1433]   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/distributed/device_communicators/shm_broadcast.py", line 808, in acquire_read
+(EngineCore pid=335896) ERROR 11-13 06:51:09 [core.py:1433]     raise RuntimeError("cancelled")
+(EngineCore pid=335896) ERROR 11-13 06:51:09 [core.py:1433] RuntimeError: cancelled
+(EngineCore pid=335896) Process EngineCore:
+(EngineCore pid=335896) Traceback (most recent call last):
+(EngineCore pid=335896)   File "/opt/conda/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+(EngineCore pid=335896)     self.run()
+(EngineCore pid=335896)   File "/opt/conda/lib/python3.10/multiprocessing/process.py", line 108, in run
+(EngineCore pid=335896)     self._target(*self._args, **self._kwargs)
+(EngineCore pid=335896)   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/engine/core.py", line 1437, in run_engine_core
+(EngineCore pid=335896)     raise e
+(EngineCore pid=335896)   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/engine/core.py", line 1395, in run_engine_core
+(EngineCore pid=335896)     engine_core = EngineCoreProc(*args, engine_index=dp_rank, **kwargs)
+(EngineCore pid=335896)   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+(EngineCore pid=335896)     return func(*args, **kwargs)
+(EngineCore pid=335896)   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/engine/core.py", line 1154, in __init__
+(EngineCore pid=335896)     super().__init__(
+(EngineCore pid=335896)   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/engine/core.py", line 149, in __init__
+(EngineCore pid=335896)     kv_cache_config = self._initialize_kv_caches(vllm_config)
+(EngineCore pid=335896)   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+(EngineCore pid=335896)     return func(*args, **kwargs)
+(EngineCore pid=335896)   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/engine/core.py", line 361, in _initialize_kv_caches
+(EngineCore pid=335896)     self.model_executor.compile_or_warm_up_model()
+(EngineCore pid=335896)   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/executor/abstract.py", line 128, in compile_or_warm_up_model
+(EngineCore pid=335896)     compilation_times: list[CompilationTimes] = self.collective_rpc(
+(EngineCore pid=335896)   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/executor/multiproc_executor.py", line 448, in collective_rpc
+(EngineCore pid=335896)     return future if non_block else future.result()
+(EngineCore pid=335896)   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/executor/multiproc_executor.py", line 99, in result
+(EngineCore pid=335896)     return super().result()
+(EngineCore pid=335896)   File "/opt/conda/lib/python3.10/concurrent/futures/_base.py", line 451, in result
+(EngineCore pid=335896)     return self.__get_result()
+(EngineCore pid=335896)   File "/opt/conda/lib/python3.10/concurrent/futures/_base.py", line 403, in __get_result
+(EngineCore pid=335896)     raise self._exception
+(EngineCore pid=335896)   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/executor/multiproc_executor.py", line 103, in _wait_for_response
+(EngineCore pid=335896)     response = self.aggregate(self.get_response())
+(EngineCore pid=335896)   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/executor/multiproc_executor.py", line 433, in get_response
+(EngineCore pid=335896)     status, result = mq.dequeue(timeout=dequeue_timeout)
+(EngineCore pid=335896)   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/distributed/device_communicators/shm_broadcast.py", line 900, in dequeue
+(EngineCore pid=335896)     with self.acquire_read(timeout, indefinite) as buf:
+(EngineCore pid=335896)   File "/opt/conda/lib/python3.10/contextlib.py", line 135, in __enter__
+(EngineCore pid=335896)     return next(self.gen)
+(EngineCore pid=335896)   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/distributed/device_communicators/shm_broadcast.py", line 808, in acquire_read
+(EngineCore pid=335896)     raise RuntimeError("cancelled")
+(EngineCore pid=335896) RuntimeError: cancelled
+(APIServer pid=334715) Traceback (most recent call last):
+(APIServer pid=334715)   File "/root/glm53-runtime/.venv/bin/vllm", line 10, in <module>
+(APIServer pid=334715)     sys.exit(main())
+(APIServer pid=334715)   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/entrypoints/cli/main.py", line 106, in main
+(APIServer pid=334715)     args.dispatch_function(args)
+(APIServer pid=334715)   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/entrypoints/cli/serve.py", line 154, in cmd
+(APIServer pid=334715)     uvloop.run(run_server(args))
+(APIServer pid=334715)   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/uvloop/__init__.py", line 69, in run
+(APIServer pid=334715)     return loop.run_until_complete(wrapper())
+(APIServer pid=334715)   File "uvloop/loop.pyx", line 1515, in uvloop.loop.Loop.run_until_complete
+(APIServer pid=334715)   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/uvloop/__init__.py", line 48, in wrapper
+(APIServer pid=334715)     return await main
+(APIServer pid=334715)   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/entrypoints/launchers/api_server/entry.py", line 172, in run_server
+(APIServer pid=334715)     await run_server_worker(listen_address, sock, args, **uvicorn_kwargs)
+(APIServer pid=334715)   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/entrypoints/launchers/api_server/entry.py", line 185, in run_server_worker
+(APIServer pid=334715)     async with build_async_engine_client(
+(APIServer pid=334715)   File "/opt/conda/lib/python3.10/contextlib.py", line 199, in __aenter__
+(APIServer pid=334715)     return await anext(self.gen)
+(APIServer pid=334715)   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/entrypoints/launchers/api_server/entry.py", line 58, in build_async_engine_client
+(APIServer pid=334715)     async with build_async_engine_client_from_engine_args(
+(APIServer pid=334715)   File "/opt/conda/lib/python3.10/contextlib.py", line 199, in __aenter__
+(APIServer pid=334715)     return await anext(self.gen)
+(APIServer pid=334715)   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/entrypoints/launchers/api_server/entry.py", line 92, in build_async_engine_client_from_engine_args
+(APIServer pid=334715)     async_llm = AsyncLLM.from_vllm_config(
+(APIServer pid=334715)   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/engine/async_llm.py", line 242, in from_vllm_config
+(APIServer pid=334715)     return cls(
+(APIServer pid=334715)   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/engine/async_llm.py", line 176, in __init__
+(APIServer pid=334715)     self.engine_core = EngineCoreClient.make_async_mp_client(
+(APIServer pid=334715)   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+(APIServer pid=334715)     return func(*args, **kwargs)
+(APIServer pid=334715)   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/engine/core_client.py", line 162, in make_async_mp_client
+(APIServer pid=334715)     return AsyncMPClient(
+(APIServer pid=334715)   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/tracing/otel.py", line 175, in sync_wrapper
+(APIServer pid=334715)     return func(*args, **kwargs)
+(APIServer pid=334715)   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/engine/core_client.py", line 1080, in __init__
+(APIServer pid=334715)     super().__init__(
+(APIServer pid=334715)   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/engine/core_client.py", line 662, in __init__
+(APIServer pid=334715)     with launch_core_engines(
+(APIServer pid=334715)   File "/opt/conda/lib/python3.10/contextlib.py", line 142, in __exit__
+(APIServer pid=334715)     next(self.gen)
+(APIServer pid=334715)   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/engine/utils.py", line 1229, in launch_core_engines
+(APIServer pid=334715)     wait_for_engine_startup(
+(APIServer pid=334715)   File "/root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm/v1/engine/utils.py", line 1309, in wait_for_engine_startup
+(APIServer pid=334715)     raise RuntimeError(
+(APIServer pid=334715) RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}

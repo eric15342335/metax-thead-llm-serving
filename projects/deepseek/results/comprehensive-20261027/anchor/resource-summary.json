@@ -1,0 +1,42 @@
+[
+  {
+    "ClientConcurrency": 1,
+    "ActiveSamples": 43,
+    "MeanActiveRequests": 1.0,
+    "MeanGPUUtilPercent": 21.531976744186046,
+    "MeanBoardPowerPerGPUW": 149.5668604651163,
+    "MeanTotalBoardPowerW": 1196.5348837209303
+  },
+  {
+    "ClientConcurrency": 2,
+    "ActiveSamples": 25,
+    "MeanActiveRequests": 1.92,
+    "MeanGPUUtilPercent": 23.805,
+    "MeanBoardPowerPerGPUW": 155.715,
+    "MeanTotalBoardPowerW": 1245.72
+  },
+  {
+    "ClientConcurrency": 3,
+    "ActiveSamples": 19,
+    "MeanActiveRequests": 2.8421052631578947,
+    "MeanGPUUtilPercent": 28.138157894736842,
+    "MeanBoardPowerPerGPUW": 166.75,
+    "MeanTotalBoardPowerW": 1334.0
+  },
+  {
+    "ClientConcurrency": 4,
+    "ActiveSamples": 16,
+    "MeanActiveRequests": 3.375,
+    "MeanGPUUtilPercent": 26.8046875,
+    "MeanBoardPowerPerGPUW": 164.0546875,
+    "MeanTotalBoardPowerW": 1312.4375
+  },
+  {
+    "ClientConcurrency": 8,
+    "ActiveSamples": 15,
+    "MeanActiveRequests": 3.533333333333333,
+    "MeanGPUUtilPercent": 27.783333333333335,
+    "MeanBoardPowerPerGPUW": 165.81666666666666,
+    "MeanTotalBoardPowerW": 1326.5333333333333
+  }
+]

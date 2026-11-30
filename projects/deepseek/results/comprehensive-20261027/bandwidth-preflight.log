@@ -1,0 +1,263 @@
+mx-smi  version: 2.3.1
+
+=================== MetaX System Management Interface Log ===================
+Timestamp                                         : Tue Oct 27 23:11:14 2026
+
+Attached GPUs                                     : 8
+GPU#0  MXC550  0000:0f:00.0
+    MetaXLink RX Bandwidth
+        metaxlink1                                : 137 MBytes/s
+        metaxlink2                                : 136 MBytes/s
+        metaxlink3                                : 137 MBytes/s
+        metaxlink4                                : 137 MBytes/s
+        metaxlink5                                : 137 MBytes/s
+        metaxlink6                                : 137 MBytes/s
+        metaxlink7                                : 137 MBytes/s
+
+    MetaXLink TX Bandwidth
+        metaxlink1                                : 169 MBytes/s
+        metaxlink2                                : 169 MBytes/s
+        metaxlink3                                : 169 MBytes/s
+        metaxlink4                                : 173 MBytes/s
+        metaxlink5                                : 173 MBytes/s
+        metaxlink6                                : 173 MBytes/s
+        metaxlink7                                : 173 MBytes/s
+
+    Hbm Bandwidth
+        throughput                                : 274434 MBytes/s
+
+    Pcie Bandwidth
+        RX                                        : 1016 MBytes/s
+        TX                                        : 0 MBytes/s
+
+    Clock
+        XCORE                                     : 1371 MHz
+        MC                                        : 1800 MHz
+        VPUE                                      : 535 MHz
+        VPUD                                      : 525 MHz
+
+GPU#1  MXC550  0000:34:00.0
+    MetaXLink RX Bandwidth
+        metaxlink1                                : 173 MBytes/s
+        metaxlink2                                : 173 MBytes/s
+        metaxlink3                                : 173 MBytes/s
+        metaxlink4                                : 173 MBytes/s
+        metaxlink5                                : 173 MBytes/s
+        metaxlink6                                : 173 MBytes/s
+        metaxlink7                                : 169 MBytes/s
+
+    MetaXLink TX Bandwidth
+        metaxlink1                                : 111 MBytes/s
+        metaxlink2                                : 111 MBytes/s
+        metaxlink3                                : 107 MBytes/s
+        metaxlink4                                : 111 MBytes/s
+        metaxlink5                                : 111 MBytes/s
+        metaxlink6                                : 111 MBytes/s
+        metaxlink7                                : 111 MBytes/s
+
+    Hbm Bandwidth
+        throughput                                : 280723 MBytes/s
+
+    Pcie Bandwidth
+        RX                                        : 16 MBytes/s
+        TX                                        : 0 MBytes/s
+
+    Clock
+        XCORE                                     : 1371 MHz
+        MC                                        : 1800 MHz
+        VPUE                                      : 535 MHz
+        VPUD                                      : 525 MHz
+
+GPU#2  MXC550  0000:48:00.0
+    MetaXLink RX Bandwidth
+        metaxlink1                                : 110 MBytes/s
+        metaxlink2                                : 110 MBytes/s
+        metaxlink3                                : 110 MBytes/s
+        metaxlink4                                : 110 MBytes/s
+        metaxlink5                                : 110 MBytes/s
+        metaxlink6                                : 110 MBytes/s
+        metaxlink7                                : 110 MBytes/s
+
+    MetaXLink TX Bandwidth
+        metaxlink1                                : 173 MBytes/s
+        metaxlink2                                : 169 MBytes/s
+        metaxlink3                                : 169 MBytes/s
+        metaxlink4                                : 169 MBytes/s
+        metaxlink5                                : 173 MBytes/s
+        metaxlink6                                : 173 MBytes/s
+        metaxlink7                                : 173 MBytes/s
+
+    Hbm Bandwidth
+        throughput                                : 236744 MBytes/s
+
+    Pcie Bandwidth
+        RX                                        : 13 MBytes/s
+        TX                                        : 0 MBytes/s
+
+    Clock
+        XCORE                                     : 1371 MHz
+        MC                                        : 1800 MHz
+        VPUE                                      : 535 MHz
+        VPUD                                      : 525 MHz
+
+GPU#3  MXC550  0000:5a:00.0
+    MetaXLink RX Bandwidth
+        metaxlink1                                : 98 MBytes/s
+        metaxlink2                                : 98 MBytes/s
+        metaxlink3                                : 98 MBytes/s
+        metaxlink4                                : 98 MBytes/s
+        metaxlink5                                : 98 MBytes/s
+        metaxlink6                                : 98 MBytes/s
+        metaxlink7                                : 98 MBytes/s
+
+    MetaXLink TX Bandwidth
+        metaxlink1                                : 169 MBytes/s
+        metaxlink2                                : 169 MBytes/s
+        metaxlink3                                : 169 MBytes/s
+        metaxlink4                                : 169 MBytes/s
+        metaxlink5                                : 169 MBytes/s
+        metaxlink6                                : 169 MBytes/s
+        metaxlink7                                : 169 MBytes/s
+
+    Hbm Bandwidth
+        throughput                                : 277330 MBytes/s
+
+    Pcie Bandwidth
+        RX                                        : 1015 MBytes/s
+        TX                                        : 0 MBytes/s
+
+    Clock
+        XCORE                                     : 1371 MHz
+        MC                                        : 1800 MHz
+        VPUE                                      : 535 MHz
+        VPUD                                      : 525 MHz
+
+GPU#4  MXC550  0000:87:00.0
+    MetaXLink RX Bandwidth
+        metaxlink1                                : 175 MBytes/s
+        metaxlink2                                : 175 MBytes/s
+        metaxlink3                                : 175 MBytes/s
+        metaxlink4                                : 175 MBytes/s
+        metaxlink5                                : 171 MBytes/s
+        metaxlink6                                : 171 MBytes/s
+        metaxlink7                                : 175 MBytes/s
+
+    MetaXLink TX Bandwidth
+        metaxlink1                                : 111 MBytes/s
+        metaxlink2                                : 111 MBytes/s
+        metaxlink3                                : 111 MBytes/s
+        metaxlink4                                : 111 MBytes/s
+        metaxlink5                                : 111 MBytes/s
+        metaxlink6                                : 111 MBytes/s
+        metaxlink7                                : 111 MBytes/s
+
+    Hbm Bandwidth
+        throughput                                : 269913 MBytes/s
+
+    Pcie Bandwidth
+        RX                                        : 12 MBytes/s
+        TX                                        : 0 MBytes/s
+
+    Clock
+        XCORE                                     : 1371 MHz
+        MC                                        : 1800 MHz
+        VPUE                                      : 535 MHz
+        VPUD                                      : 525 MHz
+
+GPU#5  MXC550  0000:ae:00.0
+    MetaXLink RX Bandwidth
+        metaxlink1                                : 132 MBytes/s
+        metaxlink2                                : 132 MBytes/s
+        metaxlink3                                : 132 MBytes/s
+        metaxlink4                                : 132 MBytes/s
+        metaxlink5                                : 132 MBytes/s
+        metaxlink6                                : 128 MBytes/s
+        metaxlink7                                : 128 MBytes/s
+
+    MetaXLink TX Bandwidth
+        metaxlink1                                : 107 MBytes/s
+        metaxlink2                                : 111 MBytes/s
+        metaxlink3                                : 111 MBytes/s
+        metaxlink4                                : 111 MBytes/s
+        metaxlink5                                : 111 MBytes/s
+        metaxlink6                                : 107 MBytes/s
+        metaxlink7                                : 107 MBytes/s
+
+    Hbm Bandwidth
+        throughput                                : 214734 MBytes/s
+
+    Pcie Bandwidth
+        RX                                        : 0 MBytes/s
+        TX                                        : 0 MBytes/s
+
+    Clock
+        XCORE                                     : 1371 MHz
+        MC                                        : 1800 MHz
+        VPUE                                      : 535 MHz
+        VPUD                                      : 525 MHz
+
+GPU#6  MXC550  0000:c2:00.0
+    MetaXLink RX Bandwidth
+        metaxlink1                                : 9 MBytes/s
+        metaxlink2                                : 9 MBytes/s
+        metaxlink3                                : 9 MBytes/s
+        metaxlink4                                : 13 MBytes/s
+        metaxlink5                                : 13 MBytes/s
+        metaxlink6                                : 13 MBytes/s
+        metaxlink7                                : 13 MBytes/s
+
+    MetaXLink TX Bandwidth
+        metaxlink1                                : 171 MBytes/s
+        metaxlink2                                : 171 MBytes/s
+        metaxlink3                                : 171 MBytes/s
+        metaxlink4                                : 171 MBytes/s
+        metaxlink5                                : 171 MBytes/s
+        metaxlink6                                : 171 MBytes/s
+        metaxlink7                                : 171 MBytes/s
+
+    Hbm Bandwidth
+        throughput                                : 271666 MBytes/s
+
+    Pcie Bandwidth
+        RX                                        : 18 MBytes/s
+        TX                                        : 0 MBytes/s
+
+    Clock
+        XCORE                                     : 1371 MHz
+        MC                                        : 1800 MHz
+        VPUE                                      : 535 MHz
+        VPUD                                      : 525 MHz
+
+GPU#7  MXC550  0000:d7:00.0
+    MetaXLink RX Bandwidth
+        metaxlink1                                : 174 MBytes/s
+        metaxlink2                                : 174 MBytes/s
+        metaxlink3                                : 174 MBytes/s
+        metaxlink4                                : 169 MBytes/s
+        metaxlink5                                : 169 MBytes/s
+        metaxlink6                                : 169 MBytes/s
+        metaxlink7                                : 169 MBytes/s
+
+    MetaXLink TX Bandwidth
+        metaxlink1                                : 164 MBytes/s
+        metaxlink2                                : 164 MBytes/s
+        metaxlink3                                : 164 MBytes/s
+        metaxlink4                                : 164 MBytes/s
+        metaxlink5                                : 164 MBytes/s
+        metaxlink6                                : 161 MBytes/s
+        metaxlink7                                : 161 MBytes/s
+
+    Hbm Bandwidth
+        throughput                                : 282334 MBytes/s
+
+    Pcie Bandwidth
+        RX                                        : 15 MBytes/s
+        TX                                        : 0 MBytes/s
+
+    Clock
+        XCORE                                     : 1371 MHz
+        MC                                        : 1800 MHz
+        VPUE                                      : 535 MHz
+        VPUD                                      : 525 MHz
+
+End of Log

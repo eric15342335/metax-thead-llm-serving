@@ -1,0 +1,46 @@
+2026-11-15T14:59:48+08:00
+HEALTH=200
+    PID STAT COMMAND
+   7803 SNs  python -u /root/deepseek-w8a8/scripts/ram_stage.py /root/deepseek-w8a8/model-ram-deepseek-v4-flash-0731-w4a8-20261115-053541 --source $MODEL_STORE/deepseek-v4-flash-0731-w4a8
+ 922515 Ssl  /opt/conda/bin/python3.10 /opt/conda/bin/vllm serve /root/deepseek-w8a8/model-ram-deepseek-v4-flash-0731-w4a8-20261115-053541 --served-model-name deepseek-v4-flash-0731-w4a8 --tensor-parallel-size 8 --distributed-executor-backend mp --gpu-memory-utilization 0.85 --max-num-seqs 256 --max-num-batched-tokens 4096 --host 127.0.0.1 --port 8000 --max-model-len 1048576 --tensor-parallel-size 4 --quantization compressed-tensors --dtype bfloat16 --kv-cache-dtype bfloat16 --block-size 256 --tokenizer-mode deepseek_v4 --trust-remote-code --compilation-config {"cudagraph_mode":"FULL_DECODE_ONLY"} --reasoning-parser deepseek_v4 --tool-call-parser deepseek_v4 --enable-auto-tool-choice --async-scheduling --default-chat-template-kwargs {"reasoning_effort":"max"}
+vllm:num_requests_running{engine="0",model_name="deepseek-v4-flash-0731-w4a8"} 0.0
+vllm:num_requests_waiting{engine="0",model_name="deepseek-v4-flash-0731-w4a8"} 0.0
+vllm:num_preemptions_total{engine="0",model_name="deepseek-v4-flash-0731-w4a8"} 0.0
+mx-smi  version: 2.3.1
+
+=================== MetaX System Management Interface Log ===================
+Timestamp                                         : Sun Nov 15 14:59:48 2026
+
+Attached GPUs                                     : 4
++---------------------------------------------------------------------------------+
+| MX-SMI 2.3.1                       Kernel Mode Driver Version: 3.8.30           |
+| MACA Version: 3.8.2.6              BIOS Version: 1.33.5.0                       |
+|------------------+-----------------+---------------------+----------------------|
+| Board       Name | GPU   Persist-M | Bus-id              | GPU-Util      sGPU-M |
+| Pwr:Usage/Cap    | Temp       Perf | Memory-Usage        | GPU-State            |
+|==================+=================+=====================+======================|
+| 0     MetaX C550 | 0           Off | 0000:87:00.0        | 0%          Disabled |
+| 115W / 450W      | 31C          P9 | 61006/65536 MiB     | Available            |
++------------------+-----------------+---------------------+----------------------+
+| 1     MetaX C550 | 1           Off | 0000:ae:00.0        | 0%          Disabled |
+| 118W / 450W      | 34C          P9 | 61006/65536 MiB     | Available            |
++------------------+-----------------+---------------------+----------------------+
+| 2     MetaX C550 | 2           Off | 0000:c2:00.0        | 0%          Disabled |
+| 115W / 450W      | 34C          P9 | 61006/65536 MiB     | Available            |
++------------------+-----------------+---------------------+----------------------+
+| 3     MetaX C550 | 3           Off | 0000:d7:00.0        | 0%          Disabled |
+| 115W / 450W      | 30C          P9 | 61006/65536 MiB     | Available            |
++------------------+-----------------+---------------------+----------------------+
+
++---------------------------------------------------------------------------------+
+| Process:                                                                        |
+|  GPU                    PID         Process Name                 GPU Memory     |
+|                                                                  Usage(MiB)     |
+|=================================================================================|
+|  0                   923988         VLLM::Worker_TP              60138          |
+|  1                   923989         VLLM::Worker_TP              60138          |
+|  2                   923990         VLLM::Worker_TP              60138          |
+|  3                   923991         VLLM::Worker_TP              60138          |
++---------------------------------------------------------------------------------+
+
+End of Log

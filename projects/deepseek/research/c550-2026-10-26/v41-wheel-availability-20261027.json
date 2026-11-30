@@ -1,0 +1,30 @@
+{
+  "torch": {
+    "url": "https://repos.metax-tech.com/r/maca-pypi/simple/torch/",
+    "target": "2.10.0+metax3.9.0.8",
+    "matching_cp312_wheels": [
+      "../../packages/torch/2.10.0+metax3.9.0.8/torch-2.10.0+metax3.9.0.8-cp312-cp312-linux_x86_64.whl#sha256=a33a39b84b41dfb54d28b52ba443efedf99b0a6f07ade91ebf62830099d9decd"
+    ],
+    "matches": 1
+  },
+  "mcoplib": {
+    "url": "https://repos.metax-tech.com/r/maca-pypi/simple/mcoplib/",
+    "target": "0.4.14",
+    "matching_cp312_wheels": [],
+    "matches": 0
+  },
+  "tilelang": {
+    "url": "https://repos.metax-tech.com/r/maca-pypi/simple/tilelang/",
+    "target": "0.1.12+maca",
+    "matching_cp312_wheels": [],
+    "matches": 0
+  },
+  "apache-tvm-ffi": {
+    "url": "https://repos.metax-tech.com/r/maca-pypi/simple/apache-tvm-ffi/",
+    "target": "0.1.11+maca",
+    "matching_cp312_wheels": [
+      "../../packages/apache-tvm-ffi/0.1.11+maca/apache_tvm_ffi-0.1.11+maca-cp312-abi3-linux_x86_64.whl#sha256=266a9267ff07678c2f18b920c30c3cd0b0c5b0c52971e822714a7cc256bfe060"
+    ],
+    "matches": 1
+  }
+}

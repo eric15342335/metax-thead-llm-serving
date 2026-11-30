@@ -1,0 +1,5 @@
+{"array_bytes":1073741824,"working_set_bytes":3221225472,"units":"decimal GB/s, algorithmic read+write bytes","stream":[
+{"threads":1,"copy_s":0.233512750,"copy_gbps":9.1964,"write_s":0.152998161,"write_gbps":7.0180,"triad_s":0.303551856,"triad_gbps":10.6118},
+{"threads":8,"copy_s":0.030100917,"copy_gbps":71.3428,"write_s":0.019810587,"write_gbps":54.2004,"triad_s":0.038661875,"triad_gbps":83.3179},
+{"threads":32,"copy_s":0.010654092,"copy_gbps":201.5642,"write_s":0.007562850,"write_gbps":141.9758,"triad_s":0.013877202,"triad_gbps":232.1236},
+{"threads":64,"copy_s":0.009321906,"copy_gbps":230.3696,"write_s":0.006563928,"write_gbps":163.5822,"triad_s":0.012217358,"triad_gbps":263.6597}],"checks":"sampled triad outputs correct"}

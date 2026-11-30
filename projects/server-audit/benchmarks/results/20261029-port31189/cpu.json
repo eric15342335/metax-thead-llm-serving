@@ -1,0 +1,91 @@
+{
+  "timestamp": "2026-10-29T07:25:22.970962+00:00",
+  "torch": "2.10.0+metax3.8.2.2",
+  "python_threads": 112,
+  "flops_convention": "2*N**3 for square GEMM",
+  "tf32_allowed": false,
+  "cpu": {
+    "gemm": [
+      {
+        "median_s": 1.016874948516488,
+        "samples_s": [
+          1.0190021488815546,
+          1.0173927936702967,
+          1.0141633450984955,
+          1.0134316142648458,
+          1.016874948516488
+        ],
+        "dtype": "torch.float32",
+        "n": 4096,
+        "tflops": 0.1351581663728748,
+        "correctness": "all entries equal matrix dimension",
+        "bytes_per_matrix": 67108864,
+        "threads": 1
+      },
+      {
+        "median_s": 0.13917386904358864,
+        "samples_s": [
+          0.13917386904358864,
+          0.14085975661873817,
+          0.13932283222675323,
+          0.13805177807807922,
+          0.13917351141571999
+        ],
+        "dtype": "torch.float32",
+        "n": 4096,
+        "tflops": 0.9875341859537924,
+        "correctness": "all entries equal matrix dimension",
+        "bytes_per_matrix": 67108864,
+        "threads": 8
+      },
+      {
+        "median_s": 0.04038775712251663,
+        "samples_s": [
+          0.04038775712251663,
+          0.04072086326777935,
+          0.0404476635158062,
+          0.040278032422065735,
+          0.040242159739136696
+        ],
+        "dtype": "torch.float32",
+        "n": 4096,
+        "tflops": 3.402985539778247,
+        "correctness": "all entries equal matrix dimension",
+        "bytes_per_matrix": 67108864,
+        "threads": 32
+      },
+      {
+        "median_s": 0.019970158115029335,
+        "samples_s": [
+          0.0199777502566576,
+          0.019982391968369484,
+          0.01992177963256836,
+          0.019970158115029335,
+          0.01994234323501587
+        ],
+        "dtype": "torch.float32",
+        "n": 4096,
+        "tflops": 6.88221658939019,
+        "correctness": "all entries equal matrix dimension",
+        "bytes_per_matrix": 67108864,
+        "threads": 64
+      }
+    ],
+    "sha256": {
+      "median_s": 0.045844560489058495,
+      "samples_s": [
+        0.04584318585693836,
+        0.045844560489058495,
+        0.04583979211747646,
+        0.045862479135394096,
+        0.04583795554935932,
+        0.045872610062360764,
+        0.04696102440357208
+      ],
+      "buffer_bytes": 67108864,
+      "gbps": 1.4638348210583576,
+      "digest": "fae972222d455a2eaee1661ad9625502ec3bfc5ec38b87a6eec5afd5107331b5",
+      "threads": 1
+    }
+  }
+}

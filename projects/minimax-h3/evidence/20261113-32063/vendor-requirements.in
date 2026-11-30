@@ -1,0 +1,5 @@
+torch==2.10.0+metax3.8.2.2
+torchaudio==2.4.1+metax3.8.2.2
+torchvision==0.25.0+metax3.8.2.2
+triton==3.6.0+metax3.8.2.2
+mcoplib==0.4.11+ga3b69de.maca3.8.0.25.torch2.10

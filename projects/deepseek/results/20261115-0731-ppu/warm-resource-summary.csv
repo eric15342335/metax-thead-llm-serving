@@ -1,0 +1,3 @@
+Run,Samples,PeakMiB,PeakPowerW,PeakTempC,MonitorErrors
+warm-audit,272,97182.0,300.66,41.0,0
+warm-context,28,97182.0,291.87,43.0,0

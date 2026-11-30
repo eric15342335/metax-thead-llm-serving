@@ -1,0 +1,46 @@
+{
+  "argv": [
+    "/root/glm-spec/bench/bench_matrix.py",
+    "--output",
+    "/root/glm-spec/results/bench-20261127-sglang-spec-tp8",
+    "--effort",
+    "low",
+    "--short-levels",
+    "1,2,4,8,16,32,64,128,256",
+    "--context-source",
+    "/root/glm-spec/bench/rfc9293.txt",
+    "--context-targets",
+    "4000,16000,64000,131072,250000",
+    "--context-levels",
+    "1,2,4",
+    "--context-max-batch-tokens",
+    "330000"
+  ],
+  "arguments": {
+    "output": "/root/glm-spec/results/bench-20261127-sglang-spec-tp8",
+    "effort": "low",
+    "short_levels": "1,2,4,8,16,32,64,128,256",
+    "short_waves": "2",
+    "short_min_requests": "16",
+    "short_words": "400",
+    "short_max_output": "512",
+    "context_source": "/root/glm-spec/bench/rfc9293.txt",
+    "context_targets": "4000,16000,64000,131072,250000",
+    "context_levels": "1,2,4",
+    "context_requests": "4",
+    "context_max_batch_tokens": "330000",
+    "context_max_output": "256"
+  },
+  "model": "glm-5.3-flash-w8a8",
+  "server_version": "{\"server\": \"SGLang\", \"version\": \"0.5.19+512ddff883.maca3.10.1.13\"}",
+  "tool_sha256": {
+    "bench_matrix.py": "5448fd58031eaa76c5db0805d44318811c7f0d976bcdc02f9927863ec2ac492b",
+    "serving_sweep.py": "a0bc5c7e058d96d45b8119021146c9a12e6b46a2953343bea08df991f1456e4d",
+    "prepare_context_cases.py": "004c1d95da55dffe5a42634bf44b6a6de22c74fcd5738b1a230469e0605b9656"
+  },
+  "started_unix": 1795728300.6636767,
+  "stages": {},
+  "phase": "stopped",
+  "error": "RuntimeError('Incomplete natural completion: {\"index\": 64, \"prompt\": \"Run c128, request 65 of 256. Explain TCP slow start in about 400 words.\", \"reasoning\": \"\", \"content\": \"# TCP Slow Start\\\\n\\\\nTCP\", \"usage\": {}, \"finish_reason\": \"\", \"done\": false, \"elapsed_seconds\": 68.94021399691701, \"first_generated_text_seconds\": 2.1423749327659607, \"first_answer_seconds\": 2.1423749327659607, \"text_event_seconds\": [2.1423749327659607, 2.319093717262149]}')",
+  "finished_unix": 1795728696.144874
+}

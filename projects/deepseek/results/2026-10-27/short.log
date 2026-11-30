@@ -1,0 +1,81 @@
+INFO 10-27 01:33:43 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 10-27 01:33:43 [__init__.py:54] - metax -> vllm_metax:register
+INFO 10-27 01:33:43 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 10-27 01:33:43 [__init__.py:254] Platform plugin metax is activated
+INFO 10-27 01:33:43 [envs.py:136] vllm-metax would try to sets VLLM_USE_FLASHINFER_SAMPLER default to False. Reason: controlled by VLLM_METAX_USE_FLASHINFER_SAMPLER; disabled by default
+INFO 10-27 01:33:43 [envs.py:136] vllm-metax would try to sets VLLM_ENGINE_READY_TIMEOUT_S default to 7200. Reason: set timeout to 7200s for model loading
+INFO 10-27 01:33:43 [envs.py:136] vllm-metax would try to sets VLLM_FLOAT32_MATMUL_PRECISION default to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+INFO 10-27 01:33:43 [envs.py:136] vllm-metax would try to sets VLLM_USE_V2_MODEL_RUNNER default to False. Reason: v2 model runner is still under development and not fully tested on Maca platform, disable it by default
+INFO 10-27 01:33:43 [envs.py:136] vllm-metax would try to sets VLLM_USE_DEEP_GEMM_E8M0 default to False. Reason: USE_DEEP_GEMM_E8M0 default to false on Maca platform
+INFO 10-27 01:33:43 [envs.py:136] vllm-metax would try to sets VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS default to False. Reason: disable CUDA graph memory estimate in the KV cache budget on Maca platform
+/opt/conda/lib/python3.10/site-packages/flashinfer/gdn_prefill.py:27: UserWarning: fla package is not installed, gdn_prefill module will not be available. Install via: pip install flash_linear_attention-*.whl
+  warnings.warn(
+Version info:Mcoplib_Version = '0.4.13'
+Build_Maca_Version = '3.8.2.6'
+Build_Torch_Version = '2.10.0+metax3.8.2.2'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = 'cdc10b7'
+Vllm Op Version = 0.28.0
+SGlang Op Version  = 0.5.17 
+
+INFO mcoplib version: None
+
+INFO: Torch version compatibility check passed: build=2.10.0+metax3.8.2.2, runtime=2.10.0+metax3.8.2.2.
+
+INFO: Release major.minor matching,  successful:3.8. 
+
+INFO: MACA minimum compatibility check passed: 3.8.2 >= 3.7.0.
+
+Namespace(subparser='bench', bench_type='serve', dispatch_function=<function BenchmarkServingSubcommand.cmd at 0x7f059844e5f0>, trust_remote_code=False, seed=20261027, num_prompts=4, dataset_name='random', no_stream=False, dataset_path=None, no_oversample=False, skip_chat_template=False, enable_multimodal_chat=False, disable_shuffle=False, custom_output_len=256, custom_ensure_client_side_data=False, spec_bench_output_len=256, spec_bench_category=None, sonnet_input_len=550, sonnet_output_len=150, sonnet_prefix_len=200, sharegpt_output_len=None, timed_trace_chunk_hash_size=16, timed_trace_sec_multiplier=1, timed_trace_label_timestamp='timestamp', timed_trace_label_input_length='input_length', timed_trace_label_output_length='output_length', timed_trace_label_hash_ids='hash_ids', blazedit_min_distance=0.0, blazedit_max_distance=1.0, asr_max_audio_len_sec=inf, asr_min_audio_len_sec=0.0, random_input_len=128, random_output_len=128, random_range_ratio='0.0', random_prefix_len=0, random_batch_size=1, no_reranker=False, random_mm_base_items_per_request=1, random_mm_num_mm_items_range_ratio=0.0, random_mm_limit_mm_per_prompt={'image': 255, 'video': 1}, random_mm_bucket_config={(256, 256, 1): 0.5, (720, 1280, 1): 0.5, (720, 1280, 16): 0.0}, hf_subset=None, hf_split=None, hf_name=None, hf_output_len=None, bfcl_categories=None, prefix_repetition_prefix_len=256, prefix_repetition_suffix_len=256, prefix_repetition_num_prefixes=10, prefix_repetition_output_len=128, speed_bench_dataset_subset='qualitative', speed_bench_output_len=4096, speed_bench_category=None, label=None, backend='openai', base_url='http://127.0.0.1:8000', host='127.0.0.1', port=8000, endpoint='/v1/completions', header=None, max_concurrency=1, model='$MODEL_STORE/deepseek-v4-flash-preview-w8a8', input_len=None, output_len=None, tokenizer='$MODEL_STORE/deepseek-v4-flash-preview-w8a8', tokenizer_mode='deepseek_v4', use_beam_search=False, logprobs=None, request_rate=inf, burstiness=1.0, probe_request_rate=0.0, disable_tqdm=False, num_warmups=0, profile=False, save_result=True, save_detailed=True, append_result=False, metadata=None, result_dir='/root/deepseek-w8a8/benchmarks-20261027-checked', result_filename='short.json', ignore_eos=True, self_timed=None, percentile_metrics='ttft,tpot,itl,e2el', metric_percentiles='50,90,95,99', goodput=None, request_id_prefix='bench-f6f8d3aa-', top_p=None, top_k=None, min_p=None, temperature=0.0, frequency_penalty=None, presence_penalty=None, repetition_penalty=None, served_model_name='deepseek-v4-flash-w8a8', lora_modules=None, lora_assignment='random', ramp_up_strategy=None, ramp_up_start_rps=None, ramp_up_end_rps=None, ready_check_timeout_sec=0, chat_template_kwargs=None, extra_body=None, skip_tokenizer_init=False, insecure=False, plot_timeline=False, timeline_itl_thresholds='25,50', plot_dataset_stats=False)
+INFO 10-27 01:34:02 [utils.py:90] Sampling input_len from [128, 128] and output_len from [128, 128]
+WARNING: /tokenize unavailable, skipping alignment.
+Starting initial single prompt test run...
+Skipping endpoint ready check.
+Starting main benchmark run...
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+Maximum request concurrency: 1
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:17<00:51, 17.19s/it] 50%|█████     | 2/4 [00:34<00:33, 17.00s/it] 75%|███████▌  | 3/4 [00:51<00:17, 17.03s/it]100%|██████████| 4/4 [01:08<00:00, 17.11s/it]100%|██████████| 4/4 [01:08<00:00, 17.09s/it]
+tip: install termplotlib and gnuplot to plot the metrics
+============ Serving Benchmark Result ============
+Successful requests:                     4         
+Failed requests:                         0         
+Maximum request concurrency:             1         
+Benchmark duration (s):                  68.35     
+Total input tokens:                      512       
+Total generated tokens:                  512       
+Request throughput (req/s):              0.06      
+Output token throughput (tok/s):         7.49      
+Peak output token throughput (tok/s):    8.00      
+Peak concurrent requests:                2.00      
+Total token throughput (tok/s):          14.98     
+---------------Time to First Token----------------
+Mean TTFT (ms):                          164.57    
+Median TTFT (ms):                        161.30    
+P50 TTFT (ms):                           161.30    
+P90 TTFT (ms):                           174.81    
+P95 TTFT (ms):                           177.35    
+P99 TTFT (ms):                           179.38    
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          133.25    
+Median TPOT (ms):                        133.55    
+P50 TPOT (ms):                           133.55    
+P90 TPOT (ms):                           134.26    
+P95 TPOT (ms):                           134.32    
+P99 TPOT (ms):                           134.37    
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           133.25    
+Median ITL (ms):                         131.74    
+P50 ITL (ms):                            131.74    
+P90 ITL (ms):                            138.10    
+P95 ITL (ms):                            142.40    
+P99 ITL (ms):                            157.40    
+----------------End-to-end Latency----------------
+Mean E2EL (ms):                          17087.11  
+Median E2EL (ms):                        17130.47  
+P50 E2EL (ms):                           17130.47  
+P90 E2EL (ms):                           17218.97  
+P95 E2EL (ms):                           17224.59  
+P99 E2EL (ms):                           17229.08  
+==================================================

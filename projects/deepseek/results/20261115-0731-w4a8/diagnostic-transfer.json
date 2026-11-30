@@ -1,0 +1,7 @@
+{
+  "archive": "diagnostic-evidence.tar.gz",
+  "sha256": "23ffa5fbee21aeb71a637ff7d6568de7342244b395d06e87b6b4b3b477e2b844",
+  "remote": "/root/w4a8-diagnostic.tar.gz",
+  "matched": true,
+  "note": "Terminal baseline and partial graph diagnostic evidence; active uncapped run excluded"
+}

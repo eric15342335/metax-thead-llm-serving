@@ -1,0 +1,32 @@
+[
+  {
+    "Context": 131072,
+    "FourConservativeKVGiB": 13.7213,
+    "ExtraKVGiB": 0.0,
+    "GPUFreeAfterMinimumExpansionGiB": 4.7344
+  },
+  {
+    "Context": 196608,
+    "FourConservativeKVGiB": 15.3166,
+    "ExtraKVGiB": 0.8694,
+    "GPUFreeAfterMinimumExpansionGiB": 3.8649
+  },
+  {
+    "Context": 229376,
+    "FourConservativeKVGiB": 16.1142,
+    "ExtraKVGiB": 1.667,
+    "GPUFreeAfterMinimumExpansionGiB": 3.0673
+  },
+  {
+    "Context": 262144,
+    "FourConservativeKVGiB": 16.9118,
+    "ExtraKVGiB": 2.4646,
+    "GPUFreeAfterMinimumExpansionGiB": 2.2697
+  },
+  {
+    "Context": 300000,
+    "FourConservativeKVGiB": 17.834,
+    "ExtraKVGiB": 3.3869,
+    "GPUFreeAfterMinimumExpansionGiB": 1.3475
+  }
+]

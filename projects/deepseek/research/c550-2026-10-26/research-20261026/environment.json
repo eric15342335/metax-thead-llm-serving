@@ -1,0 +1,20 @@
+{
+  "branch": "ref: refs/heads/sglang-0.5.12_rel3.7.1-glm5",
+  "commit": "20f29f5d2fbdf6c519abd2582f3d80a10a06ad1b",
+  "python": "3.10.10",
+  "packages": {
+    "sglang": "0.5.12+maca0.0.0.0",
+    "torch": "2.8.0+metax3.7.1.17.dsv4",
+    "transformers": "5.12.0",
+    "triton": "3.0.0+metax3.7.1.17.dsv4",
+    "mcoplib": "0.4.7+maca3.7.1.13.dsv4.torch2.8"
+  },
+  "cpu_max": "1900000 100000",
+  "memory_max": "186831077376",
+  "source_hashes": {
+    "/workspace/sglang/python/sglang/srt/models/deepseek_v4.py": "2ec3907b5760ea1ebc3246ecad1fca4567c6afea0150bb389569a1ebde3dd07f",
+    "/workspace/sglang/python/sglang/srt/configs/deepseek_v4.py": "9adf7030a4f6a39459934d28bdd3e7fb8def1f524bb91ce786212f4d404c326f",
+    "/workspace/sglang/python/sglang/srt/model_loader/weight_utils.py": "6bc864fb4bd648466204a40b33c5dab88ddddb0d3a5add5ced0d5527d027cca0",
+    "/workspace/sglang/python/sglang/jit_kernel/csrc/deepseek_v4/topk_1024.cuh": "dd8187e46551fbac330e1547a0b1c843c0135c6292395e7746c73881c80474ea"
+  }
+}

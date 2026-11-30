@@ -1,0 +1,15 @@
+{
+  "tool": "lib/plot_bench.py",
+  "sha256": "59009174da474a3487de64345b7efdb423ba3c759ce473be97e40290b7830d39",
+  "arguments": [
+    "lib/plot_bench.py",
+    "<workspace>\\projects\\deepseek\\results\\20261115-0731-ppu\\matrix",
+    "<workspace>\\projects\\deepseek\\results\\20261115-0731-ppu\\matrix-1m",
+    "--output",
+    "<workspace>\\projects\\deepseek\\results\\20261115-0731-ppu",
+    "--utc-offset-hours",
+    "8",
+    "--environment",
+    "SGLang 0.5.17 | 4x PPU-ZW810 96 GiB | TP4 | W8A8, FP8 KV | 128 running requests\nCold compilation retained: C8/C16, first 64K/C1 and 131K/C4 are affected"
+  ]
+}

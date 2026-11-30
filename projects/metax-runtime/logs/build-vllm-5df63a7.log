@@ -1,0 +1,801 @@
+# 2026-10-29T18:26:11+08:00 docker build local/vllm-metax:0.32.0-maca3.9.1.6-torch2.10.0.metax3.9.0.8-mcoplib0.4.15-py312-ubuntu22.04-amd64-vllm-5df63a7, --build-arg KERNELS=kernels-reused --build-arg MCOPLIB_IMAGE=local/vllm-metax:0.32.0-maca3.9.1.6-torch2.10.0.metax3.9.0.8-mcoplib0.4.15-py312-ubuntu22.04-amd64-src20261027
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 6.06kB 0.0s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/local/vllm-metax:0.32.0-maca3.9.1.6-torch2.10.0.metax3.9.0.8-mcoplib0.4.15-py312-ubuntu22.04-amd64-src20261027
+#2 DONE 0.4s
+
+#3 [auth] public-library/maca:pull token for cr.metax-tech.com
+#3 DONE 0.0s
+
+#4 [internal] load metadata for cr.metax-tech.com/public-library/maca@sha256:a4cd8337f3fd795eb75e3d0ff2090c566ff00cd329bf01df60b5b073cff25730
+#4 DONE 0.5s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 104B done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 DONE 0.0s
+
+#7 [foundation 1/7] FROM cr.metax-tech.com/public-library/maca@sha256:a4cd8337f3fd795eb75e3d0ff2090c566ff00cd329bf01df60b5b073cff25730
+#7 resolve cr.metax-tech.com/public-library/maca@sha256:a4cd8337f3fd795eb75e3d0ff2090c566ff00cd329bf01df60b5b073cff25730 0.0s done
+#7 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 63.75MB 2.6s done
+#6 DONE 2.7s
+
+#8 [foundation 5/7] WORKDIR /root/build
+#8 CACHED
+
+#9 [foundation 3/7] RUN python3 -m pip install uv==0.13.5
+#9 CACHED
+
+#10 [foundation 6/7] COPY mcoplib-1089e4b.tar.gz /root/build/archives/
+#10 CACHED
+
+#11 [foundation 7/7] RUN mkdir -p /root/build/mcoplib /root/wheels && tar -xf "archives/mcoplib-1089e4b.tar.gz" -C mcoplib --strip-components=1
+#11 CACHED
+
+#12 [foundation 2/7] RUN sed -i 's|http://mirrors.aliyun.com/ubuntu/|http://mirrors.huaweicloud.com/ubuntu/|' /etc/apt/sources.list && apt-get update && apt-get install -y --no-install-recommends python3-pip ca-certificates git build-essential libnuma-dev libssl-dev pkg-config
+#12 CACHED
+
+#13 [foundation 4/7] RUN uv python install 3.12.15 && uv venv /opt/venv --python 3.12.15 --seed
+#13 CACHED
+
+#14 [dependencies 1/1] RUN uv pip install --python /opt/venv/bin/python 'torch==2.10.0+metax3.9.0.8' 'triton==3.6.0+metax3.9.0.8' 'cmake==3.26.3' ninja 'setuptools==79.0.1' 'setuptools-scm>=8' 'pybind11>=2.13.1' packaging wheel build pyyaml pydantic regex
+#14 CACHED
+
+#15 [mcoplib-image 1/3] FROM docker.io/local/vllm-metax:0.32.0-maca3.9.1.6-torch2.10.0.metax3.9.0.8-mcoplib0.4.15-py312-ubuntu22.04-amd64-src20261027@sha256:308e20994c1d8362b6af7b106cc6786bd58e0b5cd9c5d5a2c4c4128313135c97
+#15 resolve docker.io/local/vllm-metax:0.32.0-maca3.9.1.6-torch2.10.0.metax3.9.0.8-mcoplib0.4.15-py312-ubuntu22.04-amd64-src20261027@sha256:308e20994c1d8362b6af7b106cc6786bd58e0b5cd9c5d5a2c4c4128313135c97 0.0s done
+#15 extracting sha256:c96635b72f61fa911154f5b106795e8aa9179fb19e5b3a2f72d432e4d73bbcf9
+#15 extracting sha256:c96635b72f61fa911154f5b106795e8aa9179fb19e5b3a2f72d432e4d73bbcf9 174.1s done
+#15 extracting sha256:c247e8fbf861365c0361feba40dffe08cd1ac50643d0347d5caf1f1eda645e83
+#15 extracting sha256:c247e8fbf861365c0361feba40dffe08cd1ac50643d0347d5caf1f1eda645e83 8.3s done
+#15 DONE 182.6s
+
+#15 [mcoplib-image 1/3] FROM docker.io/local/vllm-metax:0.32.0-maca3.9.1.6-torch2.10.0.metax3.9.0.8-mcoplib0.4.15-py312-ubuntu22.04-amd64-src20261027@sha256:308e20994c1d8362b6af7b106cc6786bd58e0b5cd9c5d5a2c4c4128313135c97
+#15 extracting sha256:a71eba540905aa6af6efc2d5f10886737edc9ae225ebb133236042b6d4889066
+#15 extracting sha256:a71eba540905aa6af6efc2d5f10886737edc9ae225ebb133236042b6d4889066 8.1s done
+#15 DONE 190.7s
+
+#15 [mcoplib-image 1/3] FROM docker.io/local/vllm-metax:0.32.0-maca3.9.1.6-torch2.10.0.metax3.9.0.8-mcoplib0.4.15-py312-ubuntu22.04-amd64-src20261027@sha256:308e20994c1d8362b6af7b106cc6786bd58e0b5cd9c5d5a2c4c4128313135c97
+#15 extracting sha256:9d56f1d1b18addadad95a7272bf930055a166121744daf6dab835d72cd3af60d
+#15 extracting sha256:9d56f1d1b18addadad95a7272bf930055a166121744daf6dab835d72cd3af60d 8.6s done
+#15 DONE 199.3s
+
+#16 [mcoplib-image 2/3] RUN /opt/venv/bin/python - <<'EOF'
+#16 DONE 1.9s
+
+#17 [mcoplib-image 3/3] RUN /opt/venv/bin/python -m wheel pack /root/mcoplib-unpacked --dest-dir /root/mcoplib-wheel
+#17 0.470 Traceback (most recent call last):
+#17 0.470   File "<frozen runpy>", line 198, in _run_module_as_main
+#17 0.470   File "<frozen runpy>", line 88, in _run_code
+#17 0.470   File "/opt/venv/lib/python3.12/site-packages/wheel/__main__.py", line 25, in <module>
+#17 0.471     main()
+#17 0.472   File "/opt/venv/lib/python3.12/site-packages/wheel/__main__.py", line 21, in main
+#17 0.472     sys.exit(cli_main())
+#17 0.472              ^^^^^^^^^^
+#17 0.472   File "/opt/venv/lib/python3.12/site-packages/wheel/_commands/__init__.py", line 167, in main
+#17 0.472     args.func(args)
+#17 0.472   File "/opt/venv/lib/python3.12/site-packages/wheel/_commands/__init__.py", line 24, in pack_f
+#17 0.472     pack(args.directory, args.dest_dir, args.build_number, args.local_version)
+#17 0.472   File "/opt/venv/lib/python3.12/site-packages/wheel/_commands/pack.py", line 120, in pack
+#17 0.472     with WheelFile(wheel_path, "w") as wf:
+#17 0.472          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+#17 0.472   File "/opt/venv/lib/python3.12/site-packages/wheel/wheelfile.py", line 76, in __init__
+#17 0.472     ZipFile.__init__(self, file, mode, compression=compression, allowZip64=True)
+#17 0.472   File "/opt/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/zipfile/__init__.py", line 1378, in __init__
+#17 0.475     self.fp = io.open(file, filemode)
+#17 0.475               ^^^^^^^^^^^^^^^^^^^^^^^
+#17 0.475 FileNotFoundError: [Errno 2] No such file or directory: '/root/mcoplib-wheel/mcoplib-0.4.15+maca3.9.1.6.torch2.10-cp312-cp312-linux_x86_64.whl'
+#17 ERROR: process "/bin/sh -c /opt/venv/bin/python -m wheel pack /root/mcoplib-unpacked --dest-dir /root/mcoplib-wheel" did not complete successfully: exit code: 1
+------
+ > [mcoplib-image 3/3] RUN /opt/venv/bin/python -m wheel pack /root/mcoplib-unpacked --dest-dir /root/mcoplib-wheel:
+0.472     pack(args.directory, args.dest_dir, args.build_number, args.local_version)
+0.472   File "/opt/venv/lib/python3.12/site-packages/wheel/_commands/pack.py", line 120, in pack
+0.472     with WheelFile(wheel_path, "w") as wf:
+0.472          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+0.472   File "/opt/venv/lib/python3.12/site-packages/wheel/wheelfile.py", line 76, in __init__
+0.472     ZipFile.__init__(self, file, mode, compression=compression, allowZip64=True)
+0.472   File "/opt/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/zipfile/__init__.py", line 1378, in __init__
+0.475     self.fp = io.open(file, filemode)
+0.475               ^^^^^^^^^^^^^^^^^^^^^^^
+0.475 FileNotFoundError: [Errno 2] No such file or directory: '/root/mcoplib-wheel/mcoplib-0.4.15+maca3.9.1.6.torch2.10-cp312-cp312-linux_x86_64.whl'
+------
+Dockerfile:58
+--------------------
+  56 |         shutil.copy2(site / f, out / f)
+  57 |     EOF
+  58 | >>> RUN /opt/venv/bin/python -m wheel pack /root/mcoplib-unpacked --dest-dir /root/mcoplib-wheel
+  59 |     
+  60 |     FROM dependencies AS kernels-reused
+--------------------
+ERROR: failed to build: failed to solve: process "/bin/sh -c /opt/venv/bin/python -m wheel pack /root/mcoplib-unpacked --dest-dir /root/mcoplib-wheel" did not complete successfully: exit code: 1
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/oej6ohvd13fsgwuxz7wcg1zki
+# 2026-10-29T18:29:51+08:00 docker build local/vllm-metax:0.32.0-maca3.9.1.6-torch2.10.0.metax3.9.0.8-mcoplib0.4.15-py312-ubuntu22.04-amd64-vllm-5df63a7, --build-arg KERNELS=kernels-reused --build-arg MCOPLIB_IMAGE=local/vllm-metax:0.32.0-maca3.9.1.6-torch2.10.0.metax3.9.0.8-mcoplib0.4.15-py312-ubuntu22.04-amd64-src20261027
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 6.09kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for cr.metax-tech.com/public-library/maca@sha256:a4cd8337f3fd795eb75e3d0ff2090c566ff00cd329bf01df60b5b073cff25730
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/local/vllm-metax:0.32.0-maca3.9.1.6-torch2.10.0.metax3.9.0.8-mcoplib0.4.15-py312-ubuntu22.04-amd64-src20261027
+#3 DONE 0.1s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 104B done
+#4 DONE 0.0s
+
+#5 [mcoplib-image 1/3] FROM docker.io/local/vllm-metax:0.32.0-maca3.9.1.6-torch2.10.0.metax3.9.0.8-mcoplib0.4.15-py312-ubuntu22.04-amd64-src20261027@sha256:308e20994c1d8362b6af7b106cc6786bd58e0b5cd9c5d5a2c4c4128313135c97
+#5 resolve docker.io/local/vllm-metax:0.32.0-maca3.9.1.6-torch2.10.0.metax3.9.0.8-mcoplib0.4.15-py312-ubuntu22.04-amd64-src20261027@sha256:308e20994c1d8362b6af7b106cc6786bd58e0b5cd9c5d5a2c4c4128313135c97 0.0s done
+#5 DONE 0.0s
+
+#6 [foundation 1/7] FROM cr.metax-tech.com/public-library/maca@sha256:a4cd8337f3fd795eb75e3d0ff2090c566ff00cd329bf01df60b5b073cff25730
+#6 resolve cr.metax-tech.com/public-library/maca@sha256:a4cd8337f3fd795eb75e3d0ff2090c566ff00cd329bf01df60b5b073cff25730 0.0s done
+#6 DONE 0.0s
+
+#7 [mcoplib-image 2/3] RUN /opt/venv/bin/python - <<'EOF'
+#7 CACHED
+
+#8 [mcoplib-image 3/3] RUN mkdir -p /root/mcoplib-wheel && /opt/venv/bin/python -m wheel pack /root/mcoplib-unpacked --dest-dir /root/mcoplib-wheel
+#8 ...
+
+#9 [internal] load build context
+#9 transferring context: 130B done
+#9 DONE 0.0s
+
+#10 [foundation 3/7] RUN python3 -m pip install uv==0.13.5
+#10 CACHED
+
+#11 [foundation 4/7] RUN uv python install 3.12.15 && uv venv /opt/venv --python 3.12.15 --seed
+#11 CACHED
+
+#12 [foundation 5/7] WORKDIR /root/build
+#12 CACHED
+
+#13 [foundation 6/7] COPY mcoplib-1089e4b.tar.gz /root/build/archives/
+#13 CACHED
+
+#14 [foundation 7/7] RUN mkdir -p /root/build/mcoplib /root/wheels && tar -xf "archives/mcoplib-1089e4b.tar.gz" -C mcoplib --strip-components=1
+#14 CACHED
+
+#15 [foundation 2/7] RUN sed -i 's|http://mirrors.aliyun.com/ubuntu/|http://mirrors.huaweicloud.com/ubuntu/|' /etc/apt/sources.list && apt-get update && apt-get install -y --no-install-recommends python3-pip ca-certificates git build-essential libnuma-dev libssl-dev pkg-config
+#15 CACHED
+
+#16 [dependencies 1/1] RUN uv pip install --python /opt/venv/bin/python 'torch==2.10.0+metax3.9.0.8' 'triton==3.6.0+metax3.9.0.8' 'cmake==3.26.3' ninja 'setuptools==79.0.1' 'setuptools-scm>=8' 'pybind11>=2.13.1' packaging wheel build pyyaml pydantic regex
+#16 CACHED
+
+#8 [mcoplib-image 3/3] RUN mkdir -p /root/mcoplib-wheel && /opt/venv/bin/python -m wheel pack /root/mcoplib-unpacked --dest-dir /root/mcoplib-wheel
+#8 0.330 Repacking wheel as /root/mcoplib-wheel/mcoplib-0.4.15+maca3.9.1.6.torch2.10-cp312-cp312-linux_x86_64.whl...OK
+#8 DONE 11.2s
+
+#17 [kernels-reused 1/2] COPY --from=mcoplib-image /root/mcoplib-wheel/ /root/wheels/
+#17 DONE 0.5s
+
+#18 [kernels-reused 2/2] RUN uv pip install --python /opt/venv/bin/python /root/wheels/mcoplib*.whl
+#18 0.322 Using Python 3.12.15 environment at: /opt/venv
+#18 1.086 Resolved 18 packages in 749ms
+#18 3.593 Prepared 1 package in 2.50s
+#18 3.613 Installed 1 package in 19ms
+#18 3.613  + mcoplib==0.4.15+maca3.9.1.6.torch2.10 (from file:///root/wheels/mcoplib-0.4.15+maca3.9.1.6.torch2.10-cp312-cp312-linux_x86_64.whl)
+#18 DONE 3.7s
+
+#19 [runtime 1/6] COPY plugin-fc8d184.tar.gz vllm-5df63a7.tar.gz /root/build/archives/
+#19 DONE 1.4s
+
+#20 [runtime 2/6] RUN mkdir -p /root/build/plugin /root/build/vllm && tar -xf "archives/plugin-fc8d184.tar.gz" -C plugin --strip-components=1 && tar -xf "archives/vllm-5df63a7.tar.gz" -C vllm --strip-components=1
+#20 DONE 4.0s
+
+#21 [runtime 3/6] RUN python -c 'from pathlib import Path; p=Path("/root/build/plugin/requirements/maca_private.txt"); s=p.read_text(); assert s.count("mcoplib==0.4.14")==1; p.with_suffix(".txt.original").write_text(s); p.write_text(s.replace("mcoplib==0.4.14", "mcoplib==0.4.15"))'
+#21 DONE 0.8s
+
+#22 [runtime 4/6] RUN uv pip install --python /opt/venv/bin/python -r /root/build/plugin/requirements/build.txt setuptools-rust && uv pip install --python /opt/venv/bin/python -r /root/build/plugin/requirements/maca.txt
+#22 0.355 Using Python 3.12.15 environment at: /opt/venv
+#22 2.086 Resolved 22 packages in 1.72s
+#22 2.463 Prepared 3 packages in 376ms
+#22 2.483 Installed 3 packages in 19ms
+#22 2.483  + protobuf==7.36.2
+#22 2.483  + semantic-version==2.10.0
+#22 2.483  + setuptools-rust==1.13.0
+#22 2.508 Using Python 3.12.15 environment at: /opt/venv
+#22 141.2 Resolved 198 packages in 2m 18s
+#22 141.4 Downloading tilelang (42.8MiB)
+#22 141.4 Downloading llvmlite (53.7MiB)
+#22 141.4 Downloading mamba-ssm (228.4MiB)
+#22 141.4 Downloading lmcache (4.6MiB)
+#22 141.5 Downloading z3-solver (27.9MiB)
+#22 141.5 Downloading rotary-emb (6.1MiB)
+#22 141.5 Downloading numpy (15.8MiB)
+#22 141.5 Downloading flashinfer (175.9MiB)
+#22 141.6 Downloading flash-attn-3 (67.0MiB)
+#22 141.6 Downloading maca-python (2.9MiB)
+#22 141.6 Downloading apex (180.0MiB)
+#22 141.6 Downloading mooncake-transfer-engine (292.7MiB)
+#22 141.6 Downloading nixl (11.0MiB)
+#22 141.6 Downloading causal-conv1d (59.2MiB)
+#22 141.6 Downloading apache-tvm-ffi (2.5MiB)
+#22 141.7 Downloading flash-attn (1.3GiB)
+#22 141.7 Downloading block-sparse-attn (120.1MiB)
+#22 141.7 Downloading deep-ep (56.5MiB)
+#22 141.8 Downloading flash-mla (16.3MiB)
+#22 141.8 Downloading torchaudio (3.0MiB)
+#22 141.9 Downloading dropout-layer-norm (384.3MiB)
+#22 141.9 Downloading torchvision (2.7MiB)
+#22 142.3 Downloading transformers (12.0MiB)
+#22 142.8 Downloading opencv-python-headless (58.4MiB)
+#22 143.3  Downloaded apache-tvm-ffi
+#22 143.9  Downloaded torchvision
+#22 144.3 Downloading pycountry (7.7MiB)
+#22 144.3 Downloading grpcio (7.0MiB)
+#22 144.3 Downloading pillow (6.8MiB)
+#22 144.3 Downloading mistral-common (6.3MiB)
+#22 144.3 Downloading cryptography (4.5MiB)
+#22 144.3 Downloading uvloop (4.3MiB)
+#22 144.3 Downloading hf-xet (4.0MiB)
+#22 144.3 Downloading awscrt (4.2MiB)
+#22 144.3 Downloading numba (3.6MiB)
+#22 144.3 Downloading tokenizers (3.2MiB)
+#22 144.3 Downloading oss-harmony (3.4MiB)
+#22 144.3 Downloading anthropic (2.1MiB)
+#22 144.3 Downloading openai (2.3MiB)
+#22 144.3 Downloading llguidance (2.9MiB)
+#22 144.3 Downloading outlines-core (2.2MiB)
+#22 144.3 Downloading aiohttp (1.8MiB)
+#22 144.3 Downloading xgrammar (1.3MiB)
+#22 144.3 Downloading sentencepiece (1.3MiB)
+#22 144.3 Downloading pygments (1.2MiB)
+#22 144.3 Downloading tiktoken (1.1MiB)
+#22 144.6  Downloaded maca-python
+#22 145.5  Downloaded rotary-emb
+#22 146.3  Downloaded torchaudio
+#22 146.6  Downloaded lmcache
+#22 150.5  Downloaded nixl
+#22 151.4  Downloaded numpy
+#22 151.6  Downloaded tiktoken
+#22 151.6  Downloaded pygments
+#22 151.8  Downloaded flash-mla
+#22 151.8  Downloaded xgrammar
+#22 152.1  Downloaded sentencepiece
+#22 153.8  Downloaded aiohttp
+#22 154.9  Downloaded anthropic
+#22 155.5  Downloaded outlines-core
+#22 155.5  Downloaded openai
+#22 156.4  Downloaded llguidance
+#22 156.8  Downloaded tokenizers
+#22 156.9  Downloaded oss-harmony
+#22 157.0  Downloaded numba
+#22 157.5  Downloaded hf-xet
+#22 157.6  Downloaded awscrt
+#22 157.8  Downloaded uvloop
+#22 157.9  Downloaded cryptography
+#22 158.6  Downloaded z3-solver
+#22 158.7  Downloaded tilelang
+#22 158.9  Downloaded mistral-common
+#22 159.1  Downloaded pillow
+#22 159.2  Downloaded grpcio
+#22 159.3  Downloaded pycountry
+#22 159.9  Downloaded transformers
+#22 167.1  Downloaded llvmlite
+#22 168.0  Downloaded opencv-python-headless
+#22 168.8  Downloaded causal-conv1d
+#22 174.5  Downloaded deep-ep
+#22 176.4  Downloaded flash-attn-3
+#22 187.7  Downloaded block-sparse-attn
+#22 203.4  Downloaded flashinfer
+#22 213.5  Downloaded apex
+#22 226.6  Downloaded mamba-ssm
+#22 232.8  Downloaded mooncake-transfer-engine
+#22 245.0  Downloaded dropout-layer-norm
+#22 290.5  Downloaded flash-attn
+#22 290.5 Prepared 175 packages in 2m 29s
+#22 290.5 Uninstalled 1 package in 6ms
+#22 291.4 Installed 175 packages in 871ms
+#22 291.4  + agent-detector==2.0.0
+#22 291.4  + aiofile==3.12.3
+#22 291.4  + aiofiles==25.1.0
+#22 291.4  + aiohappyeyeballs==2.7.1
+#22 291.4  + aiohttp==3.14.5
+#22 291.4  + aiosignal==1.4.0
+#22 291.4  + annotated-doc==0.0.5
+#22 291.4  + anthropic==2.3.0
+#22 291.4  + anyio==4.15.1
+#22 291.4  + apache-tvm-ffi==0.1.11+maca
+#22 291.4  + apex==0.1+metax3.9.0.8
+#22 291.4  + astor==0.8.1
+#22 291.4  + attrs==26.1.0
+#22 291.4  + awscrt==0.38.0
+#22 291.4  + blake3==1.0.11
+#22 291.4  + block-sparse-attn==0.0.2+metax3.9.0.8
+#22 291.4  + cachetools==7.2.7
+#22 291.4  + caio==0.12.10
+#22 291.4  + causal-conv1d==1.5.4+metax3.9.0.8torch2.10
+#22 291.4  + cbor2==6.1.5
+#22 291.4  + certifi==2026.10.23
+#22 291.4  + cffi==2.1.1
+#22 291.4  + charset-normalizer==3.5.2
+#22 291.4  + click==8.5.0
+#22 291.4  + cloudpickle==3.1.2
+#22 291.4  + compressed-tensors==0.17.0
+#22 291.4  + cryptography==50.0.2
+#22 291.4  + deep-ep==1.0.0+metax3.9.0.11torch2.10
+#22 291.4  + deep-gemm==0.2.0+maca0.4.11.1
+#22 291.4  + depyf==0.20.0
+#22 291.4  + detect-installer==0.2.1
+#22 291.4  + dill==0.4.1
+#22 291.4  + dnspython==2.9.0
+#22 291.4  + docstring-parser==0.18.0
+#22 291.4  + dropout-layer-norm==0.1+metax3.9.0.8torch2.10
+#22 291.4  + einops==0.8.2
+#22 291.4  + email-validator==2.3.0
+#22 291.4  + fastapi==0.136.3
+#22 291.4  + fastapi-cli==0.0.32
+#22 291.4  + fastapi-cloud-cli==0.26.0
+#22 291.4  + fastar==0.12.0
+#22 291.4  + flash-attn==2.6.3+metax3.9.0.8torch2.10
+#22 291.4  + flash-attn-3==3.0.0+metax3.9.0.8torch2.10
+#22 291.4  + flash-mla==1.0.1+metax3.9.0.8torch2.10
+#22 291.4  + flashinfer==0.2.6+metax3.9.0.8torch2.10
+#22 291.4  + frozenlist==1.8.0
+#22 291.4  + fused-dense-lib==2.6.3+metax3.9.0.8torch2.10
+#22 291.4  + google-api-core==2.34.0
+#22 291.4  + google-auth==2.62.0
+#22 291.4  + google-cloud-bigtable==2.50.2
+#22 291.4  + google-cloud-core==2.8.0
+#22 291.4  + google-cloud-monitoring==2.32.0
+#22 291.4  + google-crc32c==1.9.0
+#22 291.4  + googleapis-common-protos==1.76.0
+#22 291.4  + grpc-google-iam-v1==0.14.6
+#22 291.4  + grpcio==1.85.0
+#22 291.4  + grpcio-status==1.85.0
+#22 291.4  + h11==0.16.0
+#22 291.4  + hf-xet==1.7.1
+#22 291.4  + httpcore==1.0.9
+#22 291.4  + httpcore2==2.16.0
+#22 291.4  + httptools==0.9.0
+#22 291.4  + httpx==0.28.1
+#22 291.4  + httpx2==2.16.0
+#22 291.4  + huggingface-hub==2.3.0
+#22 291.4  + idna==3.20
+#22 291.4  + ijson==3.6.0
+#22 291.4  + importlib-metadata==8.7.1
+#22 291.4  + iniconfig==2.3.1
+#22 291.4  + interegular==0.3.3
+#22 291.4  + jiter==0.18.0
+#22 291.4  + jmespath==1.1.0
+#22 291.4  + jsonschema==4.26.0
+#22 291.4  + jsonschema-specifications==2025.9.1
+#22 291.4  + lark==1.2.2
+#22 291.4  + llguidance==1.7.6
+#22 291.4  + llvmlite==0.47.0
+#22 291.4  + lm-format-enforcer==0.11.3
+#22 291.4  + lmcache==0.5.3+maca3.8.2.201
+#22 291.4  + loguru==0.7.3
+#22 291.4  + maca-python==0.0.1
+#22 291.4  + mamba-ssm==2.2.4+metax3.9.0.8torch2.10
+#22 291.4  + markdown-it-py==4.2.0
+#22 291.4  + mcp==2.3.0
+#22 291.4  + mcp-types==2.3.0
+#22 291.4  + mctlassex==0.1.1+metax3.9.0.8torch2.10
+#22 291.4  + mdurl==0.1.2
+#22 291.4  + mistral-common==1.13.0
+#22 291.4  + ml-dtypes==0.6.0
+#22 291.4  + model-hosting-container-standards==0.1.16
+#22 291.4  + mooncake-transfer-engine==0.3.12+geb7daa.d20260903.maca3.8.2.104
+#22 291.4  + msgpack==1.2.4
+#22 291.4  + msgspec==0.22.0
+#22 291.4  + multidict==7.2.1
+#22 291.4  + nixl==1.0.0+maca3.8.2.208
+#22 291.4  + numba==0.65.0
+#22 291.4  + numpy==2.2.6
+#22 291.4  + openai==3.41.0
+#22 291.4  + opencv-python-headless==5.0.0.93
+#22 291.4  + opentelemetry-api==1.40.0
+#22 291.4  + opentelemetry-exporter-otlp==1.40.0
+#22 291.4  + opentelemetry-exporter-otlp-proto-common==1.40.0
+#22 291.4  + opentelemetry-exporter-otlp-proto-grpc==1.40.0
+#22 291.4  + opentelemetry-exporter-otlp-proto-http==1.40.0
+#22 291.4  + opentelemetry-exporter-prometheus==0.61b0
+#22 291.4  + opentelemetry-proto==1.40.0
+#22 291.4  + opentelemetry-sdk==1.40.0
+#22 291.4  + opentelemetry-semantic-conventions==0.61b0
+#22 291.4  + opentelemetry-semantic-conventions-ai==0.5.1
+#22 291.4  + oss-harmony==0.0.11
+#22 291.4  + outlines-core==0.2.14
+#22 291.4  + partial-json-parser==0.2.1.1.post7
+#22 291.4  + pillow==13.0.0
+#22 291.4  + pluggy==1.7.0
+#22 291.4  + prometheus-client==0.24.1
+#22 291.4  + prometheus-fastapi-instrumentator==8.1.0
+#22 291.4  + propcache==0.5.4
+#22 291.4  + proto-plus==1.29.0
+#22 291.4  - protobuf==7.36.2
+#22 291.4  + protobuf==6.33.6
+#22 291.4  + psutil==7.2.2
+#22 291.4  + py-cpuinfo==9.0.0
+#22 291.4  + pyasn1==0.6.5
+#22 291.4  + pyasn1-modules==0.4.2
+#22 291.4  + pybase64==1.5.1
+#22 291.4  + pycountry==26.2.16
+#22 291.4  + pycparser==3.12
+#22 291.4  + pydantic-extra-types==2.11.1
+#22 291.4  + pydantic-settings==2.16.2
+#22 291.4  + pygments==2.21.0
+#22 291.4  + pyjwt==2.15.1
+#22 291.4  + pytest==9.2.0
+#22 291.4  + python-dotenv==1.2.4
+#22 291.4  + python-json-logger==4.2.0
+#22 291.4  + python-multipart==0.0.32
+#22 291.4  + pyzmq==27.2.0
+#22 291.4  + redis==8.1.0
+#22 291.4  + referencing==0.37.0
+#22 291.4  + requests==2.34.2
+#22 291.4  + rich==15.0.0
+#22 291.4  + rich-toolkit==0.20.6
+#22 291.4  + rignore==0.8.1
+#22 291.4  + rotary-emb==0.1+metax3.9.0.8torch2.10
+#22 291.4  + rpds-py==2026.9.1
+#22 291.4  + safetensors==0.8.0
+#22 291.4  + sentencepiece==0.2.2
+#22 291.4  + sentry-sdk==2.73.0
+#22 291.4  + setproctitle==1.3.8
+#22 291.4  + shellingham==1.5.4
+#22 291.4  + six==1.17.0
+#22 291.4  + sniffio==1.3.1
+#22 291.4  + sortedcontainers==2.4.0
+#22 291.4  + sse-starlette==3.6.0
+#22 291.4  + starlette==1.10.0
+#22 291.4  + supervisor==4.3.0
+#22 291.4  + tiktoken==0.14.0
+#22 291.4  + tilelang==0.1.12+maca
+#22 291.4  + tokenizers==0.23.3
+#22 291.4  + torch-c-dlpack-ext==0.1.5
+#22 291.4  + torchaudio==2.4.1+metax3.9.0.8torch2.10
+#22 291.4  + torchcodec==0.6.0+metax3.9.0.8torch2.10
+#22 291.4  + torchvision==0.25.0+metax3.9.0.8torch2.10
+#22 291.4  + tqdm==4.70.1
+#22 291.4  + transformers==5.19.0
+#22 291.4  + truststore==0.10.5
+#22 291.4  + typer==0.27.3
+#22 291.4  + urllib3==2.8.0
+#22 291.4  + uvicorn==0.54.0
+#22 291.4  + uvloop==0.23.0
+#22 291.4  + watchfiles==1.3.0
+#22 291.4  + websockets==17.3
+#22 291.4  + xentropy-cuda-lib==0.1+metax3.9.0.8torch2.10
+#22 291.4  + xgrammar==0.2.8
+#22 291.4  + yarl==1.25.1
+#22 291.4  + z3-solver==4.15.4.0
+#22 291.4  + zipp==4.1.2
+#22 DONE 291.7s
+
+#23 [runtime 5/6] RUN cd /root/build/vllm && python tools/use_existing_torch.py && VLLM_TARGET_DEVICE=empty python -m pip wheel --no-deps --no-build-isolation --wheel-dir /root/wheels . && uv pip install --python /opt/venv/bin/python /root/wheels/vllm-*.whl
+#23 0.781 >>> removed from requirements/cpu.txt: torch==2.13.0+cpu; platform_machine == "x86_64" or platform_machine == "s390x" or platform_machine == "aarch64"
+#23 0.781 >>> removed from requirements/cpu.txt: torch==2.13.0; platform_system == "Darwin" or platform_machine == "ppc64le" or platform_machine == "riscv64"
+#23 0.781 >>> removed from requirements/cpu.txt: # required for the image processor of minicpm-o-2_6, this must be updated alongside torch
+#23 0.781 >>> removed from requirements/cpu.txt: torchaudio; platform_machine != "s390x" and platform_machine != "riscv64"
+#23 0.781 >>> removed from requirements/cpu.txt: # required for the image processor of phi3v, this must be updated alongside torch
+#23 0.781 >>> removed from requirements/cpu.txt: torchvision; platform_machine != "riscv64"
+#23 0.781 >>> removed from requirements/cpu.txt: # required for the torchcodec video decoding backend
+#23 0.781 >>> removed from requirements/cpu.txt: torchcodec >= 0.14; platform_machine != "riscv64" and platform_machine != "ppc64le"
+#23 0.781 >>> removed from requirements/cpu.txt: # Intel Extension for PyTorch, only for x86_64 CPUs
+#23 0.781 >>> removed from requirements/xpu.txt: --extra-index-url=https://download.pytorch.org/whl/xpu
+#23 0.781 >>> removed from requirements/xpu.txt: torch==2.14.0
+#23 0.781 >>> removed from requirements/xpu.txt: torchaudio
+#23 0.781 >>> removed from requirements/xpu.txt: torchvision
+#23 0.781 >>> removed from requirements/xpu.txt: torchcodec >= 0.14 # Required for the torchcodec video decoding backend
+#23 0.781 >>> removed from requirements/rubin-prerelease.txt: # Public CUDA 13.4 prerelease PyTorch nightly pins for Rubin bring-up.
+#23 0.781 >>> removed from requirements/rubin-prerelease.txt: # TODO(rubin-bringup): delete once Rubin APIs ship in regular PyTorch wheels
+#23 0.781 >>> removed from requirements/rubin-prerelease.txt: --extra-index-url https://download.pytorch.org/whl/nightly/cu134
+#23 0.781 >>> removed from requirements/rubin-prerelease.txt: # Match each architecture's torch pin to the latest torchvision wheel.
+#23 0.781 >>> removed from requirements/rubin-prerelease.txt: torch==2.15.0.dev20260928+cu134; platform_machine == "x86_64"
+#23 0.781 >>> removed from requirements/rubin-prerelease.txt: torch==2.15.0.dev20260926+cu134; platform_machine == "aarch64"
+#23 0.781 >>> removed from requirements/rubin-prerelease.txt: torchvision==0.30.0.dev20260928+cu134
+#23 0.781 >>> removed from requirements/rubin-prerelease.txt: torchaudio==2.11.0.dev20260928+cu134
+#23 0.781 >>> removed from requirements/cuda.txt: torch==2.13.0
+#23 0.781 >>> removed from requirements/cuda.txt: torchaudio==2.11.0
+#23 0.781 >>> removed from requirements/cuda.txt: # These must be updated alongside torch
+#23 0.781 >>> removed from requirements/cuda.txt: torchvision==0.28.0 # Required for phi3v processor. See https://github.com/pytorch/vision?tab=readme-ov-file#installation for corresponding version
+#23 0.781 >>> removed from requirements/cuda.txt: torchcodec >= 0.14
+#23 0.781 >>> removed from requirements/test/cpu.txt: #    uv pip compile requirements/test/cuda.in -o requirements/test/cpu.txt --index-strategy unsafe-best-match --torch-backend cpu --python-platform x86_64-manylinux_2_28 --python-version 3.12
+#23 0.781 >>> removed from requirements/test/cpu.txt: # via torch-abi-audit
+#23 0.781 >>> removed from requirements/test/cpu.txt: #   vector-quantize-pytorch
+#23 0.781 >>> removed from requirements/test/cpu.txt: # via vector-quantize-pytorch
+#23 0.781 >>> removed from requirements/test/cpu.txt: #   torch
+#23 0.781 >>> removed from requirements/test/cpu.txt: #   torch
+#23 0.781 >>> removed from requirements/test/cpu.txt: # via open-clip-torch
+#23 0.781 >>> removed from requirements/test/cpu.txt: #   open-clip-torch
+#23 0.781 >>> removed from requirements/test/cpu.txt: #   segmentation-models-pytorch
+#23 0.781 >>> removed from requirements/test/cpu.txt: #   torch
+#23 0.781 >>> removed from requirements/test/cpu.txt: #   torch
+#23 0.781 >>> removed from requirements/test/cpu.txt: #   segmentation-models-pytorch
+#23 0.781 >>> removed from requirements/test/cpu.txt: #   torchvision
+#23 0.781 >>> removed from requirements/test/cpu.txt: open-clip-torch==2.32.0
+#23 0.781 >>> removed from requirements/test/cpu.txt: #   segmentation-models-pytorch
+#23 0.781 >>> removed from requirements/test/cpu.txt: #   torchvision
+#23 0.781 >>> removed from requirements/test/cpu.txt: # via torch-abi-audit
+#23 0.781 >>> removed from requirements/test/cpu.txt: #   open-clip-torch
+#23 0.781 >>> removed from requirements/test/cpu.txt: #   open-clip-torch
+#23 0.781 >>> removed from requirements/test/cpu.txt: #   segmentation-models-pytorch
+#23 0.781 >>> removed from requirements/test/cpu.txt: segmentation-models-pytorch==0.5.0
+#23 0.781 >>> removed from requirements/test/cpu.txt: #   torch
+#23 0.781 >>> removed from requirements/test/cpu.txt: #   torch
+#23 0.781 >>> removed from requirements/test/cpu.txt: #   open-clip-torch
+#23 0.781 >>> removed from requirements/test/cpu.txt: #   segmentation-models-pytorch
+#23 0.781 >>> removed from requirements/test/cpu.txt: torch==2.13.0+cpu
+#23 0.781 >>> removed from requirements/test/cpu.txt: #   open-clip-torch
+#23 0.781 >>> removed from requirements/test/cpu.txt: #   segmentation-models-pytorch
+#23 0.781 >>> removed from requirements/test/cpu.txt: #   torchvision
+#23 0.781 >>> removed from requirements/test/cpu.txt: #   vector-quantize-pytorch
+#23 0.781 >>> removed from requirements/test/cpu.txt: torch-abi-audit==0.0.1
+#23 0.781 >>> removed from requirements/test/cpu.txt: torchaudio==2.11.0+cpu
+#23 0.781 >>> removed from requirements/test/cpu.txt: torchcodec==0.14.0+cpu
+#23 0.781 >>> removed from requirements/test/cpu.txt: torchvision==0.28.0+cpu
+#23 0.781 >>> removed from requirements/test/cpu.txt: #   open-clip-torch
+#23 0.781 >>> removed from requirements/test/cpu.txt: #   segmentation-models-pytorch
+#23 0.781 >>> removed from requirements/test/cpu.txt: #   open-clip-torch
+#23 0.781 >>> removed from requirements/test/cpu.txt: #   segmentation-models-pytorch
+#23 0.781 >>> removed from requirements/test/cpu.txt: #   torch
+#23 0.781 >>> removed from requirements/test/cpu.txt: vector-quantize-pytorch==1.21.2
+#23 0.781 >>> removed from requirements/test/xpu.txt: #   torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: #   torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: #   torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: #   open-clip-torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: #   open-clip-torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: #   torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: #   torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: #   torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: #   torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: #   torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: #   torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: # via torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: #   torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: #   torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: #   torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: # via torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: #   torchvision
+#23 0.781 >>> removed from requirements/test/xpu.txt: #   torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: # via torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: #   torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: #   torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: # via torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: # via torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: # via torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: # via torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: open-clip-torch==2.32.0
+#23 0.781 >>> removed from requirements/test/xpu.txt: #   torchvision
+#23 0.781 >>> removed from requirements/test/xpu.txt: # via torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: #   open-clip-torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: #   open-clip-torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: #   torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: # via torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: #   torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: #   torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: #   open-clip-torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: torch==2.14.0+xpu
+#23 0.781 >>> removed from requirements/test/xpu.txt: #   open-clip-torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: #   torchvision
+#23 0.781 >>> removed from requirements/test/xpu.txt: torchvision==0.29.0+xpu
+#23 0.781 >>> removed from requirements/test/xpu.txt: #   open-clip-torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: #   open-clip-torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: #   torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: #   torch
+#23 0.781 >>> removed from requirements/test/xpu.txt: #   torch
+#23 0.781 >>> removed from requirements/test/rocm.txt: #    uv pip compile requirements/test/rocm.in -c requirements/rocm.txt -o requirements/test/rocm.txt --index-strategy unsafe-best-match --python-platform x86_64-manylinux_2_28 --python-version 3.12 --no-emit-package torch --no-emit-package torchvision --no-emit-package torchaudio --no-emit-package triton --no-emit-package cuda-bindings --no-emit-package cuda-pathfinder --no-emit-package cuda-toolkit --no-emit-package cupy-cuda12x --no-emit-package nvidia-cublas --no-emit-package nvidia-cuda-cupti --no-emit-package nvidia-cuda-nvrtc --no-emit-package nvidia-cuda-runtime --no-emit-package nvidia-cudnn --no-emit-package nvidia-cufft --no-emit-package nvidia-cufile --no-emit-package nvidia-curand --no-emit-package nvidia-cusolver --no-emit-package nvidia-cusparse --no-emit-package nvidia-cusparselt --no-emit-package nvidia-nccl --no-emit-package nvidia-nvjitlink --no-emit-package nvidia-nvshmem --no-emit-package nvidia-nvtx --no-emit-package nvidia-cublas-cu12 --no-emit-package nvidia-cuda-cupti-cu12 --no-emit-package nvidia-cuda-nvrtc-cu12 --no-emit-package nvidia-cuda-runtime-cu12 --no-emit-package nvidia-cudnn-cu12 --no-emit-package nvidia-cufft-cu12 --no-emit-package nvidia-cufile-cu12 --no-emit-package nvidia-curand-cu12 --no-emit-package nvidia-cusolver-cu12 --no-emit-package nvidia-cusparse-cu12 --no-emit-package nvidia-cusparselt-cu12 --no-emit-package nvidia-nccl-cu12 --no-emit-package nvidia-nvjitlink-cu12 --no-emit-package nvidia-nvshmem-cu12 --no-emit-package nvidia-nvtx-cu12 --no-emit-package nvidia-cublas-cu13 --no-emit-package nvidia-cuda-cupti-cu13 --no-emit-package nvidia-cuda-nvrtc-cu13 --no-emit-package nvidia-cuda-runtime-cu13 --no-emit-package nvidia-cudnn-cu13 --no-emit-package nvidia-cufft-cu13 --no-emit-package nvidia-cufile-cu13 --no-emit-package nvidia-curand-cu13 --no-emit-package nvidia-cusolver-cu13 --no-emit-package nvidia-cusparse-cu13 --no-emit-package nvidia-cusparselt-cu13 --no-emit-package nvidia-nccl-cu13 --no-emit-package nvidia-nvjitlink-cu13 --no-emit-package nvidia-nvshmem-cu13 --no-emit-package nvidia-nvtx-cu13
+#23 0.783 >>> removed from requirements/test/rocm.txt: #   vector-quantize-pytorch
+#23 0.783 >>> removed from requirements/test/rocm.txt: # via vector-quantize-pytorch
+#23 0.783 >>> removed from requirements/test/rocm.txt: #   torch
+#23 0.783 >>> removed from requirements/test/rocm.txt: #   torch
+#23 0.783 >>> removed from requirements/test/rocm.txt: # via open-clip-torch
+#23 0.783 >>> removed from requirements/test/rocm.txt: #   open-clip-torch
+#23 0.783 >>> removed from requirements/test/rocm.txt: #   segmentation-models-pytorch
+#23 0.783 >>> removed from requirements/test/rocm.txt: #   torch
+#23 0.783 >>> removed from requirements/test/rocm.txt: #   torch
+#23 0.783 >>> removed from requirements/test/rocm.txt: #   segmentation-models-pytorch
+#23 0.783 >>> removed from requirements/test/rocm.txt: #   torchvision
+#23 0.783 >>> removed from requirements/test/rocm.txt: open-clip-torch==2.32.0
+#23 0.783 >>> removed from requirements/test/rocm.txt: #   segmentation-models-pytorch
+#23 0.783 >>> removed from requirements/test/rocm.txt: #   torchvision
+#23 0.783 >>> removed from requirements/test/rocm.txt: #   open-clip-torch
+#23 0.783 >>> removed from requirements/test/rocm.txt: #   open-clip-torch
+#23 0.783 >>> removed from requirements/test/rocm.txt: #   segmentation-models-pytorch
+#23 0.783 >>> removed from requirements/test/rocm.txt: segmentation-models-pytorch==0.5.0
+#23 0.783 >>> removed from requirements/test/rocm.txt: #   torch
+#23 0.783 >>> removed from requirements/test/rocm.txt: #   torch
+#23 0.783 >>> removed from requirements/test/rocm.txt: #   open-clip-torch
+#23 0.783 >>> removed from requirements/test/rocm.txt: #   segmentation-models-pytorch
+#23 0.783 >>> removed from requirements/test/rocm.txt: torch-c-dlpack-ext==0.1.5
+#23 0.783 >>> removed from requirements/test/rocm.txt: #   open-clip-torch
+#23 0.783 >>> removed from requirements/test/rocm.txt: #   segmentation-models-pytorch
+#23 0.783 >>> removed from requirements/test/rocm.txt: #   torch
+#23 0.783 >>> removed from requirements/test/rocm.txt: vector-quantize-pytorch==1.28.0
+#23 0.783 >>> removed from requirements/test/rocm.txt: # torch
+#23 0.783 >>> removed from requirements/test/rocm.txt: # torchvision
+#23 0.783 >>> removed from requirements/test/rocm.txt: # torchaudio
+#23 0.783 >>> removed from requirements/test/cuda.txt: #    uv pip compile requirements/test/cuda.in -c requirements/cuda.txt -o requirements/test/cuda.txt --index-strategy unsafe-best-match --torch-backend cu130 --python-platform x86_64-manylinux_2_28 --python-version 3.12
+#23 0.783 >>> removed from requirements/test/cuda.txt: # via torch-abi-audit
+#23 0.783 >>> removed from requirements/test/cuda.txt: # via torch
+#23 0.783 >>> removed from requirements/test/cuda.txt: # via torch
+#23 0.783 >>> removed from requirements/test/cuda.txt: #   vector-quantize-pytorch
+#23 0.783 >>> removed from requirements/test/cuda.txt: # via vector-quantize-pytorch
+#23 0.783 >>> removed from requirements/test/cuda.txt: #   torch
+#23 0.783 >>> removed from requirements/test/cuda.txt: #   torch
+#23 0.783 >>> removed from requirements/test/cuda.txt: # via open-clip-torch
+#23 0.783 >>> removed from requirements/test/cuda.txt: #   open-clip-torch
+#23 0.783 >>> removed from requirements/test/cuda.txt: #   segmentation-models-pytorch
+#23 0.783 >>> removed from requirements/test/cuda.txt: #   torch
+#23 0.783 >>> removed from requirements/test/cuda.txt: #   torch
+#23 0.783 >>> removed from requirements/test/cuda.txt: #   segmentation-models-pytorch
+#23 0.783 >>> removed from requirements/test/cuda.txt: #   torchvision
+#23 0.783 >>> removed from requirements/test/cuda.txt: # via torch
+#23 0.783 >>> removed from requirements/test/cuda.txt: # via torch
+#23 0.783 >>> removed from requirements/test/cuda.txt: # via torch
+#23 0.783 >>> removed from requirements/test/cuda.txt: # via torch
+#23 0.783 >>> removed from requirements/test/cuda.txt: open-clip-torch==2.32.0
+#23 0.783 >>> removed from requirements/test/cuda.txt: #   segmentation-models-pytorch
+#23 0.783 >>> removed from requirements/test/cuda.txt: #   torchvision
+#23 0.783 >>> removed from requirements/test/cuda.txt: # via torch-abi-audit
+#23 0.783 >>> removed from requirements/test/cuda.txt: #   open-clip-torch
+#23 0.783 >>> removed from requirements/test/cuda.txt: #   open-clip-torch
+#23 0.783 >>> removed from requirements/test/cuda.txt: #   segmentation-models-pytorch
+#23 0.783 >>> removed from requirements/test/cuda.txt: segmentation-models-pytorch==0.5.0
+#23 0.783 >>> removed from requirements/test/cuda.txt: #   torch
+#23 0.783 >>> removed from requirements/test/cuda.txt: #   torch
+#23 0.783 >>> removed from requirements/test/cuda.txt: #   open-clip-torch
+#23 0.783 >>> removed from requirements/test/cuda.txt: #   segmentation-models-pytorch
+#23 0.783 >>> removed from requirements/test/cuda.txt: torch==2.13.0+cu130
+#23 0.783 >>> removed from requirements/test/cuda.txt: #   open-clip-torch
+#23 0.783 >>> removed from requirements/test/cuda.txt: #   segmentation-models-pytorch
+#23 0.783 >>> removed from requirements/test/cuda.txt: #   torchvision
+#23 0.783 >>> removed from requirements/test/cuda.txt: #   vector-quantize-pytorch
+#23 0.783 >>> removed from requirements/test/cuda.txt: torch-abi-audit==0.0.1
+#23 0.783 >>> removed from requirements/test/cuda.txt: torchaudio==2.11.0+cu130
+#23 0.783 >>> removed from requirements/test/cuda.txt: torchcodec==0.14.0+cu130
+#23 0.783 >>> removed from requirements/test/cuda.txt: torchvision==0.28.0+cu130
+#23 0.783 >>> removed from requirements/test/cuda.txt: #   open-clip-torch
+#23 0.783 >>> removed from requirements/test/cuda.txt: #   segmentation-models-pytorch
+#23 0.783 >>> removed from requirements/test/cuda.txt: #   open-clip-torch
+#23 0.783 >>> removed from requirements/test/cuda.txt: #   segmentation-models-pytorch
+#23 0.783 >>> removed from requirements/test/cuda.txt: #   torch
+#23 0.783 >>> removed from requirements/test/cuda.txt: #   torch
+#23 0.783 >>> removed from requirements/test/cuda.txt: vector-quantize-pytorch==1.21.2
+#23 0.783 >>> removed from requirements/build/rock.txt: torch==2.12.0+rocm7.14.0
+#23 0.783 >>> removed from requirements/build/rock.txt: torchvision==0.27.0+rocm7.14.0
+#23 0.783 >>> removed from requirements/build/rock.txt: torchaudio==2.11.0+rocm7.14.0
+#23 0.783 >>> removed from requirements/build/cpu.txt: torch==2.13.0+cpu; platform_machine == "x86_64" or platform_machine == "s390x" or platform_machine == "aarch64"
+#23 0.783 >>> removed from requirements/build/cpu.txt: torch==2.13.0; platform_system == "Darwin" or platform_machine == "ppc64le"  or platform_machine == "riscv64"
+#23 0.783 >>> removed from requirements/build/rocm.txt: torch==2.12.0+rocm7.14.0
+#23 0.783 >>> removed from requirements/build/rocm.txt: torchvision==0.27.0+rocm7.14.0
+#23 0.783 >>> removed from requirements/build/rocm.txt: torchaudio==2.11.0+rocm7.14.0
+#23 0.783 >>> removed from requirements/build/tpu.txt: --extra-index-url https://download.pytorch.org/whl/cpu
+#23 0.783 >>> removed from requirements/build/tpu.txt: torch==2.13.0+cpu
+#23 0.783 >>> removed from requirements/build/cuda.txt: torch==2.13.0
+#23 0.783 >>> removed from requirements/test/cuda.in: torchcodec >= 0.14 # required for torchcodec video backend tests
+#23 0.783 >>> removed from requirements/test/cuda.in: vector_quantize_pytorch # required for minicpmo_26 test
+#23 0.783 >>> removed from requirements/test/cuda.in: torch==2.13.0
+#23 0.783 >>> removed from requirements/test/cuda.in: torchaudio==2.11.0
+#23 0.783 >>> removed from requirements/test/cuda.in: torchvision==0.28.0
+#23 0.783 >>> removed from requirements/test/cuda.in: open_clip_torch==2.32.0 # Required for nemotron_vl test, Nemotron Parse in test_common.py
+#23 0.783 >>> removed from requirements/test/cuda.in: torch-abi-audit # CI check for PyTorch stable ABI compliance
+#23 0.783 >>> removed from requirements/test/cuda.in: # terratorch is temporarily disabled while PyPI has the `lightning` package
+#23 0.783 >>> removed from requirements/test/cuda.in: # in `quarantined` status (every published terratorch version transitively
+#23 0.783 >>> removed from requirements/test/cuda.in: # terratorch >= 1.2.2 # Required for Prithvi tests
+#23 0.783 >>> removed from requirements/test/cuda.in: segmentation-models-pytorch > 0.4.0 # Required for Prithvi tests
+#23 0.783 >>> removed from requirements/test/cuda.in: # Newer versions of datasets require torchcoded, that makes the tests fail in CI because of a missing library.
+#23 0.783 >>> removed from requirements/test/cuda.in: # Older versions are in conflict with teerratorch requirements.
+#23 0.783 >>> removed from requirements/test/cuda.in: # torch/torchvision/xformers/lm-format-enforcer/compressed-tensors/ray/lm-eval).
+#23 0.783 >>> removed from requirements/test/rocm.in: vector_quantize_pytorch # required for minicpmo_26 test
+#23 0.783 >>> removed from requirements/test/rocm.in: open_clip_torch==2.32.0 # Required for nemotron_vl test, Nemotron Parse in test_common.py
+#23 0.783 >>> removed from requirements/test/rocm.in: # terratorch is temporarily disabled while PyPI has the `lightning` package
+#23 0.783 >>> removed from requirements/test/rocm.in: # in `quarantined` status (every published terratorch version transitively
+#23 0.783 >>> removed from requirements/test/rocm.in: # terratorch>=1.2.2
+#23 0.784 >>> removed from requirements/test/rocm.in: segmentation-models-pytorch>0.4.0 # Required for Prithvi tests
+#23 0.784 >>> removed from requirements/test/rocm.in: # Newer versions of datasets require torchcoded, that makes the tests fail in CI because of a missing library.
+#23 0.784 >>> removed from requirements/test/rocm.in: # Older versions are in conflict with terratorch requirements.
+#23 0.784 >>> removed from requirements/test/rocm.in: # torchgeo also pulled in `lightning` transitively; disabled for the same
+#23 0.784 >>> removed from requirements/test/rocm.in: # quarantine reason as terratorch above. Restore once the quarantine clears.
+#23 0.784 >>> removed from requirements/test/rocm.in: # torchgeo==0.7.0
+#23 0.784 >>> removed from requirements/test/xpu.in: open_clip_torch==2.32.0 # Required for nemotron_vl test, Nemotron Parse in test_common.py
+#23 0.784 >>> removed from pyproject.toml: "torch == 2.13.0",
+#23 0.784 >>> removed from pyproject.toml: no-build-isolation-package = ["torch"]
+#23 2.933 Processing ./.
+#23 2.939   Preparing metadata (pyproject.toml): started
+#23 32.40   Preparing metadata (pyproject.toml): finished with status 'done'
+#23 32.41 Building wheels for collected packages: vllm
+#23 32.41   Building wheel for vllm (pyproject.toml): started
+#23 54.12   Building wheel for vllm (pyproject.toml): finished with status 'done'
+#23 54.13   Created wheel for vllm: filename=vllm-0.32.0+empty-cp312-cp312-linux_x86_64.whl size=11015724 sha256=5a2a974adc8b83895e5056ed4811327360814405b568db37c4e4a20067a53afe
+#23 54.13   Stored in directory: /tmp/pip-ephem-wheel-cache-wbc7014l/wheels/46/0e/a4/38fd73064f46d58b68b65e0e81ddab6148fef57fb50c5655a1
+#23 54.14 Successfully built vllm
+#23 54.23 Using Python 3.12.15 environment at: /opt/venv
+#23 54.68 Resolved 145 packages in 441ms
+#23 55.00 Prepared 1 package in 315ms
+#23 55.22 Installed 1 package in 220ms
+#23 55.22  + vllm==0.32.0+empty (from file:///root/wheels/vllm-0.32.0+empty-cp312-cp312-linux_x86_64.whl)
+#23 DONE 55.4s
+
+#24 [runtime 6/6] RUN cd /root/build/plugin && python -m pip wheel --no-deps --no-build-isolation --wheel-dir /root/wheels . && uv pip install --python /opt/venv/bin/python /root/wheels/vllm_metax-*.whl
+#24 0.614 Processing ./.
+#24 0.616   Preparing metadata (pyproject.toml): started
+#24 17.78   Preparing metadata (pyproject.toml): finished with status 'done'
+#24 17.79 Building wheels for collected packages: vllm_metax
+#24 17.79   Building wheel for vllm_metax (pyproject.toml): started
+#24 76.48   Building wheel for vllm_metax (pyproject.toml): finished with status 'done'
+#24 76.48   Created wheel for vllm_metax: filename=vllm_metax-0.32.0+maca3.9.1.6.torch2.10.0-cp312-cp312-linux_x86_64.whl size=1035457 sha256=9fbd5d770b0ac45c18bc033da20e7e3ea24727a86a297def8fc4ec6921e7cb0b
+#24 76.48   Stored in directory: /tmp/pip-ephem-wheel-cache-qi43gr3q/wheels/4e/86/3a/4c57fba0d77d87615edfa611861381e6f2c6dce504752ce994
+#24 76.49 Successfully built vllm_metax
+#24 76.56 Using Python 3.12.15 environment at: /opt/venv
+#24 77.43 Resolved 199 packages in 865ms
+#24 77.53 Prepared 1 package in 93ms
+#24 77.58 Installed 1 package in 55ms
+#24 77.58  + vllm-metax==0.32.0+maca3.9.1.6.torch2.10.0 (from file:///root/wheels/vllm_metax-0.32.0+maca3.9.1.6.torch2.10.0-cp312-cp312-linux_x86_64.whl)
+#24 DONE 77.7s
+
+#25 exporting to image
+#25 exporting layers
+#25 exporting layers 218.9s done
+#25 exporting manifest sha256:5582507877d6009c3b7fd22a9d6eeb95f4a69abd6eddc2d6be30eec601610d63 0.0s done
+#25 exporting config sha256:980d973f4b8d9e62a2eadfbacebf369d4f6e501968a2e7356a286eea45fba238 0.0s done
+#25 exporting attestation manifest sha256:de7ae8f8aa7be7ccb5b4d2c5686bd27c3b0ee732bfd35faf8b85e2ecfd999480
+#25 exporting attestation manifest sha256:de7ae8f8aa7be7ccb5b4d2c5686bd27c3b0ee732bfd35faf8b85e2ecfd999480 0.0s done
+#25 exporting manifest list sha256:be0c4852403b678bcaea0e8ee8dd6525baaea21c3e48d40c5767566779c63a58 0.0s done
+#25 naming to docker.io/local/vllm-metax:0.32.0-maca3.9.1.6-torch2.10.0.metax3.9.0.8-mcoplib0.4.15-py312-ubuntu22.04-amd64-vllm-5df63a7 done
+#25 unpacking to docker.io/local/vllm-metax:0.32.0-maca3.9.1.6-torch2.10.0.metax3.9.0.8-mcoplib0.4.15-py312-ubuntu22.04-amd64-vllm-5df63a7
+#25 unpacking to docker.io/local/vllm-metax:0.32.0-maca3.9.1.6-torch2.10.0.metax3.9.0.8-mcoplib0.4.15-py312-ubuntu22.04-amd64-vllm-5df63a7 241.9s done
+#25 DONE 461.2s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/9v2c4076wz12rf5oyb0il1ibi
+W1029 10:45:27.783000 1 torch/utils/cpp_extension.py:165] No CUDA runtime is found, using CUDA_HOME='/root/cu-bridge/CUDA_DIR'
+Traceback (most recent call last):
+  File "/opt/venv/bin/vllm", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/vllm/entrypoints/cli/main.py", line 48, in main
+    import vllm.entrypoints.cli.preload
+  File "/opt/venv/lib/python3.12/site-packages/vllm/entrypoints/cli/preload.py", line 39, in <module>
+    from vllm.model_executor.model_loader.weight_cache.protocol import (
+  File "/opt/venv/lib/python3.12/site-packages/vllm/model_executor/model_loader/__init__.py", line 11, in <module>
+    from vllm.model_executor.model_loader.base_loader import BaseModelLoader
+  File "/opt/venv/lib/python3.12/site-packages/vllm/model_executor/model_loader/base_loader.py", line 14, in <module>
+    from vllm.model_executor.model_loader.reload import finalize_layerwise_processing
+  File "/opt/venv/lib/python3.12/site-packages/vllm/model_executor/model_loader/reload/__init__.py", line 28, in <module>
+    from .layerwise import (
+  File "/opt/venv/lib/python3.12/site-packages/vllm/model_executor/model_loader/reload/layerwise.py", line 13, in <module>
+    from vllm.model_executor.layers.attention import is_deferred_attention_layer
+  File "/opt/venv/lib/python3.12/site-packages/vllm/model_executor/layers/attention/__init__.py", line 15, in <module>
+    from vllm.model_executor.layers.attention.mm_encoder_attention import MMEncoderAttention
+  File "/opt/venv/lib/python3.12/site-packages/vllm/model_executor/layers/attention/mm_encoder_attention.py", line 11, in <module>
+    from vllm.kernels.triton.qkv_padded_fp8_quant import (
+  File "/opt/venv/lib/python3.12/site-packages/vllm/kernels/__init__.py", line 5, in <module>
+    from . import aiter_ops, oink_ops, triton, vllm_c
+  File "/opt/venv/lib/python3.12/site-packages/vllm/kernels/oink_ops.py", line 18, in <module>
+    OINK_AVAILABLE = current_platform.has_device_capability(100) and hasattr(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/vllm_metax/platform.py", line 164, in wrapper
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/vllm_metax/platform.py", line 786, in has_device_capability
+    return super().has_device_capability(capability, device_id)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/vllm/platforms/interface.py", line 544, in has_device_capability
+    current_capability = cls.get_device_capability(device_id=device_id)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/vllm_metax/platform.py", line 164, in wrapper
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/vllm_metax/platform.py", line 772, in get_device_capability
+    handle = pymxsml.nvmlDeviceGetHandleByIndex(physical_device_id)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/vllm_metax/third_party/pymxsml.py", line 2501, in nvmlDeviceGetHandleByIndex
+    _nvmlCheckReturn(ret)
+  File "/opt/venv/lib/python3.12/site-packages/vllm_metax/third_party/pymxsml.py", line 942, in _nvmlCheckReturn
+    raise NVMLError(ret)
+vllm_metax.third_party.pymxsml.NVMLError_InvalidArgument: Invalid Argument

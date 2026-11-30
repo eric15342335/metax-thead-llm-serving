@@ -1,0 +1,1077 @@
+# 2026-11-13T06:33:05+08:00 bash -c .\ \"\$0/activate\"\ \&\&\ exec\ \"\$@\" /root/glm53-runtime env NO_PROXY=127.0.0.1\,localhost no_proxy=127.0.0.1\,localhost TMPDIR=/root/.cache/tmp HF_HOME=/root/.cache/huggingface XDG_CACHE_HOME=/root/.cache TORCHINDUCTOR_CACHE_DIR=/root/.cache/torchinductor TRITON_CACHE_DIR=/root/.cache/triton CUDA_CACHE_PATH=/root/.cache/cuda TILELANG_CACHE_DIR=/root/.cache/tilelang MACA_DIRECT_DISPATCH=1 MACA_GRAPH_LAUNCH_MODE=5 vllm serve /root/deepseek-w8a8/model-ram-glm-5.3-flash-w8a8-20261113-051201 --served-model-name glm-5.3-flash-w8a8 --tensor-parallel-size 8 --distributed-executor-backend mp --gpu-memory-utilization 0.85 --max-num-seqs 1 --max-num-batched-tokens 4096 --host 127.0.0.1 --port 8000 --max-model-len 4096 --quantization compressed-tensors --dtype bfloat16 --enforce-eager --model-loader-extra-config \{\"enable_weights_track\":\ true\} --reasoning-parser glm47 
+INFO 11-13 06:33:06 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 11-13 06:33:06 [__init__.py:54] - metax -> vllm_metax:register
+INFO 11-13 06:33:06 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-13 06:33:06 [__init__.py:279] Platform plugin metax is activated
+INFO 11-13 06:33:06 [envs.py:126] vllm-metax would try to sets VLLM_USE_FLASHINFER_SAMPLER default to False. Reason: controlled by VLLM_METAX_USE_FLASHINFER_SAMPLER; disabled by default
+INFO 11-13 06:33:06 [envs.py:126] vllm-metax would try to sets VLLM_ENGINE_READY_TIMEOUT_S default to 7200. Reason: set timeout to 7200s for model loading
+INFO 11-13 06:33:06 [envs.py:126] vllm-metax would try to sets VLLM_FLOAT32_MATMUL_PRECISION default to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+INFO 11-13 06:33:06 [envs.py:126] vllm-metax would try to sets VLLM_USE_DEEP_GEMM_E8M0 default to False. Reason: USE_DEEP_GEMM_E8M0 default to false on Maca platform
+Version info:Mcoplib_Version = '0.4.13'
+Build_Maca_Version = '3.8.2.6'
+Build_Torch_Version = '2.10.0+metax3.8.2.2'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = 'cdc10b7'
+Vllm Op Version = 0.28.0
+SGlang Op Version  = 0.5.17 
+
+INFO mcoplib version: None
+
+INFO: Torch version compatibility check passed: build=2.10.0+metax3.8.2.2, runtime=2.10.0+metax3.8.2.2.
+
+INFO: Release major.minor matching,  successful:3.8. 
+
+INFO: MACA minimum compatibility check passed: 3.8.2 >= 3.7.0.
+
+WARNING 11-13 06:33:11 [indexer_topk.py:29] Failed to import the DeepSelect extension (vllm._deepselect_C): No module named 'vllm._deepselect_C'
+/root/glm53-runtime/.venv/lib/python3.10/site-packages/flashinfer/gdn_prefill.py:27: UserWarning: fla package is not installed, gdn_prefill module will not be available. Install via: pip install flash_linear_attention-*.whl
+  warnings.warn(
+(APIServer pid=146268) INFO 11-13 06:33:21 [api_utils.py:347] 
+(APIServer pid=146268) INFO 11-13 06:33:21 [api_utils.py:347]        █     █     █▄   ▄█
+(APIServer pid=146268) INFO 11-13 06:33:21 [api_utils.py:347]  ▄▄ ▄█ █     █     █ ▀▄▀ █  version 0.30.0.dev0
+(APIServer pid=146268) INFO 11-13 06:33:21 [api_utils.py:347]   █▄█▀ █     █     █     █  model   /root/deepseek-w8a8/model-ram-glm-5.3-flash-w8a8-20261113-051201
+(APIServer pid=146268) INFO 11-13 06:33:21 [api_utils.py:347]    ▀▀  ▀▀▀▀▀ ▀▀▀▀▀ ▀     ▀
+(APIServer pid=146268) INFO 11-13 06:33:21 [api_utils.py:347] 
+(APIServer pid=146268) INFO 11-13 06:33:21 [api_utils.py:286] non-default args: {'model_tag': '/root/deepseek-w8a8/model-ram-glm-5.3-flash-w8a8-20261113-051201', 'host': '127.0.0.1', 'model': '/root/deepseek-w8a8/model-ram-glm-5.3-flash-w8a8-20261113-051201', 'dtype': 'bfloat16', 'max_model_len': 4096, 'quantization': 'compressed-tensors', 'enforce_eager': True, 'served_model_name': ['glm-5.3-flash-w8a8'], 'model_loader_extra_config': {'enable_weights_track': True}, 'reasoning_parser': 'glm47', 'distributed_executor_backend': 'mp', 'tensor_parallel_size': 8, 'gpu_memory_utilization': 0.85, 'max_num_batched_tokens': 4096, 'max_num_seqs': 1}
+(APIServer pid=146268) INFO 11-13 06:33:21 [model.py:691] Resolved architecture: Glm5NextForConditionalGeneration
+(APIServer pid=146268) INFO 11-13 06:33:21 [model.py:2024] Using max model len 4096
+(APIServer pid=146268) INFO 11-13 06:33:23 [scheduler.py:295] Chunked prefill is enabled with max_num_batched_tokens=4096.
+(APIServer pid=146268) INFO 11-13 06:33:23 [config.py:625] Mamba cache mode is set to 'align' for Glm5NextForConditionalGeneration by default when prefix caching is enabled
+(APIServer pid=146268) WARNING 11-13 06:33:23 [vllm.py:1565] Enforce eager set, disabling torch.compile and CUDAGraphs. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none
+(APIServer pid=146268) INFO 11-13 06:33:23 [vllm.py:781] Auto-enabling VLLM_USE_BREAKABLE_CUDAGRAPH=1. Set VLLM_USE_BREAKABLE_CUDAGRAPH=0 to opt out.
+(APIServer pid=146268) INFO 11-13 06:33:23 [kernel.py:408] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['native'])
+(APIServer pid=146268) INFO 11-13 06:33:23 [vllm.py:1798] Cudagraph is disabled under eager mode
+(APIServer pid=146268) INFO 11-13 06:33:23 [mccl.py:66] Excluding RoCE ports without namespace-visible GIDs: ['mlx5_0:1', 'mlx5_1:1', 'mlx5_10:1', 'mlx5_11:1', 'mlx5_2:1', 'mlx5_3:1', 'mlx5_4:1', 'mlx5_5:1', 'mlx5_6:1', 'mlx5_7:1', 'mlx5_bond_0:1']
+(APIServer pid=146268) INFO 11-13 06:33:23 [platform.py:333] Switching sleep_mode_backend from 'cumem' to 'macamem' for Maca platform
+(APIServer pid=146268) INFO 11-13 06:33:23 [envs.py:126] vllm-metax would try to sets VLLM_TUNED_CONFIG_FOLDER default to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096. Reason: set FusedMoE tuned config dir by hidden_size=4096
+(APIServer pid=146268) INFO 11-13 06:33:24 [compilation.py:331] Enabled custom fusions: norm_quant, act_quant
+(APIServer pid=146268) [transformers] The following generation flags are not valid and may be ignored: ['top_p']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+INFO 11-13 06:33:28 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 11-13 06:33:28 [__init__.py:54] - metax -> vllm_metax:register
+INFO 11-13 06:33:28 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-13 06:33:28 [__init__.py:279] Platform plugin metax is activated
+INFO 11-13 06:33:28 [envs.py:126] vllm-metax would try to sets VLLM_USE_FLASHINFER_SAMPLER default to False. Reason: controlled by VLLM_METAX_USE_FLASHINFER_SAMPLER; disabled by default
+WARNING 11-13 06:33:28 [envs.py:135] Detected VLLM_USE_FLASHINFER_SAMPLER was manually set to 0.
+WARNING 11-13 06:33:28 [envs.py:141] Not overriding VLLM_USE_FLASHINFER_SAMPLER to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:33:28 [envs.py:126] vllm-metax would try to sets VLLM_ENGINE_READY_TIMEOUT_S default to 7200. Reason: set timeout to 7200s for model loading
+WARNING 11-13 06:33:28 [envs.py:135] Detected VLLM_ENGINE_READY_TIMEOUT_S was manually set to 7200.
+WARNING 11-13 06:33:28 [envs.py:141] Not overriding VLLM_ENGINE_READY_TIMEOUT_S to 7200 because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:33:28 [envs.py:126] vllm-metax would try to sets VLLM_FLOAT32_MATMUL_PRECISION default to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+WARNING 11-13 06:33:28 [envs.py:135] Detected VLLM_FLOAT32_MATMUL_PRECISION was manually set to high.
+WARNING 11-13 06:33:28 [envs.py:141] Not overriding VLLM_FLOAT32_MATMUL_PRECISION to high because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:33:28 [envs.py:126] vllm-metax would try to sets VLLM_USE_DEEP_GEMM_E8M0 default to False. Reason: USE_DEEP_GEMM_E8M0 default to false on Maca platform
+WARNING 11-13 06:33:28 [envs.py:135] Detected VLLM_USE_DEEP_GEMM_E8M0 was manually set to 0.
+WARNING 11-13 06:33:28 [envs.py:141] Not overriding VLLM_USE_DEEP_GEMM_E8M0 to False because it was manually set. If you want to override it, set `forced=True`.
+(APIServer pid=146268) INFO 11-13 06:33:30 [base.py:261] Multi-modal warmup completed in 2.724s
+(APIServer pid=146268) INFO 11-13 06:33:32 [base.py:261] Readonly multi-modal warmup completed in 2.482s
+Version info:Mcoplib_Version = '0.4.13'
+Build_Maca_Version = '3.8.2.6'
+Build_Torch_Version = '2.10.0+metax3.8.2.2'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = 'cdc10b7'
+Vllm Op Version = 0.28.0
+SGlang Op Version  = 0.5.17 
+
+INFO mcoplib version: None
+
+INFO: Torch version compatibility check passed: build=2.10.0+metax3.8.2.2, runtime=2.10.0+metax3.8.2.2.
+
+INFO: Release major.minor matching,  successful:3.8. 
+
+INFO: MACA minimum compatibility check passed: 3.8.2 >= 3.7.0.
+
+WARNING 11-13 06:33:43 [indexer_topk.py:29] Failed to import the DeepSelect extension (vllm._deepselect_C): No module named 'vllm._deepselect_C'
+(EngineCore pid=147048) /root/glm53-runtime/.venv/lib/python3.10/site-packages/flashinfer/gdn_prefill.py:27: UserWarning: fla package is not installed, gdn_prefill module will not be available. Install via: pip install flash_linear_attention-*.whl
+(EngineCore pid=147048)   warnings.warn(
+(EngineCore pid=147048) INFO 11-13 06:33:43 [core.py:127] Initializing a V1 LLM engine (v0.30.0.dev0) with config: model='/root/deepseek-w8a8/model-ram-glm-5.3-flash-w8a8-20261113-051201', speculative_config=None, tokenizer='/root/deepseek-w8a8/model-ram-glm-5.3-flash-w8a8-20261113-051201', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=4096, download_dir=None, load_format=auto, tensor_parallel_size=8, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=True, quantization=compressed-tensors, quantization_config=None, enforce_eager=True, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='glm47', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=glm-5.3-flash-w8a8, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [4096], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'size_asserts': False, 'alignment_asserts': False, 'scalar_asserts': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.NONE: 0>, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': [], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': True, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 0, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': True, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['native']), enable_flashinfer_autotune=False, enable_cutedsl_warmup=False, enable_jit_warmup=False, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)
+(EngineCore pid=147048) INFO 11-13 06:33:43 [multiproc_executor.py:153] DP group leader: node_rank=0, node_rank_within_dp=0, master_addr=127.0.0.1, mq_connect_ip=<instance-ip> (local), world_size=8, local_world_size=8
+INFO 11-13 06:33:45 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 11-13 06:33:45 [__init__.py:54] - metax -> vllm_metax:register
+INFO 11-13 06:33:45 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-13 06:33:45 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 11-13 06:33:45 [__init__.py:54] - metax -> vllm_metax:register
+INFO 11-13 06:33:45 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-13 06:33:45 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 11-13 06:33:45 [__init__.py:54] - metax -> vllm_metax:register
+INFO 11-13 06:33:45 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-13 06:33:45 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 11-13 06:33:45 [__init__.py:54] - metax -> vllm_metax:register
+INFO 11-13 06:33:45 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-13 06:33:45 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 11-13 06:33:45 [__init__.py:54] - metax -> vllm_metax:register
+INFO 11-13 06:33:45 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-13 06:33:45 [__init__.py:279] Platform plugin metax is activated
+INFO 11-13 06:33:45 [__init__.py:279] Platform plugin metax is activated
+INFO 11-13 06:33:45 [__init__.py:279] Platform plugin metax is activated
+INFO 11-13 06:33:45 [__init__.py:279] Platform plugin metax is activated
+INFO 11-13 06:33:45 [__init__.py:279] Platform plugin metax is activated
+INFO 11-13 06:33:45 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 11-13 06:33:45 [__init__.py:54] - metax -> vllm_metax:register
+INFO 11-13 06:33:45 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-13 06:33:45 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 11-13 06:33:45 [__init__.py:54] - metax -> vllm_metax:register
+INFO 11-13 06:33:45 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-13 06:33:45 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 11-13 06:33:45 [__init__.py:54] - metax -> vllm_metax:register
+INFO 11-13 06:33:45 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-13 06:33:45 [__init__.py:279] Platform plugin metax is activated
+INFO 11-13 06:33:45 [__init__.py:279] Platform plugin metax is activated
+INFO 11-13 06:33:45 [__init__.py:279] Platform plugin metax is activated
+INFO 11-13 06:33:45 [envs.py:126] vllm-metax would try to sets VLLM_USE_FLASHINFER_SAMPLER default to False. Reason: controlled by VLLM_METAX_USE_FLASHINFER_SAMPLER; disabled by default
+WARNING 11-13 06:33:45 [envs.py:135] Detected VLLM_USE_FLASHINFER_SAMPLER was manually set to 0.
+WARNING 11-13 06:33:45 [envs.py:141] Not overriding VLLM_USE_FLASHINFER_SAMPLER to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:33:45 [envs.py:126] vllm-metax would try to sets VLLM_ENGINE_READY_TIMEOUT_S default to 7200. Reason: set timeout to 7200s for model loading
+WARNING 11-13 06:33:45 [envs.py:135] Detected VLLM_ENGINE_READY_TIMEOUT_S was manually set to 7200.
+WARNING 11-13 06:33:45 [envs.py:141] Not overriding VLLM_ENGINE_READY_TIMEOUT_S to 7200 because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:33:45 [envs.py:126] vllm-metax would try to sets VLLM_FLOAT32_MATMUL_PRECISION default to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+WARNING 11-13 06:33:45 [envs.py:135] Detected VLLM_FLOAT32_MATMUL_PRECISION was manually set to high.
+WARNING 11-13 06:33:45 [envs.py:141] Not overriding VLLM_FLOAT32_MATMUL_PRECISION to high because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:33:45 [envs.py:126] vllm-metax would try to sets VLLM_USE_DEEP_GEMM_E8M0 default to False. Reason: USE_DEEP_GEMM_E8M0 default to false on Maca platform
+WARNING 11-13 06:33:45 [envs.py:135] Detected VLLM_USE_DEEP_GEMM_E8M0 was manually set to 0.
+WARNING 11-13 06:33:45 [envs.py:141] Not overriding VLLM_USE_DEEP_GEMM_E8M0 to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:33:45 [envs.py:126] vllm-metax would try to sets VLLM_USE_FLASHINFER_SAMPLER default to False. Reason: controlled by VLLM_METAX_USE_FLASHINFER_SAMPLER; disabled by default
+WARNING 11-13 06:33:45 [envs.py:135] Detected VLLM_USE_FLASHINFER_SAMPLER was manually set to 0.
+WARNING 11-13 06:33:45 [envs.py:141] Not overriding VLLM_USE_FLASHINFER_SAMPLER to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:33:45 [envs.py:126] vllm-metax would try to sets VLLM_ENGINE_READY_TIMEOUT_S default to 7200. Reason: set timeout to 7200s for model loading
+WARNING 11-13 06:33:45 [envs.py:135] Detected VLLM_ENGINE_READY_TIMEOUT_S was manually set to 7200.
+WARNING 11-13 06:33:45 [envs.py:141] Not overriding VLLM_ENGINE_READY_TIMEOUT_S to 7200 because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:33:45 [envs.py:126] vllm-metax would try to sets VLLM_FLOAT32_MATMUL_PRECISION default to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+WARNING 11-13 06:33:45 [envs.py:135] Detected VLLM_FLOAT32_MATMUL_PRECISION was manually set to high.
+WARNING 11-13 06:33:45 [envs.py:141] Not overriding VLLM_FLOAT32_MATMUL_PRECISION to high because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:33:45 [envs.py:126] vllm-metax would try to sets VLLM_USE_DEEP_GEMM_E8M0 default to False. Reason: USE_DEEP_GEMM_E8M0 default to false on Maca platform
+WARNING 11-13 06:33:45 [envs.py:135] Detected VLLM_USE_DEEP_GEMM_E8M0 was manually set to 0.
+INFO 11-13 06:33:45 [envs.py:126] vllm-metax would try to sets VLLM_USE_FLASHINFER_SAMPLER default to False. Reason: controlled by VLLM_METAX_USE_FLASHINFER_SAMPLER; disabled by default
+WARNING 11-13 06:33:45 [envs.py:141] Not overriding VLLM_USE_DEEP_GEMM_E8M0 to False because it was manually set. If you want to override it, set `forced=True`.
+WARNING 11-13 06:33:45 [envs.py:135] Detected VLLM_USE_FLASHINFER_SAMPLER was manually set to 0.
+WARNING 11-13 06:33:45 [envs.py:141] Not overriding VLLM_USE_FLASHINFER_SAMPLER to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:33:45 [envs.py:126] vllm-metax would try to sets VLLM_ENGINE_READY_TIMEOUT_S default to 7200. Reason: set timeout to 7200s for model loading
+WARNING 11-13 06:33:45 [envs.py:135] Detected VLLM_ENGINE_READY_TIMEOUT_S was manually set to 7200.
+WARNING 11-13 06:33:45 [envs.py:141] Not overriding VLLM_ENGINE_READY_TIMEOUT_S to 7200 because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:33:45 [envs.py:126] vllm-metax would try to sets VLLM_FLOAT32_MATMUL_PRECISION default to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+WARNING 11-13 06:33:45 [envs.py:135] Detected VLLM_FLOAT32_MATMUL_PRECISION was manually set to high.
+WARNING 11-13 06:33:45 [envs.py:141] Not overriding VLLM_FLOAT32_MATMUL_PRECISION to high because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:33:45 [envs.py:126] vllm-metax would try to sets VLLM_USE_DEEP_GEMM_E8M0 default to False. Reason: USE_DEEP_GEMM_E8M0 default to false on Maca platform
+WARNING 11-13 06:33:45 [envs.py:135] Detected VLLM_USE_DEEP_GEMM_E8M0 was manually set to 0.
+WARNING 11-13 06:33:45 [envs.py:141] Not overriding VLLM_USE_DEEP_GEMM_E8M0 to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:33:45 [envs.py:126] vllm-metax would try to sets VLLM_USE_FLASHINFER_SAMPLER default to False. Reason: controlled by VLLM_METAX_USE_FLASHINFER_SAMPLER; disabled by default
+WARNING 11-13 06:33:45 [envs.py:135] Detected VLLM_USE_FLASHINFER_SAMPLER was manually set to 0.
+WARNING 11-13 06:33:45 [envs.py:141] Not overriding VLLM_USE_FLASHINFER_SAMPLER to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:33:45 [envs.py:126] vllm-metax would try to sets VLLM_ENGINE_READY_TIMEOUT_S default to 7200. Reason: set timeout to 7200s for model loading
+WARNING 11-13 06:33:45 [envs.py:135] Detected VLLM_ENGINE_READY_TIMEOUT_S was manually set to 7200.
+WARNING 11-13 06:33:45 [envs.py:141] Not overriding VLLM_ENGINE_READY_TIMEOUT_S to 7200 because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:33:45 [envs.py:126] vllm-metax would try to sets VLLM_FLOAT32_MATMUL_PRECISION default to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+WARNING 11-13 06:33:45 [envs.py:135] Detected VLLM_FLOAT32_MATMUL_PRECISION was manually set to high.
+WARNING 11-13 06:33:45 [envs.py:141] Not overriding VLLM_FLOAT32_MATMUL_PRECISION to high because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:33:45 [envs.py:126] vllm-metax would try to sets VLLM_USE_DEEP_GEMM_E8M0 default to False. Reason: USE_DEEP_GEMM_E8M0 default to false on Maca platform
+WARNING 11-13 06:33:45 [envs.py:135] Detected VLLM_USE_DEEP_GEMM_E8M0 was manually set to 0.
+WARNING 11-13 06:33:45 [envs.py:141] Not overriding VLLM_USE_DEEP_GEMM_E8M0 to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:33:45 [envs.py:126] vllm-metax would try to sets VLLM_USE_FLASHINFER_SAMPLER default to False. Reason: controlled by VLLM_METAX_USE_FLASHINFER_SAMPLER; disabled by default
+WARNING 11-13 06:33:45 [envs.py:135] Detected VLLM_USE_FLASHINFER_SAMPLER was manually set to 0.
+WARNING 11-13 06:33:45 [envs.py:141] Not overriding VLLM_USE_FLASHINFER_SAMPLER to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:33:45 [envs.py:126] vllm-metax would try to sets VLLM_ENGINE_READY_TIMEOUT_S default to 7200. Reason: set timeout to 7200s for model loading
+WARNING 11-13 06:33:45 [envs.py:135] Detected VLLM_ENGINE_READY_TIMEOUT_S was manually set to 7200.
+WARNING 11-13 06:33:45 [envs.py:141] Not overriding VLLM_ENGINE_READY_TIMEOUT_S to 7200 because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:33:45 [envs.py:126] vllm-metax would try to sets VLLM_FLOAT32_MATMUL_PRECISION default to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+WARNING 11-13 06:33:45 [envs.py:135] Detected VLLM_FLOAT32_MATMUL_PRECISION was manually set to high.
+WARNING 11-13 06:33:45 [envs.py:141] Not overriding VLLM_FLOAT32_MATMUL_PRECISION to high because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:33:45 [envs.py:126] vllm-metax would try to sets VLLM_USE_DEEP_GEMM_E8M0 default to False. Reason: USE_DEEP_GEMM_E8M0 default to false on Maca platform
+WARNING 11-13 06:33:45 [envs.py:135] Detected VLLM_USE_DEEP_GEMM_E8M0 was manually set to 0.
+WARNING 11-13 06:33:45 [envs.py:141] Not overriding VLLM_USE_DEEP_GEMM_E8M0 to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:33:45 [envs.py:126] vllm-metax would try to sets VLLM_USE_FLASHINFER_SAMPLER default to False. Reason: controlled by VLLM_METAX_USE_FLASHINFER_SAMPLER; disabled by default
+WARNING 11-13 06:33:45 [envs.py:135] Detected VLLM_USE_FLASHINFER_SAMPLER was manually set to 0.
+WARNING 11-13 06:33:45 [envs.py:141] Not overriding VLLM_USE_FLASHINFER_SAMPLER to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:33:45 [envs.py:126] vllm-metax would try to sets VLLM_ENGINE_READY_TIMEOUT_S default to 7200. Reason: set timeout to 7200s for model loading
+WARNING 11-13 06:33:45 [envs.py:135] Detected VLLM_ENGINE_READY_TIMEOUT_S was manually set to 7200.
+WARNING 11-13 06:33:45 [envs.py:141] Not overriding VLLM_ENGINE_READY_TIMEOUT_S to 7200 because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:33:45 [envs.py:126] vllm-metax would try to sets VLLM_FLOAT32_MATMUL_PRECISION default to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+WARNING 11-13 06:33:45 [envs.py:135] Detected VLLM_FLOAT32_MATMUL_PRECISION was manually set to high.
+WARNING 11-13 06:33:45 [envs.py:141] Not overriding VLLM_FLOAT32_MATMUL_PRECISION to high because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:33:45 [envs.py:126] vllm-metax would try to sets VLLM_USE_DEEP_GEMM_E8M0 default to False. Reason: USE_DEEP_GEMM_E8M0 default to false on Maca platform
+WARNING 11-13 06:33:45 [envs.py:135] Detected VLLM_USE_DEEP_GEMM_E8M0 was manually set to 0.
+WARNING 11-13 06:33:45 [envs.py:141] Not overriding VLLM_USE_DEEP_GEMM_E8M0 to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:33:45 [envs.py:126] vllm-metax would try to sets VLLM_USE_FLASHINFER_SAMPLER default to False. Reason: controlled by VLLM_METAX_USE_FLASHINFER_SAMPLER; disabled by default
+WARNING 11-13 06:33:45 [envs.py:135] Detected VLLM_USE_FLASHINFER_SAMPLER was manually set to 0.
+WARNING 11-13 06:33:45 [envs.py:141] Not overriding VLLM_USE_FLASHINFER_SAMPLER to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:33:45 [envs.py:126] vllm-metax would try to sets VLLM_ENGINE_READY_TIMEOUT_S default to 7200. Reason: set timeout to 7200s for model loading
+WARNING 11-13 06:33:45 [envs.py:135] Detected VLLM_ENGINE_READY_TIMEOUT_S was manually set to 7200.
+WARNING 11-13 06:33:45 [envs.py:141] Not overriding VLLM_ENGINE_READY_TIMEOUT_S to 7200 because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:33:45 [envs.py:126] vllm-metax would try to sets VLLM_FLOAT32_MATMUL_PRECISION default to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+WARNING 11-13 06:33:45 [envs.py:135] Detected VLLM_FLOAT32_MATMUL_PRECISION was manually set to high.
+WARNING 11-13 06:33:45 [envs.py:141] Not overriding VLLM_FLOAT32_MATMUL_PRECISION to high because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:33:45 [envs.py:126] vllm-metax would try to sets VLLM_USE_DEEP_GEMM_E8M0 default to False. Reason: USE_DEEP_GEMM_E8M0 default to false on Maca platform
+WARNING 11-13 06:33:45 [envs.py:135] Detected VLLM_USE_DEEP_GEMM_E8M0 was manually set to 0.
+WARNING 11-13 06:33:45 [envs.py:141] Not overriding VLLM_USE_DEEP_GEMM_E8M0 to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:33:45 [envs.py:126] vllm-metax would try to sets VLLM_USE_FLASHINFER_SAMPLER default to False. Reason: controlled by VLLM_METAX_USE_FLASHINFER_SAMPLER; disabled by default
+WARNING 11-13 06:33:45 [envs.py:135] Detected VLLM_USE_FLASHINFER_SAMPLER was manually set to 0.
+WARNING 11-13 06:33:45 [envs.py:141] Not overriding VLLM_USE_FLASHINFER_SAMPLER to False because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:33:45 [envs.py:126] vllm-metax would try to sets VLLM_ENGINE_READY_TIMEOUT_S default to 7200. Reason: set timeout to 7200s for model loading
+WARNING 11-13 06:33:45 [envs.py:135] Detected VLLM_ENGINE_READY_TIMEOUT_S was manually set to 7200.
+WARNING 11-13 06:33:45 [envs.py:141] Not overriding VLLM_ENGINE_READY_TIMEOUT_S to 7200 because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:33:45 [envs.py:126] vllm-metax would try to sets VLLM_FLOAT32_MATMUL_PRECISION default to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+WARNING 11-13 06:33:45 [envs.py:135] Detected VLLM_FLOAT32_MATMUL_PRECISION was manually set to high.
+WARNING 11-13 06:33:45 [envs.py:141] Not overriding VLLM_FLOAT32_MATMUL_PRECISION to high because it was manually set. If you want to override it, set `forced=True`.
+INFO 11-13 06:33:45 [envs.py:126] vllm-metax would try to sets VLLM_USE_DEEP_GEMM_E8M0 default to False. Reason: USE_DEEP_GEMM_E8M0 default to false on Maca platform
+WARNING 11-13 06:33:45 [envs.py:135] Detected VLLM_USE_DEEP_GEMM_E8M0 was manually set to 0.
+WARNING 11-13 06:33:45 [envs.py:141] Not overriding VLLM_USE_DEEP_GEMM_E8M0 to False because it was manually set. If you want to override it, set `forced=True`.
+Version info:Mcoplib_Version = '0.4.13'
+Build_Maca_Version = '3.8.2.6'
+Build_Torch_Version = '2.10.0+metax3.8.2.2'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = 'cdc10b7'
+Vllm Op Version = 0.28.0
+SGlang Op Version  = 0.5.17 
+
+INFO mcoplib version: None
+
+INFO: Torch version compatibility check passed: build=2.10.0+metax3.8.2.2, runtime=2.10.0+metax3.8.2.2.
+
+INFO: Release major.minor matching,  successful:3.8. 
+
+INFO: MACA minimum compatibility check passed: 3.8.2 >= 3.7.0.
+
+WARNING 11-13 06:33:59 [indexer_topk.py:29] Failed to import the DeepSelect extension (vllm._deepselect_C): No module named 'vllm._deepselect_C'
+Version info:Mcoplib_Version = '0.4.13'
+Build_Maca_Version = '3.8.2.6'
+Build_Torch_Version = '2.10.0+metax3.8.2.2'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = 'cdc10b7'
+Vllm Op Version = 0.28.0
+SGlang Op Version  = 0.5.17 
+
+INFO mcoplib version: None
+
+INFO: Torch version compatibility check passed: build=2.10.0+metax3.8.2.2, runtime=2.10.0+metax3.8.2.2.
+
+INFO: Release major.minor matching,  successful:3.8. 
+
+INFO: MACA minimum compatibility check passed: 3.8.2 >= 3.7.0.
+
+WARNING 11-13 06:33:59 [indexer_topk.py:29] Failed to import the DeepSelect extension (vllm._deepselect_C): No module named 'vllm._deepselect_C'
+Version info:Mcoplib_Version = '0.4.13'
+Build_Maca_Version = '3.8.2.6'
+Build_Torch_Version = '2.10.0+metax3.8.2.2'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = 'cdc10b7'
+Vllm Op Version = 0.28.0
+SGlang Op Version  = 0.5.17 
+
+INFO mcoplib version: None
+
+INFO: Torch version compatibility check passed: build=2.10.0+metax3.8.2.2, runtime=2.10.0+metax3.8.2.2.
+
+INFO: Release major.minor matching,  successful:3.8. 
+
+INFO: MACA minimum compatibility check passed: 3.8.2 >= 3.7.0.
+
+WARNING 11-13 06:33:59 [indexer_topk.py:29] Failed to import the DeepSelect extension (vllm._deepselect_C): No module named 'vllm._deepselect_C'
+Version info:Mcoplib_Version = '0.4.13'
+Build_Maca_Version = '3.8.2.6'
+Build_Torch_Version = '2.10.0+metax3.8.2.2'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = 'cdc10b7'
+Vllm Op Version = 0.28.0
+SGlang Op Version  = 0.5.17 
+
+INFO mcoplib version: None
+
+INFO: Torch version compatibility check passed: build=2.10.0+metax3.8.2.2, runtime=2.10.0+metax3.8.2.2.
+
+INFO: Release major.minor matching,  successful:3.8. 
+
+INFO: MACA minimum compatibility check passed: 3.8.2 >= 3.7.0.
+
+WARNING 11-13 06:33:59 [indexer_topk.py:29] Failed to import the DeepSelect extension (vllm._deepselect_C): No module named 'vllm._deepselect_C'
+Version info:Mcoplib_Version = '0.4.13'
+Build_Maca_Version = '3.8.2.6'
+Build_Torch_Version = '2.10.0+metax3.8.2.2'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = 'cdc10b7'
+Vllm Op Version = 0.28.0
+SGlang Op Version  = 0.5.17 
+
+INFO mcoplib version: None
+
+INFO: Torch version compatibility check passed: build=2.10.0+metax3.8.2.2, runtime=2.10.0+metax3.8.2.2.
+
+INFO: Release major.minor matching,  successful:3.8. 
+
+INFO: MACA minimum compatibility check passed: 3.8.2 >= 3.7.0.
+
+WARNING 11-13 06:34:00 [indexer_topk.py:29] Failed to import the DeepSelect extension (vllm._deepselect_C): No module named 'vllm._deepselect_C'
+Version info:Mcoplib_Version = '0.4.13'
+Build_Maca_Version = '3.8.2.6'
+Build_Torch_Version = '2.10.0+metax3.8.2.2'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = 'cdc10b7'
+Vllm Op Version = 0.28.0
+SGlang Op Version  = 0.5.17 
+
+INFO mcoplib version: None
+
+INFO: Torch version compatibility check passed: build=2.10.0+metax3.8.2.2, runtime=2.10.0+metax3.8.2.2.
+
+INFO: Release major.minor matching,  successful:3.8. 
+
+INFO: MACA minimum compatibility check passed: 3.8.2 >= 3.7.0.
+
+WARNING 11-13 06:34:00 [indexer_topk.py:29] Failed to import the DeepSelect extension (vllm._deepselect_C): No module named 'vllm._deepselect_C'
+Version info:Mcoplib_Version = '0.4.13'
+Build_Maca_Version = '3.8.2.6'
+Build_Torch_Version = '2.10.0+metax3.8.2.2'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = 'cdc10b7'
+Vllm Op Version = 0.28.0
+SGlang Op Version  = 0.5.17 
+
+INFO mcoplib version: None
+
+INFO: Torch version compatibility check passed: build=2.10.0+metax3.8.2.2, runtime=2.10.0+metax3.8.2.2.
+
+INFO: Release major.minor matching,  successful:3.8. 
+
+INFO: MACA minimum compatibility check passed: 3.8.2 >= 3.7.0.
+
+WARNING 11-13 06:34:00 [indexer_topk.py:29] Failed to import the DeepSelect extension (vllm._deepselect_C): No module named 'vllm._deepselect_C'
+/root/glm53-runtime/.venv/lib/python3.10/site-packages/flashinfer/gdn_prefill.py:27: UserWarning: fla package is not installed, gdn_prefill module will not be available. Install via: pip install flash_linear_attention-*.whl
+  warnings.warn(
+/root/glm53-runtime/.venv/lib/python3.10/site-packages/flashinfer/gdn_prefill.py:27: UserWarning: fla package is not installed, gdn_prefill module will not be available. Install via: pip install flash_linear_attention-*.whl
+  warnings.warn(
+/root/glm53-runtime/.venv/lib/python3.10/site-packages/flashinfer/gdn_prefill.py:27: UserWarning: fla package is not installed, gdn_prefill module will not be available. Install via: pip install flash_linear_attention-*.whl
+  warnings.warn(
+/root/glm53-runtime/.venv/lib/python3.10/site-packages/flashinfer/gdn_prefill.py:27: UserWarning: fla package is not installed, gdn_prefill module will not be available. Install via: pip install flash_linear_attention-*.whl
+  warnings.warn(
+/root/glm53-runtime/.venv/lib/python3.10/site-packages/flashinfer/gdn_prefill.py:27: UserWarning: fla package is not installed, gdn_prefill module will not be available. Install via: pip install flash_linear_attention-*.whl
+  warnings.warn(
+/root/glm53-runtime/.venv/lib/python3.10/site-packages/flashinfer/gdn_prefill.py:27: UserWarning: fla package is not installed, gdn_prefill module will not be available. Install via: pip install flash_linear_attention-*.whl
+  warnings.warn(
+/root/glm53-runtime/.venv/lib/python3.10/site-packages/flashinfer/gdn_prefill.py:27: UserWarning: fla package is not installed, gdn_prefill module will not be available. Install via: pip install flash_linear_attention-*.whl
+  warnings.warn(
+Version info:Mcoplib_Version = '0.4.13'
+Build_Maca_Version = '3.8.2.6'
+Build_Torch_Version = '2.10.0+metax3.8.2.2'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = 'cdc10b7'
+Vllm Op Version = 0.28.0
+SGlang Op Version  = 0.5.17 
+
+INFO mcoplib version: None
+
+INFO: Torch version compatibility check passed: build=2.10.0+metax3.8.2.2, runtime=2.10.0+metax3.8.2.2.
+
+INFO: Release major.minor matching,  successful:3.8. 
+
+INFO: MACA minimum compatibility check passed: 3.8.2 >= 3.7.0.
+
+WARNING 11-13 06:34:00 [indexer_topk.py:29] Failed to import the DeepSelect extension (vllm._deepselect_C): No module named 'vllm._deepselect_C'
+/root/glm53-runtime/.venv/lib/python3.10/site-packages/flashinfer/gdn_prefill.py:27: UserWarning: fla package is not installed, gdn_prefill module will not be available. Install via: pip install flash_linear_attention-*.whl
+  warnings.warn(
+(Worker pid=147738) INFO 11-13 06:34:02 [parallel_state.py:1817] world_size=8 rank=4 local_rank=4 distributed_init_method=file:///root/.cache/tmp/vllm_dist_fab3d183ea264a77bdaf9ef3fd7cd489 backend=nccl
+(Worker pid=147734) INFO 11-13 06:34:02 [parallel_state.py:1817] world_size=8 rank=0 local_rank=0 distributed_init_method=file:///root/.cache/tmp/vllm_dist_fab3d183ea264a77bdaf9ef3fd7cd489 backend=nccl
+(Worker pid=147737) INFO 11-13 06:34:02 [parallel_state.py:1817] world_size=8 rank=3 local_rank=3 distributed_init_method=file:///root/.cache/tmp/vllm_dist_fab3d183ea264a77bdaf9ef3fd7cd489 backend=nccl
+(Worker pid=147735) INFO 11-13 06:34:02 [parallel_state.py:1817] world_size=8 rank=1 local_rank=1 distributed_init_method=file:///root/.cache/tmp/vllm_dist_fab3d183ea264a77bdaf9ef3fd7cd489 backend=nccl
+(Worker pid=147736) INFO 11-13 06:34:02 [parallel_state.py:1817] world_size=8 rank=2 local_rank=2 distributed_init_method=file:///root/.cache/tmp/vllm_dist_fab3d183ea264a77bdaf9ef3fd7cd489 backend=nccl
+(Worker pid=147740) INFO 11-13 06:34:02 [parallel_state.py:1817] world_size=8 rank=6 local_rank=6 distributed_init_method=file:///root/.cache/tmp/vllm_dist_fab3d183ea264a77bdaf9ef3fd7cd489 backend=nccl
+(Worker pid=147739) INFO 11-13 06:34:02 [parallel_state.py:1817] world_size=8 rank=5 local_rank=5 distributed_init_method=file:///root/.cache/tmp/vllm_dist_fab3d183ea264a77bdaf9ef3fd7cd489 backend=nccl
+(Worker pid=147741) INFO 11-13 06:34:03 [parallel_state.py:1817] world_size=8 rank=7 local_rank=7 distributed_init_method=file:///root/.cache/tmp/vllm_dist_fab3d183ea264a77bdaf9ef3fd7cd489 backend=nccl
+(Worker pid=147734) INFO 11-13 06:34:03 [mccl.py:31] Found mccl from library libmccl.so
+(Worker pid=147734) INFO 11-13 06:34:03 [pynccl.py:148] vLLM is using nccl==2.16.5
+(Worker pid=147738) INFO 11-13 06:34:07 [flashinfer_all_reduce.py:360] FlashInfer All Reduce is disabled because flashinfer is not available
+(Worker pid=147740) INFO 11-13 06:34:07 [flashinfer_all_reduce.py:360] FlashInfer All Reduce is disabled because flashinfer is not available
+(Worker pid=147739) INFO 11-13 06:34:07 [flashinfer_all_reduce.py:360] FlashInfer All Reduce is disabled because flashinfer is not available
+(Worker pid=147741) INFO 11-13 06:34:07 [flashinfer_all_reduce.py:360] FlashInfer All Reduce is disabled because flashinfer is not available
+(Worker pid=147734) INFO 11-13 06:34:07 [flashinfer_all_reduce.py:360] FlashInfer All Reduce is disabled because flashinfer is not available
+(Worker pid=147736) INFO 11-13 06:34:07 [flashinfer_all_reduce.py:360] FlashInfer All Reduce is disabled because flashinfer is not available
+(Worker pid=147735) INFO 11-13 06:34:07 [flashinfer_all_reduce.py:360] FlashInfer All Reduce is disabled because flashinfer is not available
+(Worker pid=147734) INFO 11-13 06:34:07 [cuda_communicator.py:326] Using ['PYNCCL'] all-reduce backends (in dispatch order) for group 'tp:0' out of potential backends: ['FLASHINFER_PCIE_IPC', 'FLASHINFER', 'NCCL_SYMM_MEM', 'QUICK_REDUCE', 'AITER_CUSTOM', 'CUSTOM', 'SYMM_MEM', 'PYNCCL'].
+(Worker pid=147737) INFO 11-13 06:34:07 [flashinfer_all_reduce.py:360] FlashInfer All Reduce is disabled because flashinfer is not available
+(Worker pid=147734) INFO 11-13 06:34:11 [cuda_communicator.py:326] Using ['PYNCCL'] all-reduce backends (in dispatch order) for group 'ep:0' out of potential backends: ['FLASHINFER_PCIE_IPC', 'FLASHINFER', 'NCCL_SYMM_MEM', 'QUICK_REDUCE', 'AITER_CUSTOM', 'CUSTOM', 'SYMM_MEM', 'PYNCCL'].
+(Worker pid=147734) INFO 11-13 06:34:11 [parallel_state.py:2261] rank 0 in world size 8 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank 0, EPLB rank N/A
+(Worker pid=147734) INFO 11-13 06:34:11 [gpu_worker.py:445] Using V2 Model Runner
+(Worker_TP4 pid=147738) INFO 11-13 06:34:12 [kernel.py:408] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['native'])
+(Worker_TP4 pid=147738) INFO 11-13 06:34:12 [envs.py:126] vllm-metax would try to sets VLLM_TUNED_CONFIG_FOLDER default to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096. Reason: set FusedMoE tuned config dir by hidden_size=4096
+(Worker_TP4 pid=147738) WARNING 11-13 06:34:12 [envs.py:135] Detected VLLM_TUNED_CONFIG_FOLDER was manually set to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(Worker_TP4 pid=147738) WARNING 11-13 06:34:12 [envs.py:149] Forced override is enabled. Overriding VLLM_TUNED_CONFIG_FOLDER to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(Worker_TP6 pid=147740) INFO 11-13 06:34:12 [kernel.py:408] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['native'])
+(Worker_TP6 pid=147740) INFO 11-13 06:34:12 [envs.py:126] vllm-metax would try to sets VLLM_TUNED_CONFIG_FOLDER default to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096. Reason: set FusedMoE tuned config dir by hidden_size=4096
+(Worker_TP6 pid=147740) WARNING 11-13 06:34:12 [envs.py:135] Detected VLLM_TUNED_CONFIG_FOLDER was manually set to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(Worker_TP6 pid=147740) WARNING 11-13 06:34:12 [envs.py:149] Forced override is enabled. Overriding VLLM_TUNED_CONFIG_FOLDER to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(Worker_TP5 pid=147739) INFO 11-13 06:34:12 [kernel.py:408] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['native'])
+(Worker_TP5 pid=147739) INFO 11-13 06:34:12 [envs.py:126] vllm-metax would try to sets VLLM_TUNED_CONFIG_FOLDER default to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096. Reason: set FusedMoE tuned config dir by hidden_size=4096
+(Worker_TP5 pid=147739) WARNING 11-13 06:34:12 [envs.py:135] Detected VLLM_TUNED_CONFIG_FOLDER was manually set to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(Worker_TP5 pid=147739) WARNING 11-13 06:34:12 [envs.py:149] Forced override is enabled. Overriding VLLM_TUNED_CONFIG_FOLDER to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(Worker_TP4 pid=147738) INFO 11-13 06:34:12 [platform.py:506] Valid backends: ['FLASHMLA_SPARSE']
+(Worker_TP6 pid=147740) INFO 11-13 06:34:12 [platform.py:506] Valid backends: ['FLASHMLA_SPARSE']
+(Worker_TP5 pid=147739) INFO 11-13 06:34:12 [platform.py:506] Valid backends: ['FLASHMLA_SPARSE']
+(Worker_TP0 pid=147734) INFO 11-13 06:34:12 [model_runner.py:387] Loading model from scratch...
+(Worker_TP0 pid=147734) INFO 11-13 06:34:12 [fa_utils.py:26] Using Maca version of flash attention, which only supports version 2.
+(Worker_TP0 pid=147734) INFO 11-13 06:34:12 [mm_encoder_attention.py:76] Using AttentionBackendEnum.FLASH_ATTN for MMEncoderAttention.
+(Worker_TP0 pid=147734) INFO 11-13 06:34:12 [mm_encoder_attention.py:79] Using AttentionBackendEnum.FLASH_ATTN for MacaMMEncoderAttention.
+(Worker_TP3 pid=147737) INFO 11-13 06:34:12 [kernel.py:408] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['native'])
+(Worker_TP2 pid=147736) INFO 11-13 06:34:12 [kernel.py:408] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['native'])
+(Worker_TP3 pid=147737) INFO 11-13 06:34:12 [envs.py:126] vllm-metax would try to sets VLLM_TUNED_CONFIG_FOLDER default to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096. Reason: set FusedMoE tuned config dir by hidden_size=4096
+(Worker_TP3 pid=147737) WARNING 11-13 06:34:12 [envs.py:135] Detected VLLM_TUNED_CONFIG_FOLDER was manually set to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(Worker_TP3 pid=147737) WARNING 11-13 06:34:12 [envs.py:149] Forced override is enabled. Overriding VLLM_TUNED_CONFIG_FOLDER to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(Worker_TP2 pid=147736) INFO 11-13 06:34:12 [envs.py:126] vllm-metax would try to sets VLLM_TUNED_CONFIG_FOLDER default to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096. Reason: set FusedMoE tuned config dir by hidden_size=4096
+(Worker_TP2 pid=147736) WARNING 11-13 06:34:12 [envs.py:135] Detected VLLM_TUNED_CONFIG_FOLDER was manually set to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(Worker_TP2 pid=147736) WARNING 11-13 06:34:12 [envs.py:149] Forced override is enabled. Overriding VLLM_TUNED_CONFIG_FOLDER to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(Worker_TP1 pid=147735) INFO 11-13 06:34:12 [kernel.py:408] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['native'])
+(Worker_TP1 pid=147735) INFO 11-13 06:34:12 [envs.py:126] vllm-metax would try to sets VLLM_TUNED_CONFIG_FOLDER default to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096. Reason: set FusedMoE tuned config dir by hidden_size=4096
+(Worker_TP1 pid=147735) WARNING 11-13 06:34:12 [envs.py:135] Detected VLLM_TUNED_CONFIG_FOLDER was manually set to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(Worker_TP1 pid=147735) WARNING 11-13 06:34:12 [envs.py:149] Forced override is enabled. Overriding VLLM_TUNED_CONFIG_FOLDER to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(Worker_TP0 pid=147734) WARNING 11-13 06:34:12 [vllm.py:1565] Enforce eager set, disabling torch.compile and CUDAGraphs. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none
+(Worker_TP0 pid=147734) INFO 11-13 06:34:12 [kernel.py:408] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['native'])
+(Worker_TP0 pid=147734) INFO 11-13 06:34:12 [vllm.py:1798] Cudagraph is disabled under eager mode
+(Worker_TP0 pid=147734) INFO 11-13 06:34:12 [envs.py:126] vllm-metax would try to sets VLLM_TUNED_CONFIG_FOLDER default to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096. Reason: set FusedMoE tuned config dir by hidden_size=4096
+(Worker_TP0 pid=147734) WARNING 11-13 06:34:12 [envs.py:135] Detected VLLM_TUNED_CONFIG_FOLDER was manually set to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(Worker_TP0 pid=147734) WARNING 11-13 06:34:12 [envs.py:149] Forced override is enabled. Overriding VLLM_TUNED_CONFIG_FOLDER to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(Worker_TP0 pid=147734) INFO 11-13 06:34:12 [compilation.py:331] Enabled custom fusions: norm_quant, act_quant
+(Worker_TP0 pid=147734) INFO 11-13 06:34:12 [__init__.py:795] Selected MctlassScaledMMLinearKernel for CompressedTensorsW8A8Int8
+(Worker_TP7 pid=147741) INFO 11-13 06:34:12 [kernel.py:408] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['native'])
+(Worker_TP7 pid=147741) INFO 11-13 06:34:12 [envs.py:126] vllm-metax would try to sets VLLM_TUNED_CONFIG_FOLDER default to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096. Reason: set FusedMoE tuned config dir by hidden_size=4096
+(Worker_TP7 pid=147741) WARNING 11-13 06:34:12 [envs.py:135] Detected VLLM_TUNED_CONFIG_FOLDER was manually set to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(Worker_TP7 pid=147741) WARNING 11-13 06:34:12 [envs.py:149] Forced override is enabled. Overriding VLLM_TUNED_CONFIG_FOLDER to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(Worker_TP3 pid=147737) INFO 11-13 06:34:12 [platform.py:506] Valid backends: ['FLASHMLA_SPARSE']
+(Worker_TP2 pid=147736) INFO 11-13 06:34:12 [platform.py:506] Valid backends: ['FLASHMLA_SPARSE']
+(Worker_TP1 pid=147735) INFO 11-13 06:34:12 [platform.py:506] Valid backends: ['FLASHMLA_SPARSE']
+(Worker_TP0 pid=147734) INFO 11-13 06:34:12 [platform.py:494] Some attention backends are not valid for maca with AttentionSelectorConfig(head_size=512, dtype=torch.bfloat16, kv_cache_dtype=auto, block_size=None, use_mla=True, has_sink=False, use_sparse=True, use_mm_prefix=False, use_per_head_quant_scales=False, attn_type=decoder, has_sliding_window=False, use_non_causal=False, use_batch_invariant=False, use_kv_connector=False, use_adaptive_verification=False, use_pcp=False, use_dcp=False, use_rswa=False). Reasons: {FLASHMLA: [head_size not supported, sparse not supported], TRITON_MLA: [sparse not supported]}.
+(Worker_TP0 pid=147734) INFO 11-13 06:34:12 [platform.py:506] Valid backends: ['FLASHMLA_SPARSE']
+(Worker_TP0 pid=147734) INFO 11-13 06:34:12 [platform.py:537] Using FLASHMLA_SPARSE attention backend out of potential backends: ('FLASHMLA_SPARSE',)
+(Worker_TP0 pid=147734) WARNING 11-13 06:34:12 [mla_attention.py:619] No MLA prefill backend supports this model; sparse MLA will use the top-k MQA path only (no dense-MHA prefill).
+(Worker_TP7 pid=147741) INFO 11-13 06:34:12 [platform.py:506] Valid backends: ['FLASHMLA_SPARSE']
+(Worker_TP0 pid=147734) INFO 11-13 06:34:13 [deep_gemm.py:139] DeepGEMM E8M0 disabled on current configuration.
+(Worker_TP0 pid=147734) INFO 11-13 06:34:13 [int8.py:202] Using TRITON Int8 MoE backend out of potential backends: ['TRITON', 'BATCHED_TRITON'].
+(Worker_TP0 pid=147734) INFO 11-13 06:34:14 [weight_utils.py:900] Filesystem type for checkpoints: OVERLAY. Checkpoint size: 306.10 GiB. Available RAM: 983.27 GiB.
+(Worker_TP0 pid=147734) INFO 11-13 06:34:14 [weight_utils.py:923] Auto-prefetch is disabled because the filesystem (OVERLAY) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:   0% Completed | 0/62 [00:00<?, ?it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:   2% Completed | 1/62 [00:00<00:14,  4.35it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:   3% Completed | 2/62 [00:00<00:09,  6.22it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:   5% Completed | 3/62 [00:00<00:14,  4.17it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:   6% Completed | 4/62 [00:01<00:17,  3.35it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:   8% Completed | 5/62 [00:01<00:19,  2.97it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  10% Completed | 6/62 [00:02<00:29,  1.90it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  11% Completed | 7/62 [00:03<00:36,  1.53it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  13% Completed | 8/62 [00:04<00:41,  1.30it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  15% Completed | 9/62 [00:05<00:45,  1.17it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  16% Completed | 10/62 [00:06<00:45,  1.14it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  18% Completed | 11/62 [00:07<00:46,  1.10it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  19% Completed | 12/62 [00:08<00:46,  1.07it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  21% Completed | 13/62 [00:09<00:45,  1.08it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  23% Completed | 14/62 [00:10<00:45,  1.05it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  24% Completed | 15/62 [00:11<00:44,  1.05it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  26% Completed | 16/62 [00:12<00:43,  1.05it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  27% Completed | 17/62 [00:13<00:43,  1.03it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  29% Completed | 18/62 [00:13<00:41,  1.06it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  31% Completed | 19/62 [00:14<00:40,  1.06it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  32% Completed | 20/62 [00:15<00:39,  1.05it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  34% Completed | 21/62 [00:16<00:39,  1.04it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  35% Completed | 22/62 [00:17<00:38,  1.04it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  37% Completed | 23/62 [00:18<00:37,  1.03it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  39% Completed | 24/62 [00:19<00:36,  1.03it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  40% Completed | 25/62 [00:20<00:35,  1.05it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  42% Completed | 26/62 [00:21<00:34,  1.04it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  44% Completed | 27/62 [00:22<00:32,  1.06it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  45% Completed | 28/62 [00:23<00:31,  1.07it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  47% Completed | 29/62 [00:24<00:31,  1.06it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  48% Completed | 30/62 [00:25<00:30,  1.06it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  50% Completed | 31/62 [00:26<00:29,  1.06it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  52% Completed | 32/62 [00:27<00:28,  1.05it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  53% Completed | 33/62 [00:28<00:28,  1.03it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  55% Completed | 34/62 [00:29<00:27,  1.03it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  56% Completed | 35/62 [00:30<00:25,  1.05it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  58% Completed | 36/62 [00:31<00:24,  1.05it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  60% Completed | 37/62 [00:32<00:23,  1.05it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  61% Completed | 38/62 [00:33<00:22,  1.05it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  63% Completed | 39/62 [00:33<00:21,  1.06it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  65% Completed | 40/62 [00:34<00:20,  1.05it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  66% Completed | 41/62 [00:35<00:19,  1.06it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  68% Completed | 42/62 [00:36<00:18,  1.06it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  69% Completed | 43/62 [00:37<00:17,  1.06it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  71% Completed | 44/62 [00:38<00:17,  1.04it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  73% Completed | 45/62 [00:39<00:16,  1.04it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  74% Completed | 46/62 [00:40<00:15,  1.04it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  76% Completed | 47/62 [00:41<00:14,  1.04it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  77% Completed | 48/62 [00:42<00:13,  1.04it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  79% Completed | 49/62 [00:43<00:12,  1.04it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  81% Completed | 50/62 [00:44<00:11,  1.05it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  82% Completed | 51/62 [00:45<00:10,  1.07it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  84% Completed | 52/62 [00:46<00:09,  1.06it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  85% Completed | 53/62 [00:47<00:08,  1.05it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  87% Completed | 54/62 [00:48<00:07,  1.05it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  89% Completed | 55/62 [00:49<00:06,  1.07it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  90% Completed | 56/62 [00:50<00:05,  1.09it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  92% Completed | 57/62 [00:50<00:04,  1.09it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  94% Completed | 58/62 [00:51<00:03,  1.07it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  95% Completed | 59/62 [00:52<00:02,  1.05it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  97% Completed | 60/62 [00:53<00:01,  1.05it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards:  98% Completed | 61/62 [00:54<00:00,  1.03it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards: 100% Completed | 62/62 [00:55<00:00,  1.12it/s]
+(Worker_TP0 pid=147734) Loading safetensors checkpoint shards: 100% Completed | 62/62 [00:55<00:00,  1.12it/s]
+(Worker_TP0 pid=147734) 
+(Worker_TP0 pid=147734) INFO 11-13 06:35:09 [default_loader.py:430] Loading weights took 55.70 seconds
+(Worker_TP0 pid=147734) INFO 11-13 06:35:09 [int8.py:297] Using MoEPrepareAndFinalizeNoDPEPModular
+(Worker_TP4 pid=147738) INFO 11-13 06:35:10 [model_runner.py:419] Model loading took 38.52 GiB memory and 58.658039 seconds
+(Worker_TP6 pid=147740) INFO 11-13 06:35:10 [model_runner.py:419] Model loading took 38.52 GiB memory and 58.634178 seconds
+(Worker_TP5 pid=147739) INFO 11-13 06:35:10 [model_runner.py:419] Model loading took 38.52 GiB memory and 58.606051 seconds
+(Worker_TP4 pid=147738) INFO 11-13 06:35:10 [interface.py:621] Setting kv cache block size to 64 for DEEPSEEK_V32_INDEXER backend.
+(Worker_TP6 pid=147740) INFO 11-13 06:35:10 [interface.py:621] Setting kv cache block size to 64 for DEEPSEEK_V32_INDEXER backend.
+(Worker_TP4 pid=147738) INFO 11-13 06:35:10 [interface.py:918] Setting attention block size to 640 tokens to ensure that attention page size is >= mamba page size.
+(Worker_TP6 pid=147740) INFO 11-13 06:35:10 [interface.py:918] Setting attention block size to 640 tokens to ensure that attention page size is >= mamba page size.
+(Worker_TP4 pid=147738) INFO 11-13 06:35:10 [interface.py:942] Padding mamba page size by 20.75% to ensure that mamba page size and attention page size are exactly equal.
+(Worker_TP6 pid=147740) INFO 11-13 06:35:10 [interface.py:942] Padding mamba page size by 20.75% to ensure that mamba page size and attention page size are exactly equal.
+(Worker_TP5 pid=147739) INFO 11-13 06:35:10 [interface.py:621] Setting kv cache block size to 64 for DEEPSEEK_V32_INDEXER backend.
+(Worker_TP5 pid=147739) INFO 11-13 06:35:10 [interface.py:918] Setting attention block size to 640 tokens to ensure that attention page size is >= mamba page size.
+(Worker_TP5 pid=147739) INFO 11-13 06:35:10 [interface.py:942] Padding mamba page size by 20.75% to ensure that mamba page size and attention page size are exactly equal.
+(Worker_TP2 pid=147736) INFO 11-13 06:35:10 [model_runner.py:419] Model loading took 38.52 GiB memory and 58.398839 seconds
+(Worker_TP0 pid=147734) INFO 11-13 06:35:10 [model_runner.py:419] Model loading took 38.52 GiB memory and 58.401362 seconds
+(Worker_TP2 pid=147736) INFO 11-13 06:35:10 [interface.py:621] Setting kv cache block size to 64 for DEEPSEEK_V32_INDEXER backend.
+(Worker_TP2 pid=147736) INFO 11-13 06:35:10 [interface.py:918] Setting attention block size to 640 tokens to ensure that attention page size is >= mamba page size.
+(Worker_TP2 pid=147736) INFO 11-13 06:35:10 [interface.py:942] Padding mamba page size by 20.75% to ensure that mamba page size and attention page size are exactly equal.
+(Worker_TP3 pid=147737) INFO 11-13 06:35:10 [model_runner.py:419] Model loading took 38.52 GiB memory and 58.418498 seconds
+(Worker_TP0 pid=147734) INFO 11-13 06:35:10 [interface.py:621] Setting kv cache block size to 64 for DEEPSEEK_V32_INDEXER backend.
+(Worker_TP0 pid=147734) INFO 11-13 06:35:10 [interface.py:918] Setting attention block size to 640 tokens to ensure that attention page size is >= mamba page size.
+(Worker_TP0 pid=147734) INFO 11-13 06:35:10 [interface.py:942] Padding mamba page size by 20.75% to ensure that mamba page size and attention page size are exactly equal.
+(Worker_TP3 pid=147737) INFO 11-13 06:35:10 [interface.py:621] Setting kv cache block size to 64 for DEEPSEEK_V32_INDEXER backend.
+(Worker_TP3 pid=147737) INFO 11-13 06:35:10 [interface.py:918] Setting attention block size to 640 tokens to ensure that attention page size is >= mamba page size.
+(Worker_TP3 pid=147737) INFO 11-13 06:35:10 [interface.py:942] Padding mamba page size by 20.75% to ensure that mamba page size and attention page size are exactly equal.
+(Worker_TP1 pid=147735) INFO 11-13 06:35:10 [model_runner.py:419] Model loading took 38.52 GiB memory and 58.443595 seconds
+(Worker_TP1 pid=147735) INFO 11-13 06:35:10 [interface.py:621] Setting kv cache block size to 64 for DEEPSEEK_V32_INDEXER backend.
+(Worker_TP1 pid=147735) INFO 11-13 06:35:10 [interface.py:918] Setting attention block size to 640 tokens to ensure that attention page size is >= mamba page size.
+(Worker_TP1 pid=147735) INFO 11-13 06:35:10 [interface.py:942] Padding mamba page size by 20.75% to ensure that mamba page size and attention page size are exactly equal.
+(Worker_TP7 pid=147741) INFO 11-13 06:35:10 [model_runner.py:419] Model loading took 38.52 GiB memory and 58.509235 seconds
+(Worker_TP7 pid=147741) INFO 11-13 06:35:10 [interface.py:621] Setting kv cache block size to 64 for DEEPSEEK_V32_INDEXER backend.
+(Worker_TP7 pid=147741) INFO 11-13 06:35:10 [interface.py:918] Setting attention block size to 640 tokens to ensure that attention page size is >= mamba page size.
+(Worker_TP7 pid=147741) INFO 11-13 06:35:10 [interface.py:942] Padding mamba page size by 20.75% to ensure that mamba page size and attention page size are exactly equal.
+(EngineCore pid=147048) INFO 11-13 06:35:10 [torch_utils.py:286] Reducing Torch threads from 16 to 1 for serving. Set OMP_NUM_THREADS in the external environment to override.
+(EngineCore pid=147048) INFO 11-13 06:35:10 [utils.py:320] Using LBHNC KV cache layout.
+(Worker_TP0 pid=147734) INFO 11-13 06:35:13 [encoder_runner.py:131] Encoder cache will be initialized with a budget of 32242 tokens, and profiled with 1 video items of the maximum feature size.
+(Worker_TP5 pid=147739) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/lowering.py:7627: UserWarning: 
+(Worker_TP5 pid=147739) Online softmax is disabled on the fly since Inductor decides to
+(Worker_TP5 pid=147739) split the reduction. Cut an issue to PyTorch if this is an
+(Worker_TP5 pid=147739) important use case and you want to speed it up with online
+(Worker_TP5 pid=147739) softmax.
+(Worker_TP5 pid=147739) 
+(Worker_TP5 pid=147739)   warnings.warn(
+(Worker_TP2 pid=147736) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/lowering.py:7627: UserWarning: 
+(Worker_TP2 pid=147736) Online softmax is disabled on the fly since Inductor decides to
+(Worker_TP2 pid=147736) split the reduction. Cut an issue to PyTorch if this is an
+(Worker_TP2 pid=147736) important use case and you want to speed it up with online
+(Worker_TP2 pid=147736) softmax.
+(Worker_TP2 pid=147736) 
+(Worker_TP2 pid=147736)   warnings.warn(
+(Worker_TP1 pid=147735) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/lowering.py:7627: UserWarning: 
+(Worker_TP1 pid=147735) Online softmax is disabled on the fly since Inductor decides to
+(Worker_TP1 pid=147735) split the reduction. Cut an issue to PyTorch if this is an
+(Worker_TP1 pid=147735) important use case and you want to speed it up with online
+(Worker_TP1 pid=147735) softmax.
+(Worker_TP1 pid=147735) 
+(Worker_TP1 pid=147735)   warnings.warn(
+(Worker_TP3 pid=147737) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/lowering.py:7627: UserWarning: 
+(Worker_TP4 pid=147738) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/lowering.py:7627: UserWarning: 
+(Worker_TP3 pid=147737) Online softmax is disabled on the fly since Inductor decides to
+(Worker_TP4 pid=147738) Online softmax is disabled on the fly since Inductor decides to
+(Worker_TP3 pid=147737) split the reduction. Cut an issue to PyTorch if this is an
+(Worker_TP4 pid=147738) split the reduction. Cut an issue to PyTorch if this is an
+(Worker_TP3 pid=147737) important use case and you want to speed it up with online
+(Worker_TP4 pid=147738) important use case and you want to speed it up with online
+(Worker_TP3 pid=147737) softmax.
+(Worker_TP4 pid=147738) softmax.
+(Worker_TP3 pid=147737) 
+(Worker_TP4 pid=147738) 
+(Worker_TP3 pid=147737)   warnings.warn(
+(Worker_TP4 pid=147738)   warnings.warn(
+(Worker_TP0 pid=147734) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/lowering.py:7627: UserWarning: 
+(Worker_TP0 pid=147734) Online softmax is disabled on the fly since Inductor decides to
+(Worker_TP0 pid=147734) split the reduction. Cut an issue to PyTorch if this is an
+(Worker_TP0 pid=147734) important use case and you want to speed it up with online
+(Worker_TP0 pid=147734) softmax.
+(Worker_TP0 pid=147734) 
+(Worker_TP0 pid=147734)   warnings.warn(
+(Worker_TP6 pid=147740) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/lowering.py:7627: UserWarning: 
+(Worker_TP6 pid=147740) Online softmax is disabled on the fly since Inductor decides to
+(Worker_TP6 pid=147740) split the reduction. Cut an issue to PyTorch if this is an
+(Worker_TP6 pid=147740) important use case and you want to speed it up with online
+(Worker_TP6 pid=147740) softmax.
+(Worker_TP6 pid=147740) 
+(Worker_TP6 pid=147740)   warnings.warn(
+(Worker_TP7 pid=147741) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/lowering.py:7627: UserWarning: 
+(Worker_TP7 pid=147741) Online softmax is disabled on the fly since Inductor decides to
+(Worker_TP7 pid=147741) split the reduction. Cut an issue to PyTorch if this is an
+(Worker_TP7 pid=147741) important use case and you want to speed it up with online
+(Worker_TP7 pid=147741) softmax.
+(Worker_TP7 pid=147741) 
+(Worker_TP7 pid=147741)   warnings.warn(
+(Worker_TP0 pid=147734) INFO 11-13 06:35:33 [fused_moe.py:1471] User defined config folder: /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096
+(Worker_TP0 pid=147734) WARNING 11-13 06:35:33 [fused_moe.py:1502] Using default MoE config. Performance might be sub-optimal! Config file not found at /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096/H=4096,E=288,N=256,device_name=MXC550,dtype=int8_w8a8.json, /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/E=288,N=256,device_name=MXC550,dtype=int8_w8a8.json
+(Worker_TP0 pid=147734) INFO 11-13 06:35:45 [gpu_worker.py:645] Available KV cache memory: 12.15 GiB
+(EngineCore pid=147048) INFO 11-13 06:35:45 [kv_cache_utils.py:2435] GPU KV cache size: 448,512 tokens, Maximum concurrency for 4,096 tokens per request: 109.50x
+(Worker_TP0 pid=147734) INFO 11-13 06:35:45 [indexer.py:813] DSA indexer decode path: use_flattening=False supports_varlen=False (next_n=1, use_fp4_cache=False)
+(Worker_TP0 pid=147734) INFO 11-13 06:35:46 [mamba_triton_warmup.py:42] Warmed Mamba batch_memcpy_kernel.
+(Worker_TP1 pid=147735) INFO 11-13 06:35:46 [mamba_triton_warmup.py:42] Warmed Mamba batch_memcpy_kernel.
+(Worker_TP5 pid=147739) INFO 11-13 06:35:46 [mamba_triton_warmup.py:42] Warmed Mamba batch_memcpy_kernel.
+(Worker_TP2 pid=147736) INFO 11-13 06:35:46 [mamba_triton_warmup.py:42] Warmed Mamba batch_memcpy_kernel.
+(Worker_TP3 pid=147737) INFO 11-13 06:35:46 [mamba_triton_warmup.py:42] Warmed Mamba batch_memcpy_kernel.
+(Worker_TP0 pid=147734) INFO 11-13 06:35:46 [ll_bf16.py:30] cuteDSL (CUTLASS Python) not available, ll_bf16_gemm disabled
+(Worker_TP2 pid=147736) INFO 11-13 06:35:46 [ll_bf16.py:30] cuteDSL (CUTLASS Python) not available, ll_bf16_gemm disabled
+(Worker_TP3 pid=147737) INFO 11-13 06:35:46 [ll_bf16.py:30] cuteDSL (CUTLASS Python) not available, ll_bf16_gemm disabled
+(Worker_TP5 pid=147739) INFO 11-13 06:35:46 [ll_bf16.py:30] cuteDSL (CUTLASS Python) not available, ll_bf16_gemm disabled
+(Worker_TP1 pid=147735) INFO 11-13 06:35:46 [ll_bf16.py:30] cuteDSL (CUTLASS Python) not available, ll_bf16_gemm disabled
+(Worker_TP7 pid=147741) INFO 11-13 06:35:46 [mamba_triton_warmup.py:42] Warmed Mamba batch_memcpy_kernel.
+(Worker_TP4 pid=147738) INFO 11-13 06:35:46 [mamba_triton_warmup.py:42] Warmed Mamba batch_memcpy_kernel.
+(Worker_TP6 pid=147740) INFO 11-13 06:35:46 [mamba_triton_warmup.py:42] Warmed Mamba batch_memcpy_kernel.
+(Worker_TP7 pid=147741) INFO 11-13 06:35:46 [ll_bf16.py:30] cuteDSL (CUTLASS Python) not available, ll_bf16_gemm disabled
+(Worker_TP4 pid=147738) INFO 11-13 06:35:46 [ll_bf16.py:30] cuteDSL (CUTLASS Python) not available, ll_bf16_gemm disabled
+(Worker_TP6 pid=147740) INFO 11-13 06:35:46 [ll_bf16.py:30] cuteDSL (CUTLASS Python) not available, ll_bf16_gemm disabled
+(Worker_TP0 pid=147734) INFO 11-13 06:35:46 [kernel_warmup.py:254] Skipping FlashInfer autotune because it is disabled.
+(Worker_TP5 pid=147739) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/lowering.py:7627: UserWarning: 
+(Worker_TP5 pid=147739) Online softmax is disabled on the fly since Inductor decides to
+(Worker_TP5 pid=147739) split the reduction. Cut an issue to PyTorch if this is an
+(Worker_TP5 pid=147739) important use case and you want to speed it up with online
+(Worker_TP5 pid=147739) softmax.
+(Worker_TP5 pid=147739) 
+(Worker_TP5 pid=147739)   warnings.warn(
+(Worker_TP6 pid=147740) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/lowering.py:7627: UserWarning: 
+(Worker_TP6 pid=147740) Online softmax is disabled on the fly since Inductor decides to
+(Worker_TP6 pid=147740) split the reduction. Cut an issue to PyTorch if this is an
+(Worker_TP6 pid=147740) important use case and you want to speed it up with online
+(Worker_TP6 pid=147740) softmax.
+(Worker_TP6 pid=147740) 
+(Worker_TP6 pid=147740)   warnings.warn(
+(Worker_TP4 pid=147738) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/lowering.py:7627: UserWarning: 
+(Worker_TP4 pid=147738) Online softmax is disabled on the fly since Inductor decides to
+(Worker_TP4 pid=147738) split the reduction. Cut an issue to PyTorch if this is an
+(Worker_TP4 pid=147738) important use case and you want to speed it up with online
+(Worker_TP4 pid=147738) softmax.
+(Worker_TP4 pid=147738) 
+(Worker_TP4 pid=147738)   warnings.warn(
+(Worker_TP3 pid=147737) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/lowering.py:7627: UserWarning: 
+(Worker_TP3 pid=147737) Online softmax is disabled on the fly since Inductor decides to
+(Worker_TP3 pid=147737) split the reduction. Cut an issue to PyTorch if this is an
+(Worker_TP3 pid=147737) important use case and you want to speed it up with online
+(Worker_TP3 pid=147737) softmax.
+(Worker_TP3 pid=147737) 
+(Worker_TP3 pid=147737)   warnings.warn(
+(Worker_TP1 pid=147735) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/lowering.py:7627: UserWarning: 
+(Worker_TP1 pid=147735) Online softmax is disabled on the fly since Inductor decides to
+(Worker_TP1 pid=147735) split the reduction. Cut an issue to PyTorch if this is an
+(Worker_TP1 pid=147735) important use case and you want to speed it up with online
+(Worker_TP1 pid=147735) softmax.
+(Worker_TP1 pid=147735) 
+(Worker_TP1 pid=147735)   warnings.warn(
+(Worker_TP7 pid=147741) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/lowering.py:7627: UserWarning: 
+(Worker_TP7 pid=147741) Online softmax is disabled on the fly since Inductor decides to
+(Worker_TP7 pid=147741) split the reduction. Cut an issue to PyTorch if this is an
+(Worker_TP7 pid=147741) important use case and you want to speed it up with online
+(Worker_TP7 pid=147741) softmax.
+(Worker_TP7 pid=147741) 
+(Worker_TP7 pid=147741)   warnings.warn(
+(Worker_TP0 pid=147734) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/lowering.py:7627: UserWarning: 
+(Worker_TP0 pid=147734) Online softmax is disabled on the fly since Inductor decides to
+(Worker_TP0 pid=147734) split the reduction. Cut an issue to PyTorch if this is an
+(Worker_TP0 pid=147734) important use case and you want to speed it up with online
+(Worker_TP0 pid=147734) softmax.
+(Worker_TP0 pid=147734) 
+(Worker_TP0 pid=147734)   warnings.warn(
+(Worker_TP2 pid=147736) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/lowering.py:7627: UserWarning: 
+(Worker_TP2 pid=147736) Online softmax is disabled on the fly since Inductor decides to
+(Worker_TP2 pid=147736) split the reduction. Cut an issue to PyTorch if this is an
+(Worker_TP2 pid=147736) important use case and you want to speed it up with online
+(Worker_TP2 pid=147736) softmax.
+(Worker_TP2 pid=147736) 
+(Worker_TP2 pid=147736)   warnings.warn(
+(Worker_TP3 pid=147737) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/select_algorithm.py:3464: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()
+(Worker_TP3 pid=147737)   current_size = base.storage().size()
+(Worker_TP0 pid=147734) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/select_algorithm.py:3464: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()
+(Worker_TP0 pid=147734)   current_size = base.storage().size()
+(Worker_TP1 pid=147735) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/select_algorithm.py:3464: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()
+(Worker_TP1 pid=147735)   current_size = base.storage().size()
+(Worker_TP2 pid=147736) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/select_algorithm.py:3464: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()
+(Worker_TP2 pid=147736)   current_size = base.storage().size()
+(Worker_TP5 pid=147739) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/select_algorithm.py:3464: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()
+(Worker_TP5 pid=147739)   current_size = base.storage().size()
+(Worker_TP7 pid=147741) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/select_algorithm.py:3464: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()
+(Worker_TP7 pid=147741)   current_size = base.storage().size()
+(Worker_TP4 pid=147738) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/select_algorithm.py:3464: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()
+(Worker_TP4 pid=147738)   current_size = base.storage().size()
+(Worker_TP6 pid=147740) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/select_algorithm.py:3464: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()
+(Worker_TP6 pid=147740)   current_size = base.storage().size()
+(Worker_TP6 pid=147740) Autotune Choices Stats:
+(Worker_TP6 pid=147740) {"num_choices": 17, "num_triton_choices": 9, "best_kernel": "decompose_k_mm_32_split_4", "best_kernel_desc": "k_split=32", "best_time": 0.04940799996256828, "best_triton_pos": 8, "best_triton_time": 0.1295360028743744, "best_triton_kernel": "triton_mm_7", "best_triton_kernel_desc": "ACC_TYPE='tl.float32', ALLOW_TF32=True, BLOCK_K=32, BLOCK_M=16, BLOCK_N=32, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=4, num_warps=2"}
+(Worker_TP5 pid=147739) Autotune Choices Stats:
+(Worker_TP5 pid=147739) {"num_choices": 17, "num_triton_choices": 9, "best_kernel": "decompose_k_mm_32_split_4", "best_kernel_desc": "k_split=32", "best_time": 0.04992000013589859, "best_triton_pos": 8, "best_triton_time": 0.1292800009250641, "best_triton_kernel": "triton_mm_7", "best_triton_kernel_desc": "ACC_TYPE='tl.float32', ALLOW_TF32=True, BLOCK_K=32, BLOCK_M=16, BLOCK_N=32, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=4, num_warps=2"}
+(Worker_TP0 pid=147734) Autotune Choices Stats:
+(Worker_TP0 pid=147734) {"num_choices": 17, "num_triton_choices": 9, "best_kernel": "decompose_k_mm_128_split_6", "best_kernel_desc": "k_split=128", "best_time": 0.050944000482559204, "best_triton_pos": 8, "best_triton_time": 0.12902399897575378, "best_triton_kernel": "triton_mm_7", "best_triton_kernel_desc": "ACC_TYPE='tl.float32', ALLOW_TF32=True, BLOCK_K=32, BLOCK_M=16, BLOCK_N=32, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=4, num_warps=2"}
+(Worker_TP4 pid=147738) Autotune Choices Stats:
+(Worker_TP4 pid=147738) {"num_choices": 17, "num_triton_choices": 9, "best_kernel": "decompose_k_mm_32_split_4", "best_kernel_desc": "k_split=32", "best_time": 0.050944000482559204, "best_triton_pos": 8, "best_triton_time": 0.1292800009250641, "best_triton_kernel": "triton_mm_7", "best_triton_kernel_desc": "ACC_TYPE='tl.float32', ALLOW_TF32=True, BLOCK_K=32, BLOCK_M=16, BLOCK_N=32, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=4, num_warps=2"}
+(Worker_TP6 pid=147740) AUTOTUNE mm(2x16384, 16384x24)
+(Worker_TP6 pid=147740) strides: [16384, 1], [1, 16384]
+(Worker_TP6 pid=147740) dtypes: torch.float32, torch.float32
+(Worker_TP6 pid=147740)   decompose_k_mm_32_split_4 0.0494 ms 100.0% k_split=32
+(Worker_TP6 pid=147740)   decompose_k_mm_16_split_3 0.0515 ms 96.0% k_split=16
+(Worker_TP6 pid=147740)   decompose_k_mm_64_split_5 0.0517 ms 95.5% k_split=64
+(Worker_TP6 pid=147740)   decompose_k_mm_128_split_6 0.0522 ms 94.6% k_split=128
+(Worker_TP6 pid=147740)   decompose_k_mm_4_split_1 0.0527 ms 93.7% k_split=4
+(Worker_TP6 pid=147740)   decompose_k_mm_8_split_2 0.0671 ms 73.7% k_split=8
+(Worker_TP6 pid=147740)   decompose_k_mm_2_split_0 0.0773 ms 63.9% k_split=2
+(Worker_TP6 pid=147740)   mm 0.1052 ms 47.0% 
+(Worker_TP6 pid=147740)   triton_mm_7 0.1295 ms 38.1% ACC_TYPE='tl.float32', ALLOW_TF32=True, BLOCK_K=32, BLOCK_M=16, BLOCK_N=32, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=4, num_warps=2
+(Worker_TP6 pid=147740)   triton_mm_2 0.1362 ms 36.3% ACC_TYPE='tl.float32', ALLOW_TF32=True, BLOCK_K=32, BLOCK_M=16, BLOCK_N=32, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=5, num_warps=2
+(Worker_TP6 pid=147740) SingleProcess AUTOTUNE benchmarking takes 3.2585 seconds and 2.7968 seconds precompiling for 17 choices
+(Worker_TP0 pid=147734) AUTOTUNE mm(2x16384, 16384x24)
+(Worker_TP0 pid=147734) strides: [16384, 1], [1, 16384]
+(Worker_TP0 pid=147734) dtypes: torch.float32, torch.float32
+(Worker_TP0 pid=147734)   decompose_k_mm_128_split_6 0.0509 ms 100.0% k_split=128
+(Worker_TP0 pid=147734)   decompose_k_mm_32_split_4 0.0515 ms 99.0% k_split=32
+(Worker_TP0 pid=147734)   decompose_k_mm_16_split_3 0.0522 ms 97.5% k_split=16
+(Worker_TP0 pid=147734)   decompose_k_mm_64_split_5 0.0532 ms 95.7% k_split=64
+(Worker_TP0 pid=147734)   decompose_k_mm_4_split_1 0.0535 ms 95.2% k_split=4
+(Worker_TP0 pid=147734)   decompose_k_mm_8_split_2 0.0653 ms 78.0% k_split=8
+(Worker_TP0 pid=147734)   decompose_k_mm_2_split_0 0.0745 ms 68.4% k_split=2
+(Worker_TP0 pid=147734)   mm 0.1137 ms 44.8% 
+(Worker_TP0 pid=147734)   triton_mm_7 0.1290 ms 39.5% ACC_TYPE='tl.float32', ALLOW_TF32=True, BLOCK_K=32, BLOCK_M=16, BLOCK_N=32, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=4, num_warps=2
+(Worker_TP5 pid=147739) AUTOTUNE mm(2x16384, 16384x24)
+(Worker_TP0 pid=147734)   triton_mm_2 0.1359 ms 37.5% ACC_TYPE='tl.float32', ALLOW_TF32=True, BLOCK_K=32, BLOCK_M=16, BLOCK_N=32, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=5, num_warps=2
+(Worker_TP5 pid=147739) strides: [16384, 1], [1, 16384]
+(Worker_TP0 pid=147734) SingleProcess AUTOTUNE benchmarking takes 3.4425 seconds and 2.5503 seconds precompiling for 17 choices
+(Worker_TP5 pid=147739) dtypes: torch.float32, torch.float32
+(Worker_TP5 pid=147739)   decompose_k_mm_32_split_4 0.0499 ms 100.0% k_split=32
+(Worker_TP5 pid=147739)   decompose_k_mm_128_split_6 0.0509 ms 98.0% k_split=128
+(Worker_TP5 pid=147739)   decompose_k_mm_16_split_3 0.0512 ms 97.5% k_split=16
+(Worker_TP5 pid=147739)   decompose_k_mm_64_split_5 0.0517 ms 96.5% k_split=64
+(Worker_TP5 pid=147739)   decompose_k_mm_4_split_1 0.0530 ms 94.2% k_split=4
+(Worker_TP5 pid=147739)   decompose_k_mm_8_split_2 0.0684 ms 73.0% k_split=8
+(Worker_TP5 pid=147739)   decompose_k_mm_2_split_0 0.0742 ms 67.2% k_split=2
+(Worker_TP5 pid=147739)   mm 0.1139 ms 43.8% 
+(Worker_TP5 pid=147739)   triton_mm_7 0.1293 ms 38.6% ACC_TYPE='tl.float32', ALLOW_TF32=True, BLOCK_K=32, BLOCK_M=16, BLOCK_N=32, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=4, num_warps=2
+(Worker_TP5 pid=147739)   triton_mm_2 0.1359 ms 36.7% ACC_TYPE='tl.float32', ALLOW_TF32=True, BLOCK_K=32, BLOCK_M=16, BLOCK_N=32, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=5, num_warps=2
+(Worker_TP5 pid=147739) SingleProcess AUTOTUNE benchmarking takes 3.3826 seconds and 2.7453 seconds precompiling for 17 choices
+(Worker_TP4 pid=147738) AUTOTUNE mm(2x16384, 16384x24)
+(Worker_TP4 pid=147738) strides: [16384, 1], [1, 16384]
+(Worker_TP4 pid=147738) dtypes: torch.float32, torch.float32
+(Worker_TP4 pid=147738)   decompose_k_mm_32_split_4 0.0509 ms 100.0% k_split=32
+(Worker_TP4 pid=147738)   decompose_k_mm_128_split_6 0.0512 ms 99.5% k_split=128
+(Worker_TP4 pid=147738)   decompose_k_mm_16_split_3 0.0515 ms 99.0% k_split=16
+(Worker_TP4 pid=147738)   decompose_k_mm_64_split_5 0.0517 ms 98.5% k_split=64
+(Worker_TP4 pid=147738)   decompose_k_mm_4_split_1 0.0538 ms 94.8% k_split=4
+(Worker_TP4 pid=147738)   decompose_k_mm_8_split_2 0.0701 ms 72.6% k_split=8
+(Worker_TP4 pid=147738)   decompose_k_mm_2_split_0 0.0748 ms 68.2% k_split=2
+(Worker_TP4 pid=147738)   mm 0.1065 ms 47.8% 
+(Worker_TP4 pid=147738)   triton_mm_7 0.1293 ms 39.4% ACC_TYPE='tl.float32', ALLOW_TF32=True, BLOCK_K=32, BLOCK_M=16, BLOCK_N=32, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=4, num_warps=2
+(Worker_TP4 pid=147738)   triton_mm_2 0.1362 ms 37.4% ACC_TYPE='tl.float32', ALLOW_TF32=True, BLOCK_K=32, BLOCK_M=16, BLOCK_N=32, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=5, num_warps=2
+(Worker_TP4 pid=147738) SingleProcess AUTOTUNE benchmarking takes 3.2606 seconds and 2.7890 seconds precompiling for 17 choices
+(Worker_TP2 pid=147736) Autotune Choices Stats:
+(Worker_TP2 pid=147736) {"num_choices": 17, "num_triton_choices": 9, "best_kernel": "decompose_k_mm_16_split_3", "best_kernel_desc": "k_split=16", "best_time": 0.056063998490571976, "best_triton_pos": 8, "best_triton_time": 0.1292800009250641, "best_triton_kernel": "triton_mm_7", "best_triton_kernel_desc": "ACC_TYPE='tl.float32', ALLOW_TF32=True, BLOCK_K=32, BLOCK_M=16, BLOCK_N=32, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=4, num_warps=2"}
+(Worker_TP1 pid=147735) Autotune Choices Stats:
+(Worker_TP1 pid=147735) {"num_choices": 17, "num_triton_choices": 9, "best_kernel": "decompose_k_mm_32_split_4", "best_kernel_desc": "k_split=32", "best_time": 0.04966399818658829, "best_triton_pos": 8, "best_triton_time": 0.1292800009250641, "best_triton_kernel": "triton_mm_7", "best_triton_kernel_desc": "ACC_TYPE='tl.float32', ALLOW_TF32=True, BLOCK_K=32, BLOCK_M=16, BLOCK_N=32, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=4, num_warps=2"}
+(Worker_TP2 pid=147736) AUTOTUNE mm(2x16384, 16384x24)
+(Worker_TP2 pid=147736) strides: [16384, 1], [1, 16384]
+(Worker_TP2 pid=147736) dtypes: torch.float32, torch.float32
+(Worker_TP2 pid=147736)   decompose_k_mm_16_split_3 0.0561 ms 100.0% k_split=16
+(Worker_TP2 pid=147736)   decompose_k_mm_128_split_6 0.0571 ms 98.2% k_split=128
+(Worker_TP2 pid=147736)   decompose_k_mm_32_split_4 0.0573 ms 97.8% k_split=32
+(Worker_TP2 pid=147736)   decompose_k_mm_64_split_5 0.0581 ms 96.5% k_split=64
+(Worker_TP2 pid=147736)   decompose_k_mm_4_split_1 0.0584 ms 96.1% k_split=4
+(Worker_TP2 pid=147736)   decompose_k_mm_8_split_2 0.0748 ms 75.0% k_split=8
+(Worker_TP2 pid=147736)   decompose_k_mm_2_split_0 0.0837 ms 67.0% k_split=2
+(Worker_TP2 pid=147736)   mm 0.1129 ms 49.7% 
+(Worker_TP2 pid=147736)   triton_mm_7 0.1293 ms 43.4% ACC_TYPE='tl.float32', ALLOW_TF32=True, BLOCK_K=32, BLOCK_M=16, BLOCK_N=32, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=4, num_warps=2
+(Worker_TP2 pid=147736)   triton_mm_2 0.1362 ms 41.2% ACC_TYPE='tl.float32', ALLOW_TF32=True, BLOCK_K=32, BLOCK_M=16, BLOCK_N=32, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=5, num_warps=2
+(Worker_TP2 pid=147736) SingleProcess AUTOTUNE benchmarking takes 3.4097 seconds and 2.6363 seconds precompiling for 17 choices
+(Worker_TP1 pid=147735) AUTOTUNE mm(2x16384, 16384x24)
+(Worker_TP1 pid=147735) strides: [16384, 1], [1, 16384]
+(Worker_TP1 pid=147735) dtypes: torch.float32, torch.float32
+(Worker_TP1 pid=147735)   decompose_k_mm_32_split_4 0.0497 ms 100.0% k_split=32
+(Worker_TP1 pid=147735)   decompose_k_mm_16_split_3 0.0512 ms 97.0% k_split=16
+(Worker_TP1 pid=147735)   decompose_k_mm_64_split_5 0.0522 ms 95.1% k_split=64
+(Worker_TP1 pid=147735)   decompose_k_mm_4_split_1 0.0530 ms 93.7% k_split=4
+(Worker_TP1 pid=147735)   decompose_k_mm_128_split_6 0.0530 ms 93.7% k_split=128
+(Worker_TP1 pid=147735)   decompose_k_mm_8_split_2 0.0701 ms 70.8% k_split=8
+(Worker_TP1 pid=147735)   decompose_k_mm_2_split_0 0.0704 ms 70.5% k_split=2
+(Worker_TP1 pid=147735)   mm 0.1134 ms 43.8% 
+(Worker_TP1 pid=147735)   triton_mm_7 0.1293 ms 38.4% ACC_TYPE='tl.float32', ALLOW_TF32=True, BLOCK_K=32, BLOCK_M=16, BLOCK_N=32, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=4, num_warps=2
+(Worker_TP1 pid=147735)   triton_mm_2 0.1362 ms 36.5% ACC_TYPE='tl.float32', ALLOW_TF32=True, BLOCK_K=32, BLOCK_M=16, BLOCK_N=32, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=5, num_warps=2
+(Worker_TP1 pid=147735) SingleProcess AUTOTUNE benchmarking takes 3.4473 seconds and 2.5840 seconds precompiling for 17 choices
+(Worker_TP7 pid=147741) Autotune Choices Stats:
+(Worker_TP7 pid=147741) {"num_choices": 17, "num_triton_choices": 9, "best_kernel": "decompose_k_mm_4_split_1", "best_kernel_desc": "k_split=4", "best_time": 0.058111999183893204, "best_triton_pos": 8, "best_triton_time": 0.1295360028743744, "best_triton_kernel": "triton_mm_7", "best_triton_kernel_desc": "ACC_TYPE='tl.float32', ALLOW_TF32=True, BLOCK_K=32, BLOCK_M=16, BLOCK_N=32, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=4, num_warps=2"}
+(Worker_TP7 pid=147741) AUTOTUNE mm(2x16384, 16384x24)
+(Worker_TP7 pid=147741) strides: [16384, 1], [1, 16384]
+(Worker_TP7 pid=147741) dtypes: torch.float32, torch.float32
+(Worker_TP7 pid=147741)   decompose_k_mm_4_split_1 0.0581 ms 100.0% k_split=4
+(Worker_TP7 pid=147741)   decompose_k_mm_32_split_4 0.0581 ms 100.0% k_split=32
+(Worker_TP7 pid=147741)   decompose_k_mm_64_split_5 0.0584 ms 99.6% k_split=64
+(Worker_TP7 pid=147741)   decompose_k_mm_16_split_3 0.0591 ms 98.3% k_split=16
+(Worker_TP7 pid=147741)   decompose_k_mm_128_split_6 0.0607 ms 95.8% k_split=128
+(Worker_TP7 pid=147741)   decompose_k_mm_8_split_2 0.0768 ms 75.7% k_split=8
+(Worker_TP7 pid=147741)   decompose_k_mm_2_split_0 0.0840 ms 69.2% k_split=2
+(Worker_TP7 pid=147741)   mm 0.1134 ms 51.2% 
+(Worker_TP7 pid=147741)   triton_mm_7 0.1295 ms 44.9% ACC_TYPE='tl.float32', ALLOW_TF32=True, BLOCK_K=32, BLOCK_M=16, BLOCK_N=32, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=4, num_warps=2
+(Worker_TP7 pid=147741)   triton_mm_2 0.1354 ms 42.9% ACC_TYPE='tl.float32', ALLOW_TF32=True, BLOCK_K=32, BLOCK_M=16, BLOCK_N=32, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=5, num_warps=2
+(Worker_TP7 pid=147741) SingleProcess AUTOTUNE benchmarking takes 3.3652 seconds and 2.6396 seconds precompiling for 17 choices
+(Worker_TP3 pid=147737) Autotune Choices Stats:
+(Worker_TP3 pid=147737) {"num_choices": 17, "num_triton_choices": 9, "best_kernel": "decompose_k_mm_16_split_3", "best_kernel_desc": "k_split=16", "best_time": 0.05657599866390228, "best_triton_pos": 8, "best_triton_time": 0.1292800009250641, "best_triton_kernel": "triton_mm_7", "best_triton_kernel_desc": "ACC_TYPE='tl.float32', ALLOW_TF32=True, BLOCK_K=32, BLOCK_M=16, BLOCK_N=32, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=4, num_warps=2"}
+(Worker_TP3 pid=147737) AUTOTUNE mm(2x16384, 16384x24)
+(Worker_TP3 pid=147737) strides: [16384, 1], [1, 16384]
+(Worker_TP3 pid=147737) dtypes: torch.float32, torch.float32
+(Worker_TP3 pid=147737)   decompose_k_mm_16_split_3 0.0566 ms 100.0% k_split=16
+(Worker_TP3 pid=147737)   decompose_k_mm_32_split_4 0.0571 ms 99.1% k_split=32
+(Worker_TP3 pid=147737)   decompose_k_mm_64_split_5 0.0576 ms 98.2% k_split=64
+(Worker_TP3 pid=147737)   decompose_k_mm_4_split_1 0.0581 ms 97.4% k_split=4
+(Worker_TP3 pid=147737)   decompose_k_mm_128_split_6 0.0584 ms 96.9% k_split=128
+(Worker_TP3 pid=147737)   decompose_k_mm_8_split_2 0.0760 ms 74.4% k_split=8
+(Worker_TP3 pid=147737)   decompose_k_mm_2_split_0 0.0850 ms 66.6% k_split=2
+(Worker_TP3 pid=147737)   mm 0.1142 ms 49.6% 
+(Worker_TP3 pid=147737)   triton_mm_7 0.1293 ms 43.8% ACC_TYPE='tl.float32', ALLOW_TF32=True, BLOCK_K=32, BLOCK_M=16, BLOCK_N=32, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=4, num_warps=2
+(Worker_TP3 pid=147737)   triton_mm_2 0.1362 ms 41.5% ACC_TYPE='tl.float32', ALLOW_TF32=True, BLOCK_K=32, BLOCK_M=16, BLOCK_N=32, EVEN_K=True, GROUP_M=8, USE_FAST_ACCUM=False, num_stages=5, num_warps=2
+(Worker_TP3 pid=147737) SingleProcess AUTOTUNE benchmarking takes 3.4531 seconds and 2.6052 seconds precompiling for 17 choices
+(EngineCore pid=147048) INFO 11-13 06:36:46 [shm_broadcast.py:812] No available shared memory broadcast block found in 60 seconds. This typically happens when some processes are hanging or doing some time-consuming work (e.g. compilation, weight/kv cache quantization).
+(Worker_TP0 pid=147734) WARNING:vllm_metax.v1.attention.backends.mla.flashmla_sparse:Padding num_heads from 8 to 64 for BF16 sparse decode kernel
+(Worker_TP6 pid=147740) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/lowering.py:7627: UserWarning: 
+(Worker_TP6 pid=147740) Online softmax is disabled on the fly since Inductor decides to
+(Worker_TP6 pid=147740) split the reduction. Cut an issue to PyTorch if this is an
+(Worker_TP6 pid=147740) important use case and you want to speed it up with online
+(Worker_TP6 pid=147740) softmax.
+(Worker_TP6 pid=147740) 
+(Worker_TP6 pid=147740)   warnings.warn(
+(Worker_TP5 pid=147739) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/lowering.py:7627: UserWarning: 
+(Worker_TP5 pid=147739) Online softmax is disabled on the fly since Inductor decides to
+(Worker_TP5 pid=147739) split the reduction. Cut an issue to PyTorch if this is an
+(Worker_TP5 pid=147739) important use case and you want to speed it up with online
+(Worker_TP5 pid=147739) softmax.
+(Worker_TP5 pid=147739) 
+(Worker_TP5 pid=147739)   warnings.warn(
+(Worker_TP7 pid=147741) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/lowering.py:7627: UserWarning: 
+(Worker_TP7 pid=147741) Online softmax is disabled on the fly since Inductor decides to
+(Worker_TP7 pid=147741) split the reduction. Cut an issue to PyTorch if this is an
+(Worker_TP7 pid=147741) important use case and you want to speed it up with online
+(Worker_TP7 pid=147741) softmax.
+(Worker_TP7 pid=147741) 
+(Worker_TP7 pid=147741)   warnings.warn(
+(Worker_TP1 pid=147735) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/lowering.py:7627: UserWarning: 
+(Worker_TP1 pid=147735) Online softmax is disabled on the fly since Inductor decides to
+(Worker_TP1 pid=147735) split the reduction. Cut an issue to PyTorch if this is an
+(Worker_TP1 pid=147735) important use case and you want to speed it up with online
+(Worker_TP1 pid=147735) softmax.
+(Worker_TP1 pid=147735) 
+(Worker_TP1 pid=147735)   warnings.warn(
+(Worker_TP0 pid=147734) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/lowering.py:7627: UserWarning: 
+(Worker_TP0 pid=147734) Online softmax is disabled on the fly since Inductor decides to
+(Worker_TP0 pid=147734) split the reduction. Cut an issue to PyTorch if this is an
+(Worker_TP0 pid=147734) important use case and you want to speed it up with online
+(Worker_TP0 pid=147734) softmax.
+(Worker_TP0 pid=147734) 
+(Worker_TP0 pid=147734)   warnings.warn(
+(Worker_TP3 pid=147737) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/lowering.py:7627: UserWarning: 
+(Worker_TP3 pid=147737) Online softmax is disabled on the fly since Inductor decides to
+(Worker_TP3 pid=147737) split the reduction. Cut an issue to PyTorch if this is an
+(Worker_TP3 pid=147737) important use case and you want to speed it up with online
+(Worker_TP3 pid=147737) softmax.
+(Worker_TP3 pid=147737) 
+(Worker_TP3 pid=147737)   warnings.warn(
+(Worker_TP2 pid=147736) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/lowering.py:7627: UserWarning: 
+(Worker_TP2 pid=147736) Online softmax is disabled on the fly since Inductor decides to
+(Worker_TP2 pid=147736) split the reduction. Cut an issue to PyTorch if this is an
+(Worker_TP2 pid=147736) important use case and you want to speed it up with online
+(Worker_TP2 pid=147736) softmax.
+(Worker_TP2 pid=147736) 
+(Worker_TP2 pid=147736)   warnings.warn(
+(Worker_TP4 pid=147738) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/lowering.py:7627: UserWarning: 
+(Worker_TP4 pid=147738) Online softmax is disabled on the fly since Inductor decides to
+(Worker_TP4 pid=147738) split the reduction. Cut an issue to PyTorch if this is an
+(Worker_TP4 pid=147738) important use case and you want to speed it up with online
+(Worker_TP4 pid=147738) softmax.
+(Worker_TP4 pid=147738) 
+(Worker_TP4 pid=147738)   warnings.warn(
+(Worker_TP5 pid=147739) INFO 11-13 06:37:33 [gpu_worker.py:894] Free memory on device (59.49/63.59 GiB) on startup. Desired GPU memory utilization is (0.85, 54.05 GiB). Actual usage is 40.94 GiB for consumed memory (weights + non-torch), 0.97 GiB for peak activation, and 0.0 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=12885145600` (12.0 GiB) to fit into requested memory, or `--kv-cache-memory=18724050944` (17.44 GiB) to fully utilize gpu memory. Current kv cache memory in use is 12.15 GiB.
+(Worker_TP2 pid=147736) INFO 11-13 06:37:33 [gpu_worker.py:894] Free memory on device (59.49/63.59 GiB) on startup. Desired GPU memory utilization is (0.85, 54.05 GiB). Actual usage is 40.94 GiB for consumed memory (weights + non-torch), 0.97 GiB for peak activation, and 0.0 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=12885174272` (12.0 GiB) to fit into requested memory, or `--kv-cache-memory=18724067328` (17.44 GiB) to fully utilize gpu memory. Current kv cache memory in use is 12.15 GiB.
+(Worker_TP0 pid=147734) INFO 11-13 06:37:33 [gpu_worker.py:894] Free memory on device (59.49/63.59 GiB) on startup. Desired GPU memory utilization is (0.85, 54.05 GiB). Actual usage is 40.94 GiB for consumed memory (weights + non-torch), 0.97 GiB for peak activation, and 0.0 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=12885170176` (12.0 GiB) to fit into requested memory, or `--kv-cache-memory=18724055040` (17.44 GiB) to fully utilize gpu memory. Current kv cache memory in use is 12.15 GiB.
+(Worker_TP7 pid=147741) INFO 11-13 06:37:33 [gpu_worker.py:894] Free memory on device (59.49/63.59 GiB) on startup. Desired GPU memory utilization is (0.85, 54.05 GiB). Actual usage is 40.94 GiB for consumed memory (weights + non-torch), 0.97 GiB for peak activation, and 0.0 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=12885157888` (12.0 GiB) to fit into requested memory, or `--kv-cache-memory=18724059136` (17.44 GiB) to fully utilize gpu memory. Current kv cache memory in use is 12.15 GiB.
+(Worker_TP1 pid=147735) INFO 11-13 06:37:33 [gpu_worker.py:894] Free memory on device (59.49/63.59 GiB) on startup. Desired GPU memory utilization is (0.85, 54.05 GiB). Actual usage is 40.94 GiB for consumed memory (weights + non-torch), 0.97 GiB for peak activation, and 0.0 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=12885178368` (12.0 GiB) to fit into requested memory, or `--kv-cache-memory=18724067328` (17.44 GiB) to fully utilize gpu memory. Current kv cache memory in use is 12.15 GiB.
+(Worker_TP3 pid=147737) INFO 11-13 06:37:33 [gpu_worker.py:894] Free memory on device (59.49/63.59 GiB) on startup. Desired GPU memory utilization is (0.85, 54.05 GiB). Actual usage is 40.94 GiB for consumed memory (weights + non-torch), 0.97 GiB for peak activation, and 0.0 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=12885170176` (12.0 GiB) to fit into requested memory, or `--kv-cache-memory=18724067328` (17.44 GiB) to fully utilize gpu memory. Current kv cache memory in use is 12.15 GiB.
+(Worker_TP6 pid=147740) INFO 11-13 06:37:33 [gpu_worker.py:894] Free memory on device (59.49/63.59 GiB) on startup. Desired GPU memory utilization is (0.85, 54.05 GiB). Actual usage is 40.94 GiB for consumed memory (weights + non-torch), 0.97 GiB for peak activation, and 0.0 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=12885161984` (12.0 GiB) to fit into requested memory, or `--kv-cache-memory=18724071424` (17.44 GiB) to fully utilize gpu memory. Current kv cache memory in use is 12.15 GiB.
+(Worker_TP4 pid=147738) INFO 11-13 06:37:33 [gpu_worker.py:894] Free memory on device (59.49/63.59 GiB) on startup. Desired GPU memory utilization is (0.85, 54.05 GiB). Actual usage is 40.94 GiB for consumed memory (weights + non-torch), 0.97 GiB for peak activation, and 0.0 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=12885133312` (12.0 GiB) to fit into requested memory, or `--kv-cache-memory=18724046848` (17.44 GiB) to fully utilize gpu memory. Current kv cache memory in use is 12.15 GiB.
+(Worker_TP5 pid=147739) INFO 11-13 06:37:33 [jit_monitor.py:84] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(Worker_TP2 pid=147736) INFO 11-13 06:37:33 [jit_monitor.py:84] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(Worker_TP6 pid=147740) INFO 11-13 06:37:33 [jit_monitor.py:84] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(Worker_TP7 pid=147741) INFO 11-13 06:37:33 [jit_monitor.py:84] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(Worker_TP0 pid=147734) INFO 11-13 06:37:33 [jit_monitor.py:84] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(Worker_TP3 pid=147737) INFO 11-13 06:37:33 [jit_monitor.py:84] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(Worker_TP1 pid=147735) INFO 11-13 06:37:33 [jit_monitor.py:84] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(Worker_TP4 pid=147738) INFO 11-13 06:37:33 [jit_monitor.py:84] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(Worker_TP0 pid=147734) INFO 11-13 06:37:33 [torch_utils.py:286] Reducing Torch threads from 16 to 1 for serving. Set OMP_NUM_THREADS in the external environment to override.
+(EngineCore pid=147048) INFO 11-13 06:37:33 [core.py:384] init engine (profile, create kv cache, warmup model) took 143.15 s
+(EngineCore pid=147048) INFO 11-13 06:37:35 [kv_cache_utils.py:762] kv cache group sizes [640, 4, 640, 640, 640, 640]
+(EngineCore pid=147048) INFO 11-13 06:37:35 [kv_cache_utils.py:763] kv lcm block sizes 640
+(EngineCore pid=147048) WARNING 11-13 06:37:37 [vllm.py:1565] Enforce eager set, disabling torch.compile and CUDAGraphs. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none
+(EngineCore pid=147048) INFO 11-13 06:37:37 [kernel.py:408] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['native'])
+(EngineCore pid=147048) INFO 11-13 06:37:37 [vllm.py:1798] Cudagraph is disabled under eager mode
+(EngineCore pid=147048) INFO 11-13 06:37:37 [envs.py:126] vllm-metax would try to sets VLLM_TUNED_CONFIG_FOLDER default to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096. Reason: set FusedMoE tuned config dir by hidden_size=4096
+(EngineCore pid=147048) WARNING 11-13 06:37:37 [envs.py:135] Detected VLLM_TUNED_CONFIG_FOLDER was manually set to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(EngineCore pid=147048) WARNING 11-13 06:37:37 [envs.py:149] Forced override is enabled. Overriding VLLM_TUNED_CONFIG_FOLDER to /root/glm53-runtime/.venv/lib/python3.10/site-packages/vllm_metax/model_executor/layers/fused_moe/configs/H=4096.
+(EngineCore pid=147048) INFO 11-13 06:37:37 [compilation.py:331] Enabled custom fusions: norm_quant, act_quant
+(APIServer pid=146268) INFO 11-13 06:37:37 [entry.py:132] Supported tasks: ['generate']
+(APIServer pid=146268) INFO 11-13 06:37:38 [factories.py:76] Scale-out endpoints are disabled. Set --enable-scale-out to enable them.
+(APIServer pid=146268) INFO 11-13 06:37:39 [hf.py:642] Detected the chat template content format to be 'openai'. You can set `--chat-template-content-format` to override this.
+(APIServer pid=146268) WARNING 11-13 06:37:40 [model.py:1769] Default vLLM sampling parameters have been overridden by the model's `generation_config.json`: `{'temperature': 1.0, 'top_p': 0.95}`. If this is not intended, please relaunch vLLM instance with `--generation-config vllm`.
+(APIServer pid=146268) INFO 11-13 06:37:40 [entry.py:136] Starting vLLM server on http://127.0.0.1:8000
+(APIServer pid=146268) INFO 11-13 06:37:40 [launcher.py:60] Available routes are:
+(APIServer pid=146268) INFO 11-13 06:37:40 [launcher.py:69] Route: /openapi.json, Methods: GET, HEAD
+(APIServer pid=146268) INFO 11-13 06:37:40 [launcher.py:69] Route: /docs, Methods: GET, HEAD
+(APIServer pid=146268) INFO 11-13 06:37:40 [launcher.py:69] Route: /docs/oauth2-redirect, Methods: GET, HEAD
+(APIServer pid=146268) INFO 11-13 06:37:40 [launcher.py:69] Route: /redoc, Methods: GET, HEAD
+(APIServer pid=146268) INFO 11-13 06:37:40 [launcher.py:69] Route: /load, Methods: GET
+(APIServer pid=146268) INFO 11-13 06:37:40 [launcher.py:69] Route: /version, Methods: GET
+(APIServer pid=146268) INFO 11-13 06:37:40 [launcher.py:69] Route: /health, Methods: GET
+(APIServer pid=146268) INFO 11-13 06:37:40 [launcher.py:69] Route: /metrics, Methods: GET
+(APIServer pid=146268) INFO 11-13 06:37:40 [launcher.py:69] Route: /tokenize, Methods: POST
+(APIServer pid=146268) INFO 11-13 06:37:40 [launcher.py:69] Route: /detokenize, Methods: POST
+(APIServer pid=146268) INFO 11-13 06:37:40 [launcher.py:69] Route: /v1/models, Methods: GET
+(APIServer pid=146268) INFO 11-13 06:37:40 [launcher.py:69] Route: /ping, Methods: GET
+(APIServer pid=146268) INFO 11-13 06:37:40 [launcher.py:69] Route: /ping, Methods: POST
+(APIServer pid=146268) INFO 11-13 06:37:40 [launcher.py:69] Route: /invocations, Methods: POST
+(APIServer pid=146268) INFO 11-13 06:37:40 [launcher.py:69] Route: /v1/chat/completions, Methods: POST
+(APIServer pid=146268) INFO 11-13 06:37:40 [launcher.py:69] Route: /v1/chat/completions/batch, Methods: POST
+(APIServer pid=146268) INFO 11-13 06:37:40 [launcher.py:69] Route: /v1/responses, Methods: POST
+(APIServer pid=146268) INFO 11-13 06:37:40 [launcher.py:69] Route: /v1/responses/{response_id}, Methods: GET
+(APIServer pid=146268) INFO 11-13 06:37:40 [launcher.py:69] Route: /v1/responses/{response_id}/cancel, Methods: POST
+(APIServer pid=146268) INFO 11-13 06:37:40 [launcher.py:69] Route: /v1/completions, Methods: POST
+(APIServer pid=146268) INFO 11-13 06:37:40 [launcher.py:69] Route: /v1/messages, Methods: POST
+(APIServer pid=146268) INFO 11-13 06:37:40 [launcher.py:69] Route: /v1/messages/count_tokens, Methods: POST
+(APIServer pid=146268) INFO 11-13 06:37:40 [launcher.py:69] Route: /generative_scoring, Methods: POST
+(APIServer pid=146268) INFO 11-13 06:37:40 [launcher.py:69] Route: /scale_elastic_ep, Methods: POST
+(APIServer pid=146268) INFO 11-13 06:37:40 [launcher.py:69] Route: /is_scaling_elastic_ep, Methods: POST
+(APIServer pid=146268) INFO:     Started server process [146268]
+(APIServer pid=146268) INFO:     Waiting for application startup.
+(APIServer pid=146268) INFO:     Application startup complete.
+(APIServer pid=146268) INFO:     127.0.0.1:58642 - "GET /health HTTP/1.1" 200 OK
+(APIServer pid=146268) INFO:     127.0.0.1:48660 - "GET /health HTTP/1.1" 200 OK
+(APIServer pid=146268) INFO:     127.0.0.1:48674 - "GET /v1/models HTTP/1.1" 200 OK
+(Worker_TP0 pid=147734) WARNING 11-13 06:37:51 [jit_monitor.py:140] Triton kernel JIT compilation during inference: BuildPrefillChunkMetadataKernel.kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(Worker_TP0 pid=147734) WARNING 11-13 06:37:52 [jit_monitor.py:140] Triton kernel JIT compilation during inference: l2norm_fwd_kernel2. This causes a latency spike; consider extending warmup to cover this shape/config.
+(Worker_TP0 pid=147734) WARNING 11-13 06:37:53 [jit_monitor.py:140] Triton kernel JIT compilation during inference: _kpool_softmax_rotate_write_cache_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(Worker_TP0 pid=147734) WARNING 11-13 06:37:54 [jit_monitor.py:140] Triton kernel JIT compilation during inference: _topp_sb_stats_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(Worker_TP0 pid=147734) WARNING 11-13 06:37:55 [jit_monitor.py:140] Triton kernel JIT compilation during inference: _topp_sb_step_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(Worker_TP0 pid=147734) WARNING 11-13 06:37:56 [jit_monitor.py:140] Triton kernel JIT compilation during inference: _topp_sb_mask_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(APIServer pid=146268) INFO:     127.0.0.1:48688 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=146268) INFO 11-13 06:38:00 [loggers.py:320] Engine 000: Avg prompt throughput: 2.9 tokens/s, Avg generation throughput: 1.1 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 0.0%
+(APIServer pid=146268) INFO 11-13 06:38:10 [loggers.py:320] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 0.0%
+(APIServer pid=146268) INFO:     127.0.0.1:48144 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=146268) INFO:     127.0.0.1:48160 - "POST /tokenize HTTP/1.1" 200 OK
+(APIServer pid=146268) INFO:     127.0.0.1:48164 - "GET /v1/models HTTP/1.1" 200 OK
+(Worker_TP0 pid=147734) WARNING 11-13 06:41:17 [jit_monitor.py:140] Triton kernel JIT compilation during inference: _topk_log_softmax_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(APIServer pid=146268) INFO 11-13 06:41:20 [loggers.py:320] Engine 000: Avg prompt throughput: 2.8 tokens/s, Avg generation throughput: 1.2 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.3%, Prefix cache hit rate: 0.0%
+(APIServer pid=146268) INFO:     127.0.0.1:48176 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=146268) INFO 11-13 06:41:30 [loggers.py:320] Engine 000: Avg prompt throughput: 3.1 tokens/s, Avg generation throughput: 4.8 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.3%, Prefix cache hit rate: 0.0%
+(APIServer pid=146268) INFO 11-13 06:41:40 [loggers.py:320] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 5.0 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.3%, Prefix cache hit rate: 0.0%
+(APIServer pid=146268) INFO 11-13 06:41:50 [loggers.py:320] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 4.9 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.3%, Prefix cache hit rate: 0.0%
+(APIServer pid=146268) INFO:     127.0.0.1:54460 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=146268) INFO:     127.0.0.1:56706 - "POST /v1/chat/completions HTTP/1.1" 400 Bad Request
+(APIServer pid=146268) INFO 11-13 06:42:00 [loggers.py:320] Engine 000: Avg prompt throughput: 2.8 tokens/s, Avg generation throughput: 4.8 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.3%, Prefix cache hit rate: 0.0%
+(APIServer pid=146268) INFO 11-13 06:42:10 [loggers.py:320] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 5.1 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.3%, Prefix cache hit rate: 0.0%
+(APIServer pid=146268) INFO:     127.0.0.1:56720 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=146268) INFO 11-13 06:42:20 [loggers.py:320] Engine 000: Avg prompt throughput: 2.8 tokens/s, Avg generation throughput: 4.9 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.3%, Prefix cache hit rate: 0.0%
+(APIServer pid=146268) INFO:     127.0.0.1:49664 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=146268) INFO 11-13 06:42:30 [loggers.py:320] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1.5 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 0.0%
+(APIServer pid=146268) INFO 11-13 06:42:40 [loggers.py:320] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 0.0%
+(Worker_TP3 pid=147737) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/lowering.py:7627: UserWarning: 
+(Worker_TP3 pid=147737) Online softmax is disabled on the fly since Inductor decides to
+(Worker_TP3 pid=147737) split the reduction. Cut an issue to PyTorch if this is an
+(Worker_TP3 pid=147737) important use case and you want to speed it up with online
+(Worker_TP3 pid=147737) softmax.
+(Worker_TP3 pid=147737) 
+(Worker_TP3 pid=147737)   warnings.warn(
+(Worker_TP0 pid=147734) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/lowering.py:7627: UserWarning: 
+(Worker_TP0 pid=147734) Online softmax is disabled on the fly since Inductor decides to
+(Worker_TP0 pid=147734) split the reduction. Cut an issue to PyTorch if this is an
+(Worker_TP0 pid=147734) important use case and you want to speed it up with online
+(Worker_TP0 pid=147734) softmax.
+(Worker_TP0 pid=147734) 
+(Worker_TP0 pid=147734)   warnings.warn(
+(Worker_TP4 pid=147738) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/lowering.py:7627: UserWarning: 
+(Worker_TP4 pid=147738) Online softmax is disabled on the fly since Inductor decides to
+(Worker_TP4 pid=147738) split the reduction. Cut an issue to PyTorch if this is an
+(Worker_TP4 pid=147738) important use case and you want to speed it up with online
+(Worker_TP4 pid=147738) softmax.
+(Worker_TP4 pid=147738) 
+(Worker_TP4 pid=147738)   warnings.warn(
+(Worker_TP5 pid=147739) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/lowering.py:7627: UserWarning: 
+(Worker_TP5 pid=147739) Online softmax is disabled on the fly since Inductor decides to
+(Worker_TP5 pid=147739) split the reduction. Cut an issue to PyTorch if this is an
+(Worker_TP5 pid=147739) important use case and you want to speed it up with online
+(Worker_TP5 pid=147739) softmax.
+(Worker_TP5 pid=147739) 
+(Worker_TP5 pid=147739)   warnings.warn(
+(Worker_TP1 pid=147735) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/lowering.py:7627: UserWarning: 
+(Worker_TP1 pid=147735) Online softmax is disabled on the fly since Inductor decides to
+(Worker_TP1 pid=147735) split the reduction. Cut an issue to PyTorch if this is an
+(Worker_TP1 pid=147735) important use case and you want to speed it up with online
+(Worker_TP1 pid=147735) softmax.
+(Worker_TP1 pid=147735) 
+(Worker_TP1 pid=147735)   warnings.warn(
+(Worker_TP7 pid=147741) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/lowering.py:7627: UserWarning: 
+(Worker_TP7 pid=147741) Online softmax is disabled on the fly since Inductor decides to
+(Worker_TP7 pid=147741) split the reduction. Cut an issue to PyTorch if this is an
+(Worker_TP7 pid=147741) important use case and you want to speed it up with online
+(Worker_TP7 pid=147741) softmax.
+(Worker_TP7 pid=147741) 
+(Worker_TP7 pid=147741)   warnings.warn(
+(Worker_TP2 pid=147736) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/lowering.py:7627: UserWarning: 
+(Worker_TP2 pid=147736) Online softmax is disabled on the fly since Inductor decides to
+(Worker_TP2 pid=147736) split the reduction. Cut an issue to PyTorch if this is an
+(Worker_TP2 pid=147736) important use case and you want to speed it up with online
+(Worker_TP2 pid=147736) softmax.
+(Worker_TP2 pid=147736) 
+(Worker_TP2 pid=147736)   warnings.warn(
+(Worker_TP6 pid=147740) /root/glm53-runtime/.venv/lib/python3.10/site-packages/torch/_inductor/lowering.py:7627: UserWarning: 
+(Worker_TP6 pid=147740) Online softmax is disabled on the fly since Inductor decides to
+(Worker_TP6 pid=147740) split the reduction. Cut an issue to PyTorch if this is an
+(Worker_TP6 pid=147740) important use case and you want to speed it up with online
+(Worker_TP6 pid=147740) softmax.
+(Worker_TP6 pid=147740) 
+(Worker_TP6 pid=147740)   warnings.warn(
+(Worker_TP0 pid=147734) WARNING 11-13 06:43:05 [jit_monitor.py:140] Triton kernel JIT compilation during inference: _kpool_tail_seed_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(Worker_TP0 pid=147734) WARNING 11-13 06:43:06 [jit_monitor.py:140] Triton kernel JIT compilation during inference: fp8_mqa_logits_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(Worker_TP0 pid=147734) WARNING 11-13 06:43:06 [jit_monitor.py:140] Triton kernel JIT compilation during inference: _expand_pools_and_append_tail_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(Worker_TP0 pid=147734) WARNING:vllm_metax.v1.attention.backends.mla.flashmla_sparse:Padding num_heads from 8 to 64 for BF16 sparse prefill kernel
+(Worker_TP0 pid=147734) WARNING 11-13 06:43:09 [jit_monitor.py:140] Triton kernel JIT compilation during inference: build_paged_mqa_schedule_metadata_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(APIServer pid=146268) INFO 11-13 06:43:10 [loggers.py:320] Engine 000: Avg prompt throughput: 314.6 tokens/s, Avg generation throughput: 0.1 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.8%, Prefix cache hit rate: 0.0%
+(Worker_TP0 pid=147734) WARNING 11-13 06:43:13 [jit_monitor.py:140] Triton kernel JIT compilation during inference: fp8_sim_paged_mqa_logits_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+(APIServer pid=146268) INFO:     127.0.0.1:43054 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=146268) INFO 11-13 06:43:20 [loggers.py:320] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 3.3 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 0.0%
+(APIServer pid=146268) INFO:     127.0.0.1:35654 - "GET /v1/models HTTP/1.1" 200 OK
+(APIServer pid=146268) INFO:     127.0.0.1:35656 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=146268) INFO:     127.0.0.1:35670 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=146268) INFO:     127.0.0.1:35678 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=146268) INFO 11-13 06:43:30 [loggers.py:320] Engine 000: Avg prompt throughput: 2.5 tokens/s, Avg generation throughput: 4.8 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.3%, Prefix cache hit rate: 0.0%
+(APIServer pid=146268) INFO:     127.0.0.1:50416 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=146268) INFO 11-13 06:43:40 [loggers.py:320] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 4.9 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.3%, Prefix cache hit rate: 0.0%
+(APIServer pid=146268) INFO:     127.0.0.1:49848 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=146268) INFO 11-13 06:43:50 [loggers.py:320] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 5.0 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.3%, Prefix cache hit rate: 0.0%
+(APIServer pid=146268) INFO:     127.0.0.1:47680 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=146268) INFO 11-13 06:44:00 [loggers.py:320] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 5.1 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.3%, Prefix cache hit rate: 0.0%
+(APIServer pid=146268) INFO:     127.0.0.1:47874 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=146268) INFO 11-13 06:44:10 [loggers.py:320] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 5.1 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.3%, Prefix cache hit rate: 0.0%
+(APIServer pid=146268) INFO:     127.0.0.1:44196 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=146268) INFO 11-13 06:44:20 [loggers.py:320] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 5.1 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.3%, Prefix cache hit rate: 0.0%
+(APIServer pid=146268) INFO:     127.0.0.1:55594 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=146268) INFO 11-13 06:44:30 [loggers.py:320] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 5.0 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.3%, Prefix cache hit rate: 0.0%
+(APIServer pid=146268) INFO:     127.0.0.1:51256 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=146268) INFO 11-13 06:44:40 [loggers.py:320] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 5.2 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.3%, Prefix cache hit rate: 0.0%
+(APIServer pid=146268) INFO:     127.0.0.1:53330 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=146268) INFO:     127.0.0.1:53334 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=146268) INFO:     127.0.0.1:53338 - "GET /v1/models HTTP/1.1" 200 OK
+(APIServer pid=146268) INFO:     127.0.0.1:53340 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=146268) INFO:     127.0.0.1:53346 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=146268) INFO:     127.0.0.1:53360 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+(APIServer pid=146268) INFO 11-13 06:44:50 [loggers.py:320] Engine 000: Avg prompt throughput: 58.6 tokens/s, Avg generation throughput: 4.8 tokens/s, Running: 1 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.6%, Prefix cache hit rate: 39.6%
+(APIServer pid=146268) INFO:     127.0.0.1:55464 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=146268) INFO 11-13 06:45:00 [loggers.py:320] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 1.5 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 39.6%
+(APIServer pid=146268) INFO 11-13 06:45:10 [loggers.py:320] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 39.6%

@@ -1,0 +1,14 @@
+{
+  "tool": "lib/plot_bench.py",
+  "sha256": "59009174da474a3487de64345b7efdb423ba3c759ce473be97e40290b7830d39",
+  "arguments": [
+    "lib/plot_bench.py",
+    "<workspace>\\projects\\deepseek\\results\\20261115-0731-ppu\\running224",
+    "--output",
+    "<workspace>\\projects\\deepseek\\results\\20261115-0731-ppu\\running224",
+    "--utc-offset-hours",
+    "8",
+    "--environment",
+    "4x PPU-ZW810 96 GiB | TP4 | W8A8, FP8 KV | 224 running requests | initial capacity sweep"
+  ]
+}

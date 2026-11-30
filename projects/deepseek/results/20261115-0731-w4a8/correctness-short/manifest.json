@@ -1,0 +1,100 @@
+{
+  "argv": [
+    "bench_matrix.py",
+    "--output",
+    "/root/results/0731-w4a8/correctness-short",
+    "--short-levels",
+    "",
+    "--context-source",
+    "rfc9293.txt",
+    "--context-targets",
+    "4000,16000",
+    "--context-levels",
+    "1",
+    "--context-requests",
+    "4",
+    "--context-max-output",
+    "8192"
+  ],
+  "arguments": {
+    "output": "/root/results/0731-w4a8/correctness-short",
+    "effort": "low",
+    "short_levels": "",
+    "short_waves": "2",
+    "short_min_requests": "16",
+    "short_words": "400",
+    "short_max_output": "512",
+    "context_source": "rfc9293.txt",
+    "context_targets": "4000,16000",
+    "context_levels": "1",
+    "context_requests": "4",
+    "context_max_batch_tokens": "1048576",
+    "context_max_output": "8192"
+  },
+  "model": "deepseek-v4-flash-0731-w4a8",
+  "server_version": "{\"version\":\"0.28.0\"}",
+  "tool_sha256": {
+    "bench_matrix.py": "f06ebc1457a6624261d3a954ac4e603adf61042c502867865b0b6833a8db0c6a",
+    "serving_sweep.py": "349583266d746a8a8b61575f818d0a36530ba76afeaaaf42df5c750ddf96b78b",
+    "prepare_context_cases.py": "39946c10f09ef21097932d2f202cbd3feb45a633f6399a72e8de30903309292b"
+  },
+  "started_unix": 1794723339.1821182,
+  "stages": {
+    "ctx-4000": {
+      "1": {
+        "completed": 4,
+        "stopped_naturally": 2,
+        "output_limit_reached": 2,
+        "elapsed_seconds": 390.66740663163364,
+        "completion_tokens_including_reasoning": 23572,
+        "prompt_tokens": 15944,
+        "request_throughput_per_second": 0.010238888456265976,
+        "input_tokens_per_second": 40.81220938667619,
+        "output_tokens_per_second": 60.3377696727754,
+        "total_tokens_per_second": 101.14997905945158,
+        "first_generated_text_p50_seconds": 0.5510855466127396,
+        "first_generated_text_p95_seconds": 0.5560935141518712,
+        "first_generated_text_p99_seconds": 0.5562950566783548,
+        "request_latency_p50_seconds": 126.54007723554969,
+        "request_latency_p95_seconds": 135.63178309295327,
+        "request_latency_p99_seconds": 135.6668023397401,
+        "text_event_gap_p50_seconds": 0.016435656696558,
+        "text_event_gap_p95_seconds": 0.0330203608609736,
+        "text_event_gap_p99_seconds": 0.048891357835382225,
+        "first_answer_p50_seconds": 59.25721795670688,
+        "estimated_tpot_p50_seconds": 0.016474505564365166,
+        "estimated_tpot_p95_seconds": 0.01649578427858559,
+        "timing_note": "Text-event gaps are not guaranteed one-token ITL; TPOT is estimated from usage and first/last text events."
+      }
+    },
+    "ctx-16000": {
+      "1": {
+        "completed": 4,
+        "stopped_naturally": 1,
+        "output_limit_reached": 3,
+        "elapsed_seconds": 453.3665063921362,
+        "completion_tokens_including_reasoning": 26418,
+        "prompt_tokens": 64480,
+        "request_throughput_per_second": 0.00882288378961155,
+        "input_tokens_per_second": 142.2248866885382,
+        "output_tokens_per_second": 58.270735988489484,
+        "total_tokens_per_second": 200.49562267702768,
+        "first_generated_text_p50_seconds": 2.2448342191055417,
+        "first_generated_text_p95_seconds": 2.271582636795938,
+        "first_generated_text_p99_seconds": 2.274974561445415,
+        "request_latency_p50_seconds": 140.20174340810627,
+        "request_latency_p95_seconds": 140.3373151502572,
+        "request_latency_p99_seconds": 140.3563877777569,
+        "text_event_gap_p50_seconds": 0.016862143762409687,
+        "text_event_gap_p95_seconds": 0.03313251808285713,
+        "text_event_gap_p99_seconds": 0.034805770423263306,
+        "first_answer_p50_seconds": 31.663572071120143,
+        "estimated_tpot_p50_seconds": 0.01684306261401763,
+        "estimated_tpot_p95_seconds": 0.01685601362595618,
+        "timing_note": "Text-event gaps are not guaranteed one-token ITL; TPOT is estimated from usage and first/last text events."
+      }
+    }
+  },
+  "phase": "complete",
+  "finished_unix": 1794724183.7388592
+}

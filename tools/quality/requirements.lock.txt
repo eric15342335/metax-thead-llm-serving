@@ -1,0 +1,16 @@
+ast-serialize==0.13.1
+astroid==4.3.4
+colorama==0.4.6
+dill==0.4.1
+isort==9.0.2
+librt==0.16.0
+mccabe==0.7.0
+mypy==2.4.0
+mypy-extensions==1.1.0
+pathspec==1.1.1
+platformdirs==4.13.5
+pylint==4.1.3
+pyscn==1.33.0
+ruff==0.17.2
+tomlkit==0.15.2
+typing-extensions==4.16.0

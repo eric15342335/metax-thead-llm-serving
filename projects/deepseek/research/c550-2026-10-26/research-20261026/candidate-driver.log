@@ -1,0 +1,9 @@
+DeepSeek-V4-Flash SMOKE_PASS 10.742324464023113
+DeepSeek-V4-Flash-0731 SMOKE_PASS 4.852234944701195
+DeepSeek-V4-Pro FAIL RuntimeError('No SSE result')
+DeepSeek-V4-Pro-0813 FAIL RuntimeError('No SSE result')
+DeepSeek-V4-Flash-Vision-Exp SMOKE_PASS 5.073157070204616
+DeepSeek-V4.1-Flash FAIL RuntimeError('Server exited 1')
+DeepSeek-V4.1-Flash-1017 FAIL RuntimeError('Server exited 1')
+DeepSeek-V4-Flash-FlexSMQ-AWQ-W8A8 SMOKE_PASS 4.799103409051895
+DeepSeek-V4-Flash-0731-W8A8 SMOKE_PASS 4.740460587665439

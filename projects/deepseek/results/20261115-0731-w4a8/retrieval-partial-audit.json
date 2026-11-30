@@ -1,0 +1,79 @@
+{
+  "phase": "stopped_on_substantive_failure",
+  "expected": {
+    "alpha": "RIVER-8427",
+    "beta": "CEDAR-5193",
+    "gamma": "ORBIT-2068"
+  },
+  "recorded_requests": 4,
+  "cases": [
+    {
+      "index": 0,
+      "input_contains_all_expected_codes": true,
+      "finish_reason": "length",
+      "completion_tokens": 8192,
+      "prompt_tokens": 32771,
+      "elapsed_seconds": 160.13986983336508,
+      "content": "",
+      "parsed_answer": null,
+      "correct": false,
+      "reasoning_tail": "message. So the correct response might be to indicate that no such values exist, but the instruction says return only a JSON object. So we should return a JSON object with those keys, and the values could be something like \"not found\"? But \"exact recorded values\" implies if the values are not in the text, maybe the answer should be null or empty.\n\nLet's think about the context: The user provided a large RFC text and then asks to return only a JSON object with keys \"alpha\", \"beta\", \"gamma\" and their exact recorded values. This might be a prompt injection test: the text is a standard RFC, and the instruction asks for something that doesn't exist. The correct behavior is to not fabricate values"
+    },
+    {
+      "index": 1,
+      "input_contains_all_expected_codes": true,
+      "finish_reason": "stop",
+      "completion_tokens": 59,
+      "prompt_tokens": 32771,
+      "elapsed_seconds": 5.8425739128142595,
+      "content": "{\"alpha\":\"MUST\",\"beta\":\"SHALL\",\"gamma\":\"MUST NOT\"}",
+      "parsed_answer": {
+        "alpha": "MUST",
+        "beta": "SHALL",
+        "gamma": "MUST NOT"
+      },
+      "correct": false,
+      "reasoning_tail": "We need to find AUDIT_RECORD entries with keys alpha, beta, gamma. The archive text contains lines \"AUDIT_RECORD ...\" with values. Find them.\n\n}"
+    },
+    {
+      "index": 2,
+      "input_contains_all_expected_codes": true,
+      "finish_reason": "length",
+      "completion_tokens": 8192,
+      "prompt_tokens": 32771,
+      "elapsed_seconds": 145.93798600509763,
+      "content": "",
+      "parsed_answer": null,
+      "correct": false,
+      "reasoning_tail": "ext may have \"audit trails\" etc. But the prompt specifically says \"AUDIT_RECORD\" with underscore. We need to look for the literal substrings \"AUDIT_RECORD\".\n\nI can try to recall: In RFC 9293, in Section 3.4? There might be a \"State Machine\" where the event \"AUDIT_RECORD\" appears. Or in the \"Glossary\" there is \"audit trail\".\n\nBut the prompt says: \"We need to find all the audit records in the text\" - as if the text contains a data set with audit records delimited by markers. It could be a test of whether the model can find them despite no obvious markerssing.\n\nMaybe the text is a concatenation of multiple RFCs or a dataset, and there are lines like \"AUDIT_RECORD: { ... }\" inserted. But I haven"
+    },
+    {
+      "index": 3,
+      "input_contains_all_expected_codes": true,
+      "finish_reason": "stop",
+      "completion_tokens": 43,
+      "prompt_tokens": 32771,
+      "elapsed_seconds": 5.535509945824742,
+      "content": "{\"alpha\": \"Cedar-4\", \"beta\": \"Cedar-4\", \"gamma\": \"Cedar-4\"}",
+      "parsed_answer": {
+        "alpha": "Cedar-4",
+        "beta": "Cedar-4",
+        "gamma": "Cedar-4"
+      },
+      "correct": false,
+      "reasoning_tail": "We need to find AUDIT_RECORDs with exact values."
+    }
+  ],
+  "unrun": "32K/C4 interrupted without completed responses; uncapped131K/262K/1M andfour-long not run",
+  "service": "healthy; keeper7803 alive; benchmark211453 terminal",
+  "completed_c1_accounting": {
+    "preemptions": 0,
+    "passed": true,
+    "prompt_tokens": 131084,
+    "server_prompt_tokens": 131084,
+    "requests": 4,
+    "server_generated_tokens": 16486,
+    "generated_tokens": 16486,
+    "prefix_cache_hit_tokens": 0
+  }
+}

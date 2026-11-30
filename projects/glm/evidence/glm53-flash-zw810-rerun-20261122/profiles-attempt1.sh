@@ -1,0 +1,105 @@
+# GLM 5.3 Flash on eight ZW810: the two profiles kept after the 22 November experiments.
+#  1. Throughput: baseline (0.86 static) + --mamba-radix-cache-strategy extra_buffer_lazy;
+#     short C1 (4,096 cap) and C256 (4,096 cap), three replicates each.
+#  2. Long context: 0.79 static, 160 Mamba slots, 4,096-token chunks, prefill graphs off,
+#     900 s watchdog; single requests ramped 256K -> 512K -> 768K -> 999,392 -> 1,048,000
+#     chat tokens. ppu-smi sampled every second; any PPU at or above 93,389 MiB (95%)
+#     during a context case stops the server and ends the ramp.
+# Usage, from the run folder: bash profiles.sh WAIT_PID OLD_LAUNCHER_PID
+# (an earlier sweep to let finish, and the running server's launcher)
+set -eu
+set -C
+export NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost
+base=/root/glm-ppu-validation
+ram=$base/model-ram-glm-20261122-143629
+keeper=7805
+api=http://127.0.0.1:8000
+repo=$PWD/inputs
+limit=93389
+log() { printf '%s %s\n' "$(date -Is)" "$*"; }
+live() { local s; s=$(ps -o stat= -p "$1" 2>/dev/null) || return 1; [[ -n $s && $s != Z* ]]; }
+
+stop_server() {
+  local pids workers i busy
+  pids=$(pgrep -f '^[^ ]*/python[0-9.]* -m sglang.launch_server ' || true)
+  workers=$(ps -eo pid=,comm= | awk '$2 ~ /^sglang::/ {print $1}')
+  log "Stopping SGLang $pids (workers: $(echo $workers))"
+  [[ -z $pids ]] || kill -TERM $pids
+  for ((i=0; i<120; i++)); do
+    busy=0
+    for pid in $pids $workers ${launcher:-}; do if live "$pid"; then busy=1; fi; done
+    ((busy)) || break
+    sleep 2
+  done
+  ((busy==0)) || { log 'SGLang processes still alive after 240 s; stopping here'; exit 1; }
+}
+
+start_server() {
+  local name=$1 began=$SECONDS
+  shift
+  kill -0 "$keeper" || { log "RAM keeper $keeper is gone; not loading from shared storage"; exit 1; }
+  setsid bash -c 'source /usr/local/PPU_SDK/envsetup.sh cuda; export CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7; unset NCCL_ALGO; exec python3 -B -u "$0" "$@"' \
+    "$base/launch_from_ram.py" "$ram" --port 8000 --enable-metrics "$@" > "$name-start.log" 2>&1 < /dev/null &
+  launcher=$!
+  log "Launching $name: PID $launcher, args $*"
+  until curl -fsS -m 4 "$api/health" > /dev/null 2>&1; do
+    live "$launcher" || { log "$name launcher exited before health"; return 1; }
+    ((SECONDS-began < 3600)) || { log "$name startup exceeded one hour"; return 1; }
+    sleep 15
+  done
+  log "$name healthy after $((SECONDS-began)) s"
+  mkdir "$name"
+  curl -fsS "$api/get_server_info" > "$name/server-info.json"
+}
+
+run_case() {
+  local data=$1 level=$2 cap=$3 result=$4
+  curl -fsS -m 30 -X POST "$api/flush_cache" > "$result-flush.txt" || { log "FAILED flush $result"; return 1; }
+  log "Case $result"
+  python3 -B "$repo/lib/serving_sweep.py" --dataset "$data" --output "$result" --concurrency "$level" --max-output-tokens "$cap" --effort max || { log "FAILED $result"; return 1; }
+}
+
+while live "${1:-0}"; do sleep 10; done
+launcher=${2:-}
+stop_server
+
+# 1. Throughput profile
+start_server lazy --mem-fraction-static 0.86 --server-arg=--mamba-radix-cache-strategy --server-arg=extra_buffer_lazy
+# Exact chat-template prompts for the long-context ramp; tokenizer only, outside timed cases.
+python3 -B "$repo/lib/prepare_context_cases.py" --source "$repo/projects/deepseek/results/rfc9293.txt" \
+  --output exact-context --targets 262144,524288,786432,999392,1048000 --exact-chat > exact-prepare.log 2>&1 \
+  || log 'Exact prompt calibration failed'
+for rep in 1 2 3; do
+  run_case baseline/short-c1.jsonl 1 4096 "lazy/short-c1-r$rep" || true
+  run_case baseline/short-c256.jsonl 256 4096 "lazy/short-c256-r$rep" || true
+done
+stop_server
+
+# 2. Long-context profile
+start_server ctx1m --mem-fraction-static 0.79 --server-arg=--max-mamba-cache-size --server-arg=160 \
+  --server-arg=--chunked-prefill-size --server-arg=4096 --server-arg=--disable-prefill-cuda-graph \
+  --server-arg=--watchdog-timeout --server-arg=900
+[[ -r exact-context/manifest.json ]] || { log 'No exact prompts; long-context ramp skipped'; exit 1; }
+for spec in 262144:16384 524288:16384 786432:16384 999392:16384 1048000:576; do
+  IFS=: read -r target cap <<< "$spec"
+  result=ctx1m/exact-$target
+  ( while :; do
+      sample=$(timeout 3 ppu-smi --query-ppu=index,memory.used --format=csv,noheader,nounits) || { sleep 1; continue; }
+      printf '%s %s\n' "$(date -Is)" "$(tr '\n' ';' <<< "$sample")"
+      if awk -F, -v l="$limit" 'NF==2 && $2+0>=l {hit=1} END {exit !hit}' <<< "$sample"; then
+        echo "STOP: VRAM reached $limit MiB"
+        pkill -TERM -f '^[^ ]*/python[0-9.]* -m sglang.launch_server '
+        exit 0
+      fi
+      sleep 1
+    done ) > "$result-vram.log" 2>&1 &
+  guard=$!
+  run_case "exact-context/context-$target.jsonl" 1 "$cap" "$result" || true
+  kill "$guard" 2>/dev/null || true
+  wait "$guard" 2>/dev/null || true
+  peak=$(grep -o -E ', [0-9]+' "$result-vram.log" | tr -d ', ' | sort -n | tail -1)
+  log "Peak VRAM during $result: ${peak:-unknown} MiB"
+  if grep -q STOP "$result-vram.log"; then log "VRAM guard stopped the server during $result"; break; fi
+  curl -fsS -m 5 "$api/health" > /dev/null || { log "Server unhealthy after $result"; break; }
+done
+log PROFILES_DONE

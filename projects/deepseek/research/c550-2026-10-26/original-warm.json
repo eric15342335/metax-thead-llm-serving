@@ -1,0 +1,29 @@
+{
+  "status": 200,
+  "body": {
+    "output_ids": [
+      2484,
+      31,
+      2484,
+      31
+    ],
+    "meta_info": {
+      "id": "e177bd3ec8a34e17a29da1b86a281d62",
+      "finish_reason": {
+        "type": "length",
+        "length": 4
+      },
+      "prompt_tokens": 4,
+      "weight_version": "default",
+      "num_retractions": 0,
+      "reasoning_tokens": 0,
+      "completion_tokens": 4,
+      "cached_tokens": 0,
+      "cached_tokens_details": null,
+      "dp_rank": null,
+      "e2e_latency": 0.05441223829984665,
+      "response_sent_to_client_ts": 1793023998.2981312
+    }
+  },
+  "elapsed_s": 0.05861789733171463
+}

@@ -1,0 +1,7 @@
+Using Python 3.10.10 environment at: /opt/conda
+error: No solution found when resolving dependencies
+  cause: Because the current Python version (3.10.10) does not satisfy Python>=3.12 and vllm-omni-metax==0.26.0 depends on Python>=3.12, we can conclude that vllm-omni-metax==0.26.0 cannot be used.
+         And because only vllm-omni-metax==0.26.0 is available and you require vllm-omni-metax, we can conclude that your requirements are unsatisfiable.
+10a9066c8bddea1a5b2da44a5421a539d438d3a2d9384534986f59c450a29e04  -
+Python 3.10.10
+12681216

@@ -1,0 +1,1367 @@
+Using Python 3.12.15 environment at: /opt/venv
+Checked 13 packages in 16ms
+* Getting build dependencies for wheel...
+W1027 06:01:56.458000 13 torch/utils/cpp_extension.py:165] No CUDA runtime is found, using CUDA_HOME='/root/cu-bridge/CUDA_DIR'
+INFO: MACA minimum compatibility check passed: 3.9.1.6 >= 3.7.0.
+
+get_git_branch_commit: not a git repo or git unavailable: Command '['git', 'rev-parse', '--git-dir']' returned non-zero exit status 128.
+[warn ] canont Get mcoplib project Git info in directory:/root/build/mcoplib.
+running egg_info
+writing mcoplib.egg-info/PKG-INFO
+writing dependency_links to mcoplib.egg-info/dependency_links.txt
+writing entry points to mcoplib.egg-info/entry_points.txt
+writing requirements to mcoplib.egg-info/requires.txt
+writing top-level names to mcoplib.egg-info/top_level.txt
+reading manifest file 'mcoplib.egg-info/SOURCES.txt'
+reading manifest template 'MANIFEST.in'
+warning: manifest_maker: MANIFEST.in, line 8: 'recursive-include' expects <dir> <pattern1> <pattern2> ...
+
+adding license file 'LICENSE'
+writing manifest file 'mcoplib.egg-info/SOURCES.txt'
+WARNING Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /workspace/framework/mcPytorch/torch/csrc/utils/tensor_numpy.cpp:84.)
+WARNING Could not find flash_attn package installed. Please try to install flash_attn whl pacakge using pip command and make sure it can be imported properly
+WARNING CUDA initialization: CUDA driver initialization failed, you might not have a CUDA gpu. (Triggered internally at /workspace/framework/mcPytorch/c10/cuda/CUDAFunctions.cpp:119.)
+WARNING `project.license` as a TOML table is deprecated
+!!
+
+        ********************************************************************************
+        Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+
+        This deprecation is overdue, please update your project and remove deprecated
+        calls to avoid build errors in the future.
+
+        See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+        ********************************************************************************
+
+!!
+* Building wheel...
+W1027 06:02:05.886000 22 torch/utils/cpp_extension.py:165] No CUDA runtime is found, using CUDA_HOME='/root/cu-bridge/CUDA_DIR'
+INFO: MACA minimum compatibility check passed: 3.9.1.6 >= 3.7.0.
+
+get_git_branch_commit: not a git repo or git unavailable: Command '['git', 'rev-parse', '--git-dir']' returned non-zero exit status 128.
+[warn ] canont Get mcoplib project Git info in directory:/root/build/mcoplib.
+running bdist_wheel
+running build
+running build_py
+running egg_info
+writing mcoplib.egg-info/PKG-INFO
+writing dependency_links to mcoplib.egg-info/dependency_links.txt
+writing entry points to mcoplib.egg-info/entry_points.txt
+writing requirements to mcoplib.egg-info/requires.txt
+writing top-level names to mcoplib.egg-info/top_level.txt
+reading manifest file 'mcoplib.egg-info/SOURCES.txt'
+reading manifest template 'MANIFEST.in'
+warning: manifest_maker: MANIFEST.in, line 8: 'recursive-include' expects <dir> <pattern1> <pattern2> ...
+
+adding license file 'LICENSE'
+writing manifest file 'mcoplib.egg-info/SOURCES.txt'
+copying mcoplib/version -> build/lib.linux-x86_64-cpython-312/mcoplib
+running build_ext
+going to execute cmake from cmake_mock
+-- Found Python: /opt/venv/bin/python (found version "3.12.15") found components: Interpreter Development.Module 
+-- PYTHON CMAKE ENVS Python_EXECUTABLE:/opt/venv/bin/python Python_LIBRARIES: Python_SITELIB:/opt/venv/lib/python3.12/site-packages Python_INCLUDE_DIRS:/opt/python/cpython-3.12.15-linux-x86_64-gnu/include/python3.12 Python_SITEARCH:/opt/venv/lib/python3.12/site-packages Python_VERSION:3.12.15
+-- Python package path: /opt/venv/lib/python3.12/site-packages
+pybind11_DIR = /opt/venv/lib/python3.12/site-packages/pybind11/share/cmake/pybind11
+-- Found pybind11: /opt/venv/lib/python3.12/site-packages/pybind11/include (found version "3.1.0")
+-- PyTorch: CUDA detected: 11.6
+-- PyTorch: CUDA nvcc is: /root/cu-bridge/CUDA_DIR/bin/nvcc
+-- PyTorch: CUDA toolkit directory: /root/cu-bridge/CUDA_DIR
+-- Caffe2: Header version now is: 11.6
+-- Found version in version.txt: 3.9.1.6
+-- Final MACA_VERSION value: 3.9.1.6
+-- Found Python: /opt/venv/bin/python (found version "3.12.15") found components: Interpreter 
+CMake Warning at /opt/venv/lib/python3.12/site-packages/torch/share/cmake/Caffe2/public/cuda.cmake:189 (message):
+-- USE_CUDNN is set to 0. Compiling without cuDNN support
+-- USE_CUSPARSELT is set to 0. Compiling without cuSPARSELt support
+-- USE_CUDSS is set to 0. Compiling without cuDSS support
+-- USE_CUFILE is set to 0. Compiling without cuFile support
+  Failed to compute shorthash for libnvrtc.so
+Call Stack (most recent call first):
+  /opt/venv/lib/python3.12/site-packages/torch/share/cmake/Caffe2/Caffe2Config.cmake:86 (include)
+  /opt/venv/lib/python3.12/site-packages/torch/share/cmake/Torch/TorchConfig.cmake:68 (find_package)
+  CMakeLists.txt:52 (find_package)
+
+
+-- Automatic GPU detection failed. Building for common architectures.
+CMake Warning at /opt/venv/lib/python3.12/site-packages/torch/share/cmake/Caffe2/public/cuda.cmake:374 (message):
+  pytorch is not compatible with `CMAKE_CUDA_ARCHITECTURES` and will ignore
+  its value.  Please configure `TORCH_CUDA_ARCH_LIST` instead.
+-- Autodetected CUDA architecture(s): 3.5;5.0;8.0;8.6;8.6+PTX
+Call Stack (most recent call first):
+  /opt/venv/lib/python3.12/site-packages/torch/share/cmake/Caffe2/Caffe2Config.cmake:86 (include)
+  /opt/venv/lib/python3.12/site-packages/torch/share/cmake/Torch/TorchConfig.cmake:68 (find_package)
+  CMakeLists.txt:52 (find_package)
+
+
+-- Added CUDA NVCC flags for: -gencode;arch=compute_35,code=sm_35;-gencode;arch=compute_50,code=sm_50;-gencode;arch=compute_80,code=sm_80;-gencode;arch=compute_86,code=sm_86;-gencode;arch=compute_86,code=compute_86
+-- torch compile env TORCH_INSTALL_PREFIX:/opt/venv/lib/python3.12/site-packages/torch
+CMake Warning at /opt/venv/lib/python3.12/site-packages/torch/share/cmake/Torch/TorchConfig.cmake:22 (message):
+-- ###########################
+  static library kineto_LIBRARY-NOTFOUND not found.
+Call Stack (most recent call first):
+  /opt/venv/lib/python3.12/site-packages/torch/share/cmake/Torch/TorchConfig.cmake:125 (append_torchlib_if_found)
+  CMakeLists.txt:52 (find_package)
+
+
+-- Detected Using MACA
+-- ###########################
+-- MACA version: 3.9.1.6
+-- MACA found at /opt/maca
+-- Found Python: /opt/venv/bin/python (found version "3.12.15") found components: Interpreter Development.Module Development.SABIModule 
+-- Found python matching: /opt/venv/bin/python.
+-- CUDA target architectures CUDA_ARCHS: 3.5;5.0;8.0;8.6 CUDA_ARCH_FLAGS:-gencode arch=compute_35,code=sm_35;-gencode arch=compute_50,code=sm_50;-gencode arch=compute_80,code=sm_80;-gencode arch=compute_86,code=sm_86;-gencode arch=compute_86,code=compute_86 CMAKE_CUDA_FLAGS:  -Xcudafe --diag_suppress=cc_clobber_ignored,--diag_suppress=field_without_dll_interface,--diag_suppress=base_class_has_different_dll_interface,--diag_suppress=dll_interface_conflict_none_assumed,--diag_suppress=dll_interface_conflict_dllexport_assumed,--diag_suppress=bad_friend_decl --expt-relaxed-constexpr --expt-extended-lambda     -D__FAST_BLOCK_RED__ -compress 
+-- CUDA supported target architectures: CUDA_ARCHS: 8.0;8.6 CUDA_SUPPORTED_ARCHS:8.0;8.6;8.7;8.9;9.0
+-- Starting to build vllm op kernels submodule...
+CMake Warning at cmake/utils.cmake:64 (message):
+  Use MACA, Overwrite GPU_FLAGS.
+Call Stack (most recent call first):
+  CMakeLists.txt:128 (get_torch_gpu_compiler_flags)
+
+
+-- Enabling C extension.
+-- Enabling moe extension.
+-- Blas API for fused moe enabled
+-- Starting to build default op kernels submodule...
+-- Enabling lmdeploy_ops extension.
+-- Starting to build sglang op kernels submodule...
+-- Enabling mcoplib  grouped_gemm_cuda extension.
+-- Configuring done (13.4s)
+-- Generating done (0.0s)
+-- Build files have been written to: /root/build/mcoplib/build/temp.linux-x86_64-cpython-312
+going to execute cmake from cmake_mock
+dir:., transfer param:, cmd:ninja_maca   
+[1/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/attention/paged_attention_v1.cu.o
+[2/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/attention/paged_attention_v2.cu.o
+[3/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/attention/merge_attn_states.cu.o
+[4/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/pos_encoding_kernels.cu.o
+[5/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/activation_kernels.cu.o
+/root/build/mcoplib/op/vllm/activation_kernels.cu:1594:20: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+ 1594 |   auto launch = [&]<bool BATCHED_EXPERTS>() {
+      |                    ^
+1 warning generated when compiling for xcore1000.
+/root/build/mcoplib/op/vllm/activation_kernels.cu:1594:20: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+ 1594 |   auto launch = [&]<bool BATCHED_EXPERTS>() {
+      |                    ^
+1 warning generated when compiling for xcore1000.
+/root/build/mcoplib/op/vllm/activation_kernels.cu:1594:20: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+ 1594 |   auto launch = [&]<bool BATCHED_EXPERTS>() {
+      |                    ^
+1 warning generated when compiling for xcore1008.
+/root/build/mcoplib/op/vllm/activation_kernels.cu:1594:20: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+ 1594 |   auto launch = [&]<bool BATCHED_EXPERTS>() {
+      |                    ^
+1 warning generated when compiling for xcore1008.
+/root/build/mcoplib/op/vllm/activation_kernels.cu:1594:20: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+ 1594 |   auto launch = [&]<bool BATCHED_EXPERTS>() {
+      |                    ^
+1 warning generated when compiling for xcore1500.
+/root/build/mcoplib/op/vllm/activation_kernels.cu:1594:20: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+ 1594 |   auto launch = [&]<bool BATCHED_EXPERTS>() {
+      |                    ^
+1 warning generated when compiling for xcore1500.
+/root/build/mcoplib/op/vllm/activation_kernels.cu:1594:20: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+ 1594 |   auto launch = [&]<bool BATCHED_EXPERTS>() {
+      |                    ^
+1 warning generated when compiling for xcore1600.
+/root/build/mcoplib/op/vllm/activation_kernels.cu:1594:20: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+ 1594 |   auto launch = [&]<bool BATCHED_EXPERTS>() {
+      |                    ^
+1 warning generated when compiling for xcore1600.
+/root/build/mcoplib/op/vllm/activation_kernels.cu:1594:20: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+ 1594 |   auto launch = [&]<bool BATCHED_EXPERTS>() {
+      |                    ^
+1 warning generated when compiling for host.
+[6/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/layernorm_quant_kernels.cu.o
+[7/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/fused_qknorm_rope_kernel.cu.o
+[8/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/minimax_reduce_rms_kernel.cu.o
+[9/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/fused_deepseek_v4_qnorm_rope_kv_insert_kernel.cu.o
+[10/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/fused_deepseek_v4_qnorm_rope_kv_insert_kernel_bf16.cu.o
+[11/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/fused_minimax_m3_qknorm_rope_kv_insert_kernel.cu.o
+[12/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/fused_kimi_k3_mla_key_concat_kv_cache_kernel.cu.o
+[13/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/layernorm_kernels.cu.o
+/root/build/mcoplib/op/vllm/layernorm_kernels.cu:1250:1: warning: explicit specialization cannot have a storage class [-Wexplicit-specialization-storage-class]
+ 1250 | static __device__ __forceinline__ maca_bfloat16 float_to_dstT(float value) {
+      | ^~~~~~
+/root/build/mcoplib/op/vllm/layernorm_kernels.cu:1254:13: warning: explicit specialization cannot have a storage class [-Wexplicit-specialization-storage-class]
+ 1254 | template <> static __device__ __forceinline__ half float_to_dstT(float value) {
+      |             ^~~~~~
+2 warnings generated when compiling for xcore1000.
+/root/build/mcoplib/op/vllm/layernorm_kernels.cu:1250:1: warning: explicit specialization cannot have a storage class [-Wexplicit-specialization-storage-class]
+ 1250 | static __device__ __forceinline__ maca_bfloat16 float_to_dstT(float value) {
+      | ^~~~~~
+/root/build/mcoplib/op/vllm/layernorm_kernels.cu:1254:13: warning: explicit specialization cannot have a storage class [-Wexplicit-specialization-storage-class]
+ 1254 | template <> static __device__ __forceinline__ half float_to_dstT(float value) {
+      |             ^~~~~~
+2 warnings generated when compiling for xcore1000.
+/root/build/mcoplib/op/vllm/layernorm_kernels.cu:1250:1: warning: explicit specialization cannot have a storage class [-Wexplicit-specialization-storage-class]
+ 1250 | static __device__ __forceinline__ maca_bfloat16 float_to_dstT(float value) {
+      | ^~~~~~
+/root/build/mcoplib/op/vllm/layernorm_kernels.cu:1254:13: warning: explicit specialization cannot have a storage class [-Wexplicit-specialization-storage-class]
+ 1254 | template <> static __device__ __forceinline__ half float_to_dstT(float value) {
+      |             ^~~~~~
+2 warnings generated when compiling for xcore1008.
+/root/build/mcoplib/op/vllm/layernorm_kernels.cu:1250:1: warning: explicit specialization cannot have a storage class [-Wexplicit-specialization-storage-class]
+ 1250 | static __device__ __forceinline__ maca_bfloat16 float_to_dstT(float value) {
+      | ^~~~~~
+/root/build/mcoplib/op/vllm/layernorm_kernels.cu:1254:13: warning: explicit specialization cannot have a storage class [-Wexplicit-specialization-storage-class]
+ 1254 | template <> static __device__ __forceinline__ half float_to_dstT(float value) {
+      |             ^~~~~~
+2 warnings generated when compiling for xcore1008.
+/root/build/mcoplib/op/vllm/layernorm_kernels.cu:1250:1: warning: explicit specialization cannot have a storage class [-Wexplicit-specialization-storage-class]
+ 1250 | static __device__ __forceinline__ maca_bfloat16 float_to_dstT(float value) {
+      | ^~~~~~
+/root/build/mcoplib/op/vllm/layernorm_kernels.cu:1254:13: warning: explicit specialization cannot have a storage class [-Wexplicit-specialization-storage-class]
+ 1254 | template <> static __device__ __forceinline__ half float_to_dstT(float value) {
+      |             ^~~~~~
+2 warnings generated when compiling for xcore1500.
+/root/build/mcoplib/op/vllm/layernorm_kernels.cu:1250:1: warning: explicit specialization cannot have a storage class [-Wexplicit-specialization-storage-class]
+ 1250 | static __device__ __forceinline__ maca_bfloat16 float_to_dstT(float value) {
+      | ^~~~~~
+/root/build/mcoplib/op/vllm/layernorm_kernels.cu:1254:13: warning: explicit specialization cannot have a storage class [-Wexplicit-specialization-storage-class]
+ 1254 | template <> static __device__ __forceinline__ half float_to_dstT(float value) {
+      |             ^~~~~~
+2 warnings generated when compiling for xcore1500.
+/root/build/mcoplib/op/vllm/layernorm_kernels.cu:1250:1: warning: explicit specialization cannot have a storage class [-Wexplicit-specialization-storage-class]
+ 1250 | static __device__ __forceinline__ maca_bfloat16 float_to_dstT(float value) {
+      | ^~~~~~
+/root/build/mcoplib/op/vllm/layernorm_kernels.cu:1254:13: warning: explicit specialization cannot have a storage class [-Wexplicit-specialization-storage-class]
+ 1254 | template <> static __device__ __forceinline__ half float_to_dstT(float value) {
+      |             ^~~~~~
+2 warnings generated when compiling for xcore1600.
+/root/build/mcoplib/op/vllm/layernorm_kernels.cu:1250:1: warning: explicit specialization cannot have a storage class [-Wexplicit-specialization-storage-class]
+ 1250 | static __device__ __forceinline__ maca_bfloat16 float_to_dstT(float value) {
+      | ^~~~~~
+/root/build/mcoplib/op/vllm/layernorm_kernels.cu:1254:13: warning: explicit specialization cannot have a storage class [-Wexplicit-specialization-storage-class]
+ 1254 | template <> static __device__ __forceinline__ half float_to_dstT(float value) {
+      |             ^~~~~~
+2 warnings generated when compiling for xcore1600.
+/root/build/mcoplib/op/vllm/layernorm_kernels.cu:1250:1: warning: explicit specialization cannot have a storage class [-Wexplicit-specialization-storage-class]
+ 1250 | static __device__ __forceinline__ maca_bfloat16 float_to_dstT(float value) {
+      | ^~~~~~
+/root/build/mcoplib/op/vllm/layernorm_kernels.cu:1254:13: warning: explicit specialization cannot have a storage class [-Wexplicit-specialization-storage-class]
+ 1254 | template <> static __device__ __forceinline__ half float_to_dstT(float value) {
+      |             ^~~~~~
+2 warnings generated when compiling for host.
+[14/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/sampler.cu.o
+[15/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/candidate_blocks.cu.o
+[16/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/topk.cu.o
+In file included from /root/build/mcoplib/op/vllm/topk.cu:13:
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:15: warning: variable 'equal_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  271 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:912:11: note: in instantiation of function template specialization 'vllm::persistent::histogram_2048_topk<512>' requested here
+  912 |           histogram_2048_topk<TopK>(row_input, row_output, seq_len);
+      |           ^
+/root/build/mcoplib/op/vllm/topk.cu:102:26: note: in instantiation of function template specialization 'vllm::persistent::persistent_topk_kernel<512, 4U>' requested here
+  102 |           &occupancy, P::persistent_topk_kernel<TopK, 4>, P::kThreadsPerBlock,
+      |                          ^
+/root/build/mcoplib/op/vllm/topk.cu:259:5: note: in instantiation of function template specialization '(anonymous namespace)::launch_persistent_topk<512>' requested here
+  259 |     launch_persistent_topk<512>(logits, lengths, output, workspace,
+      |     ^
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:274:47: note: uninitialized use occurs here
+  274 |           equal_base = __shfl_sync(kWarpMask, equal_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:11: note: remove the 'if' if its condition is always true
+  271 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:270:25: note: initialize the variable 'equal_base' to silence this warning
+  270 |           int equal_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:15: warning: variable 'above_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  257 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:260:47: note: uninitialized use occurs here
+  260 |           above_base = __shfl_sync(kWarpMask, above_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:11: note: remove the 'if' if its condition is always true
+  257 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:256:25: note: initialize the variable 'above_base' to silence this warning
+  256 |           int above_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:15: warning: variable 'equal_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  271 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:912:11: note: in instantiation of function template specialization 'vllm::persistent::histogram_2048_topk<1024>' requested here
+  912 |           histogram_2048_topk<TopK>(row_input, row_output, seq_len);
+      |           ^
+/root/build/mcoplib/op/vllm/topk.cu:102:26: note: in instantiation of function template specialization 'vllm::persistent::persistent_topk_kernel<1024, 4U>' requested here
+  102 |           &occupancy, P::persistent_topk_kernel<TopK, 4>, P::kThreadsPerBlock,
+      |                          ^
+/root/build/mcoplib/op/vllm/topk.cu:262:5: note: in instantiation of function template specialization '(anonymous namespace)::launch_persistent_topk<1024>' requested here
+  262 |     launch_persistent_topk<1024>(logits, lengths, output, workspace,
+      |     ^
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:274:47: note: uninitialized use occurs here
+  274 |           equal_base = __shfl_sync(kWarpMask, equal_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:11: note: remove the 'if' if its condition is always true
+  271 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:270:25: note: initialize the variable 'equal_base' to silence this warning
+  270 |           int equal_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:15: warning: variable 'above_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  257 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:260:47: note: uninitialized use occurs here
+  260 |           above_base = __shfl_sync(kWarpMask, above_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:11: note: remove the 'if' if its condition is always true
+  257 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:256:25: note: initialize the variable 'above_base' to silence this warning
+  256 |           int above_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:15: warning: variable 'equal_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  271 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:912:11: note: in instantiation of function template specialization 'vllm::persistent::histogram_2048_topk<2048>' requested here
+  912 |           histogram_2048_topk<TopK>(row_input, row_output, seq_len);
+      |           ^
+/root/build/mcoplib/op/vllm/topk.cu:102:26: note: in instantiation of function template specialization 'vllm::persistent::persistent_topk_kernel<2048, 4U>' requested here
+  102 |           &occupancy, P::persistent_topk_kernel<TopK, 4>, P::kThreadsPerBlock,
+      |                          ^
+/root/build/mcoplib/op/vllm/topk.cu:265:5: note: in instantiation of function template specialization '(anonymous namespace)::launch_persistent_topk<2048>' requested here
+  265 |     launch_persistent_topk<2048>(logits, lengths, output, workspace,
+      |     ^
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:274:47: note: uninitialized use occurs here
+  274 |           equal_base = __shfl_sync(kWarpMask, equal_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:11: note: remove the 'if' if its condition is always true
+  271 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:270:25: note: initialize the variable 'equal_base' to silence this warning
+  270 |           int equal_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:15: warning: variable 'above_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  257 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:260:47: note: uninitialized use occurs here
+  260 |           above_base = __shfl_sync(kWarpMask, above_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:11: note: remove the 'if' if its condition is always true
+  257 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:256:25: note: initialize the variable 'above_base' to silence this warning
+  256 |           int above_base;
+      |                         ^
+      |                          = 0
+6 warnings generated when compiling for xcore1000.
+In file included from /root/build/mcoplib/op/vllm/topk.cu:13:
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:15: warning: variable 'equal_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  271 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:912:11: note: in instantiation of function template specialization 'vllm::persistent::histogram_2048_topk<512>' requested here
+  912 |           histogram_2048_topk<TopK>(row_input, row_output, seq_len);
+      |           ^
+/root/build/mcoplib/op/vllm/topk.cu:102:26: note: in instantiation of function template specialization 'vllm::persistent::persistent_topk_kernel<512, 4U>' requested here
+  102 |           &occupancy, P::persistent_topk_kernel<TopK, 4>, P::kThreadsPerBlock,
+      |                          ^
+/root/build/mcoplib/op/vllm/topk.cu:259:5: note: in instantiation of function template specialization '(anonymous namespace)::launch_persistent_topk<512>' requested here
+  259 |     launch_persistent_topk<512>(logits, lengths, output, workspace,
+      |     ^
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:274:47: note: uninitialized use occurs here
+  274 |           equal_base = __shfl_sync(kWarpMask, equal_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:11: note: remove the 'if' if its condition is always true
+  271 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:270:25: note: initialize the variable 'equal_base' to silence this warning
+  270 |           int equal_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:15: warning: variable 'above_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  257 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:260:47: note: uninitialized use occurs here
+  260 |           above_base = __shfl_sync(kWarpMask, above_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:11: note: remove the 'if' if its condition is always true
+  257 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:256:25: note: initialize the variable 'above_base' to silence this warning
+  256 |           int above_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:15: warning: variable 'equal_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  271 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:912:11: note: in instantiation of function template specialization 'vllm::persistent::histogram_2048_topk<1024>' requested here
+  912 |           histogram_2048_topk<TopK>(row_input, row_output, seq_len);
+      |           ^
+/root/build/mcoplib/op/vllm/topk.cu:102:26: note: in instantiation of function template specialization 'vllm::persistent::persistent_topk_kernel<1024, 4U>' requested here
+  102 |           &occupancy, P::persistent_topk_kernel<TopK, 4>, P::kThreadsPerBlock,
+      |                          ^
+/root/build/mcoplib/op/vllm/topk.cu:262:5: note: in instantiation of function template specialization '(anonymous namespace)::launch_persistent_topk<1024>' requested here
+  262 |     launch_persistent_topk<1024>(logits, lengths, output, workspace,
+      |     ^
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:274:47: note: uninitialized use occurs here
+  274 |           equal_base = __shfl_sync(kWarpMask, equal_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:11: note: remove the 'if' if its condition is always true
+  271 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:270:25: note: initialize the variable 'equal_base' to silence this warning
+  270 |           int equal_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:15: warning: variable 'above_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  257 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:260:47: note: uninitialized use occurs here
+  260 |           above_base = __shfl_sync(kWarpMask, above_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:11: note: remove the 'if' if its condition is always true
+  257 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:256:25: note: initialize the variable 'above_base' to silence this warning
+  256 |           int above_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:15: warning: variable 'equal_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  271 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:912:11: note: in instantiation of function template specialization 'vllm::persistent::histogram_2048_topk<2048>' requested here
+  912 |           histogram_2048_topk<TopK>(row_input, row_output, seq_len);
+      |           ^
+/root/build/mcoplib/op/vllm/topk.cu:102:26: note: in instantiation of function template specialization 'vllm::persistent::persistent_topk_kernel<2048, 4U>' requested here
+  102 |           &occupancy, P::persistent_topk_kernel<TopK, 4>, P::kThreadsPerBlock,
+      |                          ^
+/root/build/mcoplib/op/vllm/topk.cu:265:5: note: in instantiation of function template specialization '(anonymous namespace)::launch_persistent_topk<2048>' requested here
+  265 |     launch_persistent_topk<2048>(logits, lengths, output, workspace,
+      |     ^
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:274:47: note: uninitialized use occurs here
+  274 |           equal_base = __shfl_sync(kWarpMask, equal_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:11: note: remove the 'if' if its condition is always true
+  271 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:270:25: note: initialize the variable 'equal_base' to silence this warning
+  270 |           int equal_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:15: warning: variable 'above_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  257 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:260:47: note: uninitialized use occurs here
+  260 |           above_base = __shfl_sync(kWarpMask, above_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:11: note: remove the 'if' if its condition is always true
+  257 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:256:25: note: initialize the variable 'above_base' to silence this warning
+  256 |           int above_base;
+      |                         ^
+      |                          = 0
+6 warnings generated when compiling for xcore1000.
+In file included from /root/build/mcoplib/op/vllm/topk.cu:13:
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:15: warning: variable 'equal_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  271 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:912:11: note: in instantiation of function template specialization 'vllm::persistent::histogram_2048_topk<512>' requested here
+  912 |           histogram_2048_topk<TopK>(row_input, row_output, seq_len);
+      |           ^
+/root/build/mcoplib/op/vllm/topk.cu:102:26: note: in instantiation of function template specialization 'vllm::persistent::persistent_topk_kernel<512, 4U>' requested here
+  102 |           &occupancy, P::persistent_topk_kernel<TopK, 4>, P::kThreadsPerBlock,
+      |                          ^
+/root/build/mcoplib/op/vllm/topk.cu:259:5: note: in instantiation of function template specialization '(anonymous namespace)::launch_persistent_topk<512>' requested here
+  259 |     launch_persistent_topk<512>(logits, lengths, output, workspace,
+      |     ^
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:274:47: note: uninitialized use occurs here
+  274 |           equal_base = __shfl_sync(kWarpMask, equal_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:11: note: remove the 'if' if its condition is always true
+  271 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:270:25: note: initialize the variable 'equal_base' to silence this warning
+  270 |           int equal_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:15: warning: variable 'above_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  257 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:260:47: note: uninitialized use occurs here
+  260 |           above_base = __shfl_sync(kWarpMask, above_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:11: note: remove the 'if' if its condition is always true
+  257 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:256:25: note: initialize the variable 'above_base' to silence this warning
+  256 |           int above_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:15: warning: variable 'equal_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  271 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:912:11: note: in instantiation of function template specialization 'vllm::persistent::histogram_2048_topk<1024>' requested here
+  912 |           histogram_2048_topk<TopK>(row_input, row_output, seq_len);
+      |           ^
+/root/build/mcoplib/op/vllm/topk.cu:102:26: note: in instantiation of function template specialization 'vllm::persistent::persistent_topk_kernel<1024, 4U>' requested here
+  102 |           &occupancy, P::persistent_topk_kernel<TopK, 4>, P::kThreadsPerBlock,
+      |                          ^
+/root/build/mcoplib/op/vllm/topk.cu:262:5: note: in instantiation of function template specialization '(anonymous namespace)::launch_persistent_topk<1024>' requested here
+  262 |     launch_persistent_topk<1024>(logits, lengths, output, workspace,
+      |     ^
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:274:47: note: uninitialized use occurs here
+  274 |           equal_base = __shfl_sync(kWarpMask, equal_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:11: note: remove the 'if' if its condition is always true
+  271 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:270:25: note: initialize the variable 'equal_base' to silence this warning
+  270 |           int equal_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:15: warning: variable 'above_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  257 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:260:47: note: uninitialized use occurs here
+  260 |           above_base = __shfl_sync(kWarpMask, above_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:11: note: remove the 'if' if its condition is always true
+  257 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:256:25: note: initialize the variable 'above_base' to silence this warning
+  256 |           int above_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:15: warning: variable 'equal_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  271 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:912:11: note: in instantiation of function template specialization 'vllm::persistent::histogram_2048_topk<2048>' requested here
+  912 |           histogram_2048_topk<TopK>(row_input, row_output, seq_len);
+      |           ^
+/root/build/mcoplib/op/vllm/topk.cu:102:26: note: in instantiation of function template specialization 'vllm::persistent::persistent_topk_kernel<2048, 4U>' requested here
+  102 |           &occupancy, P::persistent_topk_kernel<TopK, 4>, P::kThreadsPerBlock,
+      |                          ^
+/root/build/mcoplib/op/vllm/topk.cu:265:5: note: in instantiation of function template specialization '(anonymous namespace)::launch_persistent_topk<2048>' requested here
+  265 |     launch_persistent_topk<2048>(logits, lengths, output, workspace,
+      |     ^
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:274:47: note: uninitialized use occurs here
+  274 |           equal_base = __shfl_sync(kWarpMask, equal_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:11: note: remove the 'if' if its condition is always true
+  271 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:270:25: note: initialize the variable 'equal_base' to silence this warning
+  270 |           int equal_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:15: warning: variable 'above_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  257 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:260:47: note: uninitialized use occurs here
+  260 |           above_base = __shfl_sync(kWarpMask, above_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:11: note: remove the 'if' if its condition is always true
+  257 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:256:25: note: initialize the variable 'above_base' to silence this warning
+  256 |           int above_base;
+      |                         ^
+      |                          = 0
+6 warnings generated when compiling for xcore1008.
+In file included from /root/build/mcoplib/op/vllm/topk.cu:13:
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:15: warning: variable 'equal_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  271 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:912:11: note: in instantiation of function template specialization 'vllm::persistent::histogram_2048_topk<512>' requested here
+  912 |           histogram_2048_topk<TopK>(row_input, row_output, seq_len);
+      |           ^
+/root/build/mcoplib/op/vllm/topk.cu:102:26: note: in instantiation of function template specialization 'vllm::persistent::persistent_topk_kernel<512, 4U>' requested here
+  102 |           &occupancy, P::persistent_topk_kernel<TopK, 4>, P::kThreadsPerBlock,
+      |                          ^
+/root/build/mcoplib/op/vllm/topk.cu:259:5: note: in instantiation of function template specialization '(anonymous namespace)::launch_persistent_topk<512>' requested here
+  259 |     launch_persistent_topk<512>(logits, lengths, output, workspace,
+      |     ^
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:274:47: note: uninitialized use occurs here
+  274 |           equal_base = __shfl_sync(kWarpMask, equal_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:11: note: remove the 'if' if its condition is always true
+  271 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:270:25: note: initialize the variable 'equal_base' to silence this warning
+  270 |           int equal_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:15: warning: variable 'above_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  257 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:260:47: note: uninitialized use occurs here
+  260 |           above_base = __shfl_sync(kWarpMask, above_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:11: note: remove the 'if' if its condition is always true
+  257 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:256:25: note: initialize the variable 'above_base' to silence this warning
+  256 |           int above_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:15: warning: variable 'equal_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  271 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:912:11: note: in instantiation of function template specialization 'vllm::persistent::histogram_2048_topk<1024>' requested here
+  912 |           histogram_2048_topk<TopK>(row_input, row_output, seq_len);
+      |           ^
+/root/build/mcoplib/op/vllm/topk.cu:102:26: note: in instantiation of function template specialization 'vllm::persistent::persistent_topk_kernel<1024, 4U>' requested here
+  102 |           &occupancy, P::persistent_topk_kernel<TopK, 4>, P::kThreadsPerBlock,
+      |                          ^
+/root/build/mcoplib/op/vllm/topk.cu:262:5: note: in instantiation of function template specialization '(anonymous namespace)::launch_persistent_topk<1024>' requested here
+  262 |     launch_persistent_topk<1024>(logits, lengths, output, workspace,
+      |     ^
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:274:47: note: uninitialized use occurs here
+  274 |           equal_base = __shfl_sync(kWarpMask, equal_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:11: note: remove the 'if' if its condition is always true
+  271 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:270:25: note: initialize the variable 'equal_base' to silence this warning
+  270 |           int equal_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:15: warning: variable 'above_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  257 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:260:47: note: uninitialized use occurs here
+  260 |           above_base = __shfl_sync(kWarpMask, above_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:11: note: remove the 'if' if its condition is always true
+  257 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:256:25: note: initialize the variable 'above_base' to silence this warning
+  256 |           int above_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:15: warning: variable 'equal_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  271 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:912:11: note: in instantiation of function template specialization 'vllm::persistent::histogram_2048_topk<2048>' requested here
+  912 |           histogram_2048_topk<TopK>(row_input, row_output, seq_len);
+      |           ^
+/root/build/mcoplib/op/vllm/topk.cu:102:26: note: in instantiation of function template specialization 'vllm::persistent::persistent_topk_kernel<2048, 4U>' requested here
+  102 |           &occupancy, P::persistent_topk_kernel<TopK, 4>, P::kThreadsPerBlock,
+      |                          ^
+/root/build/mcoplib/op/vllm/topk.cu:265:5: note: in instantiation of function template specialization '(anonymous namespace)::launch_persistent_topk<2048>' requested here
+  265 |     launch_persistent_topk<2048>(logits, lengths, output, workspace,
+      |     ^
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:274:47: note: uninitialized use occurs here
+  274 |           equal_base = __shfl_sync(kWarpMask, equal_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:11: note: remove the 'if' if its condition is always true
+  271 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:270:25: note: initialize the variable 'equal_base' to silence this warning
+  270 |           int equal_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:15: warning: variable 'above_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  257 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:260:47: note: uninitialized use occurs here
+  260 |           above_base = __shfl_sync(kWarpMask, above_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:11: note: remove the 'if' if its condition is always true
+  257 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:256:25: note: initialize the variable 'above_base' to silence this warning
+  256 |           int above_base;
+      |                         ^
+      |                          = 0
+6 warnings generated when compiling for xcore1008.
+In file included from /root/build/mcoplib/op/vllm/topk.cu:13:
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:15: warning: variable 'equal_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  271 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:912:11: note: in instantiation of function template specialization 'vllm::persistent::histogram_2048_topk<512>' requested here
+  912 |           histogram_2048_topk<TopK>(row_input, row_output, seq_len);
+      |           ^
+/root/build/mcoplib/op/vllm/topk.cu:102:26: note: in instantiation of function template specialization 'vllm::persistent::persistent_topk_kernel<512, 4U>' requested here
+  102 |           &occupancy, P::persistent_topk_kernel<TopK, 4>, P::kThreadsPerBlock,
+      |                          ^
+/root/build/mcoplib/op/vllm/topk.cu:259:5: note: in instantiation of function template specialization '(anonymous namespace)::launch_persistent_topk<512>' requested here
+  259 |     launch_persistent_topk<512>(logits, lengths, output, workspace,
+      |     ^
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:274:47: note: uninitialized use occurs here
+  274 |           equal_base = __shfl_sync(kWarpMask, equal_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:11: note: remove the 'if' if its condition is always true
+  271 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:270:25: note: initialize the variable 'equal_base' to silence this warning
+  270 |           int equal_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:15: warning: variable 'above_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  257 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:260:47: note: uninitialized use occurs here
+  260 |           above_base = __shfl_sync(kWarpMask, above_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:11: note: remove the 'if' if its condition is always true
+  257 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:256:25: note: initialize the variable 'above_base' to silence this warning
+  256 |           int above_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:15: warning: variable 'equal_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  271 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:912:11: note: in instantiation of function template specialization 'vllm::persistent::histogram_2048_topk<1024>' requested here
+  912 |           histogram_2048_topk<TopK>(row_input, row_output, seq_len);
+      |           ^
+/root/build/mcoplib/op/vllm/topk.cu:102:26: note: in instantiation of function template specialization 'vllm::persistent::persistent_topk_kernel<1024, 4U>' requested here
+  102 |           &occupancy, P::persistent_topk_kernel<TopK, 4>, P::kThreadsPerBlock,
+      |                          ^
+/root/build/mcoplib/op/vllm/topk.cu:262:5: note: in instantiation of function template specialization '(anonymous namespace)::launch_persistent_topk<1024>' requested here
+  262 |     launch_persistent_topk<1024>(logits, lengths, output, workspace,
+      |     ^
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:274:47: note: uninitialized use occurs here
+  274 |           equal_base = __shfl_sync(kWarpMask, equal_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:11: note: remove the 'if' if its condition is always true
+  271 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:270:25: note: initialize the variable 'equal_base' to silence this warning
+  270 |           int equal_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:15: warning: variable 'above_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  257 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:260:47: note: uninitialized use occurs here
+  260 |           above_base = __shfl_sync(kWarpMask, above_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:11: note: remove the 'if' if its condition is always true
+  257 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:256:25: note: initialize the variable 'above_base' to silence this warning
+  256 |           int above_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:15: warning: variable 'equal_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  271 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:912:11: note: in instantiation of function template specialization 'vllm::persistent::histogram_2048_topk<2048>' requested here
+  912 |           histogram_2048_topk<TopK>(row_input, row_output, seq_len);
+      |           ^
+/root/build/mcoplib/op/vllm/topk.cu:102:26: note: in instantiation of function template specialization 'vllm::persistent::persistent_topk_kernel<2048, 4U>' requested here
+  102 |           &occupancy, P::persistent_topk_kernel<TopK, 4>, P::kThreadsPerBlock,
+      |                          ^
+/root/build/mcoplib/op/vllm/topk.cu:265:5: note: in instantiation of function template specialization '(anonymous namespace)::launch_persistent_topk<2048>' requested here
+  265 |     launch_persistent_topk<2048>(logits, lengths, output, workspace,
+      |     ^
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:274:47: note: uninitialized use occurs here
+  274 |           equal_base = __shfl_sync(kWarpMask, equal_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:11: note: remove the 'if' if its condition is always true
+  271 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:270:25: note: initialize the variable 'equal_base' to silence this warning
+  270 |           int equal_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:15: warning: variable 'above_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  257 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:260:47: note: uninitialized use occurs here
+  260 |           above_base = __shfl_sync(kWarpMask, above_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:11: note: remove the 'if' if its condition is always true
+  257 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:256:25: note: initialize the variable 'above_base' to silence this warning
+  256 |           int above_base;
+      |                         ^
+      |                          = 0
+6 warnings generated when compiling for xcore1500.
+In file included from /root/build/mcoplib/op/vllm/topk.cu:13:
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:15: warning: variable 'equal_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  271 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:912:11: note: in instantiation of function template specialization 'vllm::persistent::histogram_2048_topk<512>' requested here
+  912 |           histogram_2048_topk<TopK>(row_input, row_output, seq_len);
+      |           ^
+/root/build/mcoplib/op/vllm/topk.cu:102:26: note: in instantiation of function template specialization 'vllm::persistent::persistent_topk_kernel<512, 4U>' requested here
+  102 |           &occupancy, P::persistent_topk_kernel<TopK, 4>, P::kThreadsPerBlock,
+      |                          ^
+/root/build/mcoplib/op/vllm/topk.cu:259:5: note: in instantiation of function template specialization '(anonymous namespace)::launch_persistent_topk<512>' requested here
+  259 |     launch_persistent_topk<512>(logits, lengths, output, workspace,
+      |     ^
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:274:47: note: uninitialized use occurs here
+  274 |           equal_base = __shfl_sync(kWarpMask, equal_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:11: note: remove the 'if' if its condition is always true
+  271 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:270:25: note: initialize the variable 'equal_base' to silence this warning
+  270 |           int equal_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:15: warning: variable 'above_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  257 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:260:47: note: uninitialized use occurs here
+  260 |           above_base = __shfl_sync(kWarpMask, above_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:11: note: remove the 'if' if its condition is always true
+  257 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:256:25: note: initialize the variable 'above_base' to silence this warning
+  256 |           int above_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:15: warning: variable 'equal_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  271 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:912:11: note: in instantiation of function template specialization 'vllm::persistent::histogram_2048_topk<1024>' requested here
+  912 |           histogram_2048_topk<TopK>(row_input, row_output, seq_len);
+      |           ^
+/root/build/mcoplib/op/vllm/topk.cu:102:26: note: in instantiation of function template specialization 'vllm::persistent::persistent_topk_kernel<1024, 4U>' requested here
+  102 |           &occupancy, P::persistent_topk_kernel<TopK, 4>, P::kThreadsPerBlock,
+      |                          ^
+/root/build/mcoplib/op/vllm/topk.cu:262:5: note: in instantiation of function template specialization '(anonymous namespace)::launch_persistent_topk<1024>' requested here
+  262 |     launch_persistent_topk<1024>(logits, lengths, output, workspace,
+      |     ^
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:274:47: note: uninitialized use occurs here
+  274 |           equal_base = __shfl_sync(kWarpMask, equal_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:11: note: remove the 'if' if its condition is always true
+  271 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:270:25: note: initialize the variable 'equal_base' to silence this warning
+  270 |           int equal_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:15: warning: variable 'above_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  257 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:260:47: note: uninitialized use occurs here
+  260 |           above_base = __shfl_sync(kWarpMask, above_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:11: note: remove the 'if' if its condition is always true
+  257 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:256:25: note: initialize the variable 'above_base' to silence this warning
+  256 |           int above_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:15: warning: variable 'equal_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  271 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:912:11: note: in instantiation of function template specialization 'vllm::persistent::histogram_2048_topk<2048>' requested here
+  912 |           histogram_2048_topk<TopK>(row_input, row_output, seq_len);
+      |           ^
+/root/build/mcoplib/op/vllm/topk.cu:102:26: note: in instantiation of function template specialization 'vllm::persistent::persistent_topk_kernel<2048, 4U>' requested here
+  102 |           &occupancy, P::persistent_topk_kernel<TopK, 4>, P::kThreadsPerBlock,
+      |                          ^
+/root/build/mcoplib/op/vllm/topk.cu:265:5: note: in instantiation of function template specialization '(anonymous namespace)::launch_persistent_topk<2048>' requested here
+  265 |     launch_persistent_topk<2048>(logits, lengths, output, workspace,
+      |     ^
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:274:47: note: uninitialized use occurs here
+  274 |           equal_base = __shfl_sync(kWarpMask, equal_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:11: note: remove the 'if' if its condition is always true
+  271 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:270:25: note: initialize the variable 'equal_base' to silence this warning
+  270 |           int equal_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:15: warning: variable 'above_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  257 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:260:47: note: uninitialized use occurs here
+  260 |           above_base = __shfl_sync(kWarpMask, above_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:11: note: remove the 'if' if its condition is always true
+  257 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:256:25: note: initialize the variable 'above_base' to silence this warning
+  256 |           int above_base;
+      |                         ^
+      |                          = 0
+6 warnings generated when compiling for xcore1500.
+In file included from /root/build/mcoplib/op/vllm/topk.cu:13:
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:15: warning: variable 'equal_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  271 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:912:11: note: in instantiation of function template specialization 'vllm::persistent::histogram_2048_topk<512>' requested here
+  912 |           histogram_2048_topk<TopK>(row_input, row_output, seq_len);
+      |           ^
+/root/build/mcoplib/op/vllm/topk.cu:102:26: note: in instantiation of function template specialization 'vllm::persistent::persistent_topk_kernel<512, 4U>' requested here
+  102 |           &occupancy, P::persistent_topk_kernel<TopK, 4>, P::kThreadsPerBlock,
+      |                          ^
+/root/build/mcoplib/op/vllm/topk.cu:259:5: note: in instantiation of function template specialization '(anonymous namespace)::launch_persistent_topk<512>' requested here
+  259 |     launch_persistent_topk<512>(logits, lengths, output, workspace,
+      |     ^
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:274:47: note: uninitialized use occurs here
+  274 |           equal_base = __shfl_sync(kWarpMask, equal_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:11: note: remove the 'if' if its condition is always true
+  271 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:270:25: note: initialize the variable 'equal_base' to silence this warning
+  270 |           int equal_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:15: warning: variable 'above_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  257 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:260:47: note: uninitialized use occurs here
+  260 |           above_base = __shfl_sync(kWarpMask, above_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:11: note: remove the 'if' if its condition is always true
+  257 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:256:25: note: initialize the variable 'above_base' to silence this warning
+  256 |           int above_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:15: warning: variable 'equal_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  271 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:912:11: note: in instantiation of function template specialization 'vllm::persistent::histogram_2048_topk<1024>' requested here
+  912 |           histogram_2048_topk<TopK>(row_input, row_output, seq_len);
+      |           ^
+/root/build/mcoplib/op/vllm/topk.cu:102:26: note: in instantiation of function template specialization 'vllm::persistent::persistent_topk_kernel<1024, 4U>' requested here
+  102 |           &occupancy, P::persistent_topk_kernel<TopK, 4>, P::kThreadsPerBlock,
+      |                          ^
+/root/build/mcoplib/op/vllm/topk.cu:262:5: note: in instantiation of function template specialization '(anonymous namespace)::launch_persistent_topk<1024>' requested here
+  262 |     launch_persistent_topk<1024>(logits, lengths, output, workspace,
+      |     ^
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:274:47: note: uninitialized use occurs here
+  274 |           equal_base = __shfl_sync(kWarpMask, equal_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:11: note: remove the 'if' if its condition is always true
+  271 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:270:25: note: initialize the variable 'equal_base' to silence this warning
+  270 |           int equal_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:15: warning: variable 'above_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  257 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:260:47: note: uninitialized use occurs here
+  260 |           above_base = __shfl_sync(kWarpMask, above_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:11: note: remove the 'if' if its condition is always true
+  257 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:256:25: note: initialize the variable 'above_base' to silence this warning
+  256 |           int above_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:15: warning: variable 'equal_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  271 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:912:11: note: in instantiation of function template specialization 'vllm::persistent::histogram_2048_topk<2048>' requested here
+  912 |           histogram_2048_topk<TopK>(row_input, row_output, seq_len);
+      |           ^
+/root/build/mcoplib/op/vllm/topk.cu:102:26: note: in instantiation of function template specialization 'vllm::persistent::persistent_topk_kernel<2048, 4U>' requested here
+  102 |           &occupancy, P::persistent_topk_kernel<TopK, 4>, P::kThreadsPerBlock,
+      |                          ^
+/root/build/mcoplib/op/vllm/topk.cu:265:5: note: in instantiation of function template specialization '(anonymous namespace)::launch_persistent_topk<2048>' requested here
+  265 |     launch_persistent_topk<2048>(logits, lengths, output, workspace,
+      |     ^
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:274:47: note: uninitialized use occurs here
+  274 |           equal_base = __shfl_sync(kWarpMask, equal_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:11: note: remove the 'if' if its condition is always true
+  271 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:270:25: note: initialize the variable 'equal_base' to silence this warning
+  270 |           int equal_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:15: warning: variable 'above_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  257 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:260:47: note: uninitialized use occurs here
+  260 |           above_base = __shfl_sync(kWarpMask, above_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:11: note: remove the 'if' if its condition is always true
+  257 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:256:25: note: initialize the variable 'above_base' to silence this warning
+  256 |           int above_base;
+      |                         ^
+      |                          = 0
+6 warnings generated when compiling for xcore1600.
+In file included from /root/build/mcoplib/op/vllm/topk.cu:13:
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:15: warning: variable 'equal_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  271 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:912:11: note: in instantiation of function template specialization 'vllm::persistent::histogram_2048_topk<512>' requested here
+  912 |           histogram_2048_topk<TopK>(row_input, row_output, seq_len);
+      |           ^
+/root/build/mcoplib/op/vllm/topk.cu:102:26: note: in instantiation of function template specialization 'vllm::persistent::persistent_topk_kernel<512, 4U>' requested here
+  102 |           &occupancy, P::persistent_topk_kernel<TopK, 4>, P::kThreadsPerBlock,
+      |                          ^
+/root/build/mcoplib/op/vllm/topk.cu:259:5: note: in instantiation of function template specialization '(anonymous namespace)::launch_persistent_topk<512>' requested here
+  259 |     launch_persistent_topk<512>(logits, lengths, output, workspace,
+      |     ^
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:274:47: note: uninitialized use occurs here
+  274 |           equal_base = __shfl_sync(kWarpMask, equal_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:11: note: remove the 'if' if its condition is always true
+  271 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:270:25: note: initialize the variable 'equal_base' to silence this warning
+  270 |           int equal_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:15: warning: variable 'above_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  257 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:260:47: note: uninitialized use occurs here
+  260 |           above_base = __shfl_sync(kWarpMask, above_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:11: note: remove the 'if' if its condition is always true
+  257 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:256:25: note: initialize the variable 'above_base' to silence this warning
+  256 |           int above_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:15: warning: variable 'equal_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  271 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:912:11: note: in instantiation of function template specialization 'vllm::persistent::histogram_2048_topk<1024>' requested here
+  912 |           histogram_2048_topk<TopK>(row_input, row_output, seq_len);
+      |           ^
+/root/build/mcoplib/op/vllm/topk.cu:102:26: note: in instantiation of function template specialization 'vllm::persistent::persistent_topk_kernel<1024, 4U>' requested here
+  102 |           &occupancy, P::persistent_topk_kernel<TopK, 4>, P::kThreadsPerBlock,
+      |                          ^
+/root/build/mcoplib/op/vllm/topk.cu:262:5: note: in instantiation of function template specialization '(anonymous namespace)::launch_persistent_topk<1024>' requested here
+  262 |     launch_persistent_topk<1024>(logits, lengths, output, workspace,
+      |     ^
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:274:47: note: uninitialized use occurs here
+  274 |           equal_base = __shfl_sync(kWarpMask, equal_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:11: note: remove the 'if' if its condition is always true
+  271 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:270:25: note: initialize the variable 'equal_base' to silence this warning
+  270 |           int equal_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:15: warning: variable 'above_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  257 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:260:47: note: uninitialized use occurs here
+  260 |           above_base = __shfl_sync(kWarpMask, above_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:11: note: remove the 'if' if its condition is always true
+  257 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:256:25: note: initialize the variable 'above_base' to silence this warning
+  256 |           int above_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:15: warning: variable 'equal_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  271 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:912:11: note: in instantiation of function template specialization 'vllm::persistent::histogram_2048_topk<2048>' requested here
+  912 |           histogram_2048_topk<TopK>(row_input, row_output, seq_len);
+      |           ^
+/root/build/mcoplib/op/vllm/topk.cu:102:26: note: in instantiation of function template specialization 'vllm::persistent::persistent_topk_kernel<2048, 4U>' requested here
+  102 |           &occupancy, P::persistent_topk_kernel<TopK, 4>, P::kThreadsPerBlock,
+      |                          ^
+/root/build/mcoplib/op/vllm/topk.cu:265:5: note: in instantiation of function template specialization '(anonymous namespace)::launch_persistent_topk<2048>' requested here
+  265 |     launch_persistent_topk<2048>(logits, lengths, output, workspace,
+      |     ^
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:274:47: note: uninitialized use occurs here
+  274 |           equal_base = __shfl_sync(kWarpMask, equal_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:271:11: note: remove the 'if' if its condition is always true
+  271 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:270:25: note: initialize the variable 'equal_base' to silence this warning
+  270 |           int equal_base;
+      |                         ^
+      |                          = 0
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:15: warning: variable 'above_base' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]
+  257 |           if (lane == 0) {
+      |               ^~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:260:47: note: uninitialized use occurs here
+  260 |           above_base = __shfl_sync(kWarpMask, above_base, 0);
+      |                                               ^~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:257:11: note: remove the 'if' if its condition is always true
+  257 |           if (lane == 0) {
+      |           ^~~~~~~~~~~~~~
+/root/build/mcoplib/op/vllm/persistent_topk.cuh:256:25: note: initialize the variable 'above_base' to silence this warning
+  256 |           int above_base;
+      |                         ^
+      |                          = 0
+6 warnings generated when compiling for xcore1600.
+[17/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/region_topk_ids.cu.o
+[18/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/dsv3_fused_a_gemm.cu.o
+[19/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/cuda_view.cu.o
+[20/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/quantization/compressed_tensors/int8_quant_kernels.cu.o
+[21/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/quantization/w8a8/fp8/common.cu.o
+[22/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/quantization/w8a8/fp8/per_token_group_quant.cu.o
+[23/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/quantization/w8a8/int8/per_token_group_quant.cu.o
+[24/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/quantization/fused_kernels/fused_layernorm_dynamic_per_token_quant.cu.o
+[25/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/quantization/fused_kernels/fused_silu_mul_block_quant.cu.o
+[26/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/custom_all_gather_reduce_scatter.cu.o
+[27/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/quantization/gptq/q_gemm.cu.o
+[28/156] Building CXX object CMakeFiles/_C.dir/op/vllm/custom_all_gather_reduce_scatter_ops.cpp.o
+[29/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/custom_all_reduce.cu.o
+[30/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/quantization/activation_kernels.cu.o
+/root/build/mcoplib/op/vllm/quantization/activation_kernels.cu:154:11: warning: Compile-time:cp_async_fence Fallback branch is active! [-W#pragma-messages]
+  154 |   #pragma message("Compile-time:cp_async_fence Fallback branch is active!") 
+      |           ^
+/root/build/mcoplib/op/vllm/quantization/activation_kernels.cu:164:11: warning: Compile-time:cp_async_wait  Fallback branch is active! [-W#pragma-messages]
+  164 |   #pragma message("Compile-time:cp_async_wait  Fallback branch is active!") 
+      |           ^
+/root/build/mcoplib/op/vllm/quantization/activation_kernels.cu:176:11: warning: Compile-time: Fallback branch is active! [-W#pragma-messages]
+  176 |   #pragma message("Compile-time: Fallback branch is active!") 
+      |           ^
+3 warnings generated when compiling for xcore1000.
+lld: warning: <unknown>:0:0: loop not unrolled: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering
+lld: warning: <unknown>:0:0: loop not unrolled: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering
+lld: warning: <unknown>:0:0: loop not unrolled: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering
+/root/build/mcoplib/op/vllm/quantization/activation_kernels.cu:154:11: warning: Compile-time:cp_async_fence Fallback branch is active! [-W#pragma-messages]
+  154 |   #pragma message("Compile-time:cp_async_fence Fallback branch is active!") 
+      |           ^
+/root/build/mcoplib/op/vllm/quantization/activation_kernels.cu:164:11: warning: Compile-time:cp_async_wait  Fallback branch is active! [-W#pragma-messages]
+  164 |   #pragma message("Compile-time:cp_async_wait  Fallback branch is active!") 
+      |           ^
+/root/build/mcoplib/op/vllm/quantization/activation_kernels.cu:176:11: warning: Compile-time: Fallback branch is active! [-W#pragma-messages]
+  176 |   #pragma message("Compile-time: Fallback branch is active!") 
+      |           ^
+3 warnings generated when compiling for xcore1000.
+/root/build/mcoplib/op/vllm/quantization/activation_kernels.cu:154:11: warning: Compile-time:cp_async_fence Fallback branch is active! [-W#pragma-messages]
+  154 |   #pragma message("Compile-time:cp_async_fence Fallback branch is active!") 
+      |           ^
+/root/build/mcoplib/op/vllm/quantization/activation_kernels.cu:164:11: warning: Compile-time:cp_async_wait  Fallback branch is active! [-W#pragma-messages]
+  164 |   #pragma message("Compile-time:cp_async_wait  Fallback branch is active!") 
+      |           ^
+/root/build/mcoplib/op/vllm/quantization/activation_kernels.cu:176:11: warning: Compile-time: Fallback branch is active! [-W#pragma-messages]
+  176 |   #pragma message("Compile-time: Fallback branch is active!") 
+      |           ^
+3 warnings generated when compiling for xcore1008.
+lld: warning: <unknown>:0:0: loop not unrolled: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering
+lld: warning: <unknown>:0:0: loop not unrolled: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering
+lld: warning: <unknown>:0:0: loop not unrolled: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering
+/root/build/mcoplib/op/vllm/quantization/activation_kernels.cu:154:11: warning: Compile-time:cp_async_fence Fallback branch is active! [-W#pragma-messages]
+  154 |   #pragma message("Compile-time:cp_async_fence Fallback branch is active!") 
+      |           ^
+/root/build/mcoplib/op/vllm/quantization/activation_kernels.cu:164:11: warning: Compile-time:cp_async_wait  Fallback branch is active! [-W#pragma-messages]
+  164 |   #pragma message("Compile-time:cp_async_wait  Fallback branch is active!") 
+      |           ^
+/root/build/mcoplib/op/vllm/quantization/activation_kernels.cu:176:11: warning: Compile-time: Fallback branch is active! [-W#pragma-messages]
+  176 |   #pragma message("Compile-time: Fallback branch is active!") 
+      |           ^
+3 warnings generated when compiling for xcore1008.
+/root/build/mcoplib/op/vllm/quantization/activation_kernels.cu:154:11: warning: Compile-time:cp_async_fence Fallback branch is active! [-W#pragma-messages]
+  154 |   #pragma message("Compile-time:cp_async_fence Fallback branch is active!") 
+      |           ^
+/root/build/mcoplib/op/vllm/quantization/activation_kernels.cu:164:11: warning: Compile-time:cp_async_wait  Fallback branch is active! [-W#pragma-messages]
+  164 |   #pragma message("Compile-time:cp_async_wait  Fallback branch is active!") 
+      |           ^
+/root/build/mcoplib/op/vllm/quantization/activation_kernels.cu:176:11: warning: Compile-time: Fallback branch is active! [-W#pragma-messages]
+  176 |   #pragma message("Compile-time: Fallback branch is active!") 
+      |           ^
+3 warnings generated when compiling for xcore1500.
+lld: warning: <unknown>:0:0: loop not unrolled: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering
+lld: warning: <unknown>:0:0: loop not unrolled: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering
+lld: warning: <unknown>:0:0: loop not unrolled: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering
+/root/build/mcoplib/op/vllm/quantization/activation_kernels.cu:154:11: warning: Compile-time:cp_async_fence Fallback branch is active! [-W#pragma-messages]
+  154 |   #pragma message("Compile-time:cp_async_fence Fallback branch is active!") 
+      |           ^
+/root/build/mcoplib/op/vllm/quantization/activation_kernels.cu:164:11: warning: Compile-time:cp_async_wait  Fallback branch is active! [-W#pragma-messages]
+  164 |   #pragma message("Compile-time:cp_async_wait  Fallback branch is active!") 
+      |           ^
+/root/build/mcoplib/op/vllm/quantization/activation_kernels.cu:176:11: warning: Compile-time: Fallback branch is active! [-W#pragma-messages]
+  176 |   #pragma message("Compile-time: Fallback branch is active!") 
+      |           ^
+3 warnings generated when compiling for xcore1500.
+/root/build/mcoplib/op/vllm/quantization/activation_kernels.cu:154:11: warning: Compile-time:cp_async_fence Fallback branch is active! [-W#pragma-messages]
+  154 |   #pragma message("Compile-time:cp_async_fence Fallback branch is active!") 
+      |           ^
+/root/build/mcoplib/op/vllm/quantization/activation_kernels.cu:164:11: warning: Compile-time:cp_async_wait  Fallback branch is active! [-W#pragma-messages]
+  164 |   #pragma message("Compile-time:cp_async_wait  Fallback branch is active!") 
+      |           ^
+/root/build/mcoplib/op/vllm/quantization/activation_kernels.cu:176:11: warning: Compile-time: Fallback branch is active! [-W#pragma-messages]
+  176 |   #pragma message("Compile-time: Fallback branch is active!") 
+      |           ^
+3 warnings generated when compiling for xcore1600.
+lld: warning: <unknown>:0:0: loop not unrolled: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering
+lld: warning: <unknown>:0:0: loop not unrolled: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering
+lld: warning: <unknown>:0:0: loop not unrolled: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering
+/root/build/mcoplib/op/vllm/quantization/activation_kernels.cu:154:11: warning: Compile-time:cp_async_fence Fallback branch is active! [-W#pragma-messages]
+  154 |   #pragma message("Compile-time:cp_async_fence Fallback branch is active!") 
+      |           ^
+/root/build/mcoplib/op/vllm/quantization/activation_kernels.cu:164:11: warning: Compile-time:cp_async_wait  Fallback branch is active! [-W#pragma-messages]
+  164 |   #pragma message("Compile-time:cp_async_wait  Fallback branch is active!") 
+      |           ^
+/root/build/mcoplib/op/vllm/quantization/activation_kernels.cu:176:11: warning: Compile-time: Fallback branch is active! [-W#pragma-messages]
+  176 |   #pragma message("Compile-time: Fallback branch is active!") 
+      |           ^
+3 warnings generated when compiling for xcore1600.
+/root/build/mcoplib/op/vllm/quantization/activation_kernels.cu:154:11: warning: Compile-time:cp_async_fence Fallback branch is active! [-W#pragma-messages]
+  154 |   #pragma message("Compile-time:cp_async_fence Fallback branch is active!") 
+      |           ^
+/root/build/mcoplib/op/vllm/quantization/activation_kernels.cu:164:11: warning: Compile-time:cp_async_wait  Fallback branch is active! [-W#pragma-messages]
+  164 |   #pragma message("Compile-time:cp_async_wait  Fallback branch is active!") 
+      |           ^
+/root/build/mcoplib/op/vllm/quantization/activation_kernels.cu:176:11: warning: Compile-time: Fallback branch is active! [-W#pragma-messages]
+  176 |   #pragma message("Compile-time: Fallback branch is active!") 
+      |           ^
+3 warnings generated when compiling for host.
+[31/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/quantization/gguf/gguf_kernel.cu.o
+[32/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/permute_cols.cu.o
+[33/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/kimi_k3/fused_kda_decode_kernel.cu.o
+[34/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/kimi_k3/attn_res_kernel.cu.o
+[35/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/cuda_utils_kernels.cu.o
+[36/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/fused_unpack.cu.o
+[37/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/fp32_router_gemm_entry.cu.o
+[38/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/quantization/awq/gemm_kernels.cu.o
+[39/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/ngram_embedding_kernels.cu.o
+[40/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/fp32_router_gemm.cu.o
+[41/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/gdn/fused_gdn_decode_kernel.cu.o
+/root/build/mcoplib/op/vllm/gdn/fused_gdn_decode_kernel.cu:554:26: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  554 |   const auto launch = [&]<typename StateT, int ValueHeadsPerKeyHead,
+      |                          ^
+/root/build/mcoplib/op/vllm/gdn/fused_gdn_decode_kernel.cu:562:39: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  562 |   const auto dispatch_state_type = [&]<int ValueHeadsPerKeyHead>() {
+      |                                       ^
+2 warnings generated when compiling for xcore1000.
+/root/build/mcoplib/op/vllm/gdn/fused_gdn_decode_kernel.cu:554:26: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  554 |   const auto launch = [&]<typename StateT, int ValueHeadsPerKeyHead,
+      |                          ^
+/root/build/mcoplib/op/vllm/gdn/fused_gdn_decode_kernel.cu:562:39: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  562 |   const auto dispatch_state_type = [&]<int ValueHeadsPerKeyHead>() {
+      |                                       ^
+2 warnings generated when compiling for xcore1000.
+/root/build/mcoplib/op/vllm/gdn/fused_gdn_decode_kernel.cu:554:26: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  554 |   const auto launch = [&]<typename StateT, int ValueHeadsPerKeyHead,
+      |                          ^
+/root/build/mcoplib/op/vllm/gdn/fused_gdn_decode_kernel.cu:562:39: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  562 |   const auto dispatch_state_type = [&]<int ValueHeadsPerKeyHead>() {
+      |                                       ^
+2 warnings generated when compiling for xcore1008.
+/root/build/mcoplib/op/vllm/gdn/fused_gdn_decode_kernel.cu:554:26: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  554 |   const auto launch = [&]<typename StateT, int ValueHeadsPerKeyHead,
+      |                          ^
+/root/build/mcoplib/op/vllm/gdn/fused_gdn_decode_kernel.cu:562:39: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  562 |   const auto dispatch_state_type = [&]<int ValueHeadsPerKeyHead>() {
+      |                                       ^
+2 warnings generated when compiling for xcore1008.
+/root/build/mcoplib/op/vllm/gdn/fused_gdn_decode_kernel.cu:554:26: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  554 |   const auto launch = [&]<typename StateT, int ValueHeadsPerKeyHead,
+      |                          ^
+/root/build/mcoplib/op/vllm/gdn/fused_gdn_decode_kernel.cu:562:39: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  562 |   const auto dispatch_state_type = [&]<int ValueHeadsPerKeyHead>() {
+      |                                       ^
+2 warnings generated when compiling for xcore1500.
+/root/build/mcoplib/op/vllm/gdn/fused_gdn_decode_kernel.cu:554:26: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  554 |   const auto launch = [&]<typename StateT, int ValueHeadsPerKeyHead,
+      |                          ^
+/root/build/mcoplib/op/vllm/gdn/fused_gdn_decode_kernel.cu:562:39: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  562 |   const auto dispatch_state_type = [&]<int ValueHeadsPerKeyHead>() {
+      |                                       ^
+2 warnings generated when compiling for xcore1500.
+/root/build/mcoplib/op/vllm/gdn/fused_gdn_decode_kernel.cu:554:26: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  554 |   const auto launch = [&]<typename StateT, int ValueHeadsPerKeyHead,
+      |                          ^
+/root/build/mcoplib/op/vllm/gdn/fused_gdn_decode_kernel.cu:562:39: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  562 |   const auto dispatch_state_type = [&]<int ValueHeadsPerKeyHead>() {
+      |                                       ^
+2 warnings generated when compiling for xcore1600.
+/root/build/mcoplib/op/vllm/gdn/fused_gdn_decode_kernel.cu:554:26: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  554 |   const auto launch = [&]<typename StateT, int ValueHeadsPerKeyHead,
+      |                          ^
+/root/build/mcoplib/op/vllm/gdn/fused_gdn_decode_kernel.cu:562:39: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  562 |   const auto dispatch_state_type = [&]<int ValueHeadsPerKeyHead>() {
+      |                                       ^
+2 warnings generated when compiling for xcore1600.
+/root/build/mcoplib/op/vllm/gdn/fused_gdn_decode_kernel.cu:554:26: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  554 |   const auto launch = [&]<typename StateT, int ValueHeadsPerKeyHead,
+      |                          ^
+/root/build/mcoplib/op/vllm/gdn/fused_gdn_decode_kernel.cu:562:39: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  562 |   const auto dispatch_state_type = [&]<int ValueHeadsPerKeyHead>() {
+      |                                       ^
+2 warnings generated when compiling for host.
+[42/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/attention/dcp_utils/dcp_direct_a2a_lse_reduce.cu.o
+/root/build/mcoplib/op/vllm/attention/dcp_utils/dcp_direct_a2a_lse_reduce.cu:317:29: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  317 |   auto launch_dispatch = [&]<typename lse_t>() {
+      |                             ^
+/root/build/mcoplib/op/vllm/attention/dcp_utils/dcp_direct_a2a_lse_reduce.cu:346:28: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  346 |   auto launch_combine = [&]<typename scalar_t>() {
+      |                            ^
+2 warnings generated when compiling for xcore1000.
+/root/build/mcoplib/op/vllm/attention/dcp_utils/dcp_direct_a2a_lse_reduce.cu:317:29: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  317 |   auto launch_dispatch = [&]<typename lse_t>() {
+      |                             ^
+/root/build/mcoplib/op/vllm/attention/dcp_utils/dcp_direct_a2a_lse_reduce.cu:346:28: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  346 |   auto launch_combine = [&]<typename scalar_t>() {
+      |                            ^
+2 warnings generated when compiling for xcore1000.
+/root/build/mcoplib/op/vllm/attention/dcp_utils/dcp_direct_a2a_lse_reduce.cu:317:29: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  317 |   auto launch_dispatch = [&]<typename lse_t>() {
+      |                             ^
+/root/build/mcoplib/op/vllm/attention/dcp_utils/dcp_direct_a2a_lse_reduce.cu:346:28: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  346 |   auto launch_combine = [&]<typename scalar_t>() {
+      |                            ^
+2 warnings generated when compiling for xcore1008.
+/root/build/mcoplib/op/vllm/attention/dcp_utils/dcp_direct_a2a_lse_reduce.cu:317:29: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  317 |   auto launch_dispatch = [&]<typename lse_t>() {
+      |                             ^
+/root/build/mcoplib/op/vllm/attention/dcp_utils/dcp_direct_a2a_lse_reduce.cu:346:28: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  346 |   auto launch_combine = [&]<typename scalar_t>() {
+      |                            ^
+2 warnings generated when compiling for xcore1008.
+/root/build/mcoplib/op/vllm/attention/dcp_utils/dcp_direct_a2a_lse_reduce.cu:317:29: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  317 |   auto launch_dispatch = [&]<typename lse_t>() {
+      |                             ^
+/root/build/mcoplib/op/vllm/attention/dcp_utils/dcp_direct_a2a_lse_reduce.cu:346:28: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  346 |   auto launch_combine = [&]<typename scalar_t>() {
+      |                            ^
+2 warnings generated when compiling for xcore1500.
+/root/build/mcoplib/op/vllm/attention/dcp_utils/dcp_direct_a2a_lse_reduce.cu:317:29: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  317 |   auto launch_dispatch = [&]<typename lse_t>() {
+      |                             ^
+/root/build/mcoplib/op/vllm/attention/dcp_utils/dcp_direct_a2a_lse_reduce.cu:346:28: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  346 |   auto launch_combine = [&]<typename scalar_t>() {
+      |                            ^
+2 warnings generated when compiling for xcore1500.
+/root/build/mcoplib/op/vllm/attention/dcp_utils/dcp_direct_a2a_lse_reduce.cu:317:29: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  317 |   auto launch_dispatch = [&]<typename lse_t>() {
+      |                             ^
+/root/build/mcoplib/op/vllm/attention/dcp_utils/dcp_direct_a2a_lse_reduce.cu:346:28: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  346 |   auto launch_combine = [&]<typename scalar_t>() {
+      |                            ^
+2 warnings generated when compiling for xcore1600.
+/root/build/mcoplib/op/vllm/attention/dcp_utils/dcp_direct_a2a_lse_reduce.cu:317:29: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  317 |   auto launch_dispatch = [&]<typename lse_t>() {
+      |                             ^
+/root/build/mcoplib/op/vllm/attention/dcp_utils/dcp_direct_a2a_lse_reduce.cu:346:28: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  346 |   auto launch_combine = [&]<typename scalar_t>() {
+      |                            ^
+2 warnings generated when compiling for xcore1600.
+/root/build/mcoplib/op/vllm/attention/dcp_utils/dcp_direct_a2a_lse_reduce.cu:317:29: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  317 |   auto launch_dispatch = [&]<typename lse_t>() {
+      |                             ^
+/root/build/mcoplib/op/vllm/attention/dcp_utils/dcp_direct_a2a_lse_reduce.cu:346:28: warning: explicit template parameter list for lambdas is a C++20 extension [-Wc++20-extensions]
+  346 |   auto launch_combine = [&]<typename scalar_t>() {
+      |                            ^
+2 warnings generated when compiling for host.
+[43/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/attention/dcp_utils/dcp_direct_kv_gather.cu.o
+[44/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/attention/dcp_utils/dcp_direct_q_gather.cu.o
+[45/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/vocab_parallel_embedding_kernels.cu.o
+[46/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/nvfp4_ds_mla_cache_kernels.cu.o
+[47/156] Building CUDA object CMakeFiles/_C.dir/op/vllm/hisparse_kernels.cu.o
+[48/156] Building CXX object CMakeFiles/_C.dir/op/vllm/torch_bindings.cpp.o
+/root/build/mcoplib/op/vllm/torch_bindings.cpp:22:2: warning: #warning "ENABLE_OP_PROFILING is DISABLED" [-Wcpp]
+   22 | #warning "ENABLE_OP_PROFILING is DISABLED"
+      |  ^~~~~~~
+[49/156] Building CXX object CMakeFiles/_moe_C.dir/op/vllm/moe/torch_bindings.cpp.o

@@ -1,0 +1,12 @@
+Case,Requests,Natural,Exact,PromptTokens
+correctness/ctx-131072/c2-summary.json,4,4,4,131132
+correctness/ctx-131072/c4-summary.json,4,4,4,131132
+correctness/ctx-16000/c2-summary.json,4,4,4,16120
+correctness/ctx-16000/c4-summary.json,4,4,4,16120
+correctness/ctx-262144/c2-summary.json,4,4,4,262020
+correctness/ctx-262144/c4-summary.json,4,4,4,262020
+correctness/ctx-32768/c2-summary.json,4,4,4,32771
+correctness/ctx-32768/c4-summary.json,4,4,4,32771
+correctness/ctx-4000/c2-summary.json,4,4,4,3986
+correctness/ctx-4000/c4-summary.json,4,4,4,3986
+correctness-1m/ctx-1000000/c1-summary.json,1,1,1,998863

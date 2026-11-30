@@ -1,0 +1,145 @@
+{
+  "scope": "Static name presence only; not signature, ABI, numerical or GPU validation. Operators may be provided by other packages.",
+  "mcop_commit": "1089e4bafb1096cc1faf41dc683b2d35ca577a15",
+  "plugin_commit": "703172700abbd84143e530c7c4a723e06619327a",
+  "mcop_declared_version": "0.4.15",
+  "operators": [
+    {
+      "symbol": "_C.fused_deepseek_v41_qnorm_rope_kv_rope_int8_insert",
+      "callers": [
+        "vllm_metax/models/deepseek_v41/metax/ops/kv_cache_int8.py"
+      ],
+      "calls": [
+        {
+          "path": "vllm_metax/models/deepseek_v41/metax/ops/kv_cache_int8.py",
+          "line": 455,
+          "positional_args": 10,
+          "keywords": []
+        }
+      ],
+      "mcop_source_mentions": [
+        "op/vllm/fused_deepseek_v4_qnorm_rope_kv_insert_kernel.cu",
+        "op/vllm/ops.h",
+        "op/vllm/torch_bindings.cpp",
+        "unit_test/test_vllm_fused_deepseek_v41_qnorm_rope_kv_rope_quant_int8_insert.py"
+      ],
+      "candidate_schemas": [
+        {
+          "path": "op/vllm/torch_bindings.cpp",
+          "schema": "fused_deepseek_v41_qnorm_rope_kv_rope_int8_insert(Tensor q_in, Tensor kv, Tensor! k_cache, Tensor slot_mapping, Tensor position_ids, Tensor cos_sin_cache, int q_head_padded, float eps, int cache_block_size, bool apply_q_norm=True) -> Tensor"
+        }
+      ]
+    },
+    {
+      "symbol": "_C.fused_deepseek_v4_qnorm_rope_kv_rope_full_cache_bf16_insert",
+      "callers": [
+        "vllm_metax/models/deepseek_v41/attention.py",
+        "vllm_metax/models/deepseek_v41/metax/dspark.py"
+      ],
+      "calls": [
+        {
+          "path": "vllm_metax/models/deepseek_v41/attention.py",
+          "line": 955,
+          "positional_args": 9,
+          "keywords": []
+        },
+        {
+          "path": "vllm_metax/models/deepseek_v41/metax/dspark.py",
+          "line": 301,
+          "positional_args": 8,
+          "keywords": []
+        }
+      ],
+      "mcop_source_mentions": [
+        "benchmark/mcoplib_mxbenchmark_ops.py",
+        "benchmark/runners/mcoplib_mxbenchmark_fused_deepseek_v4_qnorm_rope_kv_rope_full_cache_bf16_insert_runners.py",
+        "op/vllm/fused_deepseek_v4_qnorm_rope_kv_insert_kernel.cu",
+        "op/vllm/ops.h",
+        "op/vllm/torch_bindings.cpp",
+        "unit_test/test_fused_deepseek_v4_qnorm_rope_kv_insert.py"
+      ],
+      "candidate_schemas": [
+        {
+          "path": "op/vllm/torch_bindings.cpp",
+          "schema": "fused_deepseek_v4_qnorm_rope_kv_rope_full_cache_bf16_insert(Tensor! q, Tensor kv, Tensor! k_cache, Tensor slot_mapping, Tensor position_ids, Tensor cos_sin_cache, float eps, int cache_block_size, bool apply_q_norm=True) -> ()"
+        }
+      ]
+    },
+    {
+      "symbol": "_C.fused_deepseek_v4_qnorm_rope_kv_rope_full_cache_fp8_insert",
+      "callers": [
+        "vllm_metax/models/deepseek_v41/attention.py",
+        "vllm_metax/models/deepseek_v41/metax/dspark.py"
+      ],
+      "calls": [
+        {
+          "path": "vllm_metax/models/deepseek_v41/attention.py",
+          "line": 970,
+          "positional_args": 12,
+          "keywords": []
+        },
+        {
+          "path": "vllm_metax/models/deepseek_v41/metax/dspark.py",
+          "line": 315,
+          "positional_args": 11,
+          "keywords": []
+        }
+      ],
+      "mcop_source_mentions": [
+        "benchmark/mcoplib_mxbenchmark_ops.py",
+        "benchmark/runners/mcoplib_mxbenchmark_fused_deepseek_v4_qnorm_rope_kv_rope_full_cache_fp8_insert_runners.py",
+        "op/vllm/fused_deepseek_v4_qnorm_rope_kv_insert_kernel.cu",
+        "op/vllm/ops.h",
+        "op/vllm/torch_bindings.cpp",
+        "unit_test/test_fused_deepseek_v4_qnorm_rope_kv_insert.py"
+      ],
+      "candidate_schemas": [
+        {
+          "path": "op/vllm/torch_bindings.cpp",
+          "schema": "fused_deepseek_v4_qnorm_rope_kv_rope_full_cache_fp8_insert(Tensor q, Tensor kv, Tensor! q_fp8, Tensor! k_cache, Tensor slot_mapping, Tensor position_ids, Tensor cos_sin_cache, Tensor fp8_scale, Tensor q_fp8_scale_inv, float eps, int cache_block_size, bool apply_q_norm=True) -> ()"
+        }
+      ]
+    },
+    {
+      "symbol": "_C.fused_deepseek_v4_qnorm_rope_kv_rope_quant_insert",
+      "callers": [
+        "vllm_metax/models/deepseek_v41/attention.py",
+        "vllm_metax/models/deepseek_v41/metax/dspark.py"
+      ],
+      "calls": [
+        {
+          "path": "vllm_metax/models/deepseek_v41/attention.py",
+          "line": 933,
+          "positional_args": 11,
+          "keywords": []
+        },
+        {
+          "path": "vllm_metax/models/deepseek_v41/metax/dspark.py",
+          "line": 286,
+          "positional_args": 11,
+          "keywords": []
+        }
+      ],
+      "mcop_source_mentions": [
+        "benchmark/mcoplib_mxbenchmark_ops.py",
+        "benchmark/runners/mcoplib_mxbenchmark_fused_deepseek_v4_qnorm_rope_kv_rope_quant_insert_runners.py",
+        "op/vllm/fused_deepseek_v4_qnorm_rope_kv_insert_kernel.cu",
+        "op/vllm/ops.h",
+        "op/vllm/torch_bindings.cpp",
+        "unit_test/test_fused_deepseek_v4_qnorm_rope_kv_insert.py",
+        "unit_test/test_vllm_fused_deepseek_v41_qnorm_rope_kv_rope_quant_int8_insert.py"
+      ],
+      "candidate_schemas": [
+        {
+          "path": "op/vllm/torch_bindings.cpp",
+          "schema": "fused_deepseek_v4_qnorm_rope_kv_rope_quant_insert(Tensor q_in, Tensor kv, Tensor! k_cache, Tensor slot_mapping, Tensor position_ids, Tensor cos_sin_cache, int q_head_padded, float eps, int cache_block_size, bool apply_q_norm=True, bool kv_mxfp8=False) -> Tensor"
+        }
+      ]
+    }
+  ],
+  "archive_sha256": {
+    "mcoplib-1089e4b.tar.gz": "d19ed6132871a2e7dad41cae5b5045450f07db92f4bf6164e3d47c99b22e3bb6",
+    "plugin-7031727.tar.gz": "807ebe537da07676f99b5fdf2eb5bfd6a21fc258207f5f5e905c9153dc2fc835",
+    "vllm-5df63a7.tar.gz": "b698d4ffe4c3694182964c11dd42ddd943a26a6cd24fe15de8aa5752d1296f47"
+  }
+}

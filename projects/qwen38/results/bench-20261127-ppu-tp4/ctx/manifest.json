@@ -1,0 +1,38 @@
+{
+  "model": "Qwen3.8-Flash-Next",
+  "source": "https://www.rfc-editor.org/rfc/rfc9293.txt",
+  "workload": "Repeated RFC text with three inserted retrieval records",
+  "token_note": "Raw tokenizer counts exclude chat template overhead",
+  "expected": {
+    "alpha": "RIVER-8427",
+    "beta": "CEDAR-5193",
+    "gamma": "ORBIT-2068"
+  },
+  "cases": [
+    {
+      "target": 4000,
+      "raw_prompt_tokens": 4024,
+      "dataset": "/root/qwen38/results/bench-20261127-ppu-tp4/ctx/context-4000.jsonl"
+    },
+    {
+      "target": 16000,
+      "raw_prompt_tokens": 16081,
+      "dataset": "/root/qwen38/results/bench-20261127-ppu-tp4/ctx/context-16000.jsonl"
+    },
+    {
+      "target": 64000,
+      "raw_prompt_tokens": 63895,
+      "dataset": "/root/qwen38/results/bench-20261127-ppu-tp4/ctx/context-64000.jsonl"
+    },
+    {
+      "target": 131072,
+      "raw_prompt_tokens": 130997,
+      "dataset": "/root/qwen38/results/bench-20261127-ppu-tp4/ctx/context-131072.jsonl"
+    },
+    {
+      "target": 250000,
+      "raw_prompt_tokens": 249338,
+      "dataset": "/root/qwen38/results/bench-20261127-ppu-tp4/ctx/context-250000.jsonl"
+    }
+  ]
+}

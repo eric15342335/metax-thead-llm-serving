@@ -1,0 +1,3 @@
+# Store and check out every file byte for byte: evidence files keep their exact bytes,
+# and the shell scripts copied to the server must keep LF line endings.
+* -text

@@ -1,0 +1,12 @@
+{
+  "dt": 0.5737857576459646,
+  "usage": {
+    "prompt_tokens": 18,
+    "total_tokens": 35,
+    "completion_tokens": 17,
+    "prompt_tokens_details": null,
+    "reasoning_tokens": 15
+  },
+  "reasoning_content": "We need answer only final number. 123+135=258.",
+  "content": "258"
+}

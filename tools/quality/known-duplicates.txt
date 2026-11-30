@@ -1,0 +1,4 @@
+# Duplicates that existed when tools/quality/duplicates.py was added (29 October 2026).
+# One pair per line: two workspace paths, then # and the reason it is still here.
+# Remove a line when its duplicate is fixed. Never add a line for new code: reuse instead.
+# The 5 original pairs were all removed on 29 October 2026; the list is empty.

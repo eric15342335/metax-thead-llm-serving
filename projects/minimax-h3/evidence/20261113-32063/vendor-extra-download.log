@@ -1,0 +1,5 @@
+Using CPython 3.12.14
+error: No solution found when resolving dependencies
+  cause: Because mooncake-transfer-engine==0.3.12+geb7daa.d20260903.maca3.8.2.104 has no wheels with a matching platform tag (e.g., `manylinux_2_28_x86_64`) and you require mooncake-transfer-engine==0.3.12+geb7daa.d20260903.maca3.8.2.104, we can conclude that your requirements are unsatisfiable.
+
+hint: Wheels are available for `mooncake-transfer-engine` (v0.3.12+geb7daa.d20260903.maca3.8.2.104) on the following platform: `manylinux_2_35_x86_64`

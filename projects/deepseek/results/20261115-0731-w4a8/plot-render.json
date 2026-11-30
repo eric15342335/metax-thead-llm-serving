@@ -1,0 +1,17 @@
+{
+  "outputs": [
+    "tables.md",
+    "concurrency.png",
+    "concurrency.svg",
+    "context.png",
+    "context.svg"
+  ],
+  "tool": "lib/plot_bench.py",
+  "test": "test_plot_bench.py passed",
+  "quality_gate": "Ruff/format/Pylint/strict mypy/pyscn/duplicates passed",
+  "inputs": [
+    "matrix",
+    "matrix-1m"
+  ],
+  "sha256": "c84e4f5f3ba100219c8c4fa3515de98fe834fe8c6291905a7a455a9556ed7c09"
+}

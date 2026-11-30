@@ -1,0 +1,8 @@
+{
+  "sha256": "44f7828ea4bd9fb7e6783066ecfb4ab1cf5195dd945cc1c93b1161fe7d39160d",
+  "archive": "evidence-stopped.tar.gz",
+  "remote": "/root/w4a8-evidence-stopped.tar.gz",
+  "scope": "Stopped benchmark snapshot; service kept running",
+  "verified": true,
+  "transfer": "Windows OpenSSH scp"
+}

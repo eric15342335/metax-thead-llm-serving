@@ -1,0 +1,52 @@
+[
+  {
+    "Concurrency": 1,
+    "Completed": 16,
+    "NaturalStops": 16,
+    "CounterDelta": 24945.0,
+    "UsageTokens": 24945,
+    "CounterMatches": true,
+    "EmptyAnswers": 0,
+    "TokensPerSecond": 56.49385312225811
+  },
+  {
+    "Concurrency": 2,
+    "Completed": 16,
+    "NaturalStops": 16,
+    "CounterDelta": 29280.0,
+    "UsageTokens": 29280,
+    "CounterMatches": true,
+    "EmptyAnswers": 0,
+    "TokensPerSecond": 106.88945964834643
+  },
+  {
+    "Concurrency": 4,
+    "Completed": 16,
+    "NaturalStops": 16,
+    "CounterDelta": 27443.0,
+    "UsageTokens": 27443,
+    "CounterMatches": true,
+    "EmptyAnswers": 0,
+    "TokensPerSecond": 190.82428627492047
+  },
+  {
+    "Concurrency": 8,
+    "Completed": 16,
+    "NaturalStops": 16,
+    "CounterDelta": 26036.0,
+    "UsageTokens": 26036,
+    "CounterMatches": true,
+    "EmptyAnswers": 0,
+    "TokensPerSecond": 277.6061664869221
+  },
+  {
+    "Concurrency": 16,
+    "Completed": 16,
+    "NaturalStops": 16,
+    "CounterDelta": 26579.0,
+    "UsageTokens": 26579,
+    "CounterMatches": true,
+    "EmptyAnswers": 0,
+    "TokensPerSecond": 284.3812985525294
+  }
+]

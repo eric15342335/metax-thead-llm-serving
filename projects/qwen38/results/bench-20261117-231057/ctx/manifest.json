@@ -1,0 +1,18 @@
+{
+  "model": "Qwen3.8-Flash-Next",
+  "source": "https://www.rfc-editor.org/rfc/rfc9293.txt",
+  "workload": "Repeated RFC text with three inserted retrieval records",
+  "token_note": "Raw tokenizer counts exclude chat template overhead",
+  "expected": {
+    "alpha": "RIVER-8427",
+    "beta": "CEDAR-5193",
+    "gamma": "ORBIT-2068"
+  },
+  "cases": [
+    {
+      "target": 250000,
+      "raw_prompt_tokens": 249338,
+      "dataset": "/root/qwen38/results/bench-20261117-231057/ctx/context-250000.jsonl"
+    }
+  ]
+}

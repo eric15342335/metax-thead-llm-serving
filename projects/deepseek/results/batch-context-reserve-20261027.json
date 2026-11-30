@@ -1,0 +1,26 @@
+[
+  {
+    "BatchTokens": 2048,
+    "FixedPages": 858.0,
+    "OneMStartupGiB": 7.71747493743896484375,
+    "Ctx256KStartupGiB": 2.93183040618896484375
+  },
+  {
+    "BatchTokens": 4096,
+    "FixedPages": 1690.0,
+    "OneMStartupGiB": 9.01358699798583984375,
+    "Ctx256KStartupGiB": 4.22794246673583984375
+  },
+  {
+    "BatchTokens": 8192,
+    "FixedPages": 3354.0,
+    "OneMStartupGiB": 11.60581111907958984375,
+    "Ctx256KStartupGiB": 6.82016658782958984375
+  },
+  {
+    "BatchTokens": 16384,
+    "FixedPages": 6682.0,
+    "OneMStartupGiB": 16.79025936126708984375,
+    "Ctx256KStartupGiB": 12.00461483001708984375
+  }
+]

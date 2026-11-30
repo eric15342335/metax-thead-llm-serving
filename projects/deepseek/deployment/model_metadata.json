@@ -1,0 +1,25 @@
+{
+  "checkpoint_id": "deepseek-ai/DeepSeek-V4-Flash",
+  "source": "public config plus prior ModelScope metadata query",
+  "hf_snapshot_revision": "60d8d70770c6776ff598c94bb586a859a38244f1",
+  "architecture": ["DeepseekV4ForCausalLM"],
+  "model_type": "deepseek_v4",
+  "expert_dtype": "fp4",
+  "quantization_config": {
+    "quant_method": "fp8",
+    "fmt": "e4m3",
+    "weight_block_size": [128, 128]
+  },
+  "modelscope_master": {
+    "file_count": 58,
+    "safetensors_shard_count": 46,
+    "total_blob_bytes": 159628909835,
+    "index_file": "model.safetensors.index.json",
+    "index_bytes": 5629094,
+    "index_sha256": "7e975ba3bef8947a94e7da0abd60888375b232b4dfad883d596653e65c6ba522a",
+    "first_shard_bytes": 1059061856,
+    "first_shard_sha256": "5176586613905d4beaadbaea1cfecd1693e17f9dda4a0ea09d99aab7d3f2f5b7c"
+  },
+  "downloaded_weight_files": false,
+  "note": "Compact metadata transcript only; this file contains no checkpoint/shard bytes."
+}

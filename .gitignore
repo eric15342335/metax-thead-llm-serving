@@ -1,0 +1,86 @@
+# Private material kept on this PC only: the old git history, server and storage settings.
+/.private/
+/server.env
+# Kept on this PC, not published: working notes and agent skills, the persona dataset engine,
+# the cluster network and hardware audits, the SSH tunnel, and old zipped history.
+/.planning/
+/.agents/
+/artifacts/
+/docker/
+/persona_engine.py
+/persona-runs/
+/tools/tunnel/
+/docs/remote-organization-2026-10-27.md
+/docs/recovery-status.md
+/projects/server-audit/*
+!/projects/server-audit/benchmarks/
+/projects/server-audit/benchmarks/*.tar.gz
+/projects/network/
+/projects/deepseek/docs/initial-research-report.md
+/bootstrap.local.sh
+/projects/glm/evidence/*.tar.gz
+# Open WebUI: its virtual environment plus .webui_secret_key.
+/open-webui-deployment/
+
+# Tool environments and caches.
+/.venv-benchmark-checks/
+/.cache/
+/.ruff_cache/
+/.uv-cache/
+__pycache__/
+.pyscn/
+
+# Large vendor binaries and the built image: kept on disk, not versioned.
+/projects/metax-runtime/*.tar
+/projects/metax-runtime/*.tar.gz
+/projects/metax-runtime/glm-runtime/vendor-wheels/
+/projects/metax-runtime/glm-runtime/wheels/
+/projects/metax-runtime/glm-runtime/sources/
+/projects/metax-runtime/wheelhouse/
+
+# Raw benchmark and telemetry records: kept on disk, not versioned; the reports and summary files
+# beside them stay tracked.
+/projects/**/*-requests.jsonl
+/projects/**/*.prom
+/projects/**/telemetry*.log
+/projects/**/mpstat.log
+/projects/**/bandwidth.log
+/projects/**/results/probe-*/raw/
+/projects/**/results/ppu-bench-*/raw/
+/projects/**/*.pt.trace.json.gz
+/projects/**/ctx*.jsonl
+/projects/**/context-*.jsonl
+/projects/deepseek/results/**/*.log
+/projects/deepseek/results/**/*.tar.gz
+/projects/**/diagnostic/tokenize-request.json
+/projects/**/diagnostic/tokenized.json
+/projects/**/diagnostic/rendered.json
+/projects/**/runtime/logs/install-*.log
+/projects/deepseek/deployment/deepseek-w8a8-preparation-2026-10-25.tar.gz
+/projects/glm/evidence/benchmark-20261029/*-20261029.tar.gz
+/projects/glm/evidence/20261122-zw810/*.tar
+/projects/server-audit/codex-audit-2026-10-24-evidence-final.tar.gz
+
+# Persona engine local environments and Phoenix trace store
+/.venv/
+/.phoenix-venv/
+/phoenix-data/
+/projects/glm/evidence/20261122-zw810/*.tar.gz
+
+# Persona engine run data (generated datasets, archives, resume caches)
+/persona-runs/**/*.parquet
+/persona-runs/**/*.7z
+/persona-runs/**/checkpoints/
+
+# Local logs and generated benchmark prompt datasets
+/logs/
+/projects/**/*.dataset.jsonl
+/.planning/workspace/*.tar.gz
+
+# Raw SGLang server output from the 27 November runs
+/projects/glm/evidence/20261127-*/**/*.log
+/projects/glm/evidence/20261127-*/**/*.pid
+/projects/glm/evidence/20261127-*/**/*.stdout
+/projects/glm/evidence/20261127-*/**/*.out
+/projects/deepseek/deployment/research/*.whl
+/docs/vendor/

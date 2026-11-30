@@ -1,0 +1,60 @@
+{
+ "request": {
+  "model": "Qwen3.8-Flash-Next",
+  "max_tokens": 4096,
+  "temperature": 0.6,
+  "top_p": 0.95,
+  "chat_template_kwargs": {
+   "enable_thinking": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "What is 17 * 23 + 19? Reply with the number only."
+   }
+  ]
+ },
+ "response": {
+  "id": "chatcmpl-8978509a0092a4c7",
+  "object": "chat.completion",
+  "created": 1795726318,
+  "model": "Qwen3.8-Flash-Next",
+  "choices": [
+   {
+    "index": 0,
+    "message": {
+     "role": "assistant",
+     "content": "\n\n410",
+     "refusal": null,
+     "annotations": null,
+     "audio": null,
+     "function_call": null,
+     "reasoning": "We need answer user: \"What is 17 * 23 + 19? Reply with the number only.\" Need compute: 17*23=391? 17*20=340, +51=391. +19=410. Need final only number. Ensure no extra.\n"
+    },
+    "logprobs": null,
+    "finish_reason": "stop",
+    "stop_reason": null,
+    "token_ids": null,
+    "routed_experts": null
+   }
+  ],
+  "service_tier": null,
+  "system_fingerprint": "vllm-0.31.1.dev0+gdb9527a46.d20261022-tp4-c36eb89d",
+  "usage": {
+   "prompt_tokens": 72,
+   "total_tokens": 155,
+   "completion_tokens": 83,
+   "prompt_tokens_details": null,
+   "completion_tokens_details": {
+    "reasoning_tokens": 77
+   }
+  },
+  "prompt_logprobs": null,
+  "prompt_token_ids": null,
+  "prompt_text": null,
+  "kv_transfer_params": null,
+  "ec_transfer_params": null,
+  "metrics": null
+ },
+ "seconds": 0.8038828372955322
+}

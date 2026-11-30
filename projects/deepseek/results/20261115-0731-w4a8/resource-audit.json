@@ -1,0 +1,12 @@
+{
+  "source": "10-second vendor CLI telemetry samples; transient peaks between samples are unmeasured",
+  "gpu_memory_samples": 1860,
+  "sampled_min_mib": 59468.0,
+  "sampled_max_mib": 65304.0,
+  "device_capacity_mib": 65536,
+  "final_device_memory_mib": 63174,
+  "final_container_memory_gib": 206,
+  "container_limit_gib": 699,
+  "sampled_max_first_observation_sgt": "2026-11-15 06:07:23 +08:00",
+  "sampled_max_source": "matrix/telemetry.log"
+}

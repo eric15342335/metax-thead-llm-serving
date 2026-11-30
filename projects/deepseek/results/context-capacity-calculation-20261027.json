@@ -1,0 +1,56 @@
+{
+  "PoolBlocks": 10345,
+  "PoolBlockBytes": 1594624,
+  "AllocatedPoolGiBPerGPU": 15.363456010818481,
+  "Rows": [
+    {
+      "ContextTokens": 8192,
+      "BlocksPerRequest": 1722.0,
+      "PhysicalCacheGiBPerGPU": 2.557358,
+      "ConservativeStartupGiBPerGPU": 2.682578,
+      "FullRequestsCacheOnly": 6.0
+    },
+    {
+      "ContextTokens": 32768,
+      "BlocksPerRequest": 1818.0,
+      "PhysicalCacheGiBPerGPU": 2.699929,
+      "ConservativeStartupGiBPerGPU": 2.832129,
+      "FullRequestsCacheOnly": 5.0
+    },
+    {
+      "ContextTokens": 65536,
+      "BlocksPerRequest": 1946.0,
+      "PhysicalCacheGiBPerGPU": 2.890023,
+      "ConservativeStartupGiBPerGPU": 3.031531,
+      "FullRequestsCacheOnly": 5.0
+    },
+    {
+      "ContextTokens": 131072,
+      "BlocksPerRequest": 2202.0,
+      "PhysicalCacheGiBPerGPU": 3.270211,
+      "ConservativeStartupGiBPerGPU": 3.430335,
+      "FullRequestsCacheOnly": 4.0
+    },
+    {
+      "ContextTokens": 262144,
+      "BlocksPerRequest": 2714.0,
+      "PhysicalCacheGiBPerGPU": 4.030587,
+      "ConservativeStartupGiBPerGPU": 4.227942,
+      "FullRequestsCacheOnly": 3.0
+    },
+    {
+      "ContextTokens": 524288,
+      "BlocksPerRequest": 3738.0,
+      "PhysicalCacheGiBPerGPU": 5.551339,
+      "ConservativeStartupGiBPerGPU": 5.823157,
+      "FullRequestsCacheOnly": 2.0
+    },
+    {
+      "ContextTokens": 1048576,
+      "BlocksPerRequest": 5786.0,
+      "PhysicalCacheGiBPerGPU": 8.592843,
+      "ConservativeStartupGiBPerGPU": 9.013587,
+      "FullRequestsCacheOnly": 1.0
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+Recorded: 2026-11-13 12:32 +08:00
+Workspace: <workspace>
+
+Local prerequisite command (PowerShell):
+& 'C:\Program Files\Git\bin\bash.exe' -lc 'cat /tmp/g/r4'
+
+Exit code: 1
+Output:
+      0 [main] bash (16820) C:\Program Files\Git\bin\..\usr\bin\bash.exe: *** fatal error - CreateFileMapping S-1-5-21-1244071243-258532944-798822406-1001.1, Win32 error 5.  Terminating.
+
+Wrapper was not read. No SSH command ran, no target host connected, no agent touched.
+No remote job was started, stopped or modified. Existing remote state is unobserved.
+
+Other local read-only prerequisite:
+Invoke-WebRequest -UseBasicParsing against each of the five canonical raw.githubusercontent.com SKILL.md URLs failed with:
+Authentication failed, see inner exception.
+The web tool subsequently fetched all five canonical URLs successfully. No skills were installed.
+
+Documentation-only recording: an initial apply_patch failed because its progress.md context did not match; corrected by appending progress instead. No deployment code was changed or executed.
+
+Stop basis: AGENTS.md says "Stop and ask on substantive failures or unsupported-runtime workarounds." The user's non-interactive run rule requires STATUS: BLOCKED and the exact question instead of attempting a workaround.
+Question: May I diagnose and repair the local Git Bash Win32 error 5 so the required /tmp/g/r4 route can run, while preserving the unlocked ssh-agent?
+Correction: the Codex Windows sandbox blocked MSYS shared memory; Git Bash works outside the sandbox. No Git Bash repair is needed.

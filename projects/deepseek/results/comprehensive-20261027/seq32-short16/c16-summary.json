@@ -1,0 +1,13 @@
+{
+  "completed": 16,
+  "elapsed_seconds": 93.4625453054905,
+  "completion_tokens_including_reasoning": 26579,
+  "output_tokens_per_second": 284.3812985525294,
+  "first_generated_text_p50_seconds": 0.5349305588752031,
+  "first_generated_text_p95_seconds": 0.5402478664182127,
+  "request_latency_p50_seconds": 40.52895296085626,
+  "request_latency_p95_seconds": 75.35552173107862,
+  "text_event_gap_p50_seconds": 0.026857860386371613,
+  "text_event_gap_p95_seconds": 0.03185152821242809,
+  "timing_note": "Text-event gaps are not guaranteed one-token ITL."
+}

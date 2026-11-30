@@ -1,0 +1,19 @@
+{
+  "checked_at": "2026-11-15T14:50:32.350280+08:00",
+  "gate_command": "tools/quality/check.ps1 -Files lib/plot_bench.py,lib/test_plot_bench.py",
+  "checks": [
+    "Ruff/import sorting",
+    "Ruff format",
+    "Pylint 10/10",
+    "strict mypy",
+    "pyscn",
+    "workspace duplicates:102 files,0 known duplicates"
+  ],
+  "unit_command": "python -B -m unittest test_bench_matrix test_plot_bench",
+  "unit_tests": 9,
+  "passed": true,
+  "sha256": {
+    "lib/plot_bench.py": "59009174da474a3487de64345b7efdb423ba3c759ce473be97e40290b7830d39",
+    "lib/test_plot_bench.py": "cf81f77d454ffa575347e27c5bfb97189cc685e940469f4bf228380c2c25f641"
+  }
+}

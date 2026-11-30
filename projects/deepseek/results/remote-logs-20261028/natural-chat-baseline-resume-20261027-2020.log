@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "/root/deepseek-w8a8/scripts/benchmark_suite_20261027.py", line 183, in <module>
+    main()
+  File "/root/deepseek-w8a8/scripts/benchmark_suite_20261027.py", line 166, in main
+    run_suite(state)
+  File "/root/deepseek-w8a8/scripts/benchmark_suite_20261027.py", line 144, in run_suite
+    result = run_case(case)
+  File "/root/deepseek-w8a8/scripts/benchmark_suite_20261027.py", line 119, in run_case
+    subprocess.run(
+  File "/opt/conda/lib/python3.10/subprocess.py", line 505, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+  File "/opt/conda/lib/python3.10/subprocess.py", line 1154, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+  File "/opt/conda/lib/python3.10/subprocess.py", line 2031, in _communicate
+    self.wait(timeout=self._remaining_time(endtime))
+  File "/opt/conda/lib/python3.10/subprocess.py", line 1209, in wait
+    return self._wait(timeout=timeout)
+  File "/opt/conda/lib/python3.10/subprocess.py", line 1937, in _wait
+    time.sleep(delay)
+KeyboardInterrupt

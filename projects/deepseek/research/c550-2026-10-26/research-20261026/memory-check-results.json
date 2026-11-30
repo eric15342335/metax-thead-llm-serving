@@ -1,0 +1,72 @@
+{
+  "label": "memory-check",
+  "config_dir": "/root/dsv4-dummy-smoke",
+  "started_at": 1793025576.363596,
+  "model_info": {
+    "model_path": "/root/dsv4-dummy-smoke",
+    "tokenizer_path": "/root/dsv4-dummy-smoke",
+    "is_generation": true,
+    "preferred_sampling_params": null,
+    "weight_version": "default",
+    "has_image_understanding": false,
+    "has_audio_understanding": false,
+    "model_type": "deepseek_v4",
+    "architectures": [
+      "DeepseekV4ForCausalLM"
+    ]
+  },
+  "smoke": {
+    "status": 200,
+    "input_tokens": 4,
+    "output_tokens": 4,
+    "elapsed_s": 4.888271726667881,
+    "ttft_s": 4.865720357745886,
+    "decode_tokens_per_s": 133.8266197039153,
+    "output_tokens_per_s_e2e": 0.818285116635,
+    "events": [
+      {
+        "at_s": 4.865720357745886,
+        "count": 1
+      },
+      {
+        "at_s": 4.873023374006152,
+        "count": 2
+      },
+      {
+        "at_s": 4.880261396989226,
+        "count": 3
+      },
+      {
+        "at_s": 4.888137422502041,
+        "count": 4
+      }
+    ],
+    "result": {
+      "output_ids": [
+        3236,
+        44,
+        3236,
+        44
+      ],
+      "meta_info": {
+        "id": "309ab0e9e2fa41629a3c433a393450fd",
+        "finish_reason": {
+          "type": "length",
+          "length": 4
+        },
+        "prompt_tokens": 4,
+        "weight_version": "default",
+        "num_retractions": 0,
+        "reasoning_tokens": 0,
+        "completion_tokens": 4,
+        "cached_tokens": 0,
+        "cached_tokens_details": null,
+        "dp_rank": null,
+        "e2e_latency": 4.881063248962164
+      }
+    }
+  },
+  "status": "pass",
+  "ended_at": 1793025657.21333,
+  "exit_code": 0
+}

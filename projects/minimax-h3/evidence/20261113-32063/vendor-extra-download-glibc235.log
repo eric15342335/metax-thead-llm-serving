@@ -1,0 +1,14 @@
+Using CPython 3.12.14
+Resolved 4 packages in 2ms
+Downloading mooncake-transfer-engine (292.7MiB)
+Downloading nixl (11.0MiB)
+Downloading lmcache (4.6MiB)
+ Downloaded nixl
+ Downloaded lmcache
+ Downloaded mooncake-transfer-engine
+Prepared 4 packages in 12.80s
+Installed 4 packages in 683ms
+ + deep-gemm==0.2.0+maca0.4.11.1
+ + lmcache==0.5.3+maca3.8.2.201
+ + mooncake-transfer-engine==0.3.12+geb7daa.d20260903.maca3.8.2.104
+ + nixl==1.0.0+maca3.8.2.208

@@ -1,0 +1,27 @@
+[
+  {
+    "ClientConcurrency": 1,
+    "QueriesDelta": 952.0,
+    "HitsDelta": 0.0
+  },
+  {
+    "ClientConcurrency": 2,
+    "QueriesDelta": 952.0,
+    "HitsDelta": 0.0
+  },
+  {
+    "ClientConcurrency": 3,
+    "QueriesDelta": 952.0,
+    "HitsDelta": 0.0
+  },
+  {
+    "ClientConcurrency": 4,
+    "QueriesDelta": 952.0,
+    "HitsDelta": 0.0
+  },
+  {
+    "ClientConcurrency": 8,
+    "QueriesDelta": 952.0,
+    "HitsDelta": 0.0
+  }
+]

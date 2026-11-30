@@ -1,0 +1,160 @@
+Pointed /etc/apt/sources.list at https://mirrors.ustc.edu.cn/ubuntu; original in /root/apt-backup-20261113-130309
+Get:1 https://mirrors.ustc.edu.cn/ubuntu jammy InRelease [270 kB]
+Get:2 https://mirrors.ustc.edu.cn/ubuntu jammy-updates InRelease [128 kB]
+Get:3 https://mirrors.ustc.edu.cn/ubuntu jammy-backports InRelease [127 kB]
+Get:4 https://mirrors.ustc.edu.cn/ubuntu jammy-security InRelease [129 kB]
+Get:5 https://mirrors.ustc.edu.cn/ubuntu jammy/main amd64 Packages [1792 kB]
+Get:6 https://mirrors.ustc.edu.cn/ubuntu jammy/universe amd64 Packages [17.5 MB]
+Get:7 https://mirrors.ustc.edu.cn/ubuntu jammy/restricted amd64 Packages [164 kB]
+Get:8 https://mirrors.ustc.edu.cn/ubuntu jammy/multiverse amd64 Packages [266 kB]
+Get:9 https://mirrors.ustc.edu.cn/ubuntu jammy-updates/multiverse amd64 Packages [104 kB]
+Get:10 https://mirrors.ustc.edu.cn/ubuntu jammy-updates/restricted amd64 Packages [8373 kB]
+Get:11 https://mirrors.ustc.edu.cn/ubuntu jammy-updates/main amd64 Packages [4847 kB]
+Get:12 https://mirrors.ustc.edu.cn/ubuntu jammy-updates/universe amd64 Packages [1631 kB]
+Get:13 https://mirrors.ustc.edu.cn/ubuntu jammy-backports/universe amd64 Packages [35.6 kB]
+Get:14 https://mirrors.ustc.edu.cn/ubuntu jammy-backports/main amd64 Packages [82.9 kB]
+Get:15 https://mirrors.ustc.edu.cn/ubuntu jammy-security/restricted amd64 Packages [8086 kB]
+Get:16 https://mirrors.ustc.edu.cn/ubuntu jammy-security/main amd64 Packages [4521 kB]
+Get:17 https://mirrors.ustc.edu.cn/ubuntu jammy-security/multiverse amd64 Packages [96.7 kB]
+Get:18 https://mirrors.ustc.edu.cn/ubuntu jammy-security/universe amd64 Packages [1328 kB]
+Fetched 49.5 MB in 3s (14.9 MB/s)
+Reading package lists...
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Skipping build-essential, it is already installed and upgrade is not set.
+Skipping curl, it is already installed and upgrade is not set.
+Skipping procps, it is already installed and upgrade is not set.
+The following additional packages will be installed:
+  cmake-data dh-elpa-helper emacsen-common git-man libarchive13 libbpf0
+  libcap2-bin libcurl3-gnutls libdrm-amdgpu1 libdrm-common libdrm-intel1
+  libdrm-nouveau2 libdrm-radeon1 libdrm2 liberror-perl libevent-core-2.1-7
+  libjsoncpp25 libmnl0 libncurses6 libncursesw6 libnl-genl-3-200
+  libnss-systemd libpam-systemd libpciaccess-dev libpciaccess0 libpopt0
+  librhash0 libsystemd0 libtinfo6 libunwind8 libutempter0 libuv1 libxtables12
+  systemd systemd-sysv systemd-timesyncd
+Suggested packages:
+  cmake-doc ninja-build cmake-format gettext-base git-daemon-run
+  | git-daemon-sysvinit git-doc git-email git-gui gitk gitweb git-cvs
+  git-mediawiki git-svn lm-sensors iproute2-doc lrzip ncurses-doc pciutils
+  python3-braceexpand systemd-container libtss2-esys-3.0.2-0 libtss2-mu0
+  libtss2-rc0 policykit-1 indent
+Recommended packages:
+  libatm1 libpam-cap
+The following NEW packages will be installed:
+  btop cmake cmake-data dh-elpa-helper emacsen-common git git-man htop
+  iproute2 less libarchive13 libbpf0 libcap2-bin libcurl3-gnutls
+  libdrm-amdgpu1 libdrm-common libdrm-dev libdrm-intel1 libdrm-nouveau2
+  libdrm-radeon1 libdrm2 liberror-perl libevent-core-2.1-7 libjsoncpp25
+  libmnl0 libncurses-dev libncursesw5-dev libnl-genl-3-200 libpciaccess-dev
+  libpciaccess0 libpopt0 librhash0 libsystemd-dev libunwind8 libutempter0
+  libuv1 libxtables12 lsof psmisc rsync strace tmux vim-tiny
+The following packages will be upgraded:
+  libncurses6 libncursesw6 libnss-systemd libpam-systemd libsystemd0 libtinfo6
+  systemd systemd-sysv systemd-timesyncd
+9 upgraded, 43 newly installed, 0 to remove and 78 not upgraded.
+Inst libnss-systemd [249.11-0ubuntu3.22] (249.11-0ubuntu3.23 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64]) []
+Inst systemd-timesyncd [249.11-0ubuntu3.22] (249.11-0ubuntu3.23 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64]) []
+Inst systemd-sysv [249.11-0ubuntu3.22] (249.11-0ubuntu3.23 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64]) []
+Inst libpam-systemd [249.11-0ubuntu3.22] (249.11-0ubuntu3.23 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64]) []
+Inst systemd [249.11-0ubuntu3.22] (249.11-0ubuntu3.23 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64]) []
+Inst libsystemd0 [249.11-0ubuntu3.22] (249.11-0ubuntu3.23 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Conf libsystemd0 (249.11-0ubuntu3.23 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Inst libpopt0 (1.18-3build1 Ubuntu:22.04/jammy [amd64])
+Inst rsync (3.2.7-0ubuntu0.22.04.7 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Inst libncurses6 [6.3-2ubuntu0.1] (6.3-2ubuntu0.3 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64]) []
+Inst libncursesw6 [6.3-2ubuntu0.1] (6.3-2ubuntu0.3 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64]) []
+Inst libtinfo6 [6.3-2ubuntu0.1] (6.3-2ubuntu0.3 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Conf libtinfo6 (6.3-2ubuntu0.3 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Inst libbpf0 (1:0.5.0-1ubuntu22.04.1 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Inst libmnl0 (1.0.4-3build2 Ubuntu:22.04/jammy [amd64])
+Inst libxtables12 (1.8.7-1ubuntu5.2 Ubuntu:22.04/jammy-updates [amd64])
+Inst libcap2-bin (1:2.44-1ubuntu0.22.04.3 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Inst iproute2 (5.15.0-1ubuntu2.2 Ubuntu:22.04/jammy-updates [amd64])
+Inst less (590-1ubuntu0.22.04.3 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Inst vim-tiny (2:8.2.3995-1ubuntu2.36 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Inst libdrm-common (2.4.113-2~ubuntu0.22.04.1 Ubuntu:22.04/jammy-updates [all])
+Inst libdrm2 (2.4.113-2~ubuntu0.22.04.1 Ubuntu:22.04/jammy-updates [amd64])
+Inst libuv1 (1.43.0-1ubuntu0.1 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Inst lsof (4.93.2+dfsg-1.1build2 Ubuntu:22.04/jammy [amd64])
+Inst psmisc (23.4-2build3 Ubuntu:22.04/jammy [amd64])
+Inst libunwind8 (1.3.2-2build2.1 Ubuntu:22.04/jammy-updates [amd64])
+Inst strace (5.16-0ubuntu3 Ubuntu:22.04/jammy [amd64])
+Inst btop (1.2.3-2 Ubuntu:22.04/jammy [amd64])
+Inst libarchive13 (3.6.0-1ubuntu1.9 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Inst libjsoncpp25 (1.9.5-3 Ubuntu:22.04/jammy [amd64])
+Inst librhash0 (1.4.2-1ubuntu1 Ubuntu:22.04/jammy [amd64])
+Inst dh-elpa-helper (2.0.9ubuntu1 Ubuntu:22.04/jammy [all])
+Inst emacsen-common (3.0.4 Ubuntu:22.04/jammy [all])
+Inst cmake-data (3.22.1-1ubuntu1.22.04.2 Ubuntu:22.04/jammy-updates [all])
+Inst cmake (3.22.1-1ubuntu1.22.04.2 Ubuntu:22.04/jammy-updates [amd64])
+Inst libcurl3-gnutls (7.81.0-1ubuntu1.30 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Inst liberror-perl (0.17029-1 Ubuntu:22.04/jammy [all])
+Inst git-man (1:2.34.1-1ubuntu1.18 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [all])
+Inst git (1:2.34.1-1ubuntu1.18 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Inst libnl-genl-3-200 (3.5.0-0.1 Ubuntu:22.04/jammy [amd64])
+Inst htop (3.0.5-7build2 Ubuntu:22.04/jammy [amd64])
+Inst libdrm-amdgpu1 (2.4.113-2~ubuntu0.22.04.1 Ubuntu:22.04/jammy-updates [amd64])
+Inst libpciaccess0 (0.16-3 Ubuntu:22.04/jammy [amd64])
+Inst libdrm-intel1 (2.4.113-2~ubuntu0.22.04.1 Ubuntu:22.04/jammy-updates [amd64])
+Inst libdrm-radeon1 (2.4.113-2~ubuntu0.22.04.1 Ubuntu:22.04/jammy-updates [amd64])
+Inst libdrm-nouveau2 (2.4.113-2~ubuntu0.22.04.1 Ubuntu:22.04/jammy-updates [amd64])
+Inst libpciaccess-dev (0.16-3 Ubuntu:22.04/jammy [amd64])
+Inst libdrm-dev (2.4.113-2~ubuntu0.22.04.1 Ubuntu:22.04/jammy-updates [amd64])
+Inst libevent-core-2.1-7 (2.1.12-stable-1ubuntu0.2 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Inst libncurses-dev (6.3-2ubuntu0.3 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Inst libncursesw5-dev (6.3-2ubuntu0.3 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Inst libsystemd-dev (249.11-0ubuntu3.23 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Inst libutempter0 (1.2.1-2build2 Ubuntu:22.04/jammy [amd64])
+Inst tmux (3.2a-4ubuntu0.3 Ubuntu:22.04/jammy-updates [amd64])
+Conf libnss-systemd (249.11-0ubuntu3.23 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Conf systemd-timesyncd (249.11-0ubuntu3.23 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Conf systemd-sysv (249.11-0ubuntu3.23 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Conf libpam-systemd (249.11-0ubuntu3.23 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Conf systemd (249.11-0ubuntu3.23 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Conf libpopt0 (1.18-3build1 Ubuntu:22.04/jammy [amd64])
+Conf rsync (3.2.7-0ubuntu0.22.04.7 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Conf libncurses6 (6.3-2ubuntu0.3 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Conf libncursesw6 (6.3-2ubuntu0.3 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Conf libbpf0 (1:0.5.0-1ubuntu22.04.1 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Conf libmnl0 (1.0.4-3build2 Ubuntu:22.04/jammy [amd64])
+Conf libxtables12 (1.8.7-1ubuntu5.2 Ubuntu:22.04/jammy-updates [amd64])
+Conf libcap2-bin (1:2.44-1ubuntu0.22.04.3 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Conf iproute2 (5.15.0-1ubuntu2.2 Ubuntu:22.04/jammy-updates [amd64])
+Conf less (590-1ubuntu0.22.04.3 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Conf vim-tiny (2:8.2.3995-1ubuntu2.36 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Conf libdrm-common (2.4.113-2~ubuntu0.22.04.1 Ubuntu:22.04/jammy-updates [all])
+Conf libdrm2 (2.4.113-2~ubuntu0.22.04.1 Ubuntu:22.04/jammy-updates [amd64])
+Conf libuv1 (1.43.0-1ubuntu0.1 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Conf lsof (4.93.2+dfsg-1.1build2 Ubuntu:22.04/jammy [amd64])
+Conf psmisc (23.4-2build3 Ubuntu:22.04/jammy [amd64])
+Conf libunwind8 (1.3.2-2build2.1 Ubuntu:22.04/jammy-updates [amd64])
+Conf strace (5.16-0ubuntu3 Ubuntu:22.04/jammy [amd64])
+Conf btop (1.2.3-2 Ubuntu:22.04/jammy [amd64])
+Conf libarchive13 (3.6.0-1ubuntu1.9 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Conf libjsoncpp25 (1.9.5-3 Ubuntu:22.04/jammy [amd64])
+Conf librhash0 (1.4.2-1ubuntu1 Ubuntu:22.04/jammy [amd64])
+Conf dh-elpa-helper (2.0.9ubuntu1 Ubuntu:22.04/jammy [all])
+Conf emacsen-common (3.0.4 Ubuntu:22.04/jammy [all])
+Conf cmake-data (3.22.1-1ubuntu1.22.04.2 Ubuntu:22.04/jammy-updates [all])
+Conf cmake (3.22.1-1ubuntu1.22.04.2 Ubuntu:22.04/jammy-updates [amd64])
+Conf libcurl3-gnutls (7.81.0-1ubuntu1.30 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Conf liberror-perl (0.17029-1 Ubuntu:22.04/jammy [all])
+Conf git-man (1:2.34.1-1ubuntu1.18 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [all])
+Conf git (1:2.34.1-1ubuntu1.18 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Conf libnl-genl-3-200 (3.5.0-0.1 Ubuntu:22.04/jammy [amd64])
+Conf htop (3.0.5-7build2 Ubuntu:22.04/jammy [amd64])
+Conf libdrm-amdgpu1 (2.4.113-2~ubuntu0.22.04.1 Ubuntu:22.04/jammy-updates [amd64])
+Conf libpciaccess0 (0.16-3 Ubuntu:22.04/jammy [amd64])
+Conf libdrm-intel1 (2.4.113-2~ubuntu0.22.04.1 Ubuntu:22.04/jammy-updates [amd64])
+Conf libdrm-radeon1 (2.4.113-2~ubuntu0.22.04.1 Ubuntu:22.04/jammy-updates [amd64])
+Conf libdrm-nouveau2 (2.4.113-2~ubuntu0.22.04.1 Ubuntu:22.04/jammy-updates [amd64])
+Conf libpciaccess-dev (0.16-3 Ubuntu:22.04/jammy [amd64])
+Conf libdrm-dev (2.4.113-2~ubuntu0.22.04.1 Ubuntu:22.04/jammy-updates [amd64])
+Conf libevent-core-2.1-7 (2.1.12-stable-1ubuntu0.2 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Conf libncurses-dev (6.3-2ubuntu0.3 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Conf libncursesw5-dev (6.3-2ubuntu0.3 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Conf libsystemd-dev (249.11-0ubuntu3.23 Ubuntu:22.04/jammy-updates, Ubuntu:22.04/jammy-security [amd64])
+Conf libutempter0 (1.2.1-2build2 Ubuntu:22.04/jammy [amd64])
+Conf tmux (3.2a-4ubuntu0.3 Ubuntu:22.04/jammy-updates [amd64])
+Dependency upgrades proposed; stop and obtain authorization before setting ALLOW_DEPENDENCY_UPGRADES=1

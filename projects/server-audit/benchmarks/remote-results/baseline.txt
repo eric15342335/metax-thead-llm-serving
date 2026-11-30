@@ -1,0 +1,8 @@
+2026-10-24T21:53:12+08:00
+ 21:53:12 up 116 days,  5:42,  0 users,  load average: 1.36, 1.94, 2.13
+usage_usec 250625975
+user_usec 135112310
+system_usec 115513664
+nr_periods 17591
+nr_throttled 0
+throttled_usec 0

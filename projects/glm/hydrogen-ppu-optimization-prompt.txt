@@ -1,0 +1,182 @@
+Hydrogen, help me optimize GLM-5.3-Flash serving on eight Alibaba T-Head Zhenwu 810 PPUs. Use the historical baseline below and develop a practical, evidence-backed experiment plan. This is an offline research request. Use public primary sources and the evidence embedded here. Return guidance I can execute later.
+
+My priorities are faster single-user reasoning decode, higher sustained short-prompt throughput, and faster long-context prefill while retaining usable 1M context. Rank options separately when their objectives conflict. Preserve max reasoning and report any quality or capacity tradeoffs. Historical vendor settings and measurements below describe the October run. Verify compatibility against the specific runtime before recommending a change.
+
+## Hardware (measured on the instance)
+
+- 8 x PPU-ZW810 (T-Head Zhenwu 810), 96 GiB each (103,079,215,104 bytes), about 94.9 GiB free before weights. Device reports CUDA compute capability 8.0. Driver/kernel module 1.5.3, PPU SDK 2.2, ppu-smi v1.31, PyTorch 2.11 through T-Head SAIL (CUDA-compatible API).
+- Interconnect: each card has 4 active ICN links at 50 GB/s. PPUs 0-3 are pairwise directly linked; PPUs 4-7 likewise. Cross links: 0-6, 1-7, 2-4, 3-5. All other pairs go over PCIe plus the CPU interconnect. PPUs 0-3 sit on NUMA nodes 0-1, PPUs 4-7 on NUMA 2-3. P2P reported OK for all pairs.
+- Host: 192 logical CPUs, container RAM limit about 1.5 TB. `/dev/shm` is only 64 MiB and cannot be resized (no CAP_SYS_ADMIN). PCCL (T-Head's NCCL-compatible library) runs from an isolated copy that redirects its `/dev/shm` IPC files to `/root/pc`. Custom all-reduce is disabled.
+
+## Model
+
+- GLM-5.3-Flash (Z.ai, Hugging Face `zai-org/GLM-5.3-Flash`): 320B total / 18B active parameters, natively multimodal (24-layer vision encoder). Paper: GLM-5 technical report, arXiv 2602.15763.
+- 45 decoder layers: 34 KDA linear-attention layers (Kimi Delta Attention: 64 heads x 128 dim, short conv width 4, FP32 recurrent state by default) and 11 DSA layers (DeepSeek Sparse Attention: MLA-style latent kv_lora_rank 512, q_lora_rank 1536, 64 heads, qk_head_dim 256 with no RoPE dims, v_head_dim 256; indexer 32 heads x 128 dim, top-k 2048, index keys pooled 4:1). Manifold-constrained hyper-connections (mHC, hc_mult 4).
+- MoE: 288 routed experts + 1 shared expert, top-8, expert intermediate 2048; first 3 layers dense (intermediate 12288); hidden 4096; vocab 154,880; max positions 1,048,576; one MTP (next-token prediction) layer, about 7.5 GB in the INT8 checkpoint.
+- Deployed checkpoint: ModelScope `T-HEAD/GLM-5.3-Flash-Quant-W-INT8-PerChannel-A-INT8-PerToken`, revision 9f7ff65f, 328.7 GB (W8A8 INT8, compressed-tensors). T-Head also publishes `T-HEAD/GLM-5.3-Flash-MoE-Quant-W-MXFP4-A-MXFP4-Dense-Quant-W-FP8-PerChannel-A-FP8-PerToken` (182.2 GB) and `T-HEAD/GLM-5.3-Flash-Quant-W-FP8-PerChannel-A-FP8-PerToken`. Whether FP8/MXFP4 run on ZW810 is unverified; T-Head's SGLang roadmap (https://github.com/sgl-project/sglang/issues/37519) describes SM80/89 SAIL devices as having no FP8 compute.
+- T-Head's INT8 model card launch example: `--tp-size 8 --attention-backend nsa --mem-fraction-static 0.75 --speculative-algorithm EAGLE --speculative-num-steps 5 --speculative-eagle-topk 1 --speculative-num-draft-tokens 6 --quantization w8a8_int8 --kv-cache-dtype bfloat16 --max-running-requests 64 --disable-overlap-schedule --reasoning-parser glm45 --tool-call-parser glm47 --dsa-prefill-backend flashmla_sparse --dsa-decode-backend flashmla_sparse --disable-custom-all-reduce --disable-shared-experts-fusion --nsa-decode-backend flashmla_sparse --cuda-graph-max-bs 32 --disable-piecewise-cuda-graph` (T-Head SGLang 0.5.18).
+
+## Current deployment
+
+- Runtime: T-Head SGLang fork `t-head/sglang-for-sail` commit e62cdd0084212b7cb535b7de645fc985df9c3dca inside a frozen vendor image whose launcher asserts 8 PPUs and TP8 (changing that needs the owner's approval).
+- Settings: TP8 (attention TP8, no DP attention, no EP), attention backend `nsa`, DSA prefill/decode backend `tilelang`, DSA top-k `sgl-kernel`, mamba (KDA) backend `triton`, BF16 KV, page size 256, chunked prefill 8192, max prefill tokens 16384, context 1,048,576, no speculative decoding (MTP off), overlap scheduler on, radix cache on, prefill CUDA graphs (breakable) up to 2048 tokens and decode CUDA graphs up to batch 237, `mamba_full_memory_ratio` 0.9, 5 recurrent-state slots per request.
+- Memory per card at `--mem-fraction-static 0.86`: weights 38.17 GiB; recurrent (KDA) state pool 20.43 GiB (1,188 slots, caps running requests at 237); KV pool 21.80 GiB (2,012,672 tokens); CUDA graphs 4.23 GiB; about 9 GiB left. A near-1M-token prefill peaked at about 94 GiB per card.
+- KV costs 11,630 bytes per token per card: the DSA latent cache is replicated on every TP rank, not sharded. KDA state is 18.45 MB per slot per card at TP8 (sharded by heads).
+
+## Saved PPU topology matrix
+
+         PPU0    PPU1    PPU2    PPU3    PPU4    PPU5    PPU6    PPU7    CPU Affinity    NUMA Affinity   PPU NUMA ID
+ PPU0    X       ICN1    ICN1    ICN1    SYS     SYS     ICN1    SYS     0-47,96-143     0-1             0
+ PPU1    ICN1    X       ICN1    ICN1    SYS     SYS     SYS     ICN1    0-47,96-143     0-1             0
+ PPU2    ICN1    ICN1    X       ICN1    ICN1    SYS     SYS     SYS     0-47,96-143     0-1             1
+ PPU3    ICN1    ICN1    ICN1    X       SYS     ICN1    SYS     SYS     0-47,96-143     0-1             1
+ PPU4    SYS     SYS     ICN1    SYS     X       ICN1    ICN1    ICN1    48-95,144-191   2-3             2
+ PPU5    SYS     SYS     SYS     ICN1    ICN1    X       ICN1    ICN1    48-95,144-191   2-3             2
+ PPU6    ICN1    SYS     SYS     SYS     ICN1    ICN1    X       ICN1    48-95,144-191   2-3             3
+ PPU7    SYS     ICN1    SYS     SYS     ICN1    ICN1    ICN1    X       48-95,144-191   2-3             3
+
+## Historical benchmark results and methodology
+
+## Short prompts
+
+The image-default C1 run stopped when the instance restarted. Its three completed
+requests produced 12,046 tokens in 247.47 seconds, or 48.6763 tokens/s. Median
+first-text latency was 0.1165 seconds. Two requests hit the 4,096-token cap, so
+their completed-answer latency is unknown. The sample is small. Raw records:
+`../evidence/benchmark-20261029/baseline-interrupted-c1.jsonl`.
+
+A separate launcher enabled metrics and set `--mem-fraction-static 0.86`. It
+kept the context limit, hardware preflights, RAM guard and live RAM keeper.
+This fraction is experimental; the tests do not establish a safe maximum or
+long-term stability.
+
+| Client concurrency | Output tokens/s | Requests | Reached output cap |
+|---:|---:|---:|---:|
+| 1 | 46.31 | 16 | 9 |
+| 2 | 82.03 | 16 | 8 |
+| 4 | 127.64 | 8 | 5 |
+| 8 | 213.98 | 8 | 5 |
+| 16 | 427.45 | 16 | 9 |
+| 32 | 737.92 | 32 | 21 |
+| 64 | 1,136.76 | 64 | 37 |
+| 128 | 1,893.03 | 128 | 80 |
+| 256 | 2,760.75 | 256 | 156 |
+
+At C1, median first-text latency was 0.0855 seconds and median request latency
+was 88.37 seconds. The C1 summary is in
+`../evidence/benchmark-20261029/tuned-c1-summary.json`. Two additional C1
+requests with a 16,384-token cap both finished naturally at 46.14 tokens/s.
+
+At C256, 100 requests finished naturally. Higher concurrency was not tested;
+2,760.75 tokens/s is the highest observed rate, not a global maximum.
+
+The sweep used 16 requests at C1 and C2. At the user's request, C4–C256 used one
+wave with at least eight requests, roughly half the original sample count. The
+questions came from the prior DeepSeek corpus. Distinct early request IDs limited
+prefix reuse. Throughput cases capped output, including reasoning, at 4,096
+tokens. The two longer C1 requests and long-context cases allowed 16,384 tokens.
+
+## Long contexts and prefix caching
+
+The synthetic retrieval prompts repeat RFC 9293 text and contain three planted
+values. Prompt sizes were calibrated with the deployed tokenizer; API counts also
+include chat-template tokens. The concurrent cases use distinct early request IDs.
+The prefix test sends the same 32K prompt twice. The scheduler can queue or
+interleave concurrent requests, so client concurrency does not prove simultaneous
+KV residency.
+
+The first prefix test returned no response: all scheduler ranks hit the
+300-second watchdog and the server exited. Logs do not establish the cause or
+an OOM. After the user approved a restart from the same live RAM checkpoint,
+both requests completed in 15.61 seconds. The second reused 32,512 of 32,766
+prompt tokens, according to TP0 counters and the scheduler log. The restart
+does not prove the original problem is fixed.
+
+First-text latency includes prefill. Concurrent results are single waves. API
+input rates include cached tokens, so they are not pure prefill rates. Output
+token counts include reasoning.
+
+| Target | Actual prompt tokens per request | Concurrency | First text p50 / p95 | Total wall time | Natural completions |
+|---|---:|---:|---:|---:|---:|
+| 128K | 131,097 | 1 | 24.52 s / n/a | 28.14 s | 1/1 |
+| 256K | 261,588 | 1 | 65.16 s / n/a | 70.67 s | 1/1 |
+| 128K | 131,102 | 8 | 123.65 s / 206.75 s | 223.06 s | 8/8 |
+| 256K | 261,593 | 4 | 147.42 s / 204.12 s | 214.84 s | 4/4 |
+| 1M target | 999,392 | 1 | 298.44 s / n/a | 307.98 s | 1/1 |
+
+The 1M-target request generated 366 tokens. Estimated time per output token
+(TPOT) was 25.46 ms, or about 39.3 tokens/s after first text. It did not test
+the exact 1,048,576-token limit.
+
+All 17 responses, including the prefix test, recovered the three planted
+values. Only 3/17 returned strict JSON as requested; the other 14 wrapped the
+JSON in Markdown fences. This is a narrow retrieval check, not a comprehensive
+long-context accuracy evaluation.
+
+TP0 counters show no cached input tokens for the 128K C1, 128K C8 or 1M C1
+runs. The 256K C1 and C4 runs reused 3,328 and 31,232 tokens respectively.
+Across both prefix-test requests, 32,512 of 65,532 prompt tokens were reused.
+
+During the 1M run, sampled allocation was 95,796–96,416 MiB per card out of
+98,304 MiB (97.5–98.1%). This does not establish a safe maximum. Utilization
+samples are coarse and include idle periods. Two independent 1M-target requests
+plus their 16,384-token output budgets exceed the 2,012,672-token pool. The
+suite skipped that concurrent test; the capacity check required at least
+2,050,000 token slots.
+
+Completed short-run summaries and failure logs are in
+`../evidence/benchmark-20261029/completed-results-20261029.tar.gz`. Retry
+summaries, requests, telemetry and server log are in
+`../evidence/benchmark-20261029/long-results-retry-20261029.tar.gz`.
+
+## Measurement notes
+
+For each request, the collector preserves stream event timings, usage, reasoning,
+answer, finish reason and wall time. Summaries report aggregate input/output and
+request rates, first generated text, request latency, first answer, stream-event
+gaps and estimated time per output token. Streaming chunks can contain multiple
+tokens; event gaps are not exact inter-token latency. The TPOT estimate divides
+first-to-last text time by completion tokens minus one, so it can be affected by
+buffering and non-text tokens. Tail percentiles from small samples are indicative.
+Ten-second telemetry includes per-card PPU and memory activity, allocated memory,
+power, temperature, host process/RAM data and available server metrics.
+
+## Device placement and PCCL questions
+
+The saved ppu-smi topo -m matrix is for eight visible PPUs (0–7), all in Rear ID 0. Actual historical rank-to-device placement, PCCL channel order and algorithm selection were not captured. The saved launcher asserts eight visible devices and starts TP8 without an explicit CUDA_VISIBLE_DEVICES override.
+
+Proposed server-side device order: CUDA_VISIBLE_DEVICES=0,1,2,3,5,4,7,6
+Using the saved matrix, every adjacent physical pair is ICN1, including 6 -> 0. Numeric order has SYS edges 3 -> 4 and 7 -> 0 when interpreted as a ring. A visible-device list only changes device enumeration. Determine how to verify actual rank mapping and each PCCL ring/channel, including cases where PCCL already finds equivalent direct paths.
+
+A separate 16-card topology suggestion used 4,5,7,6,2,3,1,0 and quoted 89 GB/s ICN2 vs 14 GB/s SYS. Treat that as hardware-specific and unverified here. On our matrix 6 -> 2 is SYS and direct links are ICN1. Another local study on a separate four-device ZW810 allocation measured 42–45 GB/s for some ICN-labelled pairs and 84–90 GB/s for some SYS-labelled pairs. Effective routing was unknown. Do not transfer those measurements to this eight-card node.
+
+Evaluate NCCL_DEBUG=INFO, NCCL_TOPO_DUMP_FILE, NCCL_GRAPH_DUMP_FILE and NCCL_ALGO=Ring against the installed PCCL version. NVIDIA NCCL documentation establishes NCCL behavior. We need independent evidence or a runtime probe for PCCL support and actual selection. Use unique paths under /root/ for diagnostic output and capture the effective library version/path. Explain how to distinguish an ignored flag from a supported flag. Start with matched default-algorithm A/B device-order trials. Evaluate forced Ring independently. Include low-payload latency and large-payload bandwidth because inference workloads stress different collective sizes.
+
+VLLM_PLUGINS=ppu and VLLM_USE_RUST_FRONTEND=1 are settings for a separate vLLM server experiment. Confirm plugin registration, available build, frontend support and this checkpoint's kernel/quantization support before proposing that migration. Our separate November GLM TP8 results came from MetaX C550 and do not establish ZW810 vLLM support.
+
+Reference documentation:
+- https://help.aliyun.com/en/document_detail/2871797.html
+- https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html
+- https://docs.vllm.ai/en/stable/configuration/env_vars/
+- https://github.com/sgl-project/sglang/blob/v0.5.8/python/sglang/bench_serving.py
+
+## Benchmark reproduction
+
+The original collector used streaming OpenAI-compatible chat requests to SGLang at http://127.0.0.1:8000/v1 with served model name model. It sent temperature=1.0 and chat_template_kwargs={"thinking":true,"reasoning_effort":"max"}. The C256 workload comprised 256 short prompts with distinct early request identifiers. The original command on the PPU host:
+
+base=/root/glm-ppu-validation/benchmarks-20261029
+python3 -B "$base/serving_sweep.py" --dataset "$base/short-c256.jsonl" --output "$base/short-c256" --concurrency 256 --effort max --max-output-tokens 4096
+
+To use SGLang bench_serving, convert the JSONL prompts to ShareGPT JSON and use the chat backend, identical prompts and tokenizer, 256 requests at concurrency 256, immediate arrivals, 4096 output-token cap, EOS respected, and the same request body. Verify the installed fork's CLI flags and compare metric definitions before treating results as equivalent. Use the original collector for direct historical comparisons.
+
+## Operational constraints
+
+Keep remote personal files, diagnostics and outputs under /root/. Reuse the authorized live RAM checkpoint where possible. If a fresh copy is needed, stage it into RAM, wait for READY, and keep the RAM keeper alive through load and serve. Both loading stages must avoid integrity verification. Preserve existing checkpoints, logs, partial results and caches. No destructive cleanup or changes to the frozen launcher. Describe incompatible or unverified runtime paths and the evidence required before testing. Keep diagnostics separate from timed trials. The user will run any approved experiments.
+
+## What I want back
+
+1. Rank the best experiments by target metric and explain the bottleneck each tests. Cover topology and NUMA placement, PCCL collective selection, scheduler/overlap, prefill chunking, attention kernels, CUDA graphs, cache/memory partitioning, speculative decoding, parallelism (TP/EP/DP/PP) and supported quantization. Gate speculative or alternative runtimes on compatibility and output quality.
+2. For each candidate give the exact supported flag or command if verified, expected direction of impact, memory cost, preconditions, likely failure signatures and rollback. Mark vendor-fork support separately from upstream support. Cite primary sources and label measured facts, inferences and unknowns.
+3. Give the minimum diagnostic procedure to validate rank placement, ICN links and PCCL graph, including physical identifier mapping. Provide an A/B matrix that independently changes device order and algorithm choice. Include collective sizes relevant to decode and prefill.
+4. Give a phased benchmark plan with baseline repetitions, an identical corpus and output caps, cold versus warm prefix controls, single-request and C256 cases, and 128K/256K/near-1M tests. Define what to compare for first text, first answer, TPOT, output throughput, tail latency, natural completions, peak memory and cache reuse. Suggest measurable pass/fail and stop conditions. Separate exact 1,048,576-token capacity from the historical 999,392-token run.
+5. End with the three first experiments you would run on this stack and exactly what evidence would cause you to promote or abandon each.

@@ -1,0 +1,32 @@
+[
+  {
+    "Category": "Model/loading allocation",
+    "PerGPU_GiB": 35.51,
+    "EightGPUs_GiB": 284.08,
+    "PercentNominalGPU": 55.484375
+  },
+  {
+    "Category": "Reserved KV pool",
+    "PerGPU_GiB": 14.4471435546875,
+    "EightGPUs_GiB": 115.5771484375,
+    "PercentNominalGPU": 22.57366180419922
+  },
+  {
+    "Category": "Graph pool",
+    "PerGPU_GiB": 0.1,
+    "EightGPUs_GiB": 0.8,
+    "PercentNominalGPU": 0.15625
+  },
+  {
+    "Category": "Other/residual",
+    "PerGPU_GiB": 8.257309570312502,
+    "EightGPUs_GiB": 66.05847656250002,
+    "PercentNominalGPU": 12.902046203613285
+  },
+  {
+    "Category": "Free",
+    "PerGPU_GiB": 5.685546875,
+    "EightGPUs_GiB": 45.484375,
+    "PercentNominalGPU": 8.8836669921875
+  }
+]

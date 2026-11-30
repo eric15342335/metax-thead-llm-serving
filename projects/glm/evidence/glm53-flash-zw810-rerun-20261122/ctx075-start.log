@@ -1,0 +1,1014 @@
+Setup environment for PPU
+Sourcing /usr/local/PPU_SDK/CUDA_SDK/envsetup.sh
+Setup environment for CUDA
+Sourcing /usr/local/PPU_SDK/asight/envsetup.sh
+Sourcing /usr/local/PPU_SDK/ppu-smi/envsetup.sh
+{"prepare_only": true, "launcher_sha256": "ae0bd3d39bd1b3f907b6b28da0611b6a377993937f224b6c4c5a18580999b426", "archive": "/opt/glm-flash/resume-mhc-r4/artifacts/overlay-and-caches-mhc-r4.tar", "archive_sha256": "6804267cc9579238ab3359f45080680a6c65ea6053f6fa8270620822648a6e19", "archive_bytes": 616960000, "regular_file_count": 44234, "unpacked_bytes": 537647601, "baseline_entry_sha256": "95c391aea494e3df6ee03c93f74b9db58b17a3e9772fe3b62e6e40109710f31b", "baseline_contract_sha256": "94fda8778a7533903229219824b8da7ddaa46da37c538aae3af1f24ce0fc4710", "overlay_root": "/opt/glm-flash/experiments/context1m-20261022-r2/python", "existing_archive_files_match": true, "cache_environment": {"SGLANG_JIT_CACHE_DIR": "/opt/glm-flash/experiments/context1m-20261022-r2/caches/warm-cache-0", "TILELANG_CACHE_DIR": "/opt/glm-flash/experiments/context1m-20261022-r2/caches/warm-cache-1", "TRITON_CACHE_DIR": "/opt/glm-flash/experiments/context1m-20261022-r2/caches/warm-cache-2", "DG_JIT_CACHE_DIR": "/opt/glm-flash/experiments/context1m-20261022-r2/caches/warm-cache-3", "DG_CACHE_DIR": "/opt/glm-flash/experiments/context1m-20261022-r2/caches/warm-cache-3", "SGLANG_DG_CACHE_DIR": "/opt/glm-flash/experiments/context1m-20261022-r2/caches/warm-cache-3"}, "command": ["/opt/glm-flash/builds/factory-compat-20261021T152817Z/venv/bin/python", "-m", "sglang.launch_server", "--model-path", "/root/glm-ppu-validation/model-ram-glm-20261122-143629", "--tp-size", "8", "--context-length", "1048576", "--host", "0.0.0.0", "--port", "8000", "--served-model-name", "model", "--trust-remote-code", "--attention-backend", "nsa", "--quantization", "w8a8_int8", "--kv-cache-dtype", "bfloat16", "--reasoning-parser", "glm45", "--tool-call-parser", "glm47", "--dsa-prefill-backend", "tilelang", "--dsa-decode-backend", "tilelang", "--disable-custom-all-reduce", "--disable-shared-experts-fusion", "--weight-loader-disable-mmap", "--model-loader-extra-config", "{\"num_threads\": 2}"], "engine_default_profile_accepted": false, "raw_environment_read_or_saved": false, "gpu_checks_executed": false, "starts_model": false}
+{"entry": "saved-defaults-r3", "accepted": true, "prepare_only": true, "full_1m_request_current_helper_verified": true, "uses_shared_runtime_archive": false, "v5_files_modified": false}
+{"prepare_only": false, "launcher_sha256": "ae0bd3d39bd1b3f907b6b28da0611b6a377993937f224b6c4c5a18580999b426", "archive": "/opt/glm-flash/resume-mhc-r4/artifacts/overlay-and-caches-mhc-r4.tar", "archive_sha256": "6804267cc9579238ab3359f45080680a6c65ea6053f6fa8270620822648a6e19", "archive_bytes": 616960000, "regular_file_count": 44234, "unpacked_bytes": 537647601, "baseline_entry_sha256": "95c391aea494e3df6ee03c93f74b9db58b17a3e9772fe3b62e6e40109710f31b", "baseline_contract_sha256": "94fda8778a7533903229219824b8da7ddaa46da37c538aae3af1f24ce0fc4710", "overlay_root": "/opt/glm-flash/experiments/context1m-20261022-r2/python", "existing_archive_files_match": true, "cache_environment": {"SGLANG_JIT_CACHE_DIR": "/opt/glm-flash/experiments/context1m-20261022-r2/caches/warm-cache-0", "TILELANG_CACHE_DIR": "/opt/glm-flash/experiments/context1m-20261022-r2/caches/warm-cache-1", "TRITON_CACHE_DIR": "/opt/glm-flash/experiments/context1m-20261022-r2/caches/warm-cache-2", "DG_JIT_CACHE_DIR": "/opt/glm-flash/experiments/context1m-20261022-r2/caches/warm-cache-3", "DG_CACHE_DIR": "/opt/glm-flash/experiments/context1m-20261022-r2/caches/warm-cache-3", "SGLANG_DG_CACHE_DIR": "/opt/glm-flash/experiments/context1m-20261022-r2/caches/warm-cache-3"}, "command": ["/opt/glm-flash/builds/factory-compat-20261021T152817Z/venv/bin/python", "-m", "sglang.launch_server", "--model-path", "/root/glm-ppu-validation/model-ram-glm-20261122-143629", "--tp-size", "8", "--context-length", "1048576", "--host", "0.0.0.0", "--port", "8000", "--served-model-name", "model", "--trust-remote-code", "--attention-backend", "nsa", "--quantization", "w8a8_int8", "--kv-cache-dtype", "bfloat16", "--reasoning-parser", "glm45", "--tool-call-parser", "glm47", "--dsa-prefill-backend", "tilelang", "--dsa-decode-backend", "tilelang", "--disable-custom-all-reduce", "--disable-shared-experts-fusion", "--weight-loader-disable-mmap", "--model-loader-extra-config", "{\"num_threads\": 2}", "--mem-fraction-static", "0.75", "--enable-metrics", "--max-mamba-cache-size", "160", "--chunked-prefill-size", "4096", "--disable-prefill-cuda-graph", "--watchdog-timeout", "900"], "engine_default_profile_accepted": false, "raw_environment_read_or_saved": false, "gpu_checks_executed": false, "starts_model": false}
+{"ok": true, "canonical_model_path": "<vendor-share>/GLM-5.3-Flash-Quant-W-INT8-PerChannel-A-INT8-PerToken", "actual_model_path": "/root/glm-ppu-validation/model-ram-glm-20261122-143629", "port": "8000", "model_file_verification": "disabled"}
+{
+  "probe": "Flash PPU runtime preflight",
+  "started_at_utc": "2026-11-22T10:30:55.678192+00:00",
+  "pid": 1997206,
+  "python": "3.12.3",
+  "engine": "sglang",
+  "expected_devices": 8,
+  "loads_model_weights": false,
+  "starts_server": false,
+  "local_files_only": true,
+  "checks": [
+    {
+      "name": "sdk.metadata",
+      "required": false,
+      "suppressed_python_log_characters": 0,
+      "status": "passed",
+      "data": {
+        "selected_environment": {
+          "PPU_VERSION": "202610070948",
+          "CUDA_SDK_VER": "cuda-13.0",
+          "PPU_HOME": "/usr/local/PPU_SDK",
+          "PPU_SDK": "/usr/local/PPU_SDK",
+          "CUDA_HOME": "/usr/local/PPU_SDK/CUDA_SDK"
+        },
+        "version_files": [],
+        "host": {
+          "kernel": "5.15.0-119-generic",
+          "libc": [
+            "glibc",
+            "2.39"
+          ],
+          "machine": "x86_64",
+          "cpu_affinity_count": 192,
+          "/sys/module/alixpu/version": "1.5.3-5239a4",
+          "/sys/module/alixpu/srcversion": "660CF5AA0576C35CCEF27D3",
+          "/proc/driver/alixpu/version": "PPU version: PPU UNIX x86_64 Kernel Module  1.5.3-5239a4  20260615194038\nGCC version:  gcc (Ubuntu 11.4.0-1ubuntu1~22.04.2) 11.4.0",
+          "/sys/fs/cgroup/cpu.max": "15400000 100000",
+          "os_release": [
+            "NAME=\"Ubuntu\"",
+            "VERSION_ID=\"24.04\"",
+            "VERSION=\"24.04.2 LTS (Noble Numbat)\""
+          ]
+        }
+      },
+      "seconds": 0.001
+    },
+    {
+      "name": "sdk.ppu-smi.version",
+      "required": false,
+      "suppressed_python_log_characters": 0,
+      "status": "passed",
+      "data": {
+        "binary": "/usr/local/PPU_SDK/ppu-smi/bin/ppu-smi",
+        "version_output": "T-Head ppu-smi version v1.31\nBuild date: Sep 29 2026, 22:07:29\nCode node: 02c5062"
+      },
+      "seconds": 0.0058
+    },
+    {
+      "name": "sdk.hgcc.version",
+      "required": false,
+      "suppressed_python_log_characters": 0,
+      "status": "passed",
+      "data": {
+        "binary": "/usr/local/PPU_SDK/CUDA_SDK/bin/hgcc",
+        "version_output": "hgcc(HGGC C/C++ Compiler)\nRelease version 2.2.0-663c22\nRuntime API version v3\nBuilt on Sep 29 2026 at 19:25:03"
+      },
+      "seconds": 0.149
+    },
+    {
+      "name": "sdk.nvcc.version",
+      "required": false,
+      "suppressed_python_log_characters": 0,
+      "status": "passed",
+      "data": {
+        "binary": "/usr/local/PPU_SDK/CUDA_SDK/bin/nvcc",
+        "version_output": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2024 NVIDIA Corporation\nBuilt on Thu_Jun__6_02:18:23_PDT_2024\nCuda compilation tools, release 13.0, V13.0.0"
+      },
+      "seconds": 0.0044
+    },
+    {
+      "name": "import.torch",
+      "required": true,
+      "suppressed_python_log_characters": 0,
+      "status": "passed",
+      "data": {
+        "module": "torch",
+        "version": "2.11.0",
+        "file": "/usr/local/lib/python3.12/site-packages/torch/__init__.py"
+      },
+      "seconds": 1.4862
+    },
+    {
+      "name": "torch.runtime",
+      "required": true,
+      "suppressed_python_log_characters": 0,
+      "status": "passed",
+      "data": {
+        "torch": {
+          "module": "torch",
+          "version": "2.11.0",
+          "file": "/usr/local/lib/python3.12/site-packages/torch/__init__.py"
+        },
+        "cuda_runtime": "13.0",
+        "hip_runtime": null,
+        "sail_version_attribute": null,
+        "cuda_available": true,
+        "device_api": "torch.cuda (PPU CUDA-compatible facade)"
+      },
+      "seconds": 3.5782
+    },
+    {
+      "name": "gpu.count",
+      "required": true,
+      "suppressed_python_log_characters": 0,
+      "status": "passed",
+      "data": {
+        "count": 8
+      },
+      "seconds": 0.005
+    },
+    {
+      "name": "gpu.0.properties",
+      "required": true,
+      "suppressed_python_log_characters": 0,
+      "status": "passed",
+      "data": {
+        "index": 0,
+        "name": "PPU-ZW810",
+        "capability": [
+          8,
+          0
+        ],
+        "total_memory_bytes": 103079215104,
+        "free_memory_bytes": 103043170304,
+        "runtime_total_memory_bytes": 103079215104
+      },
+      "seconds": 0.2184
+    },
+    {
+      "name": "gpu.0.small_matmul",
+      "required": true,
+      "suppressed_python_log_characters": 0,
+      "status": "passed",
+      "data": {
+        "device": 0,
+        "dtype": "bfloat16",
+        "shape": [
+          64,
+          64
+        ],
+        "max_abs_error": 0.0,
+        "first_call_ms": 959.872,
+        "timing_is_performance_benchmark": false
+      },
+      "seconds": 1.0169
+    },
+    {
+      "name": "gpu.1.properties",
+      "required": true,
+      "suppressed_python_log_characters": 0,
+      "status": "passed",
+      "data": {
+        "index": 1,
+        "name": "PPU-ZW810",
+        "capability": [
+          8,
+          0
+        ],
+        "total_memory_bytes": 103079215104,
+        "free_memory_bytes": 103043162112,
+        "runtime_total_memory_bytes": 103079215104
+      },
+      "seconds": 0.235
+    },
+    {
+      "name": "gpu.1.small_matmul",
+      "required": true,
+      "suppressed_python_log_characters": 0,
+      "status": "passed",
+      "data": {
+        "device": 1,
+        "dtype": "bfloat16",
+        "shape": [
+          64,
+          64
+        ],
+        "max_abs_error": 0.0,
+        "first_call_ms": 9.586,
+        "timing_is_performance_benchmark": false
+      },
+      "seconds": 0.0271
+    },
+    {
+      "name": "gpu.2.properties",
+      "required": true,
+      "suppressed_python_log_characters": 0,
+      "status": "passed",
+      "data": {
+        "index": 2,
+        "name": "PPU-ZW810",
+        "capability": [
+          8,
+          0
+        ],
+        "total_memory_bytes": 103079215104,
+        "free_memory_bytes": 103043153920,
+        "runtime_total_memory_bytes": 103079215104
+      },
+      "seconds": 0.242
+    },
+    {
+      "name": "gpu.2.small_matmul",
+      "required": true,
+      "suppressed_python_log_characters": 0,
+      "status": "passed",
+      "data": {
+        "device": 2,
+        "dtype": "bfloat16",
+        "shape": [
+          64,
+          64
+        ],
+        "max_abs_error": 0.0,
+        "first_call_ms": 10.201,
+        "timing_is_performance_benchmark": false
+      },
+      "seconds": 0.0275
+    },
+    {
+      "name": "gpu.3.properties",
+      "required": true,
+      "suppressed_python_log_characters": 0,
+      "status": "passed",
+      "data": {
+        "index": 3,
+        "name": "PPU-ZW810",
+        "capability": [
+          8,
+          0
+        ],
+        "total_memory_bytes": 103079215104,
+        "free_memory_bytes": 103043145728,
+        "runtime_total_memory_bytes": 103079215104
+      },
+      "seconds": 0.2471
+    },
+    {
+      "name": "gpu.3.small_matmul",
+      "required": true,
+      "suppressed_python_log_characters": 0,
+      "status": "passed",
+      "data": {
+        "device": 3,
+        "dtype": "bfloat16",
+        "shape": [
+          64,
+          64
+        ],
+        "max_abs_error": 0.0,
+        "first_call_ms": 10.046,
+        "timing_is_performance_benchmark": false
+      },
+      "seconds": 0.0272
+    },
+    {
+      "name": "gpu.4.properties",
+      "required": true,
+      "suppressed_python_log_characters": 0,
+      "status": "passed",
+      "data": {
+        "index": 4,
+        "name": "PPU-ZW810",
+        "capability": [
+          8,
+          0
+        ],
+        "total_memory_bytes": 103079215104,
+        "free_memory_bytes": 103043137536,
+        "runtime_total_memory_bytes": 103079215104
+      },
+      "seconds": 0.2355
+    },
+    {
+      "name": "gpu.4.small_matmul",
+      "required": true,
+      "suppressed_python_log_characters": 0,
+      "status": "passed",
+      "data": {
+        "device": 4,
+        "dtype": "bfloat16",
+        "shape": [
+          64,
+          64
+        ],
+        "max_abs_error": 0.0,
+        "first_call_ms": 11.037,
+        "timing_is_performance_benchmark": false
+      },
+      "seconds": 0.0282
+    },
+    {
+      "name": "gpu.5.properties",
+      "required": true,
+      "suppressed_python_log_characters": 0,
+      "status": "passed",
+      "data": {
+        "index": 5,
+        "name": "PPU-ZW810",
+        "capability": [
+          8,
+          0
+        ],
+        "total_memory_bytes": 103079215104,
+        "free_memory_bytes": 103043129344,
+        "runtime_total_memory_bytes": 103079215104
+      },
+      "seconds": 0.2455
+    },
+    {
+      "name": "gpu.5.small_matmul",
+      "required": true,
+      "suppressed_python_log_characters": 0,
+      "status": "passed",
+      "data": {
+        "device": 5,
+        "dtype": "bfloat16",
+        "shape": [
+          64,
+          64
+        ],
+        "max_abs_error": 0.0,
+        "first_call_ms": 10.988,
+        "timing_is_performance_benchmark": false
+      },
+      "seconds": 0.0287
+    },
+    {
+      "name": "gpu.6.properties",
+      "required": true,
+      "suppressed_python_log_characters": 0,
+      "status": "passed",
+      "data": {
+        "index": 6,
+        "name": "PPU-ZW810",
+        "capability": [
+          8,
+          0
+        ],
+        "total_memory_bytes": 103079215104,
+        "free_memory_bytes": 103043117056,
+        "runtime_total_memory_bytes": 103079215104
+      },
+      "seconds": 0.2726
+    },
+    {
+      "name": "gpu.6.small_matmul",
+      "required": true,
+      "suppressed_python_log_characters": 0,
+      "status": "passed",
+      "data": {
+        "device": 6,
+        "dtype": "bfloat16",
+        "shape": [
+          64,
+          64
+        ],
+        "max_abs_error": 0.0,
+        "first_call_ms": 11.802,
+        "timing_is_performance_benchmark": false
+      },
+      "seconds": 0.029
+    },
+    {
+      "name": "gpu.7.properties",
+      "required": true,
+      "suppressed_python_log_characters": 0,
+      "status": "passed",
+      "data": {
+        "index": 7,
+        "name": "PPU-ZW810",
+        "capability": [
+          8,
+          0
+        ],
+        "total_memory_bytes": 103079215104,
+        "free_memory_bytes": 103043108864,
+        "runtime_total_memory_bytes": 103079215104
+      },
+      "seconds": 0.2432
+    },
+    {
+      "name": "gpu.7.small_matmul",
+      "required": true,
+      "suppressed_python_log_characters": 0,
+      "status": "passed",
+      "data": {
+        "device": 7,
+        "dtype": "bfloat16",
+        "shape": [
+          64,
+          64
+        ],
+        "max_abs_error": 0.0,
+        "first_call_ms": 11.466,
+        "timing_is_performance_benchmark": false
+      },
+      "seconds": 0.0289
+    }
+  ],
+  "detected_device_count": 8,
+  "hardware_only": true,
+  "framework_frontend_checked": false,
+  "ok": true,
+  "required_failures": [],
+  "finished_at_utc": "2026-11-22T10:31:04.061153+00:00",
+  "summary": {
+    "passed": 23,
+    "failed": 0,
+    "skipped": 0
+  }
+}
+{
+  "started_at_utc": "2026-11-22T10:31:10.319843+00:00",
+  "expected_devices": 8,
+  "starts_server": false,
+  "loads_weights": false,
+  "changes_visibility_masks": false,
+  "visible_devices": 8,
+  "process_exitcodes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "ranks": [
+    {
+      "rank": 0,
+      "ok": true,
+      "elements": 16384,
+      "dtype": "float32",
+      "expected": 36,
+      "elapsed_ms": 4930.51,
+      "timing_is_throughput_benchmark": false
+    },
+    {
+      "rank": 1,
+      "ok": true,
+      "elements": 16384,
+      "dtype": "float32",
+      "expected": 36,
+      "elapsed_ms": 4929.814,
+      "timing_is_throughput_benchmark": false
+    },
+    {
+      "rank": 2,
+      "ok": true,
+      "elements": 16384,
+      "dtype": "float32",
+      "expected": 36,
+      "elapsed_ms": 5095.725,
+      "timing_is_throughput_benchmark": false
+    },
+    {
+      "rank": 3,
+      "ok": true,
+      "elements": 16384,
+      "dtype": "float32",
+      "expected": 36,
+      "elapsed_ms": 4966.106,
+      "timing_is_throughput_benchmark": false
+    },
+    {
+      "rank": 4,
+      "ok": true,
+      "elements": 16384,
+      "dtype": "float32",
+      "expected": 36,
+      "elapsed_ms": 4964.378,
+      "timing_is_throughput_benchmark": false
+    },
+    {
+      "rank": 5,
+      "ok": true,
+      "elements": 16384,
+      "dtype": "float32",
+      "expected": 36,
+      "elapsed_ms": 4967.701,
+      "timing_is_throughput_benchmark": false
+    },
+    {
+      "rank": 6,
+      "ok": true,
+      "elements": 16384,
+      "dtype": "float32",
+      "expected": 36,
+      "elapsed_ms": 5066.415,
+      "timing_is_throughput_benchmark": false
+    },
+    {
+      "rank": 7,
+      "ok": true,
+      "elements": 16384,
+      "dtype": "float32",
+      "expected": 36,
+      "elapsed_ms": 4963.813,
+      "timing_is_throughput_benchmark": false
+    }
+  ],
+  "ok": true,
+  "finished_at_utc": "2026-11-22T10:31:28.443637+00:00"
+}
+/usr/local/lib/python3.12/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.8.0) or chardet (6.0.0.post1)/charset_normalizer (3.5.2) doesn't match a supported version!
+  warnings.warn(
+/opt/glm-flash/experiments/context1m-20261022-r2/python/sglang/launch_server.py:71: UserWarning: 'python -m sglang.launch_server' is still supported, but 'sglang serve' is the recommended entrypoint.
+  Example: sglang serve --model-path <model> [options]
+  warnings.warn(
+[transformers] The following generation flags are not valid and may be ignored: ['top_p']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+[2026-11-22 18:31:58] Using CLI-specified quantization (w8a8_int8) which is compatible with HF config quant_method (compressed-tensors).
+[2026-11-22 18:31:59] Experimental factory ACEXT tuple retained: dist=1.1.0, runtime=1010000, SM=80; actual SAIL R2 INT8 GEMM/linear numeric receipt=c8c9a1a6b14c1061300ef26587499778761213d38b2d25d840dcca697a8b474a. Versions unchanged.
+[2026-11-22 18:31:59] acext token limit: 2048
+[2026-11-22 18:31:59] Setting page size to 256 for DeepSeek DSA.
+[2026-11-22 18:31:59] Set dense attention kv len threshold to model index_topk=2048 for DeepSeek with DSA.
+[2026-11-22 18:31:59] DSA with TP mode is active, attn_dp_size=1, tp_size=8, attn_tp_size=8, attention weights will be sharded across 8 ranks.
+[2026-11-22 18:31:59] Set DSA backends for bfloat16 KV Cache: prefill=tilelang, decode=tilelang.
+[2026-11-22 18:32:00] server_args={'model_path': '/root/glm-ppu-validation/model-ram-glm-20261122-143629', 'tokenizer_path': '/root/glm-ppu-validation/model-ram-glm-20261122-143629', 'tokenizer_mode': 'auto', 'tokenizer_backend': 'huggingface', 'tokenizer_worker_num': 1, 'detokenizer_worker_num': 1, 'skip_tokenizer_init': False, 'load_format': 'auto', 'model_loader_extra_config': '{"num_threads": 2}', 'trust_remote_code': True, 'context_length': 1048576, 'is_embedding': False, 'enable_multimodal': None, 'revision': None, 'model_impl': 'auto', 'model_config_parser': 'auto', 'json_model_override_args': '{}', 'dtype': 'auto', 'quantization': 'w8a8_int8', 'quantization_param_path': None, 'kv_cache_dtype': 'bfloat16', 'enable_fp32_lm_head': False, 'modelopt_quant': None, 'modelopt_checkpoint_restore_path': None, 'modelopt_checkpoint_save_path': None, 'modelopt_export_path': None, 'quantize_and_serve': False, 'rl_quant_profile': None, 'enable_tf32_matmul': False, 'mem_fraction_static': 0.75, 'max_running_requests': None, 'max_queued_requests': None, 'max_total_tokens': None, 'chunked_prefill_size': 4096, 'prefill_decode_interval': 0, 'enable_dynamic_chunking': False, 'max_prefill_tokens': 16384, 'prefill_max_requests': None, 'schedule_policy': 'fcfs', 'enable_priority_scheduling': False, 'disable_priority_preemption': False, 'default_priority_value': None, 'abort_on_priority_when_disabled': False, 'schedule_low_priority_values_first': False, 'priority_scheduling_preemption_threshold': 10, 'retraction_policy': 'length', 'schedule_conservativeness': 1.0, 'page_size': 256, 'c128_page_size': 16, 'swa_full_tokens_ratio': 0.8, 'disable_hybrid_swa_memory': False, 'radix_eviction_policy': 'lru', 'radix_eviction_policy_config': None, 'prefill_only_disable_kv_cache': False, 'disable_radix_cache': False, 'enable_page_major_kv_layout': False, 'enable_unified_memory': False, 'disable_chunked_prefix_cache': False, 'disable_overlap_schedule': False, 'num_continuous_decode_steps': 1, 'scheduler_recv_interval': 1, 'enable_mixed_chunk': False, 'nccl_port': None, 'dist_timeout': None, 'dist_init_addr': None, 'gated_launch_port': None, 'nnodes': 1, 'node_rank': 0, 'tp_size': 8, 'dcp_size': 1, 'pp_size': 1, 'pp_max_micro_batch_size': None, 'pp_async_batch_depth': 0, 'dp_size': 1, 'attn_dp_size': 1, 'load_balance_method': 'round_robin', 'attn_cp_size': 1, 'moe_dp_size': 1, 'dwdp_size': 1, 'dcp_comm_backend': 'ag_rs', 'dcp_replicate_q_proj': None, 'enable_prefill_cp': False, 'cp_strategy': None, 'enable_dsa_cache_layer_split': False, 'enable_cp_decode_attn_tp': False, 'enable_dp_attention': False, 'enable_dp_attention_local_control_broadcast': False, 'enable_dp_lm_head': False, 'enable_tp_lm_head_all_to_all': False, 'enable_attn_tp_input_scattered': False, 'enable_shared_experts_attn_tp': False, 'shared_experts_tp_size': None, 'enable_dense_mlp_attn_tp': False, 'enable_layernorm_sp': False, 'disable_attn_tp_gather': False, 'enable_p2p_check': False, 'device': 'cuda', 'base_gpu_id': 0, 'gpu_id_step': 1, 'random_seed': 8258382, 'mlx_enable_sampling': False, 'watchdog_timeout': 900.0, 'soft_watchdog_timeout': None, 'sleep_on_idle': False, 'use_ray': False, 'custom_sigquit_handler': None, 'numa_node': None, 'gc_threshold': None, 'host': '0.0.0.0', 'port': 8000, 'fastapi_root_path': '', 'smg_grpc_mode': False, 'grpc_mode': False, 'grpc_port': None, 'grpc_worker_threads': 4, 'sidecar': None, 'sidecar_args': None, 'skip_server_warmup': False, 'warmups': None, 'enable_http2': False, 'http2_max_concurrent_streams': 200, 'http2_initial_connection_window_size': 1048576, 'ssl_keyfile': None, 'ssl_certfile': None, 'ssl_ca_certs': None, 'ssl_keyfile_password': None, 'enable_ssl_refresh': False, 'api_key': None, 'admin_api_key': None, 'served_model_name': 'model', 'weight_version': 'default', 'chat_template': None, 'trust_request_chat_template': False, 'hf_chat_template_name': None, 'completion_template': None, 'file_storage_path': None, 'enable_cache_report': False, 'return_input_ids': False, 'return_output_ids': False, 'reasoning_parser': 'glm45', 'default_chat_template_kwargs': None, 'strip_thinking_cache': False, 'enable_strict_thinking': False, 'tool_call_parser': 'glm47', 'tool_server': None, 'sampling_defaults': 'model', 'asr_max_buffer_seconds': 60, 'asr_max_concurrent_sessions': 32, 'preferred_sampling_params': None, 'allow_auto_truncate': False, 'stream_interval': 1, 'batch_notify_size': 16, 'stream_response_default_include_usage': False, 'incremental_streaming_output': False, 'enable_streaming_session': False, 'enable_session_radix_cache': False, 'log_level': 'info', 'log_level_http': None, 'log_requests': False, 'log_requests_level': 2, 'log_requests_format': 'text', 'log_requests_target': None, 'uvicorn_access_log_exclude_prefixes': [], 'crash_dump_folder': None, 'show_time_cost': False, 'enable_metrics': True, 'smg_http_sidecar_port': None, 'enable_mfu_metrics': False, 'enable_metrics_for_all_schedulers': False, 'load_snapshot_publish_interval': 15, 'tokenizer_metrics_custom_labels_header': 'x-custom-labels', 'tokenizer_metrics_allowed_custom_labels': None, 'extra_metric_labels': None, 'bucket_time_to_first_token': None, 'bucket_inter_token_latency': None, 'bucket_e2e_request_latency': None, 'prompt_tokens_buckets': None, 'generation_tokens_buckets': None, 'gc_warning_threshold_secs': 0.0, 'decode_log_interval': 40, 'enable_request_time_stats_logging': False, 'kv_events_config': None, 'load_publish_endpoint': None, 'enable_forward_pass_metrics': False, 'forward_pass_metrics_worker_id': '', 'forward_pass_metrics_ipc_name': None, 'enable_trace': False, 'trace_modules': 'request', 'otlp_traces_endpoint': 'localhost:4317', 'export_metrics_to_file': False, 'export_metrics_to_file_dir': None, 'stat_loggers': None, 'constrained_json_whitespace_pattern': None, 'constrained_json_disable_any_whitespace': False, 'constrained_json_max_whitespace_cnt': None, 'attention_backend': 'nsa', 'decode_attention_backend': None, 'enable_lean_attention': None, 'prefill_attention_backend': None, 'sampling_backend': 'flashinfer', 'grammar_backend': 'xgrammar', 'radix_cache_backend': None, 'mm_attention_backend': None, 'fp8_gemm_runner_backend': 'auto', 'fp4_gemm_runner_backend': 'auto', 'bf16_gemm_backend': 'auto', 'dsa_prefill_backend': 'tilelang', 'dsv4_prefill_backend': 'auto', 'dsa_decode_backend': 'tilelang', 'dsa_paged_mqa_logits_backend': 'auto', 'dsa_topk_backend': 'sgl-kernel', 'disable_flashinfer_autotune': False, 'flashinfer_autotune_skip_ops': None, 'mamba_backend': 'triton', 'cuda_graph_config': {'decode': {'backend': 'full', 'max_bs': 512, 'bs': [1, 2, 4, 8, 12, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'tc_compiler': 'eager', 'max_context_size': None, 'full_prefill_max_req': None, 'full_prefill_prefix_chunk_tokens': None, 'max_seq_len': None}, 'prefill': {'backend': 'disabled', 'max_bs': 2048, 'bs': [4, 8, 12, 16, 20, 24, 28, 32, 48, 64, 80, 96, 112, 128, 144, 160, 176, 192, 208, 224, 240, 256, 288, 320, 352, 384, 416, 448, 480, 512, 576, 640, 704, 768, 832, 896, 960, 1024, 1280, 1536, 1792, 2048], 'tc_compiler': 'eager', 'max_context_size': None, 'full_prefill_max_req': None, 'full_prefill_prefix_chunk_tokens': None, 'max_seq_len': None}}, 'cuda_graph_backend_decode': None, 'cuda_graph_backend_prefill': None, 'cuda_graph_max_bs_decode': None, 'cuda_graph_max_bs_prefill': None, 'cuda_graph_bs_decode': None, 'cuda_graph_bs_prefill': None, 'cuda_graph_prefill_max_context': None, 'disable_prefill_cuda_graph': True, 'disable_decode_cuda_graph': False, 'disable_cuda_graph': False, 'disable_cuda_graph_padding': False, 'enable_profile_cuda_graph': False, 'enable_cudagraph_gc': False, 'debug_cuda_graph': False, 'enable_layerwise_nvtx_marker': False, 'enable_nccl_nvls': False, 'enable_symm_mem': False, 'triton_attention_reduce_in_fp32': False, 'triton_attention_num_kv_splits': 8, 'triton_attention_split_tile_size': None, 'flashinfer_mla_disable_ragged': False, 'enable_fused_qk_norm_rope': False, 'enable_precise_embedding_interpolation': False, 'enable_fused_moe_sum_all_reduce': False, 'enable_deepseek_v4_fp4_indexer': False, 'disable_custom_all_reduce': True, 'enable_mscclpp': False, 'enable_torch_symm_mem': False, 'enable_scattered_sconv': False, 'pre_warm_nccl': False, 'boundary_reduction': 'rs+rsv', 'enable_quant_communications': False, 'enable_flashinfer_allreduce_fusion': False, 'enforce_disable_flashinfer_allreduce_fusion': False, 'flashinfer_allreduce_fusion_backend': None, 'enable_aiter_allreduce_fusion': False, 'enable_torch_compile': False, 'enable_torch_compile_debug_mode': False, 'torch_compile_max_bs': 32, 'speculative_algorithm': None, 'uno_lora_path': None, 'speculative_draft_model_path': None, 'speculative_draft_model_revision': None, 'speculative_draft_load_format': None, 'speculative_num_steps': None, 'speculative_eagle_topk': None, 'speculative_num_draft_tokens': None, 'speculative_dflash_block_size': None, 'speculative_dspark_block_size': None, 'speculative_dspark_sps_table_path': None, 'speculative_dspark_confidence_sts_path': None, 'speculative_dspark_align_verify_tokens_to_graph_tier': False, 'speculative_accept_threshold_single': 1.0, 'speculative_accept_threshold_acc': 1.0, 'speculative_use_rejection_sampling': False, 'speculative_token_map': None, 'speculative_attention_mode': 'prefill', 'speculative_draft_attention_backend': None, 'speculative_dsa_topk_backend': 'sgl-kernel', 'speculative_draft_kv_cache_dtype': None, 'speculative_draft_window_size': None, 'speculative_moe_runner_backend': 'auto', 'speculative_moe_a2a_backend': None, 'speculative_enable_w4a4_mxfp4_megamoe': None, 'speculative_draft_model_quantization': 'w8a8_int8', '_speculative_draft_quantization_explicitly_set': False, 'speculative_skip_dp_mlp_sync': False, 'enable_multi_layer_eagle': False, 'speculative_adaptive': False, 'speculative_adaptive_config': None, 'decoupled_spec_bind_endpoint': None, 'decoupled_spec_connect_endpoints': None, 'decoupled_spec_rank': None, 'decoupled_spec_role': 'null', 'spec_trace_dir': None, 'speculative_ngram_min_bfs_breadth': 1, 'speculative_ngram_max_bfs_breadth': 10, 'speculative_ngram_match_type': 'BFS', 'speculative_ngram_max_trie_depth': 18, 'speculative_ngram_capacity': 10000000, 'speculative_ngram_external_corpus_path': None, 'speculative_ngram_external_sam_budget': 0, 'speculative_ngram_external_corpus_max_tokens': 10000000, 'ep_size': 1, 'moe_a2a_backend': 'none', 'enable_w4a4_mxfp4_megamoe': False, 'deepep_v2_mode': 'direct', 'moe_runner_backend': 'auto', 'flashinfer_mxfp4_moe_precision': 'default', 'deepep_mode': 'auto', 'fuseep_mode': 2, 'deepep_dispatcher_output_dtype': 'auto', 'ep_num_redundant_experts': 0, 'ep_dispatch_algorithm': None, 'init_expert_location': 'trivial', 'enable_eplb': False, 'enable_eplb_async': False, 'eplb_algorithm': 'auto', 'eplb_rebalance_num_iterations': 1000, 'eplb_rebalance_layers_per_chunk': None, 'eplb_min_rebalancing_utilization_threshold': 1.0, 'expert_distribution_recorder_mode': None, 'expert_distribution_recorder_buffer_size': 1000, 'expert_balancedness_report_mode': 'off', 'deepep_config': None, 'moe_dense_tp_size': None, 'elastic_ep_backend': None, 'enable_elastic_expert_backup': False, 'mooncake_ib_device': None, 'enable_waterfill': False, 'enable_deepep_waterfill': False, 'ep_join_mode': None, 'ep_join_rank_offset': 0, 'elastic_ep_initial_size': None, 'max_ep_size': None, 'elastic_ep_scale_timeout': 600, 'disable_flashinfer_cutlass_moe_fp4_allgather': False, 'disable_shared_experts_fusion': True, 'enforce_shared_experts_fusion': False, 'max_mamba_cache_size': 160, 'mamba_ssm_dtype': None, 'mamba_max_states_per_path': -1, 'enable_mamba_cache_stochastic_rounding': False, 'mamba_cache_philox_rounds': 0, 'mamba_full_memory_ratio': 0.9, 'mamba_radix_cache_strategy': 'extra_buffer', 'uses_mamba_radix_cache': True, 'mamba_track_interval': 256, 'enable_int8_mamba_checkpoint': False, 'int8_mamba_ckpt_size': None, 'linear_attn_backend': 'triton', 'linear_attn_decode_backend': None, 'linear_attn_prefill_backend': None, 'linear_attn_verify_backend': None, 'enable_linear_replayssm': False, 'linear_replayssm_cache_len': 16, 'enable_linear_replayssm_spec': False, 'enable_hierarchical_cache': False, 'hicache_host_memory_mode': 'cache', 'hicache_ratio': 2.0, 'hicache_size': 0, 'hicache_write_policy': 'write_through', 'hicache_io_backend': 'kernel', 'hicache_mem_layout': 'page_first', 'hicache_storage_backend': None, 'hicache_storage_prefetch_policy': 'timeout', 'hicache_storage_backend_extra_config': None, 'hicache_storage_prefetch_retry_poll_interval': 8, 'hicache_storage_prefetch_retry_max_attempts': 8, 'enable_unified_cache_external_linker': False, 'unified_cache_external_linker_backend': 'mooncake', 'enable_hisparse': False, 'hisparse_config': None, 'enable_broadcast_mm_inputs_process': False, 'enable_prefix_mm_cache': False, 'mm_enable_dp_encoder': False, 'mm_process_config': {}, 'mm_processor_worker_num': 0, 'mm_io_worker_num': 0, 'allowed_media_domains': [], 'media_url_max_file_size_mb': 64, 'mm_preprocess_cache_size_mb': None, 'trust_mm_content_hashes': False, 'limit_mm_data_per_request': None, 'enable_mm_global_cache': False, 'image_processor_backend': 'auto', 'mm_global_cache_backend': 'mooncake', 'disable_fast_image_processor': False, 'mm_feature_transport': 'cpu', 'enable_lora': None, 'enable_lora_overlap_loading': None, 'max_lora_rank': None, 'lora_target_modules': None, 'lora_paths': None, 'max_loaded_loras': None, 'max_loras_per_batch': 8, 'lora_eviction_policy': 'lru', 'lora_backend': 'csgmv', 'max_lora_chunk_size': 16, 'experts_shared_outer_loras': None, 'lora_use_virtual_experts': False, 'lora_strict_loading': False, 'lora_drain_wait_threshold': 0.0, 'enable_two_batch_overlap': False, 'enable_single_batch_overlap': False, 'tbo_token_distribution_threshold': 0.48, 'cpu_offload_gb': 0, 'offload_group_size': -1, 'offload_num_in_group': 1, 'offload_prefetch_step': 1, 'offload_mode': 'cpu', 'enable_lmcache': False, 'lmcache_config_file': None, 'enable_flexkv': False, 'flexkv_config_file': None, 'kt_weight_path': None, 'kt_method': 'AMXINT4', 'kt_cpuinfer': None, 'kt_threadpool_count': 2, 'kt_num_gpu_experts': None, 'kt_max_deferred_experts_per_token': None, 'dllm_algorithm': None, 'dllm_algorithm_config': None, 'dllm_fdfo': True, 'disaggregation_mode': 'null', 'disaggregation_transfer_backend': 'mooncake', 'disaggregation_bootstrap_port': 8998, 'disaggregation_ib_device': None, 'disaggregation_decode_enable_radix_cache': False, 'disaggregation_decode_enable_offload_kvcache': False, 'disaggregation_decode_retraction_backup': None, 'num_reserved_decode_tokens': 512, 'disaggregation_decode_extra_slots': None, 'disaggregation_decode_polling_interval': 1, 'optimistic_prefill_attempts': 0, 'encoder_only': False, 'language_only': False, 'language_model_only': False, 'encoder_transfer_backend': 'zmq_to_scheduler', 'encoder_urls': [], 'encoder_bootstrap_port': 8997, 'encoder_register_urls': [], 'enable_adaptive_dispatch_to_encoder': False, 'enable_pdmux': False, 'pdmux_config_path': None, 'sm_group_num': 8, 'startup_weight_load_mode': 'serial', 'custom_weight_loader': [], 'weight_loader_disable_mmap': True, 'weight_loader_prefetch_checkpoints': False, 'weight_loader_prefetch_num_threads': 4, 'weight_loader_drop_cache_after_load': False, 'remote_instance_weight_loader_seed_instance_ip': None, 'remote_instance_weight_loader_seed_instance_service_port': None, 'remote_instance_weight_loader_send_weights_group_ports': None, 'remote_instance_weight_loader_backend': 'nccl', 'remote_instance_weight_loader_start_seed_via_transfer_engine': False, 'engine_info_bootstrap_port': 6789, 'modelexpress_config': None, 'download_dir': None, 'model_checksum': None, 'delete_ckpt_after_loading': False, 'decrypted_config_file': None, 'decrypted_draft_config_file': None, 'checkpoint_engine_wait_weights_before_ready': False, 'enable_prefill_delayer': False, 'prefill_delayer_max_delay_passes': 30, 'prefill_delayer_token_usage_low_watermark': None, 'prefill_delayer_forward_passes_buckets': None, 'prefill_delayer_wait_seconds_buckets': None, 'prefill_delayer_queue_min_ratio': None, 'prefill_delayer_max_delay_ms': None, 'min_free_slots_delay': None, 'enable_deterministic_inference': False, 'rl_on_policy_target': None, 'kv_canary': 'none', 'kv_canary_real_data': 'none', 'kv_canary_sweep_interval': 0, 'enable_dynamic_batch_tokenizer': False, 'dynamic_batch_tokenizer_batch_size': 32, 'dynamic_batch_tokenizer_batch_timeout': 0.002, 'enable_tokenizer_batch_encode': False, 'disable_tokenizer_batch_decode': False, 'debug_tensor_dump_output_folder': None, 'debug_tensor_dump_layers': None, 'debug_tensor_dump_input_file': None, 'enable_memory_saver': False, 'enable_weights_cpu_backup': False, 'enable_draft_weights_cpu_backup': False, 'enable_custom_logit_processor': False, 'enable_return_hidden_states': False, 'return_hidden_states_mode': None, 'enable_return_routed_experts': False, 'enable_return_indexer_topk': False, 'sampling_mask_max_tokens': 4096, 'disable_outlines_disk_cache': False, 'enable_mis': False, 'weight_cache_mode': 'off', 'weight_cache_socket': None, 'weight_cache_timeout': 1800, 'forward_hooks': None, 'msprobe_dump_config': None, 'ple_offload_embedding': None, 'ple_offload_backend': 'pinned', 'ple_offload_dir': None, 'disaggregation_enable_kv_checksum': False, 'enable_pd_role_switch': False, 'speculative_domino_candidate_pool_size': 2048, 'flashinfer_a2a_dispatch_type': None, 'cuda_graph_max_seq_len_prefill': None, 'prefill_kv_cache_dequant_dtype': 'auto', 'dsv4_attn_backend': 'auto', 'otlp_service_name': None, '_radix_eviction_policy_explicitly_set': False, 'hicache_host_memory_fraction': 0.8, 'enable_linker_mla_dedup': False, '_swa_full_tokens_ratio_explicitly_set': False, 'swa_prefix_tails': None, 'enable_encoder_swa_bounded_replay': False, 'enable_decoder_swa_bounded_replay': False, 'enable_response_store': False, 'disaggregation_decode_host_receive_threshold': 1.0, 'qsa_indexer_dtype': 'auto', 'disaggregation_decode_allocation_policy': 'early', 'speculative_boundary_reduction': 'rs+rsv', 'speculative_use_block_verification': False, 'speculative_draft_sink_size': None, 'disable_aiter_allreduce_fusion_in_prefill': False, 'disable_aiter_allreduce_fusion_in_decode': False, 'dsa_triton_union': 0, 'enable_dsa_fused_indexer': None, 'enable_cp_tp_group_sharing': False, 'grpc_response_timeout_secs': 300}
+[2026-11-22 18:32:01] Using CLI-specified quantization (w8a8_int8) which is compatible with HF config quant_method (compressed-tensors).
+<SAIL>: skipping dsa indexer optimization, fallback to original path
+/usr/local/lib/python3.12/site-packages/megatron/core/tensor_parallel/layers.py:219: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.
+  @custom_fwd
+/usr/local/lib/python3.12/site-packages/megatron/core/tensor_parallel/layers.py:249: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+  @custom_bwd
+/usr/local/lib/python3.12/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.8.0) or chardet (6.0.0.post1)/charset_normalizer (3.5.2) doesn't match a supported version!
+  warnings.warn(
+/usr/local/lib/python3.12/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.8.0) or chardet (6.0.0.post1)/charset_normalizer (3.5.2) doesn't match a supported version!
+  warnings.warn(
+/usr/local/lib/python3.12/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.8.0) or chardet (6.0.0.post1)/charset_normalizer (3.5.2) doesn't match a supported version!
+  warnings.warn(
+/usr/local/lib/python3.12/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.8.0) or chardet (6.0.0.post1)/charset_normalizer (3.5.2) doesn't match a supported version!
+  warnings.warn(
+/usr/local/lib/python3.12/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.8.0) or chardet (6.0.0.post1)/charset_normalizer (3.5.2) doesn't match a supported version!
+  warnings.warn(
+/usr/local/lib/python3.12/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.8.0) or chardet (6.0.0.post1)/charset_normalizer (3.5.2) doesn't match a supported version!
+  warnings.warn(
+/usr/local/lib/python3.12/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.8.0) or chardet (6.0.0.post1)/charset_normalizer (3.5.2) doesn't match a supported version!
+  warnings.warn(
+/usr/local/lib/python3.12/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.8.0) or chardet (6.0.0.post1)/charset_normalizer (3.5.2) doesn't match a supported version!
+  warnings.warn(
+/usr/local/lib/python3.12/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.8.0) or chardet (6.0.0.post1)/charset_normalizer (3.5.2) doesn't match a supported version!
+  warnings.warn(
+[2026-11-22 18:32:07] Processor tokenizer for /root/glm-ppu-validation/model-ram-glm-20261122-143629 is TokenizersBackend, reloading via get_tokenizer
+[2026-11-22 18:32:13] Tokenizer for /root/glm-ppu-validation/model-ram-glm-20261122-143629 is still TokenizersBackend after retries with --trust-remote-code. Model-specific tokenizer attributes may be missing.
+[2026-11-22 18:32:15] Using default HuggingFace chat template with detected content format: openai
+[2026-11-22 18:32:15] Auto-detected template features: reasoning_config=ReasoningToggleConfig(toggle_param=None, default_enabled=None, special_case='always', effort_kwarg=None), reasoning_parser=glm45, tool_call_parser=glm47
+[transformers] The following generation flags are not valid and may be ignored: ['top_p']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+[2026-11-22 18:32:30 TP4] Using CLI-specified quantization (w8a8_int8) which is compatible with HF config quant_method (compressed-tensors).
+[2026-11-22 18:32:30 TP4] Init parallel begin.
+[transformers] The following generation flags are not valid and may be ignored: ['top_p']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+[2026-11-22 18:32:31 TP2] Using CLI-specified quantization (w8a8_int8) which is compatible with HF config quant_method (compressed-tensors).
+[2026-11-22 18:32:31 TP2] Init parallel begin.
+[transformers] The following generation flags are not valid and may be ignored: ['top_p']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+[2026-11-22 18:32:31 TP1] Using CLI-specified quantization (w8a8_int8) which is compatible with HF config quant_method (compressed-tensors).
+[2026-11-22 18:32:31 TP1] Init parallel begin.
+[transformers] The following generation flags are not valid and may be ignored: ['top_p']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+[2026-11-22 18:32:31 TP3] Using CLI-specified quantization (w8a8_int8) which is compatible with HF config quant_method (compressed-tensors).
+[2026-11-22 18:32:31 TP3] Init parallel begin.
+[transformers] The following generation flags are not valid and may be ignored: ['top_p']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+[2026-11-22 18:32:32 TP0] Using CLI-specified quantization (w8a8_int8) which is compatible with HF config quant_method (compressed-tensors).
+[2026-11-22 18:32:32 TP0] Init parallel begin.
+[transformers] The following generation flags are not valid and may be ignored: ['top_p']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+[2026-11-22 18:32:32 TP7] Using CLI-specified quantization (w8a8_int8) which is compatible with HF config quant_method (compressed-tensors).
+[2026-11-22 18:32:32 TP7] Init parallel begin.
+[transformers] The following generation flags are not valid and may be ignored: ['top_p']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+[2026-11-22 18:32:32 TP6] Using CLI-specified quantization (w8a8_int8) which is compatible with HF config quant_method (compressed-tensors).
+[2026-11-22 18:32:32 TP6] Init parallel begin.
+[transformers] The following generation flags are not valid and may be ignored: ['top_p']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+[2026-11-22 18:32:32 TP5] Using CLI-specified quantization (w8a8_int8) which is compatible with HF config quant_method (compressed-tensors).
+[2026-11-22 18:32:32 TP5] Init parallel begin.
+[2026-11-22 18:32:33 TP0] sglang is using nccl==2.27.3
+[2026-11-22 18:32:36] Tokenizer for /root/glm-ppu-validation/model-ram-glm-20261122-143629 is still TokenizersBackend after retries with --trust-remote-code. Model-specific tokenizer attributes may be missing.
+[2026-11-22 18:32:38 TP1] Init parallel ends. elapsed=6.83 s
+[2026-11-22 18:32:38 TP0] Init parallel ends. elapsed=6.16 s
+[2026-11-22 18:32:38 TP2] Init parallel ends. elapsed=7.20 s
+[2026-11-22 18:32:38 TP6] Init parallel ends. elapsed=6.08 s
+[2026-11-22 18:32:38 TP7] Init parallel ends. elapsed=6.14 s
+[2026-11-22 18:32:38 TP4] Init parallel ends. elapsed=7.42 s
+[2026-11-22 18:32:38 TP5] Init parallel ends. elapsed=6.02 s
+[2026-11-22 18:32:38 TP3] Init parallel ends. elapsed=6.76 s
+[2026-11-22 18:32:39 TP5] Processor tokenizer for /root/glm-ppu-validation/model-ram-glm-20261122-143629 is TokenizersBackend, reloading via get_tokenizer
+[2026-11-22 18:32:39 TP1] Processor tokenizer for /root/glm-ppu-validation/model-ram-glm-20261122-143629 is TokenizersBackend, reloading via get_tokenizer
+[2026-11-22 18:32:40 TP2] Processor tokenizer for /root/glm-ppu-validation/model-ram-glm-20261122-143629 is TokenizersBackend, reloading via get_tokenizer
+[2026-11-22 18:32:40 TP3] Processor tokenizer for /root/glm-ppu-validation/model-ram-glm-20261122-143629 is TokenizersBackend, reloading via get_tokenizer
+[2026-11-22 18:32:40 TP4] Processor tokenizer for /root/glm-ppu-validation/model-ram-glm-20261122-143629 is TokenizersBackend, reloading via get_tokenizer
+[2026-11-22 18:32:40 TP6] Processor tokenizer for /root/glm-ppu-validation/model-ram-glm-20261122-143629 is TokenizersBackend, reloading via get_tokenizer
+[2026-11-22 18:32:40 TP7] Processor tokenizer for /root/glm-ppu-validation/model-ram-glm-20261122-143629 is TokenizersBackend, reloading via get_tokenizer
+[2026-11-22 18:32:40 TP0] Processor tokenizer for /root/glm-ppu-validation/model-ram-glm-20261122-143629 is TokenizersBackend, reloading via get_tokenizer
+[2026-11-22 18:32:45 TP1] Tokenizer for /root/glm-ppu-validation/model-ram-glm-20261122-143629 is still TokenizersBackend after retries with --trust-remote-code. Model-specific tokenizer attributes may be missing.
+[2026-11-22 18:32:45 TP5] Tokenizer for /root/glm-ppu-validation/model-ram-glm-20261122-143629 is still TokenizersBackend after retries with --trust-remote-code. Model-specific tokenizer attributes may be missing.
+[2026-11-22 18:32:45 TP3] Tokenizer for /root/glm-ppu-validation/model-ram-glm-20261122-143629 is still TokenizersBackend after retries with --trust-remote-code. Model-specific tokenizer attributes may be missing.
+[2026-11-22 18:32:45 TP2] Tokenizer for /root/glm-ppu-validation/model-ram-glm-20261122-143629 is still TokenizersBackend after retries with --trust-remote-code. Model-specific tokenizer attributes may be missing.
+[2026-11-22 18:32:45 TP0] Tokenizer for /root/glm-ppu-validation/model-ram-glm-20261122-143629 is still TokenizersBackend after retries with --trust-remote-code. Model-specific tokenizer attributes may be missing.
+[2026-11-22 18:32:46 TP7] Tokenizer for /root/glm-ppu-validation/model-ram-glm-20261122-143629 is still TokenizersBackend after retries with --trust-remote-code. Model-specific tokenizer attributes may be missing.
+<SAIL>: skipping dsa indexer optimization, fallback to original path
+[2026-11-22 18:32:46 TP4] Tokenizer for /root/glm-ppu-validation/model-ram-glm-20261122-143629 is still TokenizersBackend after retries with --trust-remote-code. Model-specific tokenizer attributes may be missing.
+[2026-11-22 18:32:46 TP6] Tokenizer for /root/glm-ppu-validation/model-ram-glm-20261122-143629 is still TokenizersBackend after retries with --trust-remote-code. Model-specific tokenizer attributes may be missing.
+/usr/local/lib/python3.12/site-packages/megatron/core/tensor_parallel/layers.py:219: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.
+  @custom_fwd
+/usr/local/lib/python3.12/site-packages/megatron/core/tensor_parallel/layers.py:249: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+  @custom_bwd
+<SAIL>: skipping dsa indexer optimization, fallback to original path
+/usr/local/lib/python3.12/site-packages/megatron/core/tensor_parallel/layers.py:219: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.
+  @custom_fwd
+/usr/local/lib/python3.12/site-packages/megatron/core/tensor_parallel/layers.py:249: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+  @custom_bwd
+<SAIL>: skipping dsa indexer optimization, fallback to original path
+<SAIL>: skipping dsa indexer optimization, fallback to original path
+/usr/local/lib/python3.12/site-packages/megatron/core/tensor_parallel/layers.py:219: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.
+  @custom_fwd
+/usr/local/lib/python3.12/site-packages/megatron/core/tensor_parallel/layers.py:249: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+  @custom_bwd
+<SAIL>: skipping dsa indexer optimization, fallback to original path
+/usr/local/lib/python3.12/site-packages/megatron/core/tensor_parallel/layers.py:219: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.
+  @custom_fwd
+/usr/local/lib/python3.12/site-packages/megatron/core/tensor_parallel/layers.py:249: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+  @custom_bwd
+<SAIL>: skipping dsa indexer optimization, fallback to original path
+/usr/local/lib/python3.12/site-packages/megatron/core/tensor_parallel/layers.py:219: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.
+  @custom_fwd
+/usr/local/lib/python3.12/site-packages/megatron/core/tensor_parallel/layers.py:249: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+  @custom_bwd
+<SAIL>: skipping dsa indexer optimization, fallback to original path
+/usr/local/lib/python3.12/site-packages/megatron/core/tensor_parallel/layers.py:219: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.
+  @custom_fwd
+/usr/local/lib/python3.12/site-packages/megatron/core/tensor_parallel/layers.py:249: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+  @custom_bwd
+/usr/local/lib/python3.12/site-packages/megatron/core/tensor_parallel/layers.py:219: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.
+  @custom_fwd
+/usr/local/lib/python3.12/site-packages/megatron/core/tensor_parallel/layers.py:249: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+  @custom_bwd
+<SAIL>: skipping dsa indexer optimization, fallback to original path
+/usr/local/lib/python3.12/site-packages/megatron/core/tensor_parallel/layers.py:219: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.
+  @custom_fwd
+/usr/local/lib/python3.12/site-packages/megatron/core/tensor_parallel/layers.py:249: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+  @custom_bwd
+[2026-11-22 18:32:48 TP1] Using CLI-specified quantization (w8a8_int8) which is compatible with HF config quant_method (compressed-tensors).
+[2026-11-22 18:32:49 TP5] Using CLI-specified quantization (w8a8_int8) which is compatible with HF config quant_method (compressed-tensors).
+[2026-11-22 18:32:49 TP2] Using CLI-specified quantization (w8a8_int8) which is compatible with HF config quant_method (compressed-tensors).
+[2026-11-22 18:32:49 TP3] Using CLI-specified quantization (w8a8_int8) which is compatible with HF config quant_method (compressed-tensors).
+[2026-11-22 18:32:49 TP0] Using CLI-specified quantization (w8a8_int8) which is compatible with HF config quant_method (compressed-tensors).
+[2026-11-22 18:32:50 TP7] Using CLI-specified quantization (w8a8_int8) which is compatible with HF config quant_method (compressed-tensors).
+[2026-11-22 18:32:50 TP6] Using CLI-specified quantization (w8a8_int8) which is compatible with HF config quant_method (compressed-tensors).
+[2026-11-22 18:32:50 TP4] Using CLI-specified quantization (w8a8_int8) which is compatible with HF config quant_method (compressed-tensors).
+[2026-11-22 18:32:50 TP0] Memory baseline taken. mem usage=0.00 GB
+[2026-11-22 18:32:50 TP4] Memory baseline taken. mem usage=0.00 GB
+[2026-11-22 18:32:50 TP7] Memory baseline taken. mem usage=0.00 GB
+[2026-11-22 18:32:50 TP6] Memory baseline taken. mem usage=0.00 GB
+[2026-11-22 18:32:50 TP3] Memory baseline taken. mem usage=0.00 GB
+[2026-11-22 18:32:50 TP2] Memory baseline taken. mem usage=0.00 GB
+[2026-11-22 18:32:50 TP5] Memory baseline taken. mem usage=0.00 GB
+[2026-11-22 18:32:50 TP1] Memory baseline taken. mem usage=0.00 GB
+[2026-11-22 18:32:52 TP2] Load weight begin. avail mem=94.88 GB
+[2026-11-22 18:32:52 TP3] Load weight begin. avail mem=94.86 GB
+device_props.name:PPU-ZW810
+device_props.name:PPU-ZW810
+[2026-11-22 18:32:52 TP0] Load weight begin. avail mem=94.91 GB
+device_props.name:PPU-ZW810
+[2026-11-22 18:32:52 TP6] Load weight begin. avail mem=94.86 GB
+[2026-11-22 18:32:52 TP7] Load weight begin. avail mem=94.84 GB
+[2026-11-22 18:32:52 TP5] Load weight begin. avail mem=94.83 GB
+device_props.name:PPU-ZW810
+device_props.name:PPU-ZW810
+device_props.name:PPU-ZW810
+[2026-11-22 18:32:52 TP4] Load weight begin. avail mem=94.89 GB
+device_props.name:PPU-ZW810
+[2026-11-22 18:32:52 TP1] Load weight begin. avail mem=94.84 GB
+device_props.name:PPU-ZW810
+[2026-11-22 18:32:53 TP2] Multimodal attention backend not set. Use triton_attn.
+[2026-11-22 18:32:53 TP2] Using triton_attn as multimodal attention backend.
+[2026-11-22 18:32:53 TP3] Multimodal attention backend not set. Use triton_attn.
+[2026-11-22 18:32:53 TP3] Using triton_attn as multimodal attention backend.
+[2026-11-22 18:32:53 TP6] Multimodal attention backend not set. Use triton_attn.
+[2026-11-22 18:32:53 TP6] Using triton_attn as multimodal attention backend.
+[2026-11-22 18:32:53 TP0] Multimodal attention backend not set. Use triton_attn.
+[2026-11-22 18:32:53 TP0] Using triton_attn as multimodal attention backend.
+[2026-11-22 18:32:53 TP7] Multimodal attention backend not set. Use triton_attn.
+[2026-11-22 18:32:53 TP7] Using triton_attn as multimodal attention backend.
+[2026-11-22 18:32:53 TP5] Multimodal attention backend not set. Use triton_attn.
+[2026-11-22 18:32:53 TP5] Using triton_attn as multimodal attention backend.
+Multi-thread loading shards:   0% Completed | 0/62 [00:00<?, ?it/s][2026-11-22 18:32:53 TP4] Multimodal attention backend not set. Use triton_attn.
+[2026-11-22 18:32:53 TP4] Using triton_attn as multimodal attention backend.
+[2026-11-22 18:32:53 TP1] Multimodal attention backend not set. Use triton_attn.
+[2026-11-22 18:32:53 TP1] Using triton_attn as multimodal attention backend.
+Multi-thread loading shards:   2% Completed | 1/62 [00:15<15:42, 15.45s/it]Multi-thread loading shards:   5% Completed | 3/62 [00:24<07:09,  7.29s/it]Multi-thread loading shards:   6% Completed | 4/62 [00:24<04:45,  4.93s/it]Multi-thread loading shards:   8% Completed | 5/62 [00:33<06:01,  6.34s/it]Multi-thread loading shards:  10% Completed | 6/62 [00:34<04:08,  4.44s/it]Multi-thread loading shards:  11% Completed | 7/62 [00:40<04:37,  5.05s/it]Multi-thread loading shards:  13% Completed | 8/62 [00:41<03:12,  3.57s/it]Multi-thread loading shards:  15% Completed | 9/62 [00:47<04:02,  4.57s/it]Multi-thread loading shards:  16% Completed | 10/62 [00:48<02:53,  3.33s/it]Multi-thread loading shards:  18% Completed | 11/62 [00:55<03:48,  4.49s/it]Multi-thread loading shards:  19% Completed | 12/62 [00:55<02:42,  3.24s/it]Multi-thread loading shards:  21% Completed | 13/62 [01:02<03:34,  4.37s/it]Multi-thread loading shards:  23% Completed | 14/62 [01:03<02:31,  3.16s/it]Multi-thread loading shards:  24% Completed | 15/62 [01:10<03:23,  4.34s/it]Multi-thread loading shards:  26% Completed | 16/62 [01:10<02:24,  3.15s/it]Multi-thread loading shards:  27% Completed | 17/62 [01:18<03:26,  4.59s/it]Multi-thread loading shards:  29% Completed | 18/62 [01:19<02:27,  3.34s/it]Multi-thread loading shards:  31% Completed | 19/62 [01:25<03:04,  4.30s/it]Multi-thread loading shards:  32% Completed | 20/62 [01:25<02:09,  3.09s/it]Multi-thread loading shards:  34% Completed | 21/62 [01:33<03:01,  4.43s/it]Multi-thread loading shards:  35% Completed | 22/62 [01:33<02:07,  3.18s/it]Multi-thread loading shards:  37% Completed | 23/62 [01:41<02:53,  4.45s/it]Multi-thread loading shards:  39% Completed | 24/62 [01:41<02:02,  3.23s/it]Multi-thread loading shards:  40% Completed | 25/62 [01:48<02:41,  4.38s/it]Multi-thread loading shards:  42% Completed | 26/62 [01:48<01:53,  3.15s/it]Multi-thread loading shards:  44% Completed | 27/62 [01:55<02:28,  4.25s/it]Multi-thread loading shards:  45% Completed | 28/62 [01:55<01:43,  3.04s/it]Multi-thread loading shards:  47% Completed | 29/62 [02:02<02:11,  3.97s/it]Multi-thread loading shards:  48% Completed | 30/62 [02:02<01:31,  2.86s/it]Multi-thread loading shards:  50% Completed | 31/62 [02:08<02:03,  3.99s/it]Multi-thread loading shards:  52% Completed | 32/62 [02:09<01:25,  2.86s/it]Multi-thread loading shards:  53% Completed | 33/62 [02:16<01:58,  4.07s/it]Multi-thread loading shards:  55% Completed | 34/62 [02:16<01:22,  2.94s/it]Multi-thread loading shards:  56% Completed | 35/62 [02:22<01:46,  3.93s/it]Multi-thread loading shards:  58% Completed | 36/62 [02:22<01:13,  2.84s/it]Multi-thread loading shards:  60% Completed | 37/62 [02:28<01:31,  3.65s/it]Multi-thread loading shards:  61% Completed | 38/62 [02:28<01:03,  2.65s/it]Multi-thread loading shards:  63% Completed | 39/62 [02:35<01:29,  3.87s/it]Multi-thread loading shards:  65% Completed | 40/62 [02:35<01:01,  2.81s/it]Multi-thread loading shards:  66% Completed | 41/62 [02:42<01:24,  4.02s/it]Multi-thread loading shards:  68% Completed | 42/62 [02:43<00:58,  2.94s/it]Multi-thread loading shards:  69% Completed | 43/62 [02:49<01:17,  4.09s/it]Multi-thread loading shards:  71% Completed | 44/62 [02:50<00:53,  2.95s/it]Multi-thread loading shards:  73% Completed | 45/62 [02:56<01:10,  4.12s/it]Multi-thread loading shards:  74% Completed | 46/62 [02:57<00:47,  2.98s/it]Multi-thread loading shards:  76% Completed | 47/62 [03:03<00:58,  3.89s/it]Multi-thread loading shards:  77% Completed | 48/62 [03:03<00:39,  2.81s/it]Multi-thread loading shards:  79% Completed | 49/62 [03:09<00:48,  3.77s/it]Multi-thread loading shards:  81% Completed | 50/62 [03:09<00:32,  2.72s/it]Multi-thread loading shards:  82% Completed | 51/62 [03:15<00:39,  3.61s/it]Multi-thread loading shards:  84% Completed | 52/62 [03:15<00:26,  2.62s/it]Multi-thread loading shards:  85% Completed | 53/62 [03:22<00:33,  3.72s/it]Multi-thread loading shards:  87% Completed | 54/62 [03:22<00:21,  2.73s/it][2026-11-22 18:36:21 TP1] Load weight end. elapsed=209.30 s, type=Glm5NextForConditionalGeneration, quant=compressed-tensors, avail mem=56.67 GB, mem usage=38.17 GB.
+Multi-thread loading shards:  89% Completed | 55/62 [03:28<00:26,  3.78s/it]Multi-thread loading shards:  90% Completed | 56/62 [03:29<00:16,  2.75s/it][2026-11-22 18:36:24 TP5] Load weight end. elapsed=212.17 s, type=Glm5NextForConditionalGeneration, quant=compressed-tensors, avail mem=56.66 GB, mem usage=38.17 GB.
+Multi-thread loading shards:  92% Completed | 57/62 [03:35<00:19,  3.91s/it]Multi-thread loading shards:  94% Completed | 58/62 [03:36<00:11,  2.83s/it][2026-11-22 18:36:34 TP6] Load weight end. elapsed=222.58 s, type=Glm5NextForConditionalGeneration, quant=compressed-tensors, avail mem=56.69 GB, mem usage=38.17 GB.
+Multi-thread loading shards:  95% Completed | 59/62 [03:43<00:12,  4.17s/it]Multi-thread loading shards:  97% Completed | 60/62 [03:43<00:06,  3.02s/it]Multi-thread loading shards:  98% Completed | 61/62 [03:48<00:03,  3.58s/it]Multi-thread loading shards: 100% Completed | 62/62 [03:48<00:00,  2.54s/it]Multi-thread loading shards: 100% Completed | 62/62 [03:48<00:00,  3.69s/it]
+[2026-11-22 18:36:42 TP0] Load weight end. elapsed=230.26 s, type=Glm5NextForConditionalGeneration, quant=compressed-tensors, avail mem=56.74 GB, mem usage=38.17 GB.
+[2026-11-22 18:36:47 TP2] Load weight end. elapsed=235.15 s, type=Glm5NextForConditionalGeneration, quant=compressed-tensors, avail mem=56.71 GB, mem usage=38.17 GB.
+[2026-11-22 18:36:49 TP4] Load weight end. elapsed=236.83 s, type=Glm5NextForConditionalGeneration, quant=compressed-tensors, avail mem=56.72 GB, mem usage=38.17 GB.
+[2026-11-22 18:37:02 TP3] Load weight end. elapsed=250.29 s, type=Glm5NextForConditionalGeneration, quant=compressed-tensors, avail mem=56.69 GB, mem usage=38.17 GB.
+[2026-11-22 18:37:42 TP7] Load weight end. elapsed=290.35 s, type=Glm5NextForConditionalGeneration, quant=compressed-tensors, avail mem=56.67 GB, mem usage=38.17 GB.
+[2026-11-22 18:37:44 TP1] Processor tokenizer for /root/glm-ppu-validation/model-ram-glm-20261122-143629 is TokenizersBackend, reloading via get_tokenizer
+[2026-11-22 18:37:44 TP5] Processor tokenizer for /root/glm-ppu-validation/model-ram-glm-20261122-143629 is TokenizersBackend, reloading via get_tokenizer
+[2026-11-22 18:37:44 TP6] Processor tokenizer for /root/glm-ppu-validation/model-ram-glm-20261122-143629 is TokenizersBackend, reloading via get_tokenizer
+[2026-11-22 18:37:44 TP2] Processor tokenizer for /root/glm-ppu-validation/model-ram-glm-20261122-143629 is TokenizersBackend, reloading via get_tokenizer
+[2026-11-22 18:37:44 TP4] Processor tokenizer for /root/glm-ppu-validation/model-ram-glm-20261122-143629 is TokenizersBackend, reloading via get_tokenizer
+[2026-11-22 18:37:44 TP3] Processor tokenizer for /root/glm-ppu-validation/model-ram-glm-20261122-143629 is TokenizersBackend, reloading via get_tokenizer
+[2026-11-22 18:37:44 TP0] Processor tokenizer for /root/glm-ppu-validation/model-ram-glm-20261122-143629 is TokenizersBackend, reloading via get_tokenizer
+[2026-11-22 18:37:45 TP7] Processor tokenizer for /root/glm-ppu-validation/model-ram-glm-20261122-143629 is TokenizersBackend, reloading via get_tokenizer
+[2026-11-22 18:37:50 TP4] Tokenizer for /root/glm-ppu-validation/model-ram-glm-20261122-143629 is still TokenizersBackend after retries with --trust-remote-code. Model-specific tokenizer attributes may be missing.
+[2026-11-22 18:37:51 TP6] Tokenizer for /root/glm-ppu-validation/model-ram-glm-20261122-143629 is still TokenizersBackend after retries with --trust-remote-code. Model-specific tokenizer attributes may be missing.
+[2026-11-22 18:37:51 TP1] Tokenizer for /root/glm-ppu-validation/model-ram-glm-20261122-143629 is still TokenizersBackend after retries with --trust-remote-code. Model-specific tokenizer attributes may be missing.
+[2026-11-22 18:37:51 TP2] Tokenizer for /root/glm-ppu-validation/model-ram-glm-20261122-143629 is still TokenizersBackend after retries with --trust-remote-code. Model-specific tokenizer attributes may be missing.
+[2026-11-22 18:37:51 TP0] Tokenizer for /root/glm-ppu-validation/model-ram-glm-20261122-143629 is still TokenizersBackend after retries with --trust-remote-code. Model-specific tokenizer attributes may be missing.
+[2026-11-22 18:37:51 TP3] Tokenizer for /root/glm-ppu-validation/model-ram-glm-20261122-143629 is still TokenizersBackend after retries with --trust-remote-code. Model-specific tokenizer attributes may be missing.
+[2026-11-22 18:37:51 TP5] Tokenizer for /root/glm-ppu-validation/model-ram-glm-20261122-143629 is still TokenizersBackend after retries with --trust-remote-code. Model-specific tokenizer attributes may be missing.
+[2026-11-22 18:37:52 TP7] Tokenizer for /root/glm-ppu-validation/model-ram-glm-20261122-143629 is still TokenizersBackend after retries with --trust-remote-code. Model-specific tokenizer attributes may be missing.
+[2026-11-22 18:37:54 TP7] Reserving 0.10 GB of the KV budget for post-sizing multimodal allocations (feature-transport pools + embedding cache).
+[2026-11-22 18:37:54 TP3] Reserving 0.10 GB of the KV budget for post-sizing multimodal allocations (feature-transport pools + embedding cache).
+[2026-11-22 18:37:54 TP5] Reserving 0.10 GB of the KV budget for post-sizing multimodal allocations (feature-transport pools + embedding cache).
+[2026-11-22 18:37:54 TP0] Reserving 0.10 GB of the KV budget for post-sizing multimodal allocations (feature-transport pools + embedding cache).
+[2026-11-22 18:37:54 TP6] Reserving 0.10 GB of the KV budget for post-sizing multimodal allocations (feature-transport pools + embedding cache).
+[2026-11-22 18:37:54 TP1] Reserving 0.10 GB of the KV budget for post-sizing multimodal allocations (feature-transport pools + embedding cache).
+[2026-11-22 18:37:54 TP2] Reserving 0.10 GB of the KV budget for post-sizing multimodal allocations (feature-transport pools + embedding cache).
+[2026-11-22 18:37:54 TP4] Reserving 0.10 GB of the KV budget for post-sizing multimodal allocations (feature-transport pools + embedding cache).
+[2026-11-22 18:37:54 TP7] Reserving 0.13 GB of the KV cache budget for the req_to_token pool.
+[2026-11-22 18:37:54 TP3] Reserving 0.13 GB of the KV cache budget for the req_to_token pool.
+[2026-11-22 18:37:54 TP7] max_running_requests is capped to 32 by the mamba state cache (max_mamba_cache_size=160, 5 state slots per request). To raise it: increase --mamba-full-memory-ratio or --max-mamba-cache-size, or halve the state size with --mamba-ssm-dtype bfloat16.
+[2026-11-22 18:37:54 TP3] max_running_requests is capped to 32 by the mamba state cache (max_mamba_cache_size=160, 5 state slots per request). To raise it: increase --mamba-full-memory-ratio or --max-mamba-cache-size, or halve the state size with --mamba-ssm-dtype bfloat16.
+[2026-11-22 18:37:54 TP6] Reserving 0.13 GB of the KV cache budget for the req_to_token pool.
+[2026-11-22 18:37:54 TP5] Reserving 0.13 GB of the KV cache budget for the req_to_token pool.
+[2026-11-22 18:37:54 TP0] Reserving 0.13 GB of the KV cache budget for the req_to_token pool.
+[2026-11-22 18:37:54 TP4] Reserving 0.13 GB of the KV cache budget for the req_to_token pool.
+[2026-11-22 18:37:54 TP1] Reserving 0.13 GB of the KV cache budget for the req_to_token pool.
+[2026-11-22 18:37:54 TP2] Reserving 0.13 GB of the KV cache budget for the req_to_token pool.
+[2026-11-22 18:37:54 TP6] max_running_requests is capped to 32 by the mamba state cache (max_mamba_cache_size=160, 5 state slots per request). To raise it: increase --mamba-full-memory-ratio or --max-mamba-cache-size, or halve the state size with --mamba-ssm-dtype bfloat16.
+[2026-11-22 18:37:54 TP5] max_running_requests is capped to 32 by the mamba state cache (max_mamba_cache_size=160, 5 state slots per request). To raise it: increase --mamba-full-memory-ratio or --max-mamba-cache-size, or halve the state size with --mamba-ssm-dtype bfloat16.
+[2026-11-22 18:37:54 TP0] max_running_requests is capped to 32 by the mamba state cache (max_mamba_cache_size=160, 5 state slots per request). To raise it: increase --mamba-full-memory-ratio or --max-mamba-cache-size, or halve the state size with --mamba-ssm-dtype bfloat16.
+[2026-11-22 18:37:54 TP1] max_running_requests is capped to 32 by the mamba state cache (max_mamba_cache_size=160, 5 state slots per request). To raise it: increase --mamba-full-memory-ratio or --max-mamba-cache-size, or halve the state size with --mamba-ssm-dtype bfloat16.
+[2026-11-22 18:37:54 TP4] max_running_requests is capped to 32 by the mamba state cache (max_mamba_cache_size=160, 5 state slots per request). To raise it: increase --mamba-full-memory-ratio or --max-mamba-cache-size, or halve the state size with --mamba-ssm-dtype bfloat16.
+[2026-11-22 18:37:54 TP2] max_running_requests is capped to 32 by the mamba state cache (max_mamba_cache_size=160, 5 state slots per request). To raise it: increase --mamba-full-memory-ratio or --max-mamba-cache-size, or halve the state size with --mamba-ssm-dtype bfloat16.
+[2026-11-22 18:37:54 TP7] Mamba Cache is allocated. max_mamba_cache_size: 160, conv_state size: 0.09GB, ssm_state size: 2.67GB 
+[2026-11-22 18:37:54 TP3] Mamba Cache is allocated. max_mamba_cache_size: 160, conv_state size: 0.09GB, ssm_state size: 2.67GB 
+[2026-11-22 18:37:54 TP5] Mamba Cache is allocated. max_mamba_cache_size: 160, conv_state size: 0.09GB, ssm_state size: 2.67GB 
+[2026-11-22 18:37:54 TP0] Mamba Cache is allocated. max_mamba_cache_size: 160, conv_state size: 0.09GB, ssm_state size: 2.67GB 
+[2026-11-22 18:37:54 TP6] Mamba Cache is allocated. max_mamba_cache_size: 160, conv_state size: 0.09GB, ssm_state size: 2.67GB 
+[2026-11-22 18:37:54 TP1] Mamba Cache is allocated. max_mamba_cache_size: 160, conv_state size: 0.09GB, ssm_state size: 2.67GB 
+[2026-11-22 18:37:54 TP2] Mamba Cache is allocated. max_mamba_cache_size: 160, conv_state size: 0.09GB, ssm_state size: 2.67GB 
+[2026-11-22 18:37:54 TP4] Mamba Cache is allocated. max_mamba_cache_size: 160, conv_state size: 0.09GB, ssm_state size: 2.67GB 
+[2026-11-22 18:37:55 TP7] Warmed fused Mamba slot copy kernel in 1041.445 ms
+[2026-11-22 18:37:55 TP4] Warmed fused Mamba slot copy kernel in 1037.759 ms
+[2026-11-22 18:37:55 TP5] Warmed fused Mamba slot copy kernel in 1047.807 ms
+[2026-11-22 18:37:55 TP0] Warmed fused Mamba slot copy kernel in 1061.140 ms
+[2026-11-22 18:37:55 TP1] Warmed fused Mamba slot copy kernel in 1060.939 ms
+[2026-11-22 18:37:55 TP2] Warmed fused Mamba slot copy kernel in 1068.370 ms
+[2026-11-22 18:37:55 TP6] Warmed fused Mamba slot copy kernel in 1072.951 ms
+[2026-11-22 18:37:55 TP3] Warmed fused Mamba slot copy kernel in 1108.522 ms
+[2026-11-22 18:37:55 TP7] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 2754304, KV size: 29.83 GB
+[2026-11-22 18:37:55 TP7] Memory pool end. avail mem=23.80 GB
+[2026-11-22 18:37:55 TP4] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 2754304, KV size: 29.83 GB
+[2026-11-22 18:37:55 TP4] Memory pool end. avail mem=23.85 GB
+[2026-11-22 18:37:55 TP5] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 2754304, KV size: 29.83 GB
+[2026-11-22 18:37:55 TP5] Memory pool end. avail mem=23.79 GB
+[2026-11-22 18:37:55 TP1] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 2754304, KV size: 29.83 GB
+[2026-11-22 18:37:55 TP0] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 2754304, KV size: 29.83 GB
+[2026-11-22 18:37:55 TP1] Memory pool end. avail mem=23.80 GB
+[2026-11-22 18:37:55 TP0] Memory pool end. avail mem=23.87 GB
+[2026-11-22 18:37:55 TP2] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 2754304, KV size: 29.83 GB
+[2026-11-22 18:37:55 TP6] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 2754304, KV size: 29.83 GB
+[2026-11-22 18:37:55 TP2] Memory pool end. avail mem=23.84 GB
+[2026-11-22 18:37:55 TP6] Memory pool end. avail mem=23.82 GB
+[2026-11-22 18:37:55 TP3] KV Cache is allocated. dtype: torch.bfloat16, #tokens: 2754304, KV size: 29.83 GB
+[2026-11-22 18:37:55 TP3] Memory pool end. avail mem=23.82 GB
+[2026-11-22 18:37:56 TP6] DSA KPool metadata fusion enabled (pool=4)
+[2026-11-22 18:37:56 TP5] DSA KPool metadata fusion enabled (pool=4)
+[2026-11-22 18:37:56 TP1] DSA KPool metadata fusion enabled (pool=4)
+[2026-11-22 18:37:56 TP4] DSA KPool metadata fusion enabled (pool=4)
+[2026-11-22 18:37:56 TP0] DSA KPool metadata fusion enabled (pool=4)
+[2026-11-22 18:37:56 TP3] DSA KPool metadata fusion enabled (pool=4)
+[2026-11-22 18:37:56 TP7] DSA KPool metadata fusion enabled (pool=4)
+[2026-11-22 18:37:56 TP2] DSA KPool metadata fusion enabled (pool=4)
+[2026-11-22 18:37:56 TP6] Disable prefill CUDA graph because cuda_graph_config resolved prefill.backend='disabled' (e.g. via --cuda-graph-backend-prefill=disabled or auto-disable rules).
+[2026-11-22 18:37:56 TP6] Capture target decode CUDA graph begin. backend=full, num_tokens_per_req=1, avail mem=23.63 GB
+[2026-11-22 18:37:56 TP5] Disable prefill CUDA graph because cuda_graph_config resolved prefill.backend='disabled' (e.g. via --cuda-graph-backend-prefill=disabled or auto-disable rules).
+[2026-11-22 18:37:56 TP5] Capture target decode CUDA graph begin. backend=full, num_tokens_per_req=1, avail mem=23.60 GB
+[2026-11-22 18:37:56 TP1] Disable prefill CUDA graph because cuda_graph_config resolved prefill.backend='disabled' (e.g. via --cuda-graph-backend-prefill=disabled or auto-disable rules).
+[2026-11-22 18:37:56 TP1] Capture target decode CUDA graph begin. backend=full, num_tokens_per_req=1, avail mem=23.61 GB
+[2026-11-22 18:37:56 TP4] Disable prefill CUDA graph because cuda_graph_config resolved prefill.backend='disabled' (e.g. via --cuda-graph-backend-prefill=disabled or auto-disable rules).
+[2026-11-22 18:37:56 TP4] Capture target decode CUDA graph begin. backend=full, num_tokens_per_req=1, avail mem=23.66 GB
+[2026-11-22 18:37:56 TP0] Linear attention kernel backend: decode=triton, prefill=triton, verify=triton
+[2026-11-22 18:37:56 TP0] KDA kernel dispatcher: decode=TritonKDAKernel, verify=TritonKDAKernel, extend=TritonKDAKernel packed_decode=True
+[2026-11-22 18:37:56 TP0] Disable prefill CUDA graph because cuda_graph_config resolved prefill.backend='disabled' (e.g. via --cuda-graph-backend-prefill=disabled or auto-disable rules).
+[2026-11-22 18:37:56 TP0] Capture target decode CUDA graph begin. backend=full, num_tokens_per_req=1, avail mem=23.68 GB
+[2026-11-22 18:37:56 TP3] Disable prefill CUDA graph because cuda_graph_config resolved prefill.backend='disabled' (e.g. via --cuda-graph-backend-prefill=disabled or auto-disable rules).
+[2026-11-22 18:37:56 TP3] Capture target decode CUDA graph begin. backend=full, num_tokens_per_req=1, avail mem=23.63 GB
+[2026-11-22 18:37:56 TP7] Disable prefill CUDA graph because cuda_graph_config resolved prefill.backend='disabled' (e.g. via --cuda-graph-backend-prefill=disabled or auto-disable rules).
+[2026-11-22 18:37:56 TP7] Capture target decode CUDA graph begin. backend=full, num_tokens_per_req=1, avail mem=23.61 GB
+[2026-11-22 18:37:56 TP2] Disable prefill CUDA graph because cuda_graph_config resolved prefill.backend='disabled' (e.g. via --cuda-graph-backend-prefill=disabled or auto-disable rules).
+[2026-11-22 18:37:56 TP2] Capture target decode CUDA graph begin. backend=full, num_tokens_per_req=1, avail mem=23.65 GB
+  0%|          | 0/8 [00:00<?, ?it/s]Capturing batches (bs=32 avail_mem=23.53 GB):   0%|          | 0/8 [00:00<?, ?it/s][33mWarning: metadata_extra is None on ppu, falling back to compatibility mode (performance may be affected)[0m
+[33mWarning: metadata_extra is None on ppu, falling back to compatibility mode (performance may be affected)[0m
+[33mWarning: metadata_extra is None on ppu, falling back to compatibility mode (performance may be affected)[0m
+[33mWarning: metadata_extra is None on ppu, falling back to compatibility mode (performance may be affected)[0m
+[33mWarning: metadata_extra is None on ppu, falling back to compatibility mode (performance may be affected)[0m
+[33mWarning: metadata_extra is None on ppu, falling back to compatibility mode (performance may be affected)[0m
+[33mWarning: metadata_extra is None on ppu, falling back to compatibility mode (performance may be affected)[0m
+[33mWarning: metadata_extra is None on ppu, falling back to compatibility mode (performance may be affected)[0m
+[2026-11-22 18:38:01 TP6] USE Community SGLang Triton Kernel: fused_sigmoid_gating_delta_rule_update_kernel
+[2026-11-22 18:38:01 TP3] USE Community SGLang Triton Kernel: fused_sigmoid_gating_delta_rule_update_kernel
+[2026-11-22 18:38:01 TP5] USE Community SGLang Triton Kernel: fused_sigmoid_gating_delta_rule_update_kernel
+[2026-11-22 18:38:01 TP7] USE Community SGLang Triton Kernel: fused_sigmoid_gating_delta_rule_update_kernel
+[2026-11-22 18:38:01 TP4] USE Community SGLang Triton Kernel: fused_sigmoid_gating_delta_rule_update_kernel
+[2026-11-22 18:38:01 TP1] USE Community SGLang Triton Kernel: fused_sigmoid_gating_delta_rule_update_kernel
+[2026-11-22 18:38:01 TP0] USE Community SGLang Triton Kernel: fused_sigmoid_gating_delta_rule_update_kernel
+[2026-11-22 18:38:01 TP2] USE Community SGLang Triton Kernel: fused_sigmoid_gating_delta_rule_update_kernel
+[2026-11-22 18:38:02 TP3] Detected PPU SDK version 2.2 via /usr/local/PPU_SDK/CUDA_SDK/bin/hgcc --version
+[2026-11-22 18:38:02 TP4] Detected PPU SDK version 2.2 via /usr/local/PPU_SDK/CUDA_SDK/bin/hgcc --version
+[2026-11-22 18:38:02 TP5] Detected PPU SDK version 2.2 via /usr/local/PPU_SDK/CUDA_SDK/bin/hgcc --version
+[2026-11-22 18:38:02 TP6] Detected PPU SDK version 2.2 via /usr/local/PPU_SDK/CUDA_SDK/bin/hgcc --version
+[2026-11-22 18:38:02 TP1] Detected PPU SDK version 2.2 via /usr/local/PPU_SDK/CUDA_SDK/bin/hgcc --version
+[2026-11-22 18:38:02 TP7] Detected PPU SDK version 2.2 via /usr/local/PPU_SDK/CUDA_SDK/bin/hgcc --version
+[2026-11-22 18:38:02 TP0] Detected PPU SDK version 2.2 via /usr/local/PPU_SDK/CUDA_SDK/bin/hgcc --version
+[2026-11-22 18:38:02 TP2] Detected PPU SDK version 2.2 via /usr/local/PPU_SDK/CUDA_SDK/bin/hgcc --version
+device_props.name:PPU-ZW810
+device_props.name:PPU-ZW810
+device_props.name:PPU-ZW810
+device_props.name:PPU-ZW810
+device_props.name:PPU-ZW810
+device_props.name:PPU-ZW810
+device_props.name:PPU-ZW810
+device_props.name:PPU-ZW810
+[2026-11-22 18:38:07 TP3] multimem all-gather disabled (no multicast for world_size=8)
+[2026-11-22 18:38:07 TP4] multimem all-gather disabled (no multicast for world_size=8)
+[2026-11-22 18:38:07 TP5] multimem all-gather disabled (no multicast for world_size=8)
+[2026-11-22 18:38:07 TP2] multimem all-gather disabled (no multicast for world_size=8)
+[2026-11-22 18:38:07 TP0] multimem all-gather disabled (no multicast for world_size=8)
+[2026-11-22 18:38:07 TP7] multimem all-gather disabled (no multicast for world_size=8)
+[2026-11-22 18:38:07 TP6] multimem all-gather disabled (no multicast for world_size=8)
+[2026-11-22 18:38:07 TP1] multimem all-gather disabled (no multicast for world_size=8)
+Capturing batches (bs=32 avail_mem=23.53 GB):  12%|█▎        | 1/8 [00:10<01:16, 10.99s/it]Capturing batches (bs=24 avail_mem=22.58 GB):  12%|█▎        | 1/8 [00:10<01:16, 10.99s/it]Capturing batches (bs=24 avail_mem=22.58 GB):  25%|██▌       | 2/8 [00:12<00:32,  5.36s/it]Capturing batches (bs=16 avail_mem=22.58 GB):  25%|██▌       | 2/8 [00:12<00:32,  5.36s/it]Capturing batches (bs=16 avail_mem=22.58 GB):  38%|███▊      | 3/8 [00:13<00:17,  3.53s/it]Capturing batches (bs=12 avail_mem=22.58 GB):  38%|███▊      | 3/8 [00:13<00:17,  3.53s/it]Capturing batches (bs=12 avail_mem=22.58 GB):  50%|█████     | 4/8 [00:14<00:10,  2.63s/it]Capturing batches (bs=8 avail_mem=22.58 GB):  50%|█████     | 4/8 [00:14<00:10,  2.63s/it] Capturing batches (bs=8 avail_mem=22.58 GB):  62%|██████▎   | 5/8 [00:16<00:06,  2.13s/it]Capturing batches (bs=4 avail_mem=22.58 GB):  62%|██████▎   | 5/8 [00:16<00:06,  2.13s/it]Capturing batches (bs=4 avail_mem=22.58 GB):  75%|███████▌  | 6/8 [00:17<00:03,  1.83s/it]Capturing batches (bs=2 avail_mem=22.58 GB):  75%|███████▌  | 6/8 [00:17<00:03,  1.83s/it]Capturing batches (bs=2 avail_mem=22.58 GB):  88%|████████▊ | 7/8 [00:18<00:01,  1.66s/it]Capturing batches (bs=1 avail_mem=22.58 GB):  88%|████████▊ | 7/8 [00:18<00:01,  1.66s/it]Capturing batches (bs=1 avail_mem=22.58 GB): 100%|██████████| 8/8 [00:20<00:00,  1.61s/it]Capturing batches (bs=1 avail_mem=22.58 GB): 100%|██████████| 8/8 [00:20<00:00,  2.54s/it]
+[2026-11-22 18:38:18 TP3] Capture target decode CUDA graph end. bs=[1, 2, 4, 8, 12, 16, 24, 32], elapsed=21.56 s, mem usage=1.10 GB, avail mem=22.53 GB.
+[2026-11-22 18:38:18 TP3] Using the Python TreeCore: this installation contains neither the Rust TreeCore extension nor its sources
+[2026-11-22 18:38:18 TP3] Init Unified Radix Cache. Components: (<ComponentType.FULL: 0>, <ComponentType.MAMBA: 2>). Tree Core: UnifiedTreeCore
+[2026-11-22 18:38:18 TP3] Tree cache initialized: source=default impl=UnifiedRadixCache hybrid_swa=False hybrid_ssm=True hicache_attached=False
+[2026-11-22 18:38:18 TP1] Capture target decode CUDA graph end. bs=[1, 2, 4, 8, 12, 16, 24, 32], elapsed=21.70 s, mem usage=1.10 GB, avail mem=22.51 GB.
+[2026-11-22 18:38:18 TP1] Using the Python TreeCore: this installation contains neither the Rust TreeCore extension nor its sources
+[2026-11-22 18:38:18 TP1] Init Unified Radix Cache. Components: (<ComponentType.FULL: 0>, <ComponentType.MAMBA: 2>). Tree Core: UnifiedTreeCore
+[2026-11-22 18:38:18 TP1] Tree cache initialized: source=default impl=UnifiedRadixCache hybrid_swa=False hybrid_ssm=True hicache_attached=False
+[2026-11-22 18:38:18 TP7] Capture target decode CUDA graph end. bs=[1, 2, 4, 8, 12, 16, 24, 32], elapsed=21.61 s, mem usage=1.10 GB, avail mem=22.51 GB.
+[2026-11-22 18:38:18 TP5] Capture target decode CUDA graph end. bs=[1, 2, 4, 8, 12, 16, 24, 32], elapsed=21.72 s, mem usage=1.10 GB, avail mem=22.50 GB.
+[2026-11-22 18:38:18 TP0] Capture target decode CUDA graph end. bs=[1, 2, 4, 8, 12, 16, 24, 32], elapsed=21.70 s, mem usage=1.10 GB, avail mem=22.58 GB.
+[2026-11-22 18:38:18 TP0] max_total_num_tokens=2754304, chunked_prefill_size=4096, max_prefill_tokens=16384, max_running_requests=32, context_len=1048576, available_gpu_mem=22.58 GB
+[2026-11-22 18:38:18 TP7] Using the Python TreeCore: this installation contains neither the Rust TreeCore extension nor its sources
+[2026-11-22 18:38:18 TP5] Using the Python TreeCore: this installation contains neither the Rust TreeCore extension nor its sources
+[2026-11-22 18:38:18 TP7] Init Unified Radix Cache. Components: (<ComponentType.FULL: 0>, <ComponentType.MAMBA: 2>). Tree Core: UnifiedTreeCore
+[2026-11-22 18:38:18 TP5] Init Unified Radix Cache. Components: (<ComponentType.FULL: 0>, <ComponentType.MAMBA: 2>). Tree Core: UnifiedTreeCore
+[2026-11-22 18:38:18 TP7] Tree cache initialized: source=default impl=UnifiedRadixCache hybrid_swa=False hybrid_ssm=True hicache_attached=False
+[2026-11-22 18:38:18 TP5] Tree cache initialized: source=default impl=UnifiedRadixCache hybrid_swa=False hybrid_ssm=True hicache_attached=False
+[2026-11-22 18:38:18 TP0] Using the Python TreeCore: this installation contains neither the Rust TreeCore extension nor its sources
+[2026-11-22 18:38:18 TP0] Init Unified Radix Cache. Components: (<ComponentType.FULL: 0>, <ComponentType.MAMBA: 2>). Tree Core: UnifiedTreeCore
+[2026-11-22 18:38:18 TP0] Tree cache initialized: source=default impl=UnifiedRadixCache hybrid_swa=False hybrid_ssm=True hicache_attached=False
+[2026-11-22 18:38:18 TP6] Capture target decode CUDA graph end. bs=[1, 2, 4, 8, 12, 16, 24, 32], elapsed=21.73 s, mem usage=1.10 GB, avail mem=22.53 GB.
+[2026-11-22 18:38:18 TP6] Using the Python TreeCore: this installation contains neither the Rust TreeCore extension nor its sources
+[2026-11-22 18:38:18 TP6] Init Unified Radix Cache. Components: (<ComponentType.FULL: 0>, <ComponentType.MAMBA: 2>). Tree Core: UnifiedTreeCore
+[2026-11-22 18:38:18 TP6] Tree cache initialized: source=default impl=UnifiedRadixCache hybrid_swa=False hybrid_ssm=True hicache_attached=False
+[2026-11-22 18:38:18 TP4] Capture target decode CUDA graph end. bs=[1, 2, 4, 8, 12, 16, 24, 32], elapsed=21.82 s, mem usage=1.10 GB, avail mem=22.56 GB.
+[2026-11-22 18:38:18 TP4] Using the Python TreeCore: this installation contains neither the Rust TreeCore extension nor its sources
+[2026-11-22 18:38:18 TP4] Init Unified Radix Cache. Components: (<ComponentType.FULL: 0>, <ComponentType.MAMBA: 2>). Tree Core: UnifiedTreeCore
+[2026-11-22 18:38:18 TP4] Tree cache initialized: source=default impl=UnifiedRadixCache hybrid_swa=False hybrid_ssm=True hicache_attached=False
+[2026-11-22 18:38:18 TP2] Capture target decode CUDA graph end. bs=[1, 2, 4, 8, 12, 16, 24, 32], elapsed=21.84 s, mem usage=1.10 GB, avail mem=22.55 GB.
+[2026-11-22 18:38:18 TP2] Using the Python TreeCore: this installation contains neither the Rust TreeCore extension nor its sources
+[2026-11-22 18:38:18 TP2] Init Unified Radix Cache. Components: (<ComponentType.FULL: 0>, <ComponentType.MAMBA: 2>). Tree Core: UnifiedTreeCore
+[2026-11-22 18:38:18 TP2] Tree cache initialized: source=default impl=UnifiedRadixCache hybrid_swa=False hybrid_ssm=True hicache_attached=False
+[2026-11-22 18:38:19] Engine startup timings (s): load_weight=290.35, kv_cache_allocation=2.65, scheduler_e2e=348.31, cuda_graph={prefill=0.00, decode=21.84, target_verify=0.00, draft_prefill=0.00, draft_decode=0.00, draft_extend=0.00}, tokenizer_e2e=378.26
+[2026-11-22 18:38:19] INFO:     Started server process [1996158]
+[2026-11-22 18:38:19] INFO:     Waiting for application startup.
+[2026-11-22 18:38:19] Using default chat sampling params from model generation config: {'temperature': 1.0, 'top_p': 0.95}
+[2026-11-22 18:38:20] INFO:     Application startup complete.
+[2026-11-22 18:38:20] INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+[2026-11-22 18:38:21] INFO:     127.0.0.1:44230 - "GET /model_info HTTP/1.1" 200 OK
+[2026-11-22 18:38:23] INFO:     127.0.0.1:44236 - "GET /health HTTP/1.1" 503 Service Unavailable
+[2026-11-22 18:38:31 TP0] Prefill batch, #new-seq: 1, #new-token: 34, #cached-token: 0, full token usage: 0.00, mamba usage: 0.02, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: False, input throughput (token/s): 2.63
+[2026-11-22 18:38:31] INFO:     127.0.0.1:44232 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+[2026-11-22 18:38:31] INFO:     127.0.0.1:41524 - "POST /freeze_gc HTTP/1.1" 200 OK
+[2026-11-22 18:38:31] The server is fired up and ready to roll!
+[2026-11-22 18:38:39 TP0] Prefill batch, #new-seq: 1, #new-token: 1, #cached-token: 0, full token usage: 0.00, mamba usage: 0.00, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: False, input throughput (token/s): 0.13
+[2026-11-22 18:38:39] INFO:     127.0.0.1:41540 - "GET /health HTTP/1.1" 200 OK
+[2026-11-22 18:38:39] Endpoint '/get_server_info' is deprecated and will be removed in a future version. Please use '/server_info' instead.
+[2026-11-22 18:38:39] INFO:     127.0.0.1:47122 - "GET /get_server_info HTTP/1.1" 200 OK
+[2026-11-22 18:38:39 TP3] Reset HybridReqToTokenPool
+[2026-11-22 18:38:39 TP0] Reset HybridReqToTokenPool
+[2026-11-22 18:38:39 TP2] Reset HybridReqToTokenPool
+[2026-11-22 18:38:39 TP6] Reset HybridReqToTokenPool
+[2026-11-22 18:38:39 TP4] Reset HybridReqToTokenPool
+[2026-11-22 18:38:39 TP5] Reset HybridReqToTokenPool
+[2026-11-22 18:38:39 TP1] Reset HybridReqToTokenPool
+[2026-11-22 18:38:39 TP7] Reset HybridReqToTokenPool
+[2026-11-22 18:38:39 TP0] Cache flushed successfully!
+[2026-11-22 18:38:39] INFO:     127.0.0.1:47134 - "POST /flush_cache HTTP/1.1" 200 OK
+[2026-11-22 18:38:39] INFO:     127.0.0.1:47138 - "GET /v1/models HTTP/1.1" 200 OK
+[2026-11-22 18:38:39] INFO:     127.0.0.1:47140 - "GET /metrics HTTP/1.1" 200 OK
+[2026-11-22 18:38:39] INFO:     127.0.0.1:47154 - "GET /metrics HTTP/1.1" 200 OK
+[2026-11-22 18:38:43 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.00, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 258048, cuda graph: False, input throughput (token/s): 983.09
+[2026-11-22 18:38:43 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.00, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 253952, cuda graph: False, input throughput (token/s): 7615.45
+[2026-11-22 18:38:44 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.01, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 249856, cuda graph: False, input throughput (token/s): 6306.10
+[2026-11-22 18:38:44 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.01, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 245760, cuda graph: False, input throughput (token/s): 7554.35
+[2026-11-22 18:38:45 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.01, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 241664, cuda graph: False, input throughput (token/s): 6169.39
+[2026-11-22 18:38:46 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.01, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 237568, cuda graph: False, input throughput (token/s): 7439.85
+[2026-11-22 18:38:46 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.01, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 233472, cuda graph: False, input throughput (token/s): 6604.40
+[2026-11-22 18:38:47 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.01, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 229376, cuda graph: False, input throughput (token/s): 7221.82
+[2026-11-22 18:38:47 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.01, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 225280, cuda graph: False, input throughput (token/s): 6473.32
+[2026-11-22 18:38:48 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.02, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 221184, cuda graph: False, input throughput (token/s): 7535.82
+[2026-11-22 18:38:49 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.02, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 217088, cuda graph: False, input throughput (token/s): 6083.98
+[2026-11-22 18:38:49 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.02, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 212992, cuda graph: False, input throughput (token/s): 7172.69
+[2026-11-22 18:38:50] INFO:     127.0.0.1:47532 - "GET /metrics HTTP/1.1" 200 OK
+[2026-11-22 18:38:50 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.02, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 208896, cuda graph: False, input throughput (token/s): 6214.35
+[2026-11-22 18:38:50 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.02, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 204800, cuda graph: False, input throughput (token/s): 7268.41
+[2026-11-22 18:38:51 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.02, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 200704, cuda graph: False, input throughput (token/s): 6391.96
+[2026-11-22 18:38:52 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.03, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 196608, cuda graph: False, input throughput (token/s): 7218.08
+[2026-11-22 18:38:52 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.03, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 192512, cuda graph: False, input throughput (token/s): 6038.74
+[2026-11-22 18:38:53 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.03, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 188416, cuda graph: False, input throughput (token/s): 7397.80
+[2026-11-22 18:38:54 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.03, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 184320, cuda graph: False, input throughput (token/s): 5546.16
+[2026-11-22 18:38:54 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.03, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 180224, cuda graph: False, input throughput (token/s): 6518.74
+[2026-11-22 18:38:55 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.03, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 176128, cuda graph: False, input throughput (token/s): 6581.76
+[2026-11-22 18:38:56 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.03, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 172032, cuda graph: False, input throughput (token/s): 6651.40
+[2026-11-22 18:38:56 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.04, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 167936, cuda graph: False, input throughput (token/s): 6337.36
+[2026-11-22 18:38:57 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.04, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 163840, cuda graph: False, input throughput (token/s): 6638.15
+[2026-11-22 18:38:57 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.04, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 159744, cuda graph: False, input throughput (token/s): 6972.18
+[2026-11-22 18:38:58 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.04, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 155648, cuda graph: False, input throughput (token/s): 6306.93
+[2026-11-22 18:38:59 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.04, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 151552, cuda graph: False, input throughput (token/s): 7081.38
+[2026-11-22 18:38:59 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.04, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 147456, cuda graph: False, input throughput (token/s): 6656.86
+[2026-11-22 18:39:00 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.04, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 143360, cuda graph: False, input throughput (token/s): 6226.73
+[2026-11-22 18:39:00] INFO:     127.0.0.1:32808 - "GET /metrics HTTP/1.1" 200 OK
+[2026-11-22 18:39:01 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.05, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 139264, cuda graph: False, input throughput (token/s): 6399.55
+[2026-11-22 18:39:01 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.05, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 135168, cuda graph: False, input throughput (token/s): 7083.66
+[2026-11-22 18:39:02 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.05, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 131072, cuda graph: False, input throughput (token/s): 6046.83
+[2026-11-22 18:39:02 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.05, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 126976, cuda graph: False, input throughput (token/s): 7004.92
+[2026-11-22 18:39:03 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.05, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 122880, cuda graph: False, input throughput (token/s): 4044.74
+[2026-11-22 18:39:04] SIGTERM received. signum=None frame=None. Draining requests and shutting down...
+[2026-11-22 18:39:04 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.05, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 118784, cuda graph: False, input throughput (token/s): 4462.47
+[2026-11-22 18:39:06] Gracefully exiting... Remaining number of requests 1. Remaining requests remaining_rids=['b1309eacd79a435cbba84724d8b2b2cf'].
+[2026-11-22 18:39:06 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.06, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 114688, cuda graph: False, input throughput (token/s): 2114.67
+[2026-11-22 18:39:08 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.06, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 110592, cuda graph: False, input throughput (token/s): 2794.11
+[2026-11-22 18:39:09 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.06, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 106496, cuda graph: False, input throughput (token/s): 2880.78
+[2026-11-22 18:39:10] INFO:     127.0.0.1:54330 - "GET /metrics HTTP/1.1" 200 OK
+[2026-11-22 18:39:11 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.06, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 102400, cuda graph: False, input throughput (token/s): 2762.49
+[2026-11-22 18:39:11] Gracefully exiting... Remaining number of requests 1. Remaining requests remaining_rids=['b1309eacd79a435cbba84724d8b2b2cf'].
+[2026-11-22 18:39:12 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.06, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 98304, cuda graph: False, input throughput (token/s): 2787.71
+[2026-11-22 18:39:14 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.06, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 94208, cuda graph: False, input throughput (token/s): 2690.52
+[2026-11-22 18:39:15 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.06, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 90112, cuda graph: False, input throughput (token/s): 2763.29
+[2026-11-22 18:39:16] Gracefully exiting... Remaining number of requests 1. Remaining requests remaining_rids=['b1309eacd79a435cbba84724d8b2b2cf'].
+[2026-11-22 18:39:16 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.07, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 86016, cuda graph: False, input throughput (token/s): 2894.11
+[2026-11-22 18:39:18 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.07, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 81920, cuda graph: False, input throughput (token/s): 2764.56
+[2026-11-22 18:39:19 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.07, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 77824, cuda graph: False, input throughput (token/s): 2884.07
+[2026-11-22 18:39:21] Gracefully exiting... Remaining number of requests 1. Remaining requests remaining_rids=['b1309eacd79a435cbba84724d8b2b2cf'].
+[2026-11-22 18:39:21] INFO:     127.0.0.1:55920 - "GET /metrics HTTP/1.1" 200 OK
+[2026-11-22 18:39:21 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.07, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 73728, cuda graph: False, input throughput (token/s): 2873.15
+[2026-11-22 18:39:22 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.07, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 69632, cuda graph: False, input throughput (token/s): 2762.48
+[2026-11-22 18:39:24 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.07, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 65536, cuda graph: False, input throughput (token/s): 2883.64
+[2026-11-22 18:39:25 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.07, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 61440, cuda graph: False, input throughput (token/s): 2811.38
+[2026-11-22 18:39:26] Gracefully exiting... Remaining number of requests 1. Remaining requests remaining_rids=['b1309eacd79a435cbba84724d8b2b2cf'].
+[2026-11-22 18:39:27 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.08, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 57344, cuda graph: False, input throughput (token/s): 2758.13
+[2026-11-22 18:39:28 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.08, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 53248, cuda graph: False, input throughput (token/s): 2891.07
+[2026-11-22 18:39:30 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.08, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 49152, cuda graph: False, input throughput (token/s): 2702.47
+[2026-11-22 18:39:31] Gracefully exiting... Remaining number of requests 1. Remaining requests remaining_rids=['b1309eacd79a435cbba84724d8b2b2cf'].
+[2026-11-22 18:39:31] INFO:     127.0.0.1:36968 - "GET /metrics HTTP/1.1" 200 OK
+[2026-11-22 18:39:31 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.08, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 45056, cuda graph: False, input throughput (token/s): 2715.85
+[2026-11-22 18:39:33 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.08, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 40960, cuda graph: False, input throughput (token/s): 2808.37
+[2026-11-22 18:39:34 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.08, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 36864, cuda graph: False, input throughput (token/s): 2822.94
+[2026-11-22 18:39:35 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.08, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 32768, cuda graph: False, input throughput (token/s): 2818.73
+[2026-11-22 18:39:36] Gracefully exiting... Remaining number of requests 1. Remaining requests remaining_rids=['b1309eacd79a435cbba84724d8b2b2cf'].
+[2026-11-22 18:39:37 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.09, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 28672, cuda graph: False, input throughput (token/s): 2817.64
+[2026-11-22 18:39:38 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.09, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 24576, cuda graph: False, input throughput (token/s): 2863.66
+[2026-11-22 18:39:40 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.09, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 20480, cuda graph: False, input throughput (token/s): 2858.68
+[2026-11-22 18:39:41] Gracefully exiting... Remaining number of requests 1. Remaining requests remaining_rids=['b1309eacd79a435cbba84724d8b2b2cf'].
+[2026-11-22 18:39:41] INFO:     127.0.0.1:55212 - "GET /metrics HTTP/1.1" 200 OK
+[2026-11-22 18:39:41 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.09, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 16384, cuda graph: False, input throughput (token/s): 2834.79
+[2026-11-22 18:39:43 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.09, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 12288, cuda graph: False, input throughput (token/s): 2667.56
+[2026-11-22 18:39:44 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.09, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 8192, cuda graph: False, input throughput (token/s): 2749.95
+[2026-11-22 18:39:46] Gracefully exiting... Remaining number of requests 1. Remaining requests remaining_rids=['b1309eacd79a435cbba84724d8b2b2cf'].
+[2026-11-22 18:39:46 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.10, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 4096, cuda graph: False, input throughput (token/s): 2807.70
+[2026-11-22 18:39:46 TP0] Prefill batch, #new-seq: 1, #new-token: 4096, #cached-token: 0, full token usage: 0.10, mamba usage: 0.03, #running-req: 0, #queue-req: 0, #pending-token: 0, cuda graph: False, input throughput (token/s): 38186.93
+[2026-11-22 18:39:46] INFO:     127.0.0.1:47170 - "POST /v1/chat/completions HTTP/1.1" 200 OK
+[2026-11-22 18:39:47 TP0] Decode batch, #running-req: 1, #full token: 262400, full token usage: 0.10, mamba num: 4, mamba usage: 0.03, cuda graph: True, gen throughput (token/s): 0.45, #queue-req: 0
+[2026-11-22 18:39:48 TP0] Decode batch, #running-req: 1, #full token: 262400, full token usage: 0.10, mamba num: 4, mamba usage: 0.03, cuda graph: True, gen throughput (token/s): 39.49, #queue-req: 0
+[2026-11-22 18:39:49 TP0] Decode batch, #running-req: 1, #full token: 262400, full token usage: 0.10, mamba num: 4, mamba usage: 0.03, cuda graph: True, gen throughput (token/s): 39.50, #queue-req: 0
+[2026-11-22 18:39:50 TP0] Decode batch, #running-req: 1, #full token: 262400, full token usage: 0.10, mamba num: 4, mamba usage: 0.03, cuda graph: True, gen throughput (token/s): 39.10, #queue-req: 0
+[2026-11-22 18:39:51] Gracefully exiting... Remaining number of requests 1. Remaining requests remaining_rids=['b1309eacd79a435cbba84724d8b2b2cf'].
+[2026-11-22 18:39:51 TP0] Decode batch, #running-req: 1, #full token: 262400, full token usage: 0.10, mamba num: 4, mamba usage: 0.03, cuda graph: True, gen throughput (token/s): 39.55, #queue-req: 0
+[2026-11-22 18:39:51] INFO:     127.0.0.1:57872 - "GET /metrics HTTP/1.1" 200 OK
+[2026-11-22 18:39:52 TP0] Decode batch, #running-req: 1, #full token: 262400, full token usage: 0.10, mamba num: 4, mamba usage: 0.03, cuda graph: True, gen throughput (token/s): 39.62, #queue-req: 0
+[2026-11-22 18:39:53 TP0] Decode batch, #running-req: 1, #full token: 262656, full token usage: 0.10, mamba num: 4, mamba usage: 0.03, cuda graph: True, gen throughput (token/s): 39.62, #queue-req: 0
+[2026-11-22 18:39:54 TP0] Decode batch, #running-req: 1, #full token: 262656, full token usage: 0.10, mamba num: 4, mamba usage: 0.03, cuda graph: True, gen throughput (token/s): 39.09, #queue-req: 0
+[2026-11-22 18:39:55 TP0] Decode batch, #running-req: 1, #full token: 262656, full token usage: 0.10, mamba num: 4, mamba usage: 0.03, cuda graph: True, gen throughput (token/s): 39.51, #queue-req: 0
+[2026-11-22 18:39:55] INFO:     127.0.0.1:57880 - "GET /metrics HTTP/1.1" 200 OK
+[2026-11-22 18:39:56] Gracefully exiting... Remaining number of requests 0. Remaining requests remaining_rids=[].
+[2026-11-22 18:40:07] kill_process_tree called: parent_pid=1996158, include_parent=False, pid=1996158
+[2026-11-22 18:40:08] INFO:     Shutting down
+[2026-11-22 18:40:08] INFO:     Waiting for application shutdown.
+[2026-11-22 18:40:08] INFO:     Application shutdown complete.
+[2026-11-22 18:40:08] INFO:     Finished server process [1996158]
+[2026-11-22 18:40:08] kill_process_tree called: parent_pid=1996158, include_parent=False, pid=1996158

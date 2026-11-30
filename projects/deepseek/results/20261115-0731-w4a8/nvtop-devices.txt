@@ -1,0 +1,78 @@
+[
+  {
+   "device_name": "MXC550",
+   "device_architecture": null,
+   "memory_type": null,
+   "gpu_clock": "450MHz",
+   "mem_clock": "1800MHz",
+   "temp": "28C",
+   "fan_speed": "24%",
+   "power_draw": "92W",
+   "gpu_util": "0%",
+   "encode": "0%",
+   "decode": "0%",
+   "mem_util": "1%",
+   "mem_total": "68719476736",
+   "mem_used": "900956160",
+   "mem_free": "67818520576",
+   "processes" : [
+   ]
+  },
+  {
+   "device_name": "MXC550",
+   "device_architecture": null,
+   "memory_type": null,
+   "gpu_clock": "450MHz",
+   "mem_clock": "1800MHz",
+   "temp": "30C",
+   "fan_speed": "24%",
+   "power_draw": "94W",
+   "gpu_util": "0%",
+   "encode": "0%",
+   "decode": "0%",
+   "mem_util": "1%",
+   "mem_total": "68719476736",
+   "mem_used": "900956160",
+   "mem_free": "67818520576",
+   "processes" : [
+   ]
+  },
+  {
+   "device_name": "MXC550",
+   "device_architecture": null,
+   "memory_type": null,
+   "gpu_clock": "450MHz",
+   "mem_clock": "1800MHz",
+   "temp": "30C",
+   "fan_speed": "24%",
+   "power_draw": "92W",
+   "gpu_util": "0%",
+   "encode": "0%",
+   "decode": "0%",
+   "mem_util": "1%",
+   "mem_total": "68719476736",
+   "mem_used": "900956160",
+   "mem_free": "67818520576",
+   "processes" : [
+   ]
+  },
+  {
+   "device_name": "MXC550",
+   "device_architecture": null,
+   "memory_type": null,
+   "gpu_clock": "450MHz",
+   "mem_clock": "1800MHz",
+   "temp": "27C",
+   "fan_speed": "24%",
+   "power_draw": "93W",
+   "gpu_util": "0%",
+   "encode": "0%",
+   "decode": "0%",
+   "mem_util": "1%",
+   "mem_total": "68719476736",
+   "mem_used": "900956160",
+   "mem_free": "67818520576",
+   "processes" : [
+   ]
+  }
+]

@@ -1,0 +1,1 @@
+{"model": "glm-5.3-flash-w8a8", "temperature": 0, "max_tokens": 1024, "logprobs": true, "chat_template_kwargs": {"reasoning_effort": "low"}, "messages": [{"role": "user", "content": "List the first 25 prime numbers in increasing order, separated by commas, and nothing else."}]}

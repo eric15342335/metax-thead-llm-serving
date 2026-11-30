@@ -1,0 +1,10 @@
+Run,Samples,PeakMiB,PeakPowerW,PeakTempC,MonitorErrors
+matrix,656,95972.0,296.87,44.0,0
+matrix-1m,204,98200.0,283.1,42.0,0
+running384,112,92004.0,304.28,41.0,0
+running224,124,90538.0,299.88,40.0,0
+natural,344,90554.0,287.25,41.0,0
+eager-c1,40,89522.0,139.97,33.0,0
+retrieval-smoke,16,90818.0,134.09,30.0,0
+correctness,232,97860.0,306.05,43.0,0
+correctness-1m,200,98154.0,274.76,42.0,0

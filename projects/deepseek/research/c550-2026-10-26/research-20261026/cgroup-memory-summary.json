@@ -1,0 +1,7 @@
+{
+  "max_memory_current_bytes": 117566300160,
+  "max_anon_bytes": 115041636352,
+  "max_file_bytes": 655843328,
+  "samples": 322,
+  "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\n"
+}

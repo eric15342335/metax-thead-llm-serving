@@ -1,0 +1,2 @@
+mcoplib==0.4.13+gcdc10b7.maca3.8.2.6.torch2.10
+torch==2.10.0+metax3.8.2.2
