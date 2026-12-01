@@ -4,6 +4,10 @@ Reads c<N>-summary.json, the .prom snapshots (preemptions) and, when present, th
 per-request records (retrieval answers). Writes tables.md, concurrency.png and
 context.png into --output. Runs on the PC; needs no server.
 """
+# pylint: disable=too-many-lines
+# Over 1,000 lines since the label placement grew a check that the text it moved
+# really fits. Splitting box/clear/raised/untangle/part/escaped into their own module
+# is the fix; it is a bigger change than the one that crossed the limit.
 
 from __future__ import annotations
 
@@ -14,7 +18,7 @@ import re
 import textwrap
 from collections.abc import Callable, Iterable
 from datetime import datetime, timedelta, timezone
-from itertools import pairwise, product
+from itertools import combinations, pairwise, product
 from pathlib import Path
 from typing import Any
 
@@ -26,12 +30,30 @@ from matplotlib import font_manager
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.text import Annotation, Text
+from matplotlib.transforms import Bbox
 from matplotlib.ticker import LogLocator, MaxNLocator, NullFormatter, StrMethodFormatter
 
 mpl.use("Agg")
 
 # Reference palette from the dataviz skill (dark mode), validated for three series.
 SERIES = ("#3987e5", "#d95926", "#199e70")
+# One shape per series, so two series at the same value stay countable where the
+# markers coincide and colour alone would hide one under the other.
+MARKERS = ("o", "s", "D")
+# Where spread sends a label that lands on another, in the order it tries them: beside
+# its point, then further above or below, then diagonally. Straight up or down keeps
+# the label centred on its own level, so the reader still reads it off the right point;
+# sideways would carry it towards the neighbouring level.
+MOVES = (
+    ((8, 0), "left", "center"),
+    ((-8, 0), "right", "center"),
+    ((0, 26), "center", "bottom"),
+    ((0, -26), "center", "top"),
+    ((10, 18), "left", "bottom"),
+    ((-10, 18), "right", "bottom"),
+    ((10, -18), "left", "top"),
+    ((-10, -18), "right", "top"),
+)
 SURFACE, INK, MUTED, GRID = "#1a1a19", "#f0efec", "#c3c2b7", "#2c2c2a"
 FONTS = ["Inter", "Segoe UI", "Helvetica Neue", "Arial", "DejaVu Sans"]
 # Source Sans 3 (SIL OFL) unpacked here is the default face: it has tabular lining
@@ -192,14 +214,33 @@ def cap_note(cap: int) -> str:
     )
 
 
+def server_info(folder: Path) -> dict[str, Any]:
+    """A saved SGLang /get_server_info dump, in the run folder or the folder that
+    holds it: sweep.sh writes one dump beside the several runs of a server."""
+    for root in (folder, folder.parent):
+        for name in ("server-info.json", "server_info.json"):
+            if (path := root / name).exists():
+                return dict(json.loads(path.read_text("utf-8")))
+    return {}
+
+
 def running_cap(folder: Path) -> int | None:
     """max_running_requests from a saved SGLang /get_server_info dump, if any."""
-    for name in ("server-info.json", "server_info.json"):
-        path = folder / name
-        if path.exists():
-            cap = json.loads(path.read_text("utf-8")).get("max_running_requests")
-            return int(cap) if cap else None
-    return None
+    cap = server_info(folder).get("max_running_requests")
+    return int(cap) if cap else None
+
+
+def kv_pool(folder: Path) -> int | None:
+    """max_total_num_tokens: the KV cache the whole server holds, in tokens."""
+    pool = server_info(folder).get("max_total_num_tokens")
+    return int(pool) if pool else None
+
+
+def kv_pools(runs: dict[str, Path], given: list[int]) -> dict[str, int | None]:
+    """Each run's KV cache: --kv-pool in input order where it was passed, else the
+    run's own saved dump."""
+    chosen = dict(zip(runs, given, strict=False))
+    return {run: chosen.get(run) or kv_pool(folder) for run, folder in runs.items()}
 
 
 def cap_notes(short: pd.DataFrame, caps: dict[str, int | None]) -> list[str]:
@@ -210,6 +251,24 @@ def cap_notes(short: pd.DataFrame, caps: dict[str, int | None]) -> list[str]:
         cap_note(cap).replace("* ", f"* {run}: ", 1) if named else cap_note(cap)
         for run, cap in caps.items()
         if cap and (short[short.run == run].concurrency > cap).any()
+    ]
+
+
+def pool_note(pools: dict[str, int | None], named: bool) -> list[str]:
+    """How many KV tokens the server holds. NAMED prefixes each run's own figure, for
+    a chart that overlays servers started with different settings."""
+    shown = [
+        f"{run} {pool:,}" if named else f"{pool:,}"
+        for run, pool in pools.items()
+        if pool
+    ]
+    if not shown:
+        return []
+    return [
+        "KV cache the server holds, shared by all running requests: "
+        + ", ".join(shown)
+        + " tokens. It caps both the longest prompt and how many requests run "
+        "together."
     ]
 
 
@@ -310,8 +369,10 @@ def style(fonts: list[str] | None = None, story: bool = False) -> None:
 
 def panels(story: bool) -> tuple[Figure, tuple[Axes, Axes]]:
     """Two panels: side by side for a report, stacked for a phone story."""
-    # 6.4 in tall leaves the panels their height above the footnotes
-    shape, size = ((2, 1), STORY_INCHES) if story else ((1, 2), (12, 6.4))
+    # 8 in tall: at 6.4 the panels were about 220 pt high, and three runs' value labels
+    # are 18 pt each, so a level where the runs read close numbers had no room to stack
+    # them and the chart dropped values it could have printed.
+    shape, size = ((2, 1), STORY_INCHES) if story else ((1, 2), (12, 8))
     figure, axes = plt.subplots(*shape, figsize=size)
     return figure, (axes[0], axes[1])
 
@@ -433,9 +494,9 @@ def box(label: Annotation) -> Any:
     return Text.get_window_extent(label, renderer)
 
 
-def clear(label: Annotation) -> bool:
-    """The label's text is 8 px from every other label in its panel."""
-    mine = box(label).padded(8)
+def clear(label: Annotation, gap: float = 8) -> bool:
+    """The label's text is GAP px from every other label in its panel."""
+    mine = box(label).padded(gap)
     others = (t for t in label.axes.texts if t is not label)  # type: ignore[union-attr]
     return not any(mine.overlaps(box(t)) for t in others if isinstance(t, Annotation))
 
@@ -443,6 +504,60 @@ def clear(label: Annotation) -> bool:
 def raised(label: Annotation) -> bool:
     """The label sits above its point."""
     return label.get_verticalalignment() == "bottom"
+
+
+def drawn_line(label: Annotation) -> Any:
+    """The plotted line this label's colour belongs to, by colour, because that is what
+    the reader matches it by too. None for a label shared by every run, drawn in ink."""
+    axes = label.axes
+    assert axes is not None
+    want = mpl.colors.to_hex(label.get_color())
+    found = (li for li in axes.lines if mpl.colors.to_hex(li.get_color()) == want)
+    return next(found, None)
+
+
+def owns(label: Annotation) -> bool:
+    """The label is nearer its own point than any other point of its own run, and nearer
+    its own level than any other level. Both are how a reader decides which point a
+    number belongs to: a label 8 px to the side crosses into the next column where the
+    levels are 27 px apart, and one pushed far enough up to clear a crowd lands on the
+    run's own next point."""
+    axes = label.axes
+    assert axes is not None
+    mine = box(label)
+    middle = (mine.x0 + mine.width / 2, mine.y0 + mine.height / 2)
+    levels = {point.xy[0] for point in axes.texts if isinstance(point, Annotation)}
+    at_x = {level: axes.transData.transform((level, 1))[0] for level in levels}
+    if min(at_x, key=lambda level: abs(at_x[level] - middle[0])) != label.xy[0]:
+        return False
+    if (line := drawn_line(label)) is None:
+        return True  # a shared label stands for several points, so it is nearest none
+    points = axes.transData.transform(line.get_xydata())
+    far = lambda at: math.hypot(at[0] - middle[0], at[1] - middle[1])  # noqa: E731
+    return bool(far(min(points, key=far)) == far(axes.transData.transform(label.xy)))
+
+
+def uncovered(label: Annotation) -> bool:
+    """The label covers no plotted marker, of its own run or another's. A number drawn
+    over a marker is read as that marker's value, whatever colour it is in."""
+    axes = label.axes
+    assert axes is not None
+    mine = box(label)
+    for drawn in axes.lines:
+        # The marker's core, not its full width: a label that grazes the edge of a ring
+        # still leaves the marker plainly visible, and holding out for complete air
+        # around every marker costs the crowded levels their labels altogether.
+        radius = drawn.get_markersize() * 0.3
+        for at in axes.transData.transform(drawn.get_xydata()):
+            if mine.overlaps(Bbox.from_bounds(*(at - radius), 2 * radius, 2 * radius)):
+                return False
+    return True
+
+
+def fits(label: Annotation) -> bool:
+    """The label's text is inside its panel, give or take the halo's 3 px."""
+    room, mine = label.axes.bbox.padded(3), box(label)  # type: ignore[union-attr]
+    return room.contains(mine.x0, mine.y0) and room.contains(mine.x1, mine.y1)
 
 
 def untangle(axes: Axes) -> None:
@@ -462,6 +577,22 @@ def untangle(axes: Axes) -> None:
             label.xyann = (0, -12)
             label.set_verticalalignment("top")
     part(points)
+    inside(points)
+    spread(points)
+    leaders(points)
+
+
+def inside(points: list[Annotation]) -> None:
+    """A label off the panel's floor or ceiling goes to the other side of its point,
+    and only stays there if that fits."""
+    for label in points:
+        if not fits(label):
+            was, offset = raised(label), label.xyann
+            label.xyann = (0, -12 if was else 12)
+            label.set_verticalalignment("top" if was else "bottom")
+            if not fits(label):
+                label.xyann = offset
+                label.set_verticalalignment("bottom" if was else "top")
 
 
 def part(points: list[Annotation]) -> None:
@@ -473,13 +604,98 @@ def part(points: list[Annotation]) -> None:
             continue
         alone = list(filter(lambda t: xs.count(t.xy[0]) == 1, pair))
         lower = [*alone, min(pair, key=lambda t: t.xy[1])]
-        for label, offset in [*product(lower, [(0, -12)]), *product(alone, [(0, 40)])]:
+        # 26 px up at most: further than that and the leader crosses the neighbouring
+        # levels' markers, and the label reads as belonging to one of them.
+        for label, offset in [*product(lower, [(0, -12)]), *product(alone, [(0, 26)])]:
             old, label.xyann = label.xyann, offset
             label.set_verticalalignment("top" if offset[1] < 0 else "bottom")
             if clear(label):
                 break
             label.xyann = old
             label.set_verticalalignment("bottom")
+
+
+def settled(label: Annotation, move: tuple[tuple[int, int], str, str], gap: float) -> bool:
+    """Put the label at one MOVES placement; True when it lands GAP px from every
+    other label and inside the panel."""
+    label.xyann = move[0]
+    label.set(horizontalalignment=move[1], verticalalignment=move[2])
+    return clear(label, gap) and fits(label) and owns(label) and uncovered(label)
+
+
+def spread(points: list[Annotation]) -> None:
+    """A label still touching another after part goes somewhere it reads. Three series
+    over ten levels put eight labels around the three levels above 48 clients, which a
+    panel this wide cannot give 8 px of air each, so a crowded one settles for 1 px:
+    tight, but every value stays readable, and none is dropped."""
+    for label in points:
+        if clear(label) and owns(label) and uncovered(label):
+            continue
+        if not any(settled(label, move, gap) for gap in (8, 1) for move in MOVES):
+            # Nowhere left that reads correctly. A number printed where it will be taken
+            # for another point is worse than one the reader looks up: tables.md has it.
+            label.set_visible(False)
+            assert label.arrow_patch is not None
+            label.arrow_patch.set_visible(False)
+
+
+def leaders(points: list[Annotation]) -> None:
+    """Draw a label's leader line only where the label sits far enough from its point to
+    need one. Under a label beside its own point the leader is a 2 px stub, which reads
+    as a stray apostrophe or bullet against the digits."""
+    for label in points:
+        assert label.axes is not None and label.arrow_patch is not None
+        if not label.get_visible():
+            continue
+        at = label.axes.transData.transform(label.xy)
+        label.arrow_patch.set_visible(not box(label).padded(14).contains(*at))
+
+
+def overdrawn(figure: Figure) -> list[str]:
+    """Pairs of value labels drawn over each other, whose text the reader loses. The
+    layout moves labels apart; this says when it ran out of room and gave up."""
+    shown = [
+        label
+        for axes in figure.axes
+        for label in axes.texts
+        if isinstance(label, Annotation) and label.get_visible()
+    ]
+    return [
+        f"{one.get_text()!r} is drawn over {other.get_text()!r}"
+        for one, other in combinations(shown, 2)
+        if one.axes is other.axes and box(one).overlaps(box(other))
+    ] + [
+        f"{label.get_text()!r} does not read as its own point's"
+        for label in shown
+        if not owns(label) or not uncovered(label)
+    ]
+
+
+def escaped(figure: Figure) -> list[str]:
+    """Text the layout failed to fit: any text outside the figure, and any value label
+    outside its own panel, where it covers a tick label, another panel or nothing."""
+    figure.canvas.draw()  # the legend's own text is only placed at draw time
+    renderer = figure.canvas.get_renderer()  # type: ignore[attr-defined]
+    loose = []
+    for text in figure.findobj(Text):
+        if not text.get_text().strip() or not text.get_visible():
+            continue
+        where, room = "figure", figure.bbox
+        extent = text.get_window_extent(renderer)
+        if isinstance(text, Annotation) and text.axes is not None:
+            where, room, extent = "panel", text.axes.bbox, box(text)
+        over = {
+            "left": room.x0 - extent.x0,
+            "right": extent.x1 - room.x1,
+            "below": room.y0 - extent.y0,
+            "above": extent.y1 - room.y1,
+        }
+        # The halo drawn behind each label pads it by about 3 px at this dpi, and that
+        # padding crossing an edge is decoration, not text the reader loses.
+        if worst := {side: px for side, px in over.items() if px > 3}:
+            side, px = max(worst.items(), key=lambda pair: pair[1])
+            loose.append(f"{text.get_text()!r} is {px:.0f} px {side} its {where}")
+    return loose
 
 
 def finish(
@@ -505,13 +721,16 @@ def finish(
     (story_layout if story else wide_layout)(figure, title, env, note_height)
     for axes in figure.axes:
         untangle(axes)
+    if loose := escaped(figure) + overdrawn(figure):
+        raise ValueError("chart layout failed: " + "; ".join(loose))
     for suffix in (".png", ".svg"):
         figure.savefig(path.with_suffix(suffix), dpi=200)
     plt.close(figure)
 
 
 def line(axes: Axes, data: pd.DataFrame, x: str, y: str, **kwargs: Any) -> None:
-    """2 px line with 8 px end-ringed markers."""
+    """2 px line with 8 px end-ringed markers, a MARKERS shape per series."""
+    drawn_before = len(axes.lines)
     sns.lineplot(
         data=data,
         x=x,
@@ -523,24 +742,32 @@ def line(axes: Axes, data: pd.DataFrame, x: str, y: str, **kwargs: Any) -> None:
         markeredgewidth=2,
         **kwargs,
     )
+    # Largest first, so a later series' smaller marker lands on top of an earlier one
+    # it coincides with instead of hiding it. The sizes step by more than twice the
+    # 2 px background ring, or a later marker's ring would erase what it covers.
+    # Only the data lines: seaborn appends a hidden line per series for the legend,
+    # and setting a shape on those is what the key would then show. See key.
+    series = data[hue].nunique() if (hue := kwargs.get("hue")) else 1
+    drawn = axes.lines[drawn_before : drawn_before + series]
+    for rank, shape in enumerate(MARKERS[:series]):
+        drawn[rank].set(marker=shape, markersize=16 - 5 * rank)
 
 
 def merged(
     ranked: pd.DataFrame, y: str, text: Callable[[float], str], hue: str | None
-) -> list[tuple[str, float]]:
-    """Label text and value per point, lowest first. Points that would print the
-    same value share one label naming their series: one marker hides the other."""
-    entries: list[tuple[str, float, list[str]]] = []
+) -> list[tuple[str, float, str | None]]:
+    """Label text, value and series per point, lowest first. Points that would print
+    the same value are labelled once, with no series, because the label belongs to
+    both; their MARKERS shapes show which ones are there. Naming them in the label
+    instead made it long enough to run off the panel."""
+    entries: list[tuple[str, float, str | None]] = []
     for _, row in ranked.iterrows():
         shown = text(row[y]) + str(row.get("mark", ""))
         if hue and entries and entries[-1][0] == shown:
-            entries[-1][2].append(str(row[hue]))
+            entries[-1] = (shown, entries[-1][1], None)
         else:
-            entries.append((shown, row[y], [str(row[hue]) if hue else ""]))
-    return [
-        (f"{' and '.join(names)}: {shown}" if len(names) > 1 else shown, value)
-        for shown, value, names in entries
-    ]
+            entries.append((shown, row[y], str(row[hue]) if hue else None))
+    return entries
 
 
 def near(axes: Axes, a: float, b: float) -> bool:
@@ -568,18 +795,16 @@ def place(axes: Axes, values: list[float], rank: int, last: bool) -> dict[str, A
             if other != value
         )
     )
-    gap, leader = (13, LEADER) if close else (8, None)
+    # Every label carries a leader line, and leaders hides the ones whose label ends up
+    # near enough its point to speak for itself: a label can still be moved far away
+    # after this, and only a label built with a leader can be given one later.
+    gap = 13 if close else 8
     if rank == count - 1:
-        return {
-            "xytext": (0, gap),
-            "ha": "center",
-            "va": "bottom",
-            "arrowprops": leader,
-        }
+        return {"xytext": (0, gap), "ha": "center", "va": "bottom", "arrowprops": LEADER}
     if rank == 0 and not floor:
-        return {"xytext": (0, -gap), "ha": "center", "va": "top", "arrowprops": leader}
+        return {"xytext": (0, -gap), "ha": "center", "va": "top", "arrowprops": LEADER}
     side = ((-8, 0), "right") if last != (floor and count > 2) else ((8, 0), "left")
-    return {"xytext": side[0], "ha": side[1], "va": "center"}
+    return {"xytext": side[0], "ha": side[1], "va": "center", "arrowprops": LEADER}
 
 
 def labels(
@@ -587,23 +812,29 @@ def labels(
     data: pd.DataFrame,
     columns: tuple[str, str, str | None],
     text: Callable[[float], str],
+    colors: dict[str, str] | None = None,
 ) -> None:
-    """A value at every point, in ink, with a "mark" column's text appended;
-    COLUMNS are x, y and the series (hue) column. Set the y range first: labels of
-    close values get a leader line, see place."""
+    """A value at every point, with a "mark" column's text appended; COLUMNS are x, y
+    and the series (hue) column. Each label takes its series' colour, so two labels
+    around a point that two series share can still be told apart; one in ink belongs
+    to both. Set the y range first: labels of close values get a leader line, see
+    place."""
     x, y, hue = columns
-    last = data[x].max()
     for at, group in data.groupby(x):
         entries = merged(group.sort_values(y), y, text, hue)
-        values = [value for _, value in entries]
-        for rank, (shown, value) in enumerate(entries):
+        for rank, (shown, value, run) in enumerate(entries):
             axes.annotate(
                 shown,
                 (at, value),
                 textcoords="offset points",
                 fontsize="small",
-                color=INK,
-                **place(axes, values, rank, at == last),
+                color=(colors or {}).get(run or "", INK),
+                **place(
+                    axes,
+                    [each for _, each, _ in entries],
+                    rank,
+                    at == data[x].max(),
+                ),
             )
 
 
@@ -611,6 +842,20 @@ def key(figure: Figure, axes: Axes, names: list[str]) -> None:
     """One horizontal legend for both panels, from AXES' lines; the layout puts it
     under the header."""
     handles, _ = axes.get_legend_handles_labels()
+    # The handles are seaborn's own copies, made before line() set the shapes, and they
+    # are not in axes.lines order; each series' colour is what ties the two together.
+    # to_hex both sides: a handle holds its colour as an RGBA tuple, a line as a string.
+    shapes = {
+        mpl.colors.to_hex(drawn.get_color()): (
+            drawn.get_marker(),
+            drawn.get_markersize(),
+        )
+        for drawn in axes.lines[: len(names)]  # the data lines, not the hidden copies
+    }
+    for handle in handles:
+        colour = mpl.colors.to_hex(handle.get_color())  # type: ignore[attr-defined]
+        if (shape := shapes.get(colour)) is not None:
+            handle.set(marker=shape[0], markersize=shape[1], linestyle="-")
     for panel in figure.axes:
         if (legend := panel.get_legend()) is not None:
             legend.remove()
@@ -635,19 +880,17 @@ def limit(
         axes.set_ylim(*fixed)
 
 
-def level_axis(axes: Axes, levels: list[int], story: bool) -> None:
+def level_axis(axes: Axes, levels: list[int]) -> None:
     """Log-2 axis with a tick at each level. Levels under 1.3x apart turn every tick
-    label upright; of a pair under 2x apart, the upper label starts at its tick."""
+    label upright. Every label stays centred on its own tick: starting the crowded ones
+    at their tick instead bought a few px of air and cost the reader the one thing a
+    tick label is for, which level it marks."""
     close = [b < a * 1.3 for a, b in pairwise(levels)]
     axes.set_xscale("log", base=2)
     axes.set_xticks(levels, [str(v) for v in levels], rotation=90 if any(close) else 0)
-    ticks = axes.get_xticklabels()
-    if not any(close):
-        for (a, b), right in zip(pairwise(levels), ticks[1:], strict=True):
-            if b < a * 2:
-                right.set_horizontalalignment("left")
-    if story:
-        axes.margins(x=0.08)  # a left-aligned last tick stays out of the side zone
+    # Room at both ends for the first and last point's label, which is centred on its
+    # point and otherwise reaches outside the panel.
+    axes.margins(x=0.08)
 
 
 def separate(axes: Axes, levels: list[int], values: list[float]) -> None:
@@ -683,6 +926,25 @@ def show_cap(
         )
 
 
+def label_notes(pair: tuple[Axes, Axes]) -> list[str]:
+    """How to read the value labels of a chart with several runs on it: the ones in ink,
+    and the rule for the ones that are missing. The rule is stated whether or not this
+    chart drops any, because which ones it drops is settled after the footer is drawn."""
+    inked = any(
+        isinstance(label, Annotation) and label.get_color() == INK
+        for axes in pair
+        for label in axes.texts
+    )
+    return ([
+        "A value in white belongs to every run that reaches it: runs that read the same "
+        "number share one label."
+    ] if inked else []) + [
+        "Where the points crowd, a value with nowhere to sit that does not cover a "
+        "marker or read as the next point's is left out rather than printed where it "
+        "misleads. tables.md holds every one."
+    ]
+
+
 def concurrency_chart(
     frame: pd.DataFrame, path: Path, title: str, env: str, story: bool = False
 ) -> None:
@@ -701,7 +963,7 @@ def concurrency_chart(
     for axes, column, heading in zip(
         pair,
         ("output_tps", "decode_tps"),
-        ("Total output (tokens/s)", "Per-request decode = 1 ÷ TPOT p50 (tok/s)"),
+        ("Total output (tokens/s)", "Per-request decode = 1 ÷ TPOT p50 (tokens/s)"),
         strict=True,
     ):
         line(
@@ -713,19 +975,31 @@ def concurrency_chart(
             palette=colors,
             legend="auto" if len(colors) > 1 else False,
         )
-        level_axis(axes, levels, story)
+        level_axis(axes, levels)
         axes.set(title=heading, xlabel=CLIENTS, ylabel="")
-        # headroom for the top label
-        limit(axes, frame, column, (0, short[column].max() * (1.2 if story else 1.12)))
+        # Headroom for the top label, which sits about 30 px above its point: at 1.12 a
+        # panel this tall left 25 px, and the label was dropped for want of 5 px.
+        limit(axes, frame, column, (0, short[column].max() * 1.2))
         axes.yaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
-        labels(axes, short, ("concurrency", column, "run"), lambda v: f"{v:,.0f}")
+        labels(
+            axes, short, ("concurrency", column, "run"), lambda v: f"{v:,.0f}", colors
+        )
         if len(colors) == 1:
             separate(axes, levels, list(short[column]))
     show_cap(pair[1], short, caps, colors)
     if len(colors) > 1:
         key(figure, pair[0], list(colors))
     notes = [TOTAL_NOTE, DECODE_NOTE] + ([] if story else [SUM_NOTE])
-    finish(figure, title, env, path, notes + cap_notes(short, caps))
+    finish(
+        figure,
+        title,
+        env,
+        path,
+        notes
+        + (label_notes(pair) if len(colors) > 1 else [])
+        + pool_note(frame.attrs.get("kv_pool") or {}, len(colors) > 1)
+        + cap_notes(short, caps),
+    )
 
 
 def tokens(count: float) -> str:
@@ -781,7 +1055,15 @@ def context_chart(
     )
     key(figure, pair[0], [f"{v} client{'' if v == 1 else 's'}" for v in levels])
     notes = no_result(figure, context, levels, frame.attrs.get("batch_tokens"))
-    finish(figure, title, env, path, [TTFT_NOTE, DECODE_NOTE] + notes)
+    finish(
+        figure,
+        title,
+        env,
+        path,
+        [TTFT_NOTE, DECODE_NOTE]
+        + pool_note(frame.attrs.get("kv_pool") or {}, named=False)
+        + notes,
+    )
 
 
 def gap_label(axes: Axes, text: str, at: float, values: list[float], **kw: Any) -> None:
@@ -931,6 +1213,16 @@ def arguments(argv: list[str] | None) -> tuple[argparse.ArgumentParser, Any]:
         "LABEL, with its own running cap, on one concurrency chart (no context chart)",
     )
     parser.add_argument(
+        "--kv-pool",
+        action="append",
+        type=int,
+        default=[],
+        metavar="TOKENS",
+        help="KV cache the server holds (SGLang's max_total_num_tokens), one per "
+        "input folder, for runs whose server-info.json was not saved; the saved "
+        "dump is read when there is one",
+    )
+    parser.add_argument(
         "--ylim",
         action="append",
         type=y_range,
@@ -970,9 +1262,10 @@ def main(argv: list[str] | None = None) -> None:
     parser, args = arguments(argv)
     frame = load(args.inputs, args.series)
     env, caps = header(parser, args)
-    runs = zip(args.series or [""], args.inputs, strict=False)
+    runs = dict(zip(args.series or [""], args.inputs, strict=False))
     frame.attrs |= {
-        "running_cap": {run: running_cap(folder) for run, folder in runs},
+        "running_cap": {run: running_cap(folder) for run, folder in runs.items()},
+        "kv_pool": kv_pools(runs, args.kv_pool),
         "batch_tokens": caps["batch_tokens"],
         "ylim": dict(args.ylim),
     }
@@ -988,6 +1281,11 @@ def main(argv: list[str] | None = None) -> None:
         rows = frame[(frame.stage == "short") == (stage == "short")]
         if rows.empty or (stage == "context" and args.series):
             continue  # --series overlays the concurrency chart only
+        if len(set(rows.run)) > len(SERIES):
+            # More runs than the palette holds. The tables are the point of a call this
+            # wide; a chart of this many lines could not be read anyway.
+            print(f"{len(set(rows.run))} runs: tables only, {len(SERIES)} lines at most")
+            continue
         name = chart.__name__.removesuffix("_chart")
         if caps[stage] is None:
             parser.error(f"pass --{stage}-max-output: no manifest gives it")
