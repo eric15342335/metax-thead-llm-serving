@@ -84,3 +84,7 @@ __pycache__/
 /projects/glm/evidence/20261127-*/**/*.out
 /projects/deepseek/deployment/research/*.whl
 /docs/vendor/
+/projects/glm/evidence/**/raw/
+
+# Another session's dsctl test scratch, which also tripped the duplicate check.
+/projects/deepseek/server/.cache/
