@@ -93,6 +93,7 @@ Put settings before the command, for example `MAX_NUM_SEQS=32 ./dsctl.sh start`.
 | `MAX_MODEL_LEN` | 1048576 (profile) | User-requested 1M limit, prompt plus answer. 262144 is the longest length that answered correctly in tests. Empty means the model's own limit. |
 | `MAX_NUM_SEQS` | 384 (0731 profile) | Maximum sequences processed per iteration; actual concurrency is bounded by KV cache. Use 1, 2, 4 or a multiple of 8. Above about 400 short requests vLLM preempts and throughput drops; 512 failed graph capture. |
 | `MAX_BATCHED_TOKENS` | 4096 | Prompt tokens processed per step |
+| `NUM_GPUS` | 8; 4 (W4A8 and MiniMax H3 profiles) | GPUs the model is split across (tensor parallel size) |
 | `GPU_MEM_UTIL` | 0.85; 0.90 (0731 profile) | Share of each 64 GiB card that vLLM plans to use. At 0.90 the cards hold 63.9 GiB; MetaX leaves CUDA graph memory out of this budget, so higher values risk running out of memory |
 | `PORT` | 8000 | API port on the server, reachable only from the server itself and through SSH forwarding. Not the SSH port. |
 | `EXTRA_ARGS` | empty | Extra vLLM flags, for example `EXTRA_ARGS=--no-enable-prefix-caching` |
@@ -216,7 +217,7 @@ Each model has a profile `models/<name>.env`. The file name is the served model 
 | `SRC` | Absolute model folder on the network drive. `stage` copies its top-level files into RAM; subfolders are skipped with a warning. |
 | `MAX_MODEL_LEN=${MAX_MODEL_LEN:-…}`, `MAX_NUM_SEQS=${MAX_NUM_SEQS:-…}` | The profile's defaults; a value on the command line still wins |
 | `VLLM_ENV=(…)` | Environment variables for vLLM |
-| `VLLM_ARGS=(…)` | Model-specific vLLM flags. They come after the generic flags (8 GPUs, ports, memory, batch sizes); `EXTRA_ARGS` comes last. |
+| `VLLM_ARGS=(…)` | Model-specific vLLM flags. They come after the generic flags (`NUM_GPUS` GPUs, ports, memory, batch sizes); `EXTRA_ARGS` comes last. |
 | `TEST_KWARGS` | Extra JSON fields for the `test` request |
 | `RUNTIME` | Optional venv prefix from `scripts/install-glm-runtime.sh`. `start` refuses until its `VALIDATED.json` exists, then runs vLLM through its `activate` script. Empty means `/opt/conda`'s vLLM 0.28 |
 | `ENGINE` | `vllm` (default) or `sglang`. With `sglang`, `start` runs `PYTHON -m sglang.launch_server` and passes `GPU_MEM_UTIL`, `MAX_NUM_SEQS`, `MAX_BATCHED_TOKENS` and `MAX_MODEL_LEN` as `--mem-fraction-static`, `--max-running-requests`, `--chunked-prefill-size` and `--context-length` |

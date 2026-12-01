@@ -122,6 +122,13 @@ check "profile environment is set before vllm" \
     "${new[0]} $(($(at FIXTURE_ENV=1) < $(at vllm)))" "env 1"
 check "profile flags follow the controller's, EXTRA_ARGS come last" \
     "$(($(at --host) < $(at --profile-flag))) $(val --dup-flag) ${new[*]: -2}" "1 extra --dup-flag extra"
+(NUM_GPUS=4 && load_profile && cmd_start) > /dev/null
+mapfile -d '' new < "$BASE/launch.txt"
+check "NUM_GPUS sets the tensor parallel size" "$(val --tensor-parallel-size)" 4
+(unset NUM_GPUS && MODEL=deepseek-v4-flash-0731-w4a8 && load_profile && cmd_start) > /dev/null
+mapfile -d '' new < "$BASE/launch.txt"
+check "the W4A8 profile asks for 4 GPUs once" \
+    "$(printf '%s\n' "${new[@]}" | grep -c -- --tensor-parallel-size) $(val --tensor-parallel-size)" "1 4"
 (MAX_NUM_SEQS=12 && load_profile && cmd_start) > /dev/null 2>&1 && seqs=started || seqs=refused
 check "MAX_NUM_SEQS that is not 1, 2, 4 or a multiple of 8 refused" "$seqs" refused
 

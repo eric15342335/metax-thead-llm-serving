@@ -330,7 +330,7 @@ cmd_start() {
         args+=("${SGLANG_ARGS[@]}" $EXTRA_ARGS)
         senv=("${SGLANG_ENV[@]}")
     elif [ "$ENGINE" = sglang ]; then
-        args=("$PYTHON" -m sglang.launch_server --model-path "$dir" --served-model-name "$MODEL" --tp 8
+        args=("$PYTHON" -m sglang.launch_server --model-path "$dir" --served-model-name "$MODEL" --tp "$NUM_GPUS"
             --mem-fraction-static "$GPU_MEM_UTIL"
             --max-running-requests "$MAX_NUM_SEQS" --chunked-prefill-size "$MAX_BATCHED_TOKENS"
             --host 127.0.0.1 --port "$PORT")
@@ -339,7 +339,7 @@ cmd_start() {
         args+=("${SGLANG_ARGS[@]}" $EXTRA_ARGS)
         senv=("${SGLANG_ENV[@]}")
     else
-        args=(vllm serve "$dir" --served-model-name "$MODEL" --tensor-parallel-size 8
+        args=(vllm serve "$dir" --served-model-name "$MODEL" --tensor-parallel-size "$NUM_GPUS"
             --distributed-executor-backend mp --gpu-memory-utilization "$GPU_MEM_UTIL"
             --max-num-seqs "$MAX_NUM_SEQS" --max-num-batched-tokens "$MAX_BATCHED_TOKENS"
             --host 127.0.0.1 --port "$PORT")
@@ -520,8 +520,8 @@ Usage: [MODEL=name] ./dsctl.sh COMMAND
   logs      follow the newest server log
 Model:    MODEL=name reads models/name.env (default deepseek-v4-flash-w8a8)
 Settings: MAX_MODEL_LEN MAX_NUM_SEQS=4 MAX_BATCHED_TOKENS=4096 GPU_MEM_UTIL=0.85 PORT=8000 EXTRA_ARGS=
-          REVISION (download) DOWNLOAD_ROUNDS=20
-Video:    NUM_GPUS=8 OUTPUT_PATH TEST_SHORT_EDGE=768 TEST_DURATION=4.0
+          NUM_GPUS=8 REVISION (download) DOWNLOAD_ROUNDS=20
+Video:    OUTPUT_PATH TEST_SHORT_EDGE=768 TEST_DURATION=4.0
 Example:  MAX_NUM_SEQS=32 ./dsctl.sh start
           MODEL=minimax-h3-fl2va NUM_GPUS=4 ./dsctl.sh start && MODEL=minimax-h3-fl2va ./dsctl.sh test
 EOF
