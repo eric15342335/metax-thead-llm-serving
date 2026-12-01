@@ -1,44 +1,6 @@
-# DeepSeek server runbook
+# C550 model server runbook
 
-How to run DeepSeek V4 Flash with vLLM on MetaX C550 GPUs at Fudan. W8A8 profiles use eight GPUs; the 0731 W4A8 profile uses four. The control script is `/root/deepseek-w8a8/dsctl.sh` on the server. This file is next to it as `README.md`. Local copies are in `projects/deepseek/server/` of the workspace; the RAM copier and the copy helper are shared tools in `lib/`. Downloads use the official ModelScope CLI, `ms-hub`.
-
-## PPU W8A8 deployment, 15 November 2026
-
-SSH port 31949 has four PPU-ZW810 devices and uses installed SGLang, FP8 KV and a 224-request cap. The service remains live after 68 audited benchmark cases, including a full warmed concurrency repeat and focused context repeats. The C550 controller commands below apply to MetaX hosts; the [PPU report](../results/20261115-0731-ppu/README.md) contains the tested PPU command, RAM recovery procedure, updated plots and benchmark evidence.
-
-## Current W4A8 deployment — 15 November 2026
-
-SSH port 30831 has four C550 64 GiB GPUs, stock MetaX vLLM 0.28, and a live READY RAM stage for `deepseek-v4-flash-0731-w4a8`. Arithmetic acceptance passed and the complete performance matrix reached 3,160 generated tok/s and 1M context without preemptions. All 80 uncapped general-prompt responses finished. Dedicated single-client 32K retrieval scored 0/4; the user stopped further tests after diagnosis and an uncapped request. The API remains healthy. See the [W4A8 report](../results/20261115-0731-w4a8/README.md) for exact outcomes and remaining coverage.
-
-```bash
-cd /root/deepseek-w8a8
-MODEL=deepseek-v4-flash-0731-w4a8 bash dsctl.sh status
-MODEL=deepseek-v4-flash-0731-w4a8 bash dsctl.sh start
-MODEL=deepseek-v4-flash-0731-w4a8 bash dsctl.sh test
-nvtop
-```
-
-The W4A8 profile selects TP4, BF16 KV, a 1,048,576-token limit, 256 running sequences, 4,096 batched tokens, 0.85 GPU memory utilization, async scheduling and decode graphs. At 384 clients, its sequence cap causes long queues; 256 clients gave similar aggregate output with much lower p95 TTFT. DSpark is disabled. The user-authorized full Ubuntu upgrade completed without removals; MACA 3.8.2.6 and KMD 3.8.30 remain unchanged. C550-enabled nvtop 3.3.2 is installed.
-
-## W8A8 deployment — 13 November 2026
-
-The 0731 W8A8 profile is running on SSH port 31468, from the RAM copy `model-ram-deepseek-v4-flash-0731-w8a8-20261113-130830` (keeper PID 1297424; the GLM RAM copy, keeper 21545, is also kept). On the server, use:
-
-```bash
-cd /root/deepseek-w8a8
-MODEL=deepseek-v4-flash-0731-w8a8 ./dsctl.sh status
-MODEL=deepseek-v4-flash-0731-w8a8 ./dsctl.sh start
-MODEL=deepseek-v4-flash-0731-w8a8 ./dsctl.sh test
-```
-
-The profile is tuned for throughput: context 1,048,576, `MAX_NUM_SEQS=384`, `GPU_MEM_UTIL=0.90`, `--async-scheduling`, graph decode. It reached 3,753 output tok/s with 384 concurrent short requests, against 2,948 for the earlier 504-sequence, 0.85 profile ([results](../results/20261113-0731-throughput-tuning/README.md)). To connect from the PC, forward port 8000 with `ssh -L 8000:127.0.0.1:8000 -p 31468 root@<ssh-host>`; use model `deepseek-v4-flash-0731-w8a8` at `http://127.0.0.1:8000/v1`.
-
-The older `deepseek-v4-flash-w8a8` profile is the preview checkpoint.
-
-- Verified 28 October 2026 on the server: `start` was ready in 110 seconds from the RAM copy, `test` answered 258, and `stop` finished in 12 seconds.
-- The 510 GB DeepSeek V4.1 checkpoint was fetched on 28–29 October with the workspace's own downloader, which `ms-hub` replaced on 29 October. The copy helper ran inside the GLM bootstrap on 28 October.
-- Verified 29 October on real servers: `bootstrap.sh` and `--update` on the DeepSeek instance; a copy-helper round trip of 39 files on the GLM MetaX instance; an `ms-hub` download on the CPU-only downloader that resumed after its process was killed and passed SHA-256; the apt package step on all four instances (9 to 61 seconds each).
-- Not working since 29 October on the instance named `ds-v41-flash-inference-metax`: vLLM exits at startup because its `vllm_metax 0.32.0+maca3.9.1.6` plugin imports `vllm.models.qwen4_exp.config`, which that image's `vllm 0.32.0+empty` does not have. Unresolved.
+How to run models on MetaX C550 GPUs at Fudan with `dsctl.sh`: DeepSeek V4 Flash, GLM-5.3-Flash and MiniMax H3, under vLLM or SGLang. Most profiles use eight GPUs; the 0731 W4A8 and MiniMax H3 profiles use four. Dated notes on past deployments are at the end. The control script is `/root/deepseek-w8a8/dsctl.sh` on the server. This file is next to it as `README.md`. Local copies are in `projects/deepseek/server/` of the workspace; the RAM copier and the copy helper are shared tools in `lib/`. Downloads use the official ModelScope CLI, `ms-hub`.
 
 **The SSH port changes whenever the instance is stopped and started.** Every command below writes it as `<ssh-port>`. Use the port the platform shows for the running instance now.
 
@@ -326,3 +288,45 @@ On the PC: `dsctl.sh`, `models/`, `runtimes/`, this runbook and `bootstrap.sh` i
 - `bash projects/deepseek/server/test_dsctl.sh`
 - `bash projects/deepseek/server/test_bootstrap.sh` (the setup step on a fake `/root`)
 - `bash lib/test_xfer.sh` (also real `sftp` against a local sftp-server), and the `lib/` unit tests listed in its README
+
+## Deployment notes
+
+Dated records of earlier deployments. The ports, process IDs and RAM copies they name were current on those dates only.
+
+### PPU W8A8 deployment, 15 November 2026
+
+SSH port 31949 has four PPU-ZW810 devices and uses installed SGLang, FP8 KV and a 224-request cap. The service remains live after 68 audited benchmark cases, including a full warmed concurrency repeat and focused context repeats. The C550 controller commands above apply to MetaX hosts; the [PPU report](../results/20261115-0731-ppu/README.md) contains the tested PPU command, RAM recovery procedure, updated plots and benchmark evidence.
+
+### W4A8 deployment — 15 November 2026
+
+SSH port 30831 has four C550 64 GiB GPUs, stock MetaX vLLM 0.28, and a live READY RAM stage for `deepseek-v4-flash-0731-w4a8`. Arithmetic acceptance passed and the complete performance matrix reached 3,160 generated tok/s and 1M context without preemptions. All 80 uncapped general-prompt responses finished. Dedicated single-client 32K retrieval scored 0/4; the user stopped further tests after diagnosis and an uncapped request. The API remains healthy. See the [W4A8 report](../results/20261115-0731-w4a8/README.md) for exact outcomes and remaining coverage.
+
+```bash
+cd /root/deepseek-w8a8
+MODEL=deepseek-v4-flash-0731-w4a8 bash dsctl.sh status
+MODEL=deepseek-v4-flash-0731-w4a8 bash dsctl.sh start
+MODEL=deepseek-v4-flash-0731-w4a8 bash dsctl.sh test
+nvtop
+```
+
+The W4A8 profile selects TP4, BF16 KV, a 1,048,576-token limit, 256 running sequences, 4,096 batched tokens, 0.85 GPU memory utilization, async scheduling and decode graphs. At 384 clients, its sequence cap causes long queues; 256 clients gave similar aggregate output with much lower p95 TTFT. DSpark is disabled. The user-authorized full Ubuntu upgrade completed without removals; MACA 3.8.2.6 and KMD 3.8.30 remain unchanged. C550-enabled nvtop 3.3.2 is installed.
+
+### W8A8 deployment — 13 November 2026
+
+The 0731 W8A8 profile is running on SSH port 31468, from the RAM copy `model-ram-deepseek-v4-flash-0731-w8a8-20261113-130830` (keeper PID 1297424; the GLM RAM copy, keeper 21545, is also kept). On the server, use:
+
+```bash
+cd /root/deepseek-w8a8
+MODEL=deepseek-v4-flash-0731-w8a8 ./dsctl.sh status
+MODEL=deepseek-v4-flash-0731-w8a8 ./dsctl.sh start
+MODEL=deepseek-v4-flash-0731-w8a8 ./dsctl.sh test
+```
+
+The profile is tuned for throughput: context 1,048,576, `MAX_NUM_SEQS=384`, `GPU_MEM_UTIL=0.90`, `--async-scheduling`, graph decode. It reached 3,753 output tok/s with 384 concurrent short requests, against 2,948 for the earlier 504-sequence, 0.85 profile ([results](../results/20261113-0731-throughput-tuning/README.md)). To connect from the PC, forward port 8000 with `ssh -L 8000:127.0.0.1:8000 -p 31468 root@<ssh-host>`; use model `deepseek-v4-flash-0731-w8a8` at `http://127.0.0.1:8000/v1`.
+
+The older `deepseek-v4-flash-w8a8` profile is the preview checkpoint.
+
+- Verified 28 October 2026 on the server: `start` was ready in 110 seconds from the RAM copy, `test` answered 258, and `stop` finished in 12 seconds.
+- The 510 GB DeepSeek V4.1 checkpoint was fetched on 28–29 October with the workspace's own downloader, which `ms-hub` replaced on 29 October. The copy helper ran inside the GLM bootstrap on 28 October.
+- Verified 29 October on real servers: `bootstrap.sh` and `--update` on the DeepSeek instance; a copy-helper round trip of 39 files on the GLM MetaX instance; an `ms-hub` download on the CPU-only downloader that resumed after its process was killed and passed SHA-256; the apt package step on all four instances (9 to 61 seconds each).
+- Not working since 29 October on the instance named `ds-v41-flash-inference-metax`: vLLM exits at startup because its `vllm_metax 0.32.0+maca3.9.1.6` plugin imports `vllm.models.qwen4_exp.config`, which that image's `vllm 0.32.0+empty` does not have. Unresolved.
