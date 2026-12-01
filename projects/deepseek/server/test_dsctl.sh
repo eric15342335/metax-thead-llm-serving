@@ -20,6 +20,7 @@ eval "real_$(declare -f cmd_stage)" # kept for the RECURSIVE check; the start ch
 mkdir -p "$BASE/models" "$BASE/logs"
 cp "$here"/models/*.env "$BASE/models/"
 cat > "$BASE/models/fixture.env" << 'EOF'
+STATUS=validated
 REPO=org/fixture
 SRC=/root/fixture-src
 MAX_MODEL_LEN=${MAX_MODEL_LEN:-1000}
@@ -28,6 +29,7 @@ VLLM_ARGS=(--profile-flag a --dup-flag profile)
 TEST_KWARGS='"chat_template_kwargs":{"x":1}'
 EOF
 cat > "$BASE/models/fixture-sglang.env" << 'EOF'
+STATUS=validated
 ENGINE=sglang
 SRC=/root/fixture-src
 PYTHON=/opt/conda/bin/python
@@ -38,6 +40,7 @@ SGLANG_ARGS=(--profile-flag a)
 if [ -n "${DCP_SIZE:-}" ]; then SGLANG_ARGS+=(--dcp-size "$DCP_SIZE"); fi
 EOF
 cat > "$BASE/models/fixture-diffusion.env" << 'EOF'
+STATUS=validated
 ENGINE=diffusion
 LINK_NAME=Fixture-Model
 SRC=/root/fixture-src
@@ -52,6 +55,7 @@ SRC=/root/fixture-src' > "$BASE/models/badlink.env"
 echo 'SRC=/staff/x' > "$BASE/models/staff.env"
 echo 'ENGINE=tgi
 SRC=/root/fixture-src' > "$BASE/models/badengine.env"
+echo 'SRC=/root/fixture-src' > "$BASE/models/nostatus.env"
 echo '{"allow_inference": true}' > "$BASE/control.json"
 fails=0
 
@@ -101,6 +105,14 @@ check "session names follow MODEL" "$SESSION $STAGE_SESSION" "vllm-fixture ram-f
 check "bad MODEL, staff folder and unknown ENGINE refused" \
     "$( (MODEL=bad/name load_profile) 2>/dev/null && echo loaded || echo refused) $( (MODEL=staff load_profile) 2>/dev/null && echo loaded || echo refused) $( (MODEL=badengine load_profile) 2>/dev/null && echo loaded || echo refused)" \
     "refused refused refused"
+check "profile without a valid STATUS refused" "$( (MODEL=nostatus load_profile) 2>/dev/null && echo loaded || echo refused)" refused
+listing=$(cmd_list)
+check "list shows STATUS and engine" \
+    "$(awk '$1 == "fixture-sglang" || $1 == "gemma-4-31b-it" { print $1, $2, $3 }' <<< "$listing")" \
+    "fixture-sglang validated sglang
+gemma-4-31b-it download-only -"
+check "list names the profiles that do not load" \
+    "$(grep 'does not load' <<< "$listing" | cut -d' ' -f1 | tr '\n' ' ')" "badengine badlink nostatus staff "
 
 # start: capture the command handed to launch instead of running it.
 api() { return 1; }
@@ -131,6 +143,8 @@ check "the W4A8 profile asks for 4 GPUs once" \
     "$(printf '%s\n' "${new[@]}" | grep -c -- --tensor-parallel-size) $(val --tensor-parallel-size)" "1 4"
 (MAX_NUM_SEQS=12 && load_profile && cmd_start) > /dev/null 2>&1 && seqs=started || seqs=refused
 check "MAX_NUM_SEQS that is not 1, 2, 4 or a multiple of 8 refused" "$seqs" refused
+(MODEL=gemma-4-31b-it && load_profile && cmd_start) > /dev/null 2>&1 && only=started || only=refused
+check "start refuses a download-only profile" "$only" refused
 
 # An ENGINE=sglang profile: the same knobs reach SGLang under its own flag names, and DCP_SIZE is
 # off unless it is set.

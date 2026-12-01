@@ -43,8 +43,10 @@ listening() {
         awk -v p=":$(printf '%04X' "$1")" 'substr($2, length($2) - 4) == p && $4 == "0A" { f = 1 } END { exit !f }'
 }
 
-# Read models/$MODEL.env (SRC, REPO, REVISION, INCLUDE, RECURSIVE, RUNTIME, ENGINE, PYTHON, VLLM_ENV,
+# Read models/$MODEL.env (STATUS, SRC, REPO, REVISION, INCLUDE, RECURSIVE, RUNTIME, ENGINE, PYTHON, VLLM_ENV,
 # VLLM_ARGS, SGLANG_ENV, SGLANG_ARGS, TEST_KWARGS), then fill in defaults.
+# STATUS is validated (started and tested through dsctl.sh on the hardware), experimental (serving
+# settings not tested that way yet; start warns) or download-only (no serving settings; start refuses).
 # INCLUDE lists ms-hub --include globs; empty downloads the whole repository.
 # RECURSIVE copies subfolders into RAM as well, for a checkpoint whose weights sit under one.
 # RUNTIME is a venv prefix from scripts/install-glm-runtime.sh; empty means /opt/conda's vLLM.
@@ -59,6 +61,7 @@ load_profile() {
     local profile=$BASE/models/$MODEL.env
     [[ $MODEL =~ ^[A-Za-z0-9._-]+$ ]] || die "MODEL may only contain letters, digits, ., - and _"
     [ -r "$profile" ] || die "No profile $profile. Profiles: $(ls "$BASE/models" 2>/dev/null | tr '\n' ' ')"
+    STATUS=''
     REPO=''
     SRC=''
     RUNTIME=''
@@ -82,6 +85,7 @@ load_profile() {
         [[ $LINK_NAME =~ ^[A-Za-z0-9._-]+$ ]] && [ "$LINK_NAME" != . ] && [ "$LINK_NAME" != .. ] ||
             die "LINK_NAME in $profile must be a plain folder name"
     fi
+    case $STATUS in validated | experimental | download-only) ;; *) die "STATUS in $profile must be validated, experimental or download-only" ;; esac
     : "${MAX_MODEL_LEN:=}" "${MAX_NUM_SEQS:=4}" "${MAX_BATCHED_TOKENS:=4096}"
     : "${GPU_MEM_UTIL:=0.85}" "${PORT:=8000}" "${EXTRA_ARGS:=}" "${START_TIMEOUT:=1200}"
     : "${REVISION:=}" "${DOWNLOAD_ROUNDS:=20}"
@@ -141,11 +145,23 @@ server_pids() {
     done
 }
 
+# One line per profile in models/: its name, STATUS and engine.
+cmd_list() {
+    local f name
+    printf '%-42s %-14s %s\n' PROFILE STATUS ENGINE
+    for f in "$BASE"/models/*.env; do
+        name=${f##*/}
+        name=${name%.env}
+        (MODEL=$name && load_profile && if [ "$STATUS" = download-only ]; then ENGINE=-; fi &&
+            printf '%-42s %-14s %s\n' "$name" "$STATUS" "$ENGINE") 2> /dev/null ||
+            printf '%-42s %s\n' "$name" "does not load; MODEL=$name ./dsctl.sh status says why"
+    done
+}
+
 cmd_status() {
     local pid dir src state f
     echo "== Profiles in $BASE/models (choose with MODEL=name; now $MODEL)"
-    ls "$BASE/models" | sed -n 's/\.env$//p' | tr '\n' ' '
-    echo
+    cmd_list
     echo "== RAM copies (models held in RAM)"
     [ -n "$(keepers)" ] || echo "none. Next: ./dsctl.sh stage   (about 10 min)"
     while read -r pid dir src; do
@@ -289,6 +305,8 @@ served_want() {
 
 cmd_start() {
     local dir vlog served args senv run waited=0
+    [ "$STATUS" != download-only ] || die "$MODEL is download-only: it has no tested serving settings. Profiles: ./dsctl.sh list"
+    [ "$STATUS" != experimental ] || log "WARNING: $MODEL has not been started and tested through dsctl.sh yet"
     [ -r "$BASE/control.json" ] || die "Missing $BASE/control.json; run bootstrap.sh from the PC"
     grep -q '"allow_inference": *true' "$BASE/control.json" ||
         die "Inference disabled: set allow_inference to true in $BASE/control.json"
@@ -506,15 +524,17 @@ cmd_logs() {
 [[ ${BASH_SOURCE[0]} == "$0" ]] || return 0 # sourced by test_dsctl.sh: functions only
 case ${1:-} in
     status | download | fetch | stage | start | test) load_profile; mkdir -p "$BASE/logs"; "cmd_$1" ;;
-    stop | logs) "cmd_$1" ;;
+    list | stop | logs) "cmd_$1" ;;
     *)
         cat <<'EOF'
 Usage: [MODEL=name] ./dsctl.sh COMMAND
+  list      every profile with its STATUS (validated, experimental or download-only) and engine
   status    profiles, RAM copies, server health, download, GPU and RAM use
   download  ms-hub download of REPO at REVISION (only the INCLUDE globs, if set) into SRC, in the background
             (about 17 h per 300 GB; rerun resumes)
   stage     copy SRC into RAM (about 10 min per 300 GB; reused while alive)
-  start     stage if needed, then start the profile's engine from RAM and wait until healthy (about 2 min)
+  start     stage if needed, then start the profile's engine from RAM and wait until healthy (about 2 min);
+            refuses a download-only profile
   test      one short chat request (expects 258), or for a video model one clip, decoded and measured
   stop      stop every vLLM or SGLang process gracefully; keeps the RAM copy
   logs      follow the newest server log

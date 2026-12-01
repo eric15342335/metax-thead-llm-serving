@@ -76,6 +76,7 @@ Add `MODEL=name` in front to use another profile (see "Add another model"). With
 
 | Command | What it does | Time |
 | --- | --- | --- |
+| `./dsctl.sh list` | Every profile with its `STATUS` (see "Add another model") and engine | instant |
 | `./dsctl.sh status` | Profiles, RAM copies, server health, running requests, download, GPU and RAM use | instant |
 | `./dsctl.sh download` | Download the profile's `REPO` at `REVISION` into its `SRC` folder with `ms-hub` in the background; rerun resumes | about 17 h per 300 GB |
 | `./dsctl.sh stage` | Copy the model into RAM only. Reuses a live, complete copy of the same `SRC`. | about 10 min, else instant |
@@ -211,6 +212,7 @@ Each model has a profile `models/<name>.env`. The file name is the served model 
 
 | Field | Meaning |
 | --- | --- |
+| `STATUS` | Required. `validated`: started and tested through `dsctl.sh` on the hardware, with the evidence named in the profile. `experimental`: has serving settings that have not been run that way yet; `start` warns. `download-only`: no serving settings; `start` refuses |
 | `REPO` | ModelScope `owner/name`, used by `download` |
 | `REVISION=${REVISION:-…}` | ModelScope commit id to download; `download` refuses without one |
 | `INCLUDE=(…)` | Optional globs; `download` fetches only matching files. Empty or absent means the whole repository |
@@ -225,10 +227,10 @@ Each model has a profile `models/<name>.env`. The file name is the served model 
 | `SGLANG_ENV=(…)`, `SGLANG_ARGS=(…)` | Like `VLLM_ENV` and `VLLM_ARGS`, for an `ENGINE=sglang` profile |
 
 1. On the PC, copy `projects/deepseek/server/models/deepseek-v4-flash-w8a8.env` to `models/<name>.env`.
-2. Set `REPO` and `REVISION`, and set `SRC` to a new folder under the tenant folder `$MODEL_STORE/`. Replace `VLLM_ENV`, `VLLM_ARGS` and `TEST_KWARGS` with that model's own settings; the DeepSeek ones only fit DeepSeek V4.
+2. Set `REPO` and `REVISION`, and set `SRC` to a new folder under the tenant folder `$MODEL_STORE/`. Replace `VLLM_ENV`, `VLLM_ARGS` and `TEST_KWARGS` with that model's own settings; the DeepSeek ones only fit DeepSeek V4. Set `STATUS=experimental`, or `download-only` while it has no serving settings.
 3. Copy it to the server with the bootstrap command (add `--update` if other files changed too).
 4. On the server: `MODEL=<name> ./dsctl.sh download`. Wait for `Download complete`.
-5. `./dsctl.sh stop`, then `MODEL=<name> ./dsctl.sh start` and `MODEL=<name> ./dsctl.sh test`. Only one model can use port 8000 at a time.
+5. `./dsctl.sh stop`, then `MODEL=<name> ./dsctl.sh start` and `MODEL=<name> ./dsctl.sh test`. Only one model can use port 8000 at a time. Once `test` passes, set `STATUS=validated` and name the evidence in a comment.
 
 Each model keeps its own RAM copy. The DeepSeek copy uses about 277 GiB; the RAM copier refuses to start without 64 GiB of headroom, so release one copy first if both do not fit (see "Stop the server"). The `test` request expects the answer 258 from any model.
 
