@@ -130,7 +130,7 @@ MODEL=glm-5.3-flash-w8a8-int8-v2-sglang ./dsctl.sh test
 | --- | --- |
 | `glm-5.3-flash-w8a8-int8-v2-sglang` | DCP over the 8 GPUs, `GPU_MEM_UTIL=0.74` and speculative decoding; prompts up to 576,000 tokens. Needs the DCP patch below |
 | `glm-5.3-flash-w8a8-int8-v2-sglang-spec-off` | The same without speculative decoding: slower up to 32 concurrent clients, faster from 48 |
-| `glm-5.3-flash-w8a8-int8-v2-sglang-nodcp` | No DCP and no patch: `GPU_MEM_UTIL=0.78`, prompts up to 262,144 tokens |
+| `glm-5.3-flash-w8a8-int8-v2-sglang-nodcp-hicache` | No DCP and no patch: `GPU_MEM_UTIL=0.78`, prompts up to 262,144 tokens, and the host (CPU RAM) prefix cache on at `HICACHE_RATIO=2` |
 
 All three serve the model name `glm-5.3-flash-w8a8-int8-v2`, the same as the vLLM profile of that name.
 
