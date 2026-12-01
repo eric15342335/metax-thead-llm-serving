@@ -1,0 +1,562 @@
+Port of sgl-project/sglang PR #36989 (closed, not merged) to the MetaX wheel
+sglang 0.5.19+512ddff883.maca3.10.1.13, for GLM-5.3-Flash with --dcp-size.
+Upstream issue: sgl-project/sglang#36886. Upstream main still lacks this fix.
+
+GLM-5.3-Flash has no rope part, so its c-KV writes go through
+set_mla_kv_buffer_kernel_norope, which ignored DCP and wrote every token at its
+virtual slot into a per-rank buffer; long prompts wrote past its end. This patch
+shards those writes (owner rank, slot // dcp_size), localizes the decode and
+verify page tables, and sizes the DSA index-K cache to the virtual slot space.
+
+Changes from the PR:
+- The norope kernel keeps this build's reserved_skip_index check. The
+  dsa_backend.py read-side hunks were placed by hand, because this build's
+  forward_extend and forward_decode differ from the PR's base.
+- Sparse extend reuses the prefix KV that forward_absorb_prepare already
+  all-gathers into attn_dcp_metadata.dcp_kv_buffer and remaps the RAGGED top-k
+  indices onto it. The PR gathered the whole prefix a second time on every
+  layer, which ran out of memory at about 650k prompt tokens.
+- Index-K is sized (size + page) * dcp - page. The PR's size * dcp left the last
+  7 physical pages (448 virtual slots) outside the buffer.
+- The unfused top-k path adds the RAGGED offset before the remap.
+- Writers take dcp_localize from their caller, so the INT8 MLA path is no
+  longer localized twice. Replicated draft pools keep raw slots in every
+  builder and in CPU offload. Bounds checks use the virtual range.
+- Paths without a DCP read side fail at startup or on first use instead of
+  reading the wrong rows: non-TileLang DSA backends, HiSparse, quantized DSA KV,
+  MHA one-shot prefill, MIXED extend, FP4 and HIP FP8 writers, move_kv_cache.
+
+Apply inside site-packages:  patch -p1 -b < sglang-dcp-norope-kv.diff
+--- a/sglang/kernels/ops/kvcache/mla_buffer.py
++++ b/sglang/kernels/ops/kvcache/mla_buffer.py
+@@ -93,6 +93,8 @@
+     nope_stride: tl.constexpr,
+     nope_dim: tl.constexpr,
+     BLOCK: tl.constexpr,
++    DCP_RANK: tl.constexpr = 0,
++    DCP_WORLD_SIZE: tl.constexpr = 1,
+     USE_GDC: tl.constexpr = False,
+ ):
+     pid_loc = tl.program_id(0)
+@@ -106,8 +108,12 @@
+         tl.extra.cuda.gdc_wait()
+ 
+     loc = tl.load(loc_ptr + pid_loc).to(tl.int64)
+-    valid = (loc != reserved_skip_index) & (loc >= 0)
+-    safe_loc = tl.where(valid, loc, 0)
++    valid = (
++        (loc != reserved_skip_index)
++        & (loc >= 0)
++        & (loc % DCP_WORLD_SIZE == DCP_RANK)
++    )
++    safe_loc = tl.where(valid, loc, 0) // DCP_WORLD_SIZE
+     dst_ptr = kv_buffer_ptr + safe_loc * buffer_stride + offs
+ 
+     src = tl.load(
+@@ -134,6 +140,7 @@
+     cache_k_rope: Optional[torch.Tensor] = None,
+     *,
+     reserved_skip_index: int = 0,
++    dcp_localize: Optional[bool] = None,
+ ):
+     """Dispatch MLA paged-KV scatter writes to the fastest available path.
+ 
+@@ -167,6 +174,14 @@
+         return
+     nope_dim = cache_k_nope.shape[-1]
+ 
++    # A DCP-sharded (per-rank sized) pool must localize the allocator's virtual
++    # locs in-kernel; a replicated pool (draft, loc_space_scale) indexes them
++    # raw. Callers that own a replicated pool pass dcp_localize=False.
++    if dcp_localize is None:
++        dcp_localize = get_parallel().dcp_enabled
++    dcp_rank = get_parallel().attn_dcp_rank if dcp_localize else 0
++    dcp_world_size = get_parallel().attn_dcp_size if dcp_localize else 1
++
+     if not has_rope:
+         BLOCK = triton.next_power_of_2(nope_dim)
+         grid = (n_loc, 1)
+@@ -182,6 +197,8 @@
+             cache_k_nope.stride(0),
+             nope_dim,
+             BLOCK=BLOCK,
++            DCP_RANK=dcp_rank,
++            DCP_WORLD_SIZE=dcp_world_size,
+             **pdl_kwargs,
+         )
+         return
+@@ -199,7 +216,7 @@
+         n_loc >= _TMA_BULK_STORE_MIN_LOCS
+         and is_arch_support_pdl()
+         and can_use_set_mla_kv_buffer(nope_bytes, rope_bytes)
+-        and not get_parallel().dcp_enabled
++        and not dcp_localize
+     ):
+         jit_set_mla_kv_buffer(
+             kv_buffer,
+@@ -232,8 +249,8 @@
+         nope_dim,
+         rope_dim,
+         BLOCK=BLOCK,
+-        DCP_RANK=get_parallel().attn_dcp_rank,
+-        DCP_WORLD_SIZE=get_parallel().attn_dcp_size,
++        DCP_RANK=dcp_rank,
++        DCP_WORLD_SIZE=dcp_world_size,
+         **pdl_kwargs,
+     )
+ 
+--- a/sglang/srt/layers/attention/dsa_backend.py
++++ b/sglang/srt/layers/attention/dsa_backend.py
+@@ -664,6 +664,13 @@
+ 
+         self.use_mha: bool = False
+         self.supports_mha_one_shot: bool = True
++        # A DCP-sharded pool stores each token's c-KV on its owner rank at
++        # loc // dcp_size; the sparse kernels then need rank-filtered local
++        # indices (decode/verify: LSE-merged partials; extend: gathered KV).
++        # False on the replicated draft pool, which indexes virtual locs raw.
++        self._dcp_sharded_kv: bool = get_parallel().dcp_enabled and bool(
++            getattr(model_runner.token_to_kv_pool, "dcp_localized_writes", False)
++        )
+         self.dsa_prefill_impl: _DSA_IMPL_T = get_exec().kernel.dsa_prefill_backend
+         self.dsa_decode_impl: _DSA_IMPL_T = get_exec().kernel.dsa_decode_backend
+         self.dsa_topk_backend: DSATopKBackend = DSATopKBackend.resolve(model_runner)
+@@ -675,6 +682,37 @@
+             # Keep original head count if it exceeds current padded variants.
+             self.flashmla_kv_num_q_heads = self.num_q_heads
+         self.enable_auto_select_prefill_impl = self.dsa_prefill_impl == "flashmla_auto"
++        if self._dcp_sharded_kv:
++            # Only the TileLang path has the DCP read side: LSE-returning
++            # decode/verify over localized tables and the gathered extend.
++            # The others would read virtual locs from the per-rank pool.
++            unsupported = [
++                name
++                for name, bad in (
++                    (
++                        f"prefill backend {self.dsa_prefill_impl}",
++                        self.dsa_prefill_impl != "tilelang",
++                    ),
++                    (
++                        f"decode backend {self.dsa_decode_impl}",
++                        self.dsa_decode_impl != "tilelang",
++                    ),
++                    ("HiSparse", self.hisparse_coordinator is not None),
++                    (
++                        "quantized DSA KV cache",
++                        self.dsa_kv_cache_is_quantized
++                        or self.dsa_kv_cache_store_int8
++                        or self.dsa_kv_cache_store_fp8,
++                    ),
++                )
++                if bad
++            ]
++            if unsupported:
++                raise ValueError(
++                    "DSA with a DCP-sharded KV pool supports only TileLang prefill "
++                    "and decode with a BF16 KV cache; unsupported: "
++                    + ", ".join(unsupported)
++                )
+ 
+         # Hoisted per-call imports of set_dsa_prefill_impl. Module-scope
+         # imports would cycle through model_executor (which imports the
+@@ -1124,6 +1162,65 @@
+             f"Unsupported {self.dsa_topk_backend = } for SGLANG_DSA_FUSE_TOPK."
+         )
+ 
++    def _dcp_localize_page_table(self, page_table_1: torch.Tensor) -> torch.Tensor:
++        """Owner-rule filter for a page_size=1 table of DCP virtual locs.
++
++        Keeps entries this rank stores (loc % dcp == rank) translated to the
++        local slot (loc // dcp); everything else becomes -1 (masked by the
++        sparse kernels). The dropped entries are covered by the other ranks'
++        partials via the decode/verify LSE merge.
++        """
++        parallel = get_parallel()
++        owned = (page_table_1 >= 0) & (
++            page_table_1 % parallel.attn_dcp_size == parallel.attn_dcp_rank
++        )
++        return torch.where(
++            owned,
++            page_table_1 // parallel.attn_dcp_size,
++            page_table_1.new_full((), -1),
++        )
++
++    def _dcp_extend_kv_and_indices(
++        self,
++        forward_batch: ForwardBatch,
++        topk_indices: torch.Tensor,
++    ) -> Tuple[torch.Tensor, torch.Tensor]:
++        """Sparse extend under DCP over the KV the model already gathered.
++
++        forward_absorb_prepare all-gathers the rank-sharded prefix c-KV into
++        attn_dcp_metadata.dcp_kv_buffer as [P_0; P_1; ...; E_0; E_1; ...]
++        (every prefix, then every extend chunk). RAGGED topk indices address
++        [P_0; E_0; P_1; E_1; ...] (offset by cu_seqlens_k), so remap them onto
++        the buffer instead of gathering the prefix a second time. Extend has
++        no cross-rank LSE merge, so every rank attends over the full KV.
++        """
++        dcp_meta = forward_batch.attn_dcp_metadata
++        assert dcp_meta is not None, "DCP extend requires attn_dcp_metadata"
++        kv_buffer = dcp_meta.dcp_kv_buffer
++        assert kv_buffer is not None, "DCP extend requires dcp_kv_buffer"
++
++        prefix_lens = forward_batch.extend_prefix_lens.to(torch.int64)
++        extend_lens = forward_batch.extend_seq_lens.to(torch.int64)
++        zero = prefix_lens.new_zeros(1)
++        seq_cu = torch.cat((zero, torch.cumsum(prefix_lens + extend_lens, 0)))
++        prefix_cu = torch.cat((zero, torch.cumsum(prefix_lens, 0)))
++        extend_cu = torch.cat((zero, torch.cumsum(extend_lens, 0)))
++
++        valid = topk_indices >= 0
++        idx = torch.where(valid, topk_indices, 0).to(torch.int64)
++        req = torch.searchsorted(seq_cu[1:], idx, right=True).clamp_(
++            max=prefix_lens.numel() - 1
++        )
++        local = idx - seq_cu[req]
++        req_prefix = prefix_lens[req]
++        remapped = torch.where(
++            local < req_prefix,
++            prefix_cu[req] + local,
++            dcp_meta.dcp_extend_prefix_lens_sum + extend_cu[req] + local - req_prefix,
++        )
++        page_table_1 = torch.where(valid, remapped, -1).to(topk_indices.dtype)
++        return page_table_1, kv_buffer.view(kv_buffer.shape[0], 1, -1)
++
+     def get_device_int32_arange(self, length: int) -> torch.Tensor:
+         if length > len(self._arange_buf):
+             next_pow_of_2 = 1 << (length - 1).bit_length()
+@@ -1748,9 +1845,11 @@
+ 
+                 # Validate indices when logical tokens exceed physical capacity
+                 # This is likely to be triggered by PP with high kv reuse & parallelism
++                # On a sharded pool these are virtual locs in
++                # [0, (size + page_size) * dcp_world_size).
+                 kv_cache_capacity = (
+                     self.token_to_kv_pool.size + self.token_to_kv_pool.page_size
+-                )
++                ) * (get_parallel().attn_dcp_size if self._dcp_sharded_kv else 1)
+                 if forward_batch.seq_lens_sum > kv_cache_capacity:
+                     max_idx = page_table_1_flattened.max().item()
+                     assert max_idx < kv_cache_capacity, (
+@@ -3180,6 +3279,34 @@
+             page_table_1 = self._swap_in_hisparse_verify_pages(
+                 forward_batch, topk_indices, layer.layer_id, q_nope.shape[0]
+             )
++        elif (
++            self._dcp_sharded_kv
++            and forward_batch.forward_mode.is_extend_without_speculative()
++        ):
++            # Sharded-pool sparse extend: RAGGED topk indices over gathered
++            # per-request KV (see get_topk_transform_method).
++            if forward_batch.forward_mode != ForwardMode.EXTEND:
++                raise NotImplementedError(
++                    f"{forward_batch.forward_mode} is not supported on a "
++                    "DCP-sharded DSA KV pool"
++                )
++            assert topk_indices is not None
++            topk_indices = self._pad_topk_indices(topk_indices, q_nope.shape[0])
++            if not self.use_fused_topk:
++                # The fused kernel adds cu_seqlens_k itself; the unfused
++                # RAGGED path below does it the same way.
++                topk_indices_offset = metadata.topk_indices_offset
++                assert topk_indices_offset is not None
++                if topk_indices_offset.ndim == 1:
++                    topk_indices_offset = topk_indices_offset.unsqueeze(1)
++                topk_indices = torch.where(
++                    topk_indices != -1,
++                    topk_indices + topk_indices_offset,
++                    topk_indices,
++                )
++            page_table_1, kv_cache = self._dcp_extend_kv_and_indices(
++                forward_batch, topk_indices
++            )
+         elif self.use_fused_topk:
+             if topk_indices is not None:
+                 topk_indices = self._pad_topk_indices(topk_indices, q_nope.shape[0])
+@@ -3215,6 +3342,11 @@
+                     cu_seqlens_q=metadata.cu_seqlens_q,
+                 )
+ 
++        if self._dcp_sharded_kv and forward_batch.forward_mode.is_target_verify():
++            # Verify reads the sharded pool directly; keep owned entries local
++            # and let the decode-phase LSE merge combine the ranks' partials.
++            page_table_1 = self._dcp_localize_page_table(page_table_1)
++
+         # todo hisparse: to cover more backends
+         if self.hisparse_coordinator is not None and not hisparse_verify:
+             # flash_mla_sparse_fwd / tilelang require int32 page indices.
+@@ -3540,6 +3672,11 @@
+                 page_size=1,
+             )
+ 
++        if self._dcp_sharded_kv and self.hisparse_coordinator is None:
++            # Decode reads the sharded pool: keep owned entries local; the
++            # cross-rank LSE merge reconstitutes the full topk attention.
++            page_table_1 = self._dcp_localize_page_table(page_table_1)
++
+         if dsa_impl == "flashmla_sparse":
+             if (
+                 self.dsa_kv_cache_store_int8
+@@ -4816,6 +4953,7 @@
+                 <= forward_batch.get_max_chunk_capacity()  # Fits in chunk
+                 and (not is_dsa_enable_prefill_cp())  # CP not enabled
+                 and (self.hisparse_coordinator is None)
++                and (not self._dcp_sharded_kv)  # MHA reads the pool unlocalized
+             )
+         else:
+             self.use_mha = False  # Decode/verify always use MLA
+@@ -4883,6 +5021,11 @@
+             )
+         ):
+             topk_transform_method = TopkTransformMethod.RAGGED
++        elif self._dcp_sharded_kv and forward_mode == ForwardMode.EXTEND:
++            # Sharded-pool sparse extend runs over gathered per-request KV
++            # ([S_0; S_1; ...] flattened); RAGGED emits flattened indices into
++            # exactly that layout (offsets are cu_seqlens_k of the full lens).
++            topk_transform_method = TopkTransformMethod.RAGGED
+         else:
+             topk_transform_method = TopkTransformMethod.PAGED
+         return topk_transform_method
+--- a/sglang/srt/mem_cache/kv_cache_configurator.py
++++ b/sglang/srt/mem_cache/kv_cache_configurator.py
+@@ -371,6 +371,18 @@
+         pool_size = max_total_num_tokens + self.pool_page_size - physical_page_size
+         return pool_size, physical_page_size
+ 
++    def _dsa_index_buf_size(self, size: int) -> Optional[int]:
++        # The DSA index-K cache is read and written with the allocator's
++        # virtual locs untranslated even on the DCP-sharded target (unlike
++        # the main c-KV, which set_mla_kv_buffer localizes in-kernel), so
++        # it must span the virtual loc space. Draft sizes are already
++        # virtual via loc_space_scale.
++        # The allocator's last virtual page ends at (size + page) * scale - 1;
++        # IndexKeyCache adds one physical page on top of the size it is given.
++        scale = get_parallel().attn_dcp_size // self.loc_space_scale
++        page = get_schedule().page_size
++        return (size + page) * scale - page if scale > 1 else None
++
+     def _derive_pool_sizes(self, *, config: MemoryPoolConfig) -> _PoolSizes:
+         max_total_num_tokens = config.max_total_num_tokens
+         max_running_requests = config.max_running_requests
+@@ -1566,6 +1578,9 @@
+                     self.layer_info.start_layer, self.layer_info.end_layer
+                 )
+             ]
++        index_buf_size = self._dsa_index_buf_size(max_total_num_tokens)
++        if index_buf_size is not None:
++            pool_kwargs["index_buf_size"] = index_buf_size
+         token_to_kv_pool = PoolCls(
+             max_total_num_tokens,
+             page_size=pool_page_size,
+@@ -1590,6 +1605,9 @@
+             max_running_requests=max_running_requests,
+             **pool_kwargs,
+         )
++        if self.loc_space_scale > 1:
++            # Replicated pool spans the virtual loc space; write locs raw.
++            token_to_kv_pool.dcp_localized_writes = False
+         return token_to_kv_pool
+ 
+     def _build_hybrid_mla_swa_kv_pool(
+@@ -1692,6 +1710,9 @@
+                 else {}
+             ),
+         )
++        if self.loc_space_scale > 1:
++            # Replicated pool spans the virtual loc space; write locs raw.
++            token_to_kv_pool.dcp_localized_writes = False
+         return token_to_kv_pool
+ 
+     def _build_hybrid_swa_kv_pool(
+@@ -1849,6 +1870,7 @@
+                             for layer_id in full_attention_layer_ids
+                         ]
+                     ),
++                    index_buf_size=self._dsa_index_buf_size(max_total_num_tokens),
+                 )
+                 if dsa_index_kpool > 1:
+                     extra_args.update(
+@@ -1886,6 +1908,9 @@
+             post_capture_active=self.post_capture_kv_active and quant_method is None,
+             **extra_args,
+         )
++        if self.loc_space_scale > 1 and hasattr(token_to_kv_pool, "full_kv_pool"):
++            # Replicated pool spans the virtual loc space; write locs raw.
++            token_to_kv_pool.full_kv_pool.dcp_localized_writes = False
+         return token_to_kv_pool
+ 
+     def _build_mha_fp4_kv_pool(self, *, max_total_num_tokens: int) -> KVCache:
+--- a/sglang/srt/mem_cache/memory_pool.py
++++ b/sglang/srt/mem_cache/memory_pool.py
+@@ -3717,6 +3717,7 @@
+         post_capture_active: bool = False,
+         enable_mla_int8: bool = False,
+         enable_mla_int8_workspace: bool = True,
++        index_buf_size: Optional[int] = None,
+     ):
+         self.size = size
+         self.dtype = dtype
+@@ -3811,6 +3812,7 @@
+                 tail_extra_slots=tail_extra_slots,
+                 max_running_requests=max_running_requests,
+                 skip_topk_layers=skip_topk_layers,
++                index_buf_size=index_buf_size,
+                 **pool_kwargs,
+             )
+         else:
+@@ -3886,6 +3888,14 @@
+         return getattr(self.full_kv_pool, "index_head_dim", None)
+ 
+     @property
++    def index_buf_size(self) -> Optional[int]:
++        return getattr(self.full_kv_pool, "index_buf_size", None)
++
++    @property
++    def dcp_localized_writes(self) -> bool:
++        return getattr(self.full_kv_pool, "dcp_localized_writes", False)
++
++    @property
+     def quant_block_size(self) -> Optional[int]:
+         return getattr(self.full_kv_pool, "quant_block_size", None)
+ 
+@@ -4323,6 +4333,11 @@
+         self.kv_lora_rank = kv_lora_rank
+         self.qk_rope_head_dim = qk_rope_head_dim
+         self.use_dsa = use_dsa
++        # Sharded (per-rank sized) pools localize the allocator's DCP virtual
++        # locs in-kernel on write; a replicated pool (draft, loc_space_scale)
++        # spans the virtual space and indexes locs raw. The configurator flips
++        # this to False for replicated pools.
++        self.dcp_localized_writes = get_parallel().dcp_enabled
+         self.dsa_kv_cache_store_fp8 = (
+             use_dsa
+             and dtype == torch.float8_e4m3fn
+@@ -4461,7 +4476,16 @@
+         layer_id_override: Optional[int] = None,
+     ):
+         loc, _, _ = unwrap_write_loc(loc_info)
+-        maybe_detect_oob(loc, 0, self.size + self.page_size, "set_kv_buffer (MLA)")
++        parallel = get_parallel()
++        # Under DCP a sharded pool receives virtual locs in [0, (size + page) * dcp).
++        loc_scale = (
++            parallel.attn_dcp_size
++            if parallel.dcp_enabled and self.dcp_localized_writes
++            else 1
++        )
++        maybe_detect_oob(
++            loc, 0, (self.size + self.page_size) * loc_scale, "set_kv_buffer (MLA)"
++        )
+         maybe_detect_kernel_facing_loc(
+             loc, self.page_size, self.kernel_page_blocks, "set_kv_buffer (MLA)"
+         )
+@@ -4469,18 +4493,20 @@
+             layer_id_override if layer_id_override is not None else layer.layer_id
+         )
+         assert not self.dsa_kv_cache_is_quantized
+-        parallel = get_parallel()
+-        if parallel.dcp_enabled:
+-            valid_mask = loc % parallel.attn_dcp_size == parallel.attn_dcp_rank
+-            if not valid_mask.all():
+-                loc = loc[valid_mask]
+-                cache_k = cache_k[valid_mask]
++        if parallel.dcp_enabled and self.dcp_localized_writes:
++            valid_mask = (loc >= 0) & (
++                loc % parallel.attn_dcp_size == parallel.attn_dcp_rank
++            )
++            loc = loc[valid_mask] // parallel.attn_dcp_size
++            cache_k = cache_k[valid_mask]
+         if self.mla_kv_cache_store_int8:
++            # loc is already local here; the writer must not localize it again.
+             self._write_mla_kv_buffer(
+                 self.kv_buffer[layer_id - self.start_layer],
+                 loc,
+                 cache_k[..., : self.kv_lora_rank],
+                 cache_k[..., self.kv_lora_rank :],
++                dcp_localize=False,
+             )
+             return
+         if cache_k.dtype != self.dtype:
+@@ -4499,7 +4525,10 @@
+         loc: torch.Tensor,
+         cache_k_nope: torch.Tensor,
+         cache_k_rope: torch.Tensor,
++        dcp_localize: Optional[bool] = None,
+     ) -> None:
++        if dcp_localize is None:
++            dcp_localize = self.dcp_localized_writes
+         if self.mla_kv_cache_store_int8:
+             from sglang.kernels.ops.kimi_k3.int8_kv_cache import (
+                 quantize_k_cache_int8_separate as quantize_kimi_kv_int8,
+@@ -4513,8 +4542,13 @@
+                 loc,
+                 cache_k_nope,
+                 cache_k_rope,
++                dcp_localize=dcp_localize,
+             )
+         elif _is_hip and self.use_dsa and self.dtype == fp8_dtype:
++            if dcp_localize and get_parallel().dcp_enabled:
++                raise NotImplementedError(
++                    "The HIP FP8 MLA KV writer does not shard virtual locs under DCP"
++                )
+             # HIP FP8 path uses raw MLA KV layout (nope + rope) without per-block scales.
+             # Fuse BF16/FP16 -> FP8 cast with paged KV write.
+             set_mla_kv_buffer_triton_fp8_quant(
+@@ -4533,6 +4567,7 @@
+                 loc,
+                 cache_k_nope_int8,
+                 cache_k_rope_bf16,
++                dcp_localize=dcp_localize,
+             )
+         elif self.dsa_kv_cache_store_fp8:
+             # OPTIMIZATION: Quantize k_nope and k_rope separately to avoid concat overhead
+@@ -4550,6 +4585,7 @@
+                 loc,
+                 cache_k_nope_fp8,
+                 cache_k_rope_fp8,
++                dcp_localize=dcp_localize,
+             )
+         else:
+             if cache_k_nope.dtype != self.dtype:
+@@ -4566,6 +4602,7 @@
+                 loc,
+                 cache_k_nope,
+                 cache_k_rope,
++                dcp_localize=dcp_localize,
+             )
+ 
+     def set_mla_kv_buffer(
+@@ -4641,6 +4678,12 @@
+ 
+     def move_kv_cache(self, tgt_loc: torch.Tensor, src_loc: torch.Tensor):
+         """Relocate accepted-token combined MLA KV (latent + rope) per layer."""
++        if get_parallel().dcp_enabled and self.dcp_localized_writes:
++            # Virtual locs on a sharded pool would need owner translation and
++            # cross-rank transfer; fail instead of moving unrelated rows.
++            raise NotImplementedError(
++                "move_kv_cache is not supported on a DCP-sharded MLA pool"
++            )
+         size_limit = self.size + self.page_size
+         maybe_detect_oob(tgt_loc, 0, size_limit, "move_kv_cache tgt_loc")
+         maybe_detect_oob(src_loc, 0, size_limit, "move_kv_cache src_loc")
+@@ -4655,7 +4698,7 @@
+ 
+     def _cpu_copy_local_indices(self, indices):
+         parallel = get_parallel()
+-        if parallel.dcp_enabled:
++        if parallel.dcp_enabled and self.dcp_localized_writes:
+             indices = indices[indices % parallel.attn_dcp_size == parallel.attn_dcp_rank]
+             indices = indices // parallel.attn_dcp_size
+         return indices
+@@ -4827,6 +4870,12 @@
+                 if cache_k_rope is not None and cache_k_rope.numel() > 0:
+                     cache_k_rope = cache_k_rope.view(self.store_dtype)
+ 
++            if get_parallel().dcp_enabled and self.dcp_localized_writes:
++                # The scale writer below indexes raw virtual locs; payload and
++                # scale would land in different rows.
++                raise NotImplementedError(
++                    "FP4 MLA KV cache is not supported on a DCP-sharded pool"
++                )
+             set_mla_kv_buffer_triton(
+                 self.kv_buffer[layer_id - self.start_layer],
+                 loc,

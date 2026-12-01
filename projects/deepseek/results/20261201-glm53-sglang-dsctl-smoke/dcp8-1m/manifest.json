@@ -1,0 +1,40 @@
+{
+  "argv": [
+    "bench_matrix.py",
+    "--output",
+    "../results/20261130-dcp8-1m",
+    "--short-levels",
+    "",
+    "--context-source",
+    "rfc9293.txt",
+    "--context-targets",
+    "1000000",
+    "--context-levels",
+    "1",
+    "--context-requests",
+    "1"
+  ],
+  "arguments": {
+    "output": "../results/20261130-dcp8-1m",
+    "effort": "low",
+    "short_levels": "",
+    "short_waves": "2",
+    "short_min_requests": "16",
+    "short_words": "400",
+    "short_max_output": "512",
+    "context_source": "rfc9293.txt",
+    "context_targets": "1000000",
+    "context_levels": "1",
+    "context_requests": "1",
+    "context_max_batch_tokens": "1048576",
+    "context_max_output": "256"
+  },
+  "model": "glm-5.3-flash-w8a8-int8-v2-sglang",
+  "server_version": "{\"server\": \"SGLang\", \"version\": \"0.5.19+512ddff883.maca3.10.1.13\"}",
+  "tool_commit": null,
+  "started_unix": 1796063949.9699128,
+  "stages": {},
+  "phase": "stopped",
+  "error": "RemoteDisconnected('Remote end closed connection without response')",
+  "finished_unix": 1796064584.2324848
+}

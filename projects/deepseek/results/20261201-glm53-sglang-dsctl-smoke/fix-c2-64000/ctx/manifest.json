@@ -1,0 +1,18 @@
+{
+  "model": "glm-5.3-flash-w8a8-int8-v2-sglang",
+  "source": "https://www.rfc-editor.org/rfc/rfc9293.txt",
+  "workload": "Repeated RFC text with three inserted retrieval records",
+  "token_note": "Raw tokenizer counts exclude chat template overhead",
+  "expected": {
+    "alpha": "RIVER-8427",
+    "beta": "CEDAR-5193",
+    "gamma": "ORBIT-2068"
+  },
+  "cases": [
+    {
+      "target": 64000,
+      "raw_prompt_tokens": 64053,
+      "dataset": "../results/20261130-fix-c2-64000/ctx/context-64000.jsonl"
+    }
+  ]
+}

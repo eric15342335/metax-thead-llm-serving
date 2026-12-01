@@ -1,0 +1,129 @@
+# Patches for the MetaX inference wheels
+
+Each patch here is pinned to one wheel version, because it edits that wheel's Python files in place.
+Check the version before applying, and re-check it after any runtime upgrade.
+
+| Patch | Target | Fixes |
+| --- | --- | --- |
+| `sglang-dcp-norope-kv.diff` | sglang `0.5.19+512ddff883.maca3.10.1.13` | GLM-5.3-Flash hangs after ~250k prompt tokens with `--dcp-size`. Port of sgl-project/sglang#36989; the file's own header explains every deviation |
+| `dspark-unquantized-mtp-weights.diff` | vllm-metax-plugin | Unquantized MTP weights in DSpark checkpoints |
+
+Apply with `apply.sh`, which checks the wheel version, does nothing when the patch is already in
+place, and syntax-checks every file it touched:
+
+```
+bash apply.sh sglang-dcp-norope-kv.diff
+bash apply.sh --check sglang-dcp-norope-kv.diff
+```
+
+Run the `--check` form before starting a profile with `DCP_SIZE`: unpatched, DCP hangs after about
+250k prefill tokens instead of failing. It prints `APPLIED` or `NOT APPLIED` and exits non-zero for
+the second.
+
+`--fuzz=0` matters, and `apply.sh` passes it. With the default fuzz of 2, hunks in this patch landed
+in the wrong functions and one was rejected silently enough to look like a success. The reverse
+dry-run is what tells a patched install from an unpatched one.
+
+Two tests cover the arithmetic the patch relies on. `python test_dcp_remap.py` checks the DCP slot
+rules and the index-K size: the virtual range tops out at `(size + page) * dcp`, so the side buffer
+needs `(size + page) * dcp - page`, which is 2,040,768 rows where the upstream PR's `size * dcp`
+gives 2,040,320 — 448 short. `python test_dsa_remap.py` checks the sparse-extend index remap against
+a brute-force layout on 200 random batches, including empty prefixes; it needs torch, so run it on
+the server.
+
+## When a long prompt stops making progress
+
+Symptom: prefill advances at a normal rate, then the server emits no further `Prefill batch` or
+`Decode batch` line, and after `watchdog_timeout` seconds every rank exits.
+
+Run `lib/longctx_probe.sh` on the server. It takes the prompt lengths and nothing else, because
+every model and engine setting comes from the profile `dsctl.sh` loads:
+
+```
+cd /root/deepseek-w8a8
+MODEL=glm-5.3-flash-w8a8-int8-v2-sglang DCP_SIZE=8 GPU_MEM_UTIL=0.74 \
+  bash lib/longctx_probe.sh --lengths 128000,256000,1000000
+```
+
+It starts the profile if it is down, sends one retrieval prompt per length, checks each answer
+against the records the prompt dataset planted, and stops the server at the end. Exit status 0 means
+every length answered correctly. Bisect with the length list: the failure point is usually exact and
+names the buffer that overflows. GLM-5.3-Flash stopped after 249,833 tokens every time, and the
+per-rank MLA cache held 255,040 slots; a number that close to a buffer size is the answer.
+
+When a length stops making progress the probe separates the two cases, which look identical from
+outside:
+
+- **`raised after Ns idle`** - the engine threw and is unwinding. The printed error is the
+  diagnosis. GPUs read 0% in `mx-smi` here.
+- **`stalled Ns with no exception`** - a kernel is still running, so the fault is on the device, and
+  GPUs read 100%. The probe records each rank's Python stack by sending SIGABRT to every
+  `sglang::scheduler_TP*`, which makes SGLang's `faulthandler` print it to the server log. py-spy
+  and SGLang's own watchdog dump cannot do this: these containers have no `CAP_SYS_PTRACE` and
+  `ptrace_scope` is 1, so both fail with "Permission denied".
+
+Expect those stacks to point at the wrong line. Every rank sits on whichever line next reads a GPU
+value into Python (for GLM-5.3-Flash, `int(query_start_loc[-1])` in the KDA backend), which is only
+where the CPU waits for the queue. The broken kernel was launched earlier and the stack cannot name
+it. To name it, re-run that one length with synchronous launches, as the probe's own output
+suggests:
+
+```
+MACA_LAUNCH_BLOCKING=1 CUDA_LAUNCH_BLOCKING=1 MODEL=... DCP_SIZE=8 \
+  bash lib/longctx_probe.sh --lengths 256000
+```
+
+Both variables are needed: `libmcruntime.so` and `libmxc-runtime64.so` read the MACA name, and the
+CUDA compatibility layer `libruntime_cu.so` reads the CUDA one. The runtime then prints the failing
+`kernelName` and a `trapType`, where `Xnack Error/ATU Fault(0x8)` is an out-of-range access. This is
+the step that turns a hang into a one-line diagnosis, so reach for it as soon as the probe reports a
+stall with no exception.
+
+## Checking a kernel against DCP
+
+Decode context parallelism shards the KV cache across ranks, and SGLang expresses that in the slot
+numbers rather than in the tensors. Any kernel that writes the cache must honour the same rule, and
+several in this wheel do not.
+
+The allocator hands out *virtual* slots in `[0, (size + page_size) * dcp_size)`, with a 512-token
+page. A per-rank buffer has only `size` slots. So a writer must keep the slots it owns,
+`loc % dcp_size == rank`, and divide: the physical slot is `loc // dcp_size`. A reader must
+translate its page table the same way. Sizing a side buffer from `size` alone is also wrong; it has
+to cover the virtual range, which is `(size + page_size) * dcp_size - page_size`.
+
+When a kernel ignores this it does not fail at startup. It writes past the end of its buffer only
+once a prompt is long enough to reach a slot number above `size`, which is why this class of bug
+looks like a length-dependent hang. Before enabling `--dcp-size` for a new model, grep the writers
+its attention path actually calls for `DCP_WORLD_SIZE`, and treat a writer without it as broken.
+
+## Measured envelope: GLM-5.3-Flash W8A8, 8x C550, `--dcp-size 8`
+
+Reproduce with the probe command above. With the patch applied and `GPU_MEM_UTIL=0.74` (0.78 leaves
+too little room for MCCL buffers and fails on an 8 MB all-gather):
+
+| Prompt | Result |
+| --- | --- |
+| 128,287 tokens | Correct, first answer after 26.0 s |
+| 256,140 tokens | Correct, 43.4 s; this length hung before the patch |
+| 2 x 64k concurrent | Both correct, 21.4 s for the pair |
+| 320,000 tokens | Correct, 61.9 s |
+| 384,000 tokens | Correct, 68.4 s |
+| 448,000 tokens | Correct, 81.5 s |
+| 512,000 tokens | Correct, 95.0 s |
+| 576,000 tokens | Correct, 115.0 s; the highest length tested, and the setting for `--context-length` |
+| 999,380 tokens | Out of memory, and not in the DCP code: the DSA indexer's `int8_mqa_logits` asked for 2.46 GiB with 1.52 GiB free, after about 635k tokens of prefill |
+
+Prefill holds about 5,300 input tokens/s from 128k to 576k, so the ceiling is memory rather than
+time. Two more attempts at 1,048,576 failed differently: chunk 2,048 ran out of memory at 768k, and
+chunk 1,024 took a segmentation fault at 792k, at 3,918 and 2,820 input tokens/s. Smaller chunks
+cost prefill speed and stopped buying headroom.
+
+HiCache's host tier cannot be combined with `--dcp-size` on this wheel. At `GPU_MEM_UTIL=0.74` it
+runs out of contiguous device memory in the DSA indexer; at 0.68 the host backup raises
+`IndexError: select(): index 1816 out of range for tensor of size [1816, 11, 1, 8448]` in
+`pool_host/dsa.py backup_from_device_all_layer`, one row past the end of the host pool's page table.
+That is this same unsharded-index bug on the host side, and the fix belongs in the same place.
+
+That last allocation is roughly `chunked_prefill_size x prefix_length` bytes, so it scales with the
+prompt and is the next thing to lower (`MAX_BATCHED_TOKENS`) for prompts past about 650k. The KV
+pool itself is not the limit there; it was 58% used.

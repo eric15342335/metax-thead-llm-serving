@@ -1,0 +1,4 @@
+curl 7.81.0-1ubuntu1.30
+libncurses6 6.3-2ubuntu0.3
+libncursesw6 6.3-2ubuntu0.3
+libtinfo6 6.3-2ubuntu0.3
