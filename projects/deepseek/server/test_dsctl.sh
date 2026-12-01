@@ -114,6 +114,17 @@ gemma-4-31b-it download-only -"
 check "list names the profiles that do not load" \
     "$(grep 'does not load' <<< "$listing" | cut -d' ' -f1 | tr '\n' ' ')" "badengine badlink nostatus staff "
 
+# The command line, run as a script: each of these stops while loading the profile, before it acts.
+run_dsctl() { env -u MODEL -u DEFAULT_MODEL bash "$here/dsctl.sh" "$@" 2>&1 || true; }
+check "a NAME after the command picks the profile" \
+    "$(run_dsctl start no-such-profile | grep -o 'models/no-such-profile\.env' | head -n 1)" models/no-such-profile.env
+check "no NAME and no DEFAULT_MODEL refused" "$(run_dsctl start | grep -c 'No profile named')" 1
+check "two NAMEs or an unknown option refused" \
+    "$(run_dsctl start a b | grep -c 'Name one profile') $(run_dsctl start --bogus | grep -c 'Unknown option')" "1 1"
+printf 'MODEL_STORE=/store\nDEFAULT_MODEL=no-such-default\n' > "$SERVER_ENV-default"
+check "DEFAULT_MODEL in server.env picks the profile" \
+    "$(SERVER_ENV=$SERVER_ENV-default run_dsctl start | grep -o 'models/no-such-default\.env' | head -n 1)" models/no-such-default.env
+
 # start: capture the command handed to launch instead of running it.
 api() { return 1; }
 server_pids() { :; }

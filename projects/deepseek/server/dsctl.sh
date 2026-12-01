@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # RAM-first vLLM or SGLang control for 8x MetaX C550, one profile per model in models/NAME.env.
-# Usage: [MODEL=name] ./dsctl.sh status|download|stage|start|stop|test|logs   (walkthrough: README.md)
+# Usage: ./dsctl.sh list|status|download|stage|start|stop|test|logs [NAME]   (walkthrough: README.md)
 set -euo pipefail
 
 BASE=/root/deepseek-w8a8
@@ -9,12 +9,13 @@ STAGER=$BASE/scripts/ram_stage.py
 MS_HUB_VERSION=0.5.1
 MS_HUB=$BASE/tools/modelscope-hub-$MS_HUB_VERSION
 # server.env (copied here by bootstrap.sh) sets MODEL_STORE, the checkpoint folder the profiles
-# use, and FORBIDDEN, a folder never to read or write.
+# use, FORBIDDEN, a folder never to read or write, and optionally DEFAULT_MODEL, the profile to use
+# when a command names none.
 SERVER_ENV=${SERVER_ENV:-$BASE/server.env}
 # shellcheck source=/dev/null
 if [ -r "$SERVER_ENV" ]; then . "$SERVER_ENV"; fi
 FORBIDDEN=${FORBIDDEN:-}
-MODEL=${MODEL:-deepseek-v4-flash-w8a8}
+MODEL=${MODEL:-${DEFAULT_MODEL:-}}
 
 log() { printf '%s %s\n' "$(date '+%F %T')" "$*"; }
 die() { log "ERROR: $*" >&2; exit 1; }
@@ -59,6 +60,7 @@ listening() {
 # A profile sets its own default as VAR=${VAR:-value}, so VAR=... on the command line still wins.
 load_profile() {
     local profile=$BASE/models/$MODEL.env
+    [ -n "$MODEL" ] || die "No profile named: use ./dsctl.sh COMMAND NAME, or set DEFAULT_MODEL in server.env. Profiles: ./dsctl.sh list"
     [[ $MODEL =~ ^[A-Za-z0-9._-]+$ ]] || die "MODEL may only contain letters, digits, ., - and _"
     [ -r "$profile" ] || die "No profile $profile. Profiles: $(ls "$BASE/models" 2>/dev/null | tr '\n' ' ')"
     STATUS=''
@@ -154,13 +156,13 @@ cmd_list() {
         name=${name%.env}
         (MODEL=$name && load_profile && if [ "$STATUS" = download-only ]; then ENGINE=-; fi &&
             printf '%-42s %-14s %s\n' "$name" "$STATUS" "$ENGINE") 2> /dev/null ||
-            printf '%-42s %s\n' "$name" "does not load; MODEL=$name ./dsctl.sh status says why"
+            printf '%-42s %s\n' "$name" "does not load; ./dsctl.sh status $name says why"
     done
 }
 
 cmd_status() {
     local pid dir src state f
-    echo "== Profiles in $BASE/models (choose with MODEL=name; now $MODEL)"
+    echo "== Profiles in $BASE/models (choose one with ./dsctl.sh COMMAND NAME; now ${MODEL:-none})"
     cmd_list
     echo "== RAM copies (models held in RAM)"
     [ -n "$(keepers)" ] || echo "none. Next: ./dsctl.sh stage   (about 10 min)"
@@ -172,7 +174,7 @@ cmd_status() {
         fi
         echo "keeper PID $pid  $state  $dir  from $src"
     done < <(keepers)
-    echo "== $ENGINE server (port $PORT)"
+    echo "== ${ENGINE:-Model} server (port $PORT)"
     if api /health >/dev/null 2>&1; then
         echo "UP: http://127.0.0.1:$PORT/v1  model=$(served_model)  $(api /v1/models | grep -oE '"max_model_len":[0-9]+' || true)"
         api /metrics | grep -E '^(vllm:num_requests_(running|waiting)|sglang:num_(running|queue)_reqs)' || true
@@ -181,10 +183,12 @@ cmd_status() {
     else
         echo "DOWN. Next: ./dsctl.sh start"
     fi
-    echo "== Download of $MODEL"
-    if running "$DOWNLOAD_SESSION"; then echo "running, PID $(cat "$BASE/logs/$DOWNLOAD_SESSION.pid")"; fi
-    f=$(ls -t "$BASE/logs/download-$MODEL-"*.log 2>/dev/null | head -n 1 || true)
-    if [ -n "$f" ]; then tail -n 2 "$f" | tr '\r' '\n' | tail -n 2; else echo "no download log"; fi
+    if [ -n "$MODEL" ]; then
+        echo "== Download of $MODEL"
+        if running "$DOWNLOAD_SESSION"; then echo "running, PID $(cat "$BASE/logs/$DOWNLOAD_SESSION.pid")"; fi
+        f=$(ls -t "$BASE/logs/download-$MODEL-"*.log 2>/dev/null | head -n 1 || true)
+        if [ -n "$f" ]; then tail -n 2 "$f" | tr '\r' '\n' | tail -n 2; else echo "no download log"; fi
+    fi
     echo "== GPU memory used/total per card"
     mx-smi | grep -oE '[0-9]+/[0-9]+ MiB' | tr '\n' ' '
     echo
@@ -390,7 +394,7 @@ cmd_start() {
         waited=$((waited + 5))
     done
     log "READY after ${waited}s: http://127.0.0.1:$PORT/v1  model=$MODEL  max_model_len=${MAX_MODEL_LEN:-model default}  max_num_seqs=$MAX_NUM_SEQS"
-    log "Next: ./dsctl.sh test"
+    log "Next: ./dsctl.sh test $MODEL"
 }
 
 cmd_stop() {
@@ -522,12 +526,21 @@ cmd_logs() {
 }
 
 [[ ${BASH_SOURCE[0]} == "$0" ]] || return 0 # sourced by test_dsctl.sh: functions only
+# A NAME after the command picks the profile, as MODEL=NAME in front does.
+named=''
+for arg in "${@:2}"; do
+    case $arg in
+        -*) die "Unknown option $arg" ;;
+        *) [ -z "$named" ] || die "Name one profile, not $named and $arg"; named=$arg; MODEL=$arg ;;
+    esac
+done
 case ${1:-} in
-    status | download | fetch | stage | start | test) load_profile; mkdir -p "$BASE/logs"; "cmd_$1" ;;
+    status) if [ -n "$MODEL" ]; then load_profile; else PORT=${PORT:-8000}; fi; mkdir -p "$BASE/logs"; cmd_status ;;
+    download | fetch | stage | start | test) load_profile; mkdir -p "$BASE/logs"; "cmd_$1" ;;
     list | stop | logs) "cmd_$1" ;;
     *)
         cat <<'EOF'
-Usage: [MODEL=name] ./dsctl.sh COMMAND
+Usage: ./dsctl.sh COMMAND [NAME]
   list      every profile with its STATUS (validated, experimental or download-only) and engine
   status    profiles, RAM copies, server health, download, GPU and RAM use
   download  ms-hub download of REPO at REVISION (only the INCLUDE globs, if set) into SRC, in the background
@@ -538,12 +551,12 @@ Usage: [MODEL=name] ./dsctl.sh COMMAND
   test      one short chat request (expects 258), or for a video model one clip, decoded and measured
   stop      stop every vLLM or SGLang process gracefully; keeps the RAM copy
   logs      follow the newest server log
-Model:    MODEL=name reads models/name.env (default deepseek-v4-flash-w8a8)
+Model:    NAME, or MODEL=NAME in front, reads models/NAME.env; without either, DEFAULT_MODEL from server.env
 Settings: MAX_MODEL_LEN MAX_NUM_SEQS=4 MAX_BATCHED_TOKENS=4096 GPU_MEM_UTIL=0.85 PORT=8000 EXTRA_ARGS=
           NUM_GPUS=8 REVISION (download) DOWNLOAD_ROUNDS=20
 Video:    OUTPUT_PATH TEST_SHORT_EDGE=768 TEST_DURATION=4.0
-Example:  MAX_NUM_SEQS=32 ./dsctl.sh start
-          MODEL=minimax-h3-fl2va NUM_GPUS=4 ./dsctl.sh start && MODEL=minimax-h3-fl2va ./dsctl.sh test
+Example:  MAX_NUM_SEQS=32 ./dsctl.sh start deepseek-v4-flash-0731-w8a8
+          NUM_GPUS=4 ./dsctl.sh start minimax-h3-fl2va && ./dsctl.sh test minimax-h3-fl2va
 EOF
         exit 1
         ;;

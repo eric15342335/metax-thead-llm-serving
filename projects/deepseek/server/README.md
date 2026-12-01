@@ -33,7 +33,7 @@ MODEL=deepseek-v4-flash-0731-w8a8 ./dsctl.sh test
 
 The profile is tuned for throughput: context 1,048,576, `MAX_NUM_SEQS=384`, `GPU_MEM_UTIL=0.90`, `--async-scheduling`, graph decode. It reached 3,753 output tok/s with 384 concurrent short requests, against 2,948 for the earlier 504-sequence, 0.85 profile ([results](../results/20261113-0731-throughput-tuning/README.md)). To connect from the PC, forward port 8000 with `ssh -L 8000:127.0.0.1:8000 -p 31468 root@<ssh-host>`; use model `deepseek-v4-flash-0731-w8a8` at `http://127.0.0.1:8000/v1`.
 
-The older `deepseek-v4-flash-w8a8` profile is the preview checkpoint; it remains the controller's default model name. Set `MODEL=deepseek-v4-flash-0731-w8a8` for this deployment.
+The older `deepseek-v4-flash-w8a8` profile is the preview checkpoint.
 
 - Verified 28 October 2026 on the server: `start` was ready in 110 seconds from the RAM copy, `test` answered 258, and `stop` finished in 12 seconds.
 - The 510 GB DeepSeek V4.1 checkpoint was fetched on 28–29 October with the workspace's own downloader, which `ms-hub` replaced on 29 October. The copy helper ran inside the GLM bootstrap on 28 October.
@@ -49,14 +49,14 @@ About 2 minutes. About 12 minutes after an instance restart, because the model m
 1. On your PC, start whatever your `~/.ssh/config` needs to reach the server, such as a proxy.
 2. Connect from PowerShell: `ssh -p <ssh-port> root@<ssh-host>`, then type your key passphrase. Keep this window open. It forwards `localhost:8000` on your PC to the server.
 3. `cd /root/deepseek-w8a8`
-4. `./dsctl.sh start`
+4. `./dsctl.sh start <profile>`, with a profile name from `./dsctl.sh list`, such as `deepseek-v4-flash-0731-w8a8`.
    - If no RAM copy is alive, it first copies the model from the network drive into RAM. This takes about 10 minutes and prints progress every 30 seconds.
    - It then starts vLLM from RAM and waits. Success ends with `READY after …s`.
-5. `./dsctl.sh test`. It must print `"content":"258"` and `PASS`.
+5. `./dsctl.sh test <profile>`. It must print `"content":"258"` and `PASS`.
 
 Use the server from your PC while the SSH window stays open:
 
-- OpenAI-compatible base URL `http://127.0.0.1:8000/v1`, model `deepseek-v4-flash-w8a8`. The server has no API key. If a client insists on one, type any text.
+- OpenAI-compatible base URL `http://127.0.0.1:8000/v1`, with the model name that `./dsctl.sh status` shows after `model=`. The server has no API key. If a client insists on one, type any text.
 - Open WebUI is installed in the workspace folder `open-webui-deployment/`. Run `.\open-webui-deployment\.venv\Scripts\open-webui.exe serve`, open `http://localhost:8080`, and add the base URL above as an OpenAI connection if it is not listed.
 
 ## Stop the server
@@ -72,22 +72,22 @@ The next `start` copies the model again (about 10 minutes).
 
 ## Commands
 
-Add `MODEL=name` in front to use another profile (see "Add another model"). Without it, the model is `deepseek-v4-flash-w8a8`.
+Name the profile after the command, as in `./dsctl.sh start deepseek-v4-flash-0731-w8a8`, or put `MODEL=name` in front (see "Add another model"). Without either, commands use `DEFAULT_MODEL` from `server.env`; if that is not set, they stop and ask for a name. `list`, `status`, `stop` and `logs` work without one.
 
 | Command | What it does | Time |
 | --- | --- | --- |
 | `./dsctl.sh list` | Every profile with its `STATUS` (see "Add another model") and engine | instant |
 | `./dsctl.sh status` | Profiles, RAM copies, server health, running requests, download, GPU and RAM use | instant |
-| `./dsctl.sh download` | Download the profile's `REPO` at `REVISION` into its `SRC` folder with `ms-hub` in the background; rerun resumes | about 17 h per 300 GB |
-| `./dsctl.sh stage` | Copy the model into RAM only. Reuses a live, complete copy of the same `SRC`. | about 10 min, else instant |
-| `./dsctl.sh start` | `stage` if needed, start vLLM from RAM, wait for `/health` | about 2 min |
-| `./dsctl.sh test` | One short chat request; expects 258 | a few seconds |
+| `./dsctl.sh download <profile>` | Download the profile's `REPO` at `REVISION` into its `SRC` folder with `ms-hub` in the background; rerun resumes | about 17 h per 300 GB |
+| `./dsctl.sh stage <profile>` | Copy the model into RAM only. Reuses a live, complete copy of the same `SRC`. | about 10 min, else instant |
+| `./dsctl.sh start <profile>` | `stage` if needed, start vLLM from RAM, wait for `/health` | about 2 min |
+| `./dsctl.sh test <profile>` | One short chat request; expects 258 | a few seconds |
 | `./dsctl.sh stop` | Graceful stop of every vLLM process; keeps the RAM copy | about 15 s |
 | `./dsctl.sh logs` | Follow the newest vLLM log. Ctrl-C stops watching, not the server. | |
 
 ## Settings
 
-Put settings before the command, for example `MAX_NUM_SEQS=32 ./dsctl.sh start`. Stop the server before changing them. Defaults marked "profile" come from `models/<model>.env`.
+Put settings before the command, for example `MAX_NUM_SEQS=32 ./dsctl.sh start <profile>`. Stop the server before changing them. Defaults marked "profile" come from `models/<model>.env`.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
@@ -125,7 +125,7 @@ About 5 minutes, then the first `start` (about 12 minutes). Use this when `/root
    ```
 
    Type your key passphrase at each prompt, about 4 times. Use the full path to Git's `bash.exe`: plain `bash` in PowerShell can start WSL instead.
-3. The output ends with `./dsctl.sh status` from the server. Then connect (step 2 of "Start the server") and run `./dsctl.sh start`.
+3. The output ends with `./dsctl.sh status` from the server. Then connect (step 2 of "Start the server") and run `./dsctl.sh start <profile>`.
 
 What it does:
 
