@@ -15,7 +15,7 @@ Inference experiments on MetaX C550 and T-Head PPU-ZW810 GPUs: serving recipes, 
 | [Shared tools](lib/README.md) | One copy of the code every model uses: copy helper, RAM copier, benchmark collector, long-context prompts. Downloads use the official `ms-hub` CLI |
 | [Quality checks](tools/quality/README.md) | Ruff, Pylint, mypy and pyscn gate for changed Python |
 | [AGENTS.md](AGENTS.md) | Rules for AI agents working here |
-| docs/ | [MetaX nvtop build](docs/nvtop-metax.md) |
+| docs/ | [MetaX nvtop build](docs/nvtop-metax.md), [restoring SSH on an Ubuntu 24.04 instance](docs/ssh-ubuntu24.md) |
 
 Server addresses and storage folders are not in the code: copy `server.env.example` to `server.env` (git-ignored) and fill it in. The tools read it on the PC, and the bootstraps copy it to the server.
 
