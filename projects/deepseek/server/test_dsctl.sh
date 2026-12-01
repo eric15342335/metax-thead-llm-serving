@@ -86,6 +86,15 @@ for profile in "$here"/models/*.env; do
     (MODEL=${name%.env} && load_profile) > /dev/null 2>&1 || broken+=" ${name%.env}"
 done
 check "every profile in models/ loads" "$broken" ""
+# A setting on the command line beats every profile's own default, which is set as VAR=${VAR:-value}.
+ignored=''
+for profile in "$here"/models/*.env; do
+    name=${profile##*/}
+    (MODEL=${name%.env} GPU_MEM_UTIL=0.5 MAX_NUM_SEQS=8 MAX_MODEL_LEN=99 REVISION=r PORT=1 NUM_GPUS=2 &&
+        load_profile && [ "$GPU_MEM_UTIL $MAX_NUM_SEQS $MAX_MODEL_LEN $REVISION $PORT $NUM_GPUS" = "0.5 8 99 r 1 2" ]) \
+        > /dev/null 2>&1 || ignored+=" ${name%.env}"
+done
+check "command-line settings beat every profile's defaults" "$ignored" ""
 MODEL=fixture
 load_profile
 check "session names follow MODEL" "$SESSION $STAGE_SESSION" "vllm-fixture ram-fixture"
