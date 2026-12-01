@@ -167,6 +167,18 @@ dry=$(ready_stage() { return 1; } && DRY_RUN=1 && load_profile && cmd_start)
 check "dry run without a RAM copy names the one start would make" \
     "$(tail -n 1 <<< "$dry" | grep -c " vllm serve $BASE/model-ram-fixture-STAMP ")" 1
 
+# SERVED_NAME: the model name clients send, shared by profiles of one checkpoint. start tells a server
+# that another profile started under the same name from its own by the session that launched it.
+(SERVED_NAME=shared-name && load_profile && cmd_start) > /dev/null
+mapfile -d '' new < "$BASE/launch.txt"
+check "SERVED_NAME is the served model name" "$(val --served-model-name)" shared-name
+check "the GLM SGLang variants share the vLLM profile's served name" \
+    "$(cmd_list | awk '$1 ~ /^glm-5\.3-flash-w8a8-int8-v2(-sglang.*)?$/ { print $4 }' | sort -u)" glm-5.3-flash-w8a8-int8-v2
+up() { if [ "$1" = /v1/models ]; then echo '{"data":[{"id":"fixture"}]}'; fi; }
+(api() { up "$@"; } && running() { return 1; } && cmd_status() { :; } && load_profile && cmd_start) > /dev/null 2>&1 && other=started || other=refused
+(api() { up "$@"; } && running() { :; } && cmd_status() { :; } && load_profile && cmd_start) > /dev/null 2>&1 && own=started || own=refused
+check "a server under this name from another profile is not taken for this one" "$other $own" "refused started"
+
 # An ENGINE=sglang profile: the same knobs reach SGLang under its own flag names, and DCP_SIZE is
 # off unless it is set.
 (unset MAX_NUM_SEQS GPU_MEM_UTIL MAX_BATCHED_TOKENS && MODEL=fixture-sglang && load_profile && cmd_start) > /dev/null

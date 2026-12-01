@@ -46,9 +46,11 @@ listening() {
 }
 
 # Read models/$MODEL.env (STATUS, SRC, REPO, REVISION, INCLUDE, RECURSIVE, RUNTIME, ENGINE, PYTHON, VLLM_ENV,
-# VLLM_ARGS, SGLANG_ENV, SGLANG_ARGS, TEST_KWARGS), then fill in defaults.
+# VLLM_ARGS, SGLANG_ENV, SGLANG_ARGS, TEST_KWARGS, SERVED_NAME), then fill in defaults.
 # STATUS is validated (started and tested through dsctl.sh on the hardware), experimental (serving
 # settings not tested that way yet; start warns) or download-only (no serving settings; start refuses).
+# SERVED_NAME is the model name clients send, by default the profile name. Profiles of one checkpoint
+# share it, so switching between them leaves clients unchanged.
 # INCLUDE lists ms-hub --include globs; empty downloads the whole repository.
 # RECURSIVE copies subfolders into RAM as well, for a checkpoint whose weights sit under one.
 # RUNTIME is a venv prefix from scripts/install-glm-runtime.sh; empty means /opt/conda's vLLM.
@@ -95,6 +97,8 @@ load_profile() {
     : "${NUM_GPUS:=8}" "${OUTPUT_PATH:=/root/$MODEL-out}"
     : "${TEST_SHORT_EDGE:=768}" "${TEST_DURATION:=4.0}" "${GEN_TIMEOUT:=3600}"
     [[ $NUM_GPUS =~ ^[1-9][0-9]*$ ]] || die "NUM_GPUS must be a positive whole number, got $NUM_GPUS"
+    SERVED=${SERVED_NAME:-$MODEL}
+    [[ $SERVED =~ ^[A-Za-z0-9._:/-]+$ ]] || die "SERVED_NAME may only contain letters, digits, ., :, /, - and _"
     SESSION=$ENGINE-$MODEL
     STAGE_SESSION=ram-$MODEL
     DOWNLOAD_SESSION=download-$MODEL
@@ -148,15 +152,15 @@ server_pids() {
     done
 }
 
-# One line per profile in models/: its name, STATUS and engine.
+# One line per profile in models/: its name, STATUS, engine and the model name clients send.
 cmd_list() {
     local f name
-    printf '%-42s %-14s %s\n' PROFILE STATUS ENGINE
+    printf '%-42s %-14s %-10s %s\n' PROFILE STATUS ENGINE 'SERVED AS'
     for f in "$BASE"/models/*.env; do
         name=${f##*/}
         name=${name%.env}
-        (MODEL=$name && load_profile && if [ "$STATUS" = download-only ]; then ENGINE=-; fi &&
-            printf '%-42s %-14s %s\n' "$name" "$STATUS" "$ENGINE") 2> /dev/null ||
+        (MODEL=$name && load_profile && case $STATUS/$ENGINE in download-only/*) ENGINE=- SERVED=- ;; */diffusion) SERVED=- ;; esac &&
+            printf '%-42s %-14s %-10s %s\n' "$name" "$STATUS" "$ENGINE" "$SERVED") 2> /dev/null ||
             printf '%-42s %s\n' "$name" "does not load; ./dsctl.sh status $name says why"
     done
 }
@@ -305,7 +309,7 @@ cmd_stage() {
 # What /v1/models reports for this profile: the model name, or for a diffusion server the symlink
 # it was started from.
 served_want() {
-    if [ "$ENGINE" = diffusion ]; then echo "$BASE/run/$LINK_NAME"; else echo "$MODEL"; fi
+    if [ "$ENGINE" = diffusion ]; then echo "$BASE/run/$LINK_NAME"; else echo "$SERVED"; fi
 }
 
 cmd_start() {
@@ -320,6 +324,8 @@ cmd_start() {
         if api /health >/dev/null 2>&1; then
             served=$(served_model)
             [ "$served" = "$(served_want)" ] || die "Port $PORT already serves $served. Stop it first: ./dsctl.sh stop"
+            # Profiles of one checkpoint share a served name, so ask which profile started it.
+            running "$SESSION" || die "Port $PORT serves $served from another profile. Stop it first: ./dsctl.sh stop"
             log "Server already running"
             cmd_status
             return 0
@@ -360,7 +366,7 @@ cmd_start() {
         args+=("${SGLANG_ARGS[@]}" $EXTRA_ARGS)
         senv=("${SGLANG_ENV[@]}")
     elif [ "$ENGINE" = sglang ]; then
-        args=("$PYTHON" -m sglang.launch_server --model-path "$dir" --served-model-name "$MODEL" --tp "$NUM_GPUS"
+        args=("$PYTHON" -m sglang.launch_server --model-path "$dir" --served-model-name "$SERVED" --tp "$NUM_GPUS"
             --mem-fraction-static "$GPU_MEM_UTIL"
             --max-running-requests "$MAX_NUM_SEQS" --chunked-prefill-size "$MAX_BATCHED_TOKENS"
             --host 127.0.0.1 --port "$PORT")
@@ -369,7 +375,7 @@ cmd_start() {
         args+=("${SGLANG_ARGS[@]}" $EXTRA_ARGS)
         senv=("${SGLANG_ENV[@]}")
     else
-        args=(vllm serve "$dir" --served-model-name "$MODEL" --tensor-parallel-size "$NUM_GPUS"
+        args=(vllm serve "$dir" --served-model-name "$SERVED" --tensor-parallel-size "$NUM_GPUS"
             --distributed-executor-backend mp --gpu-memory-utilization "$GPU_MEM_UTIL"
             --max-num-seqs "$MAX_NUM_SEQS" --max-num-batched-tokens "$MAX_BATCHED_TOKENS"
             --host 127.0.0.1 --port "$PORT")
@@ -402,7 +408,7 @@ cmd_start() {
         sleep 5
         waited=$((waited + 5))
     done
-    log "READY after ${waited}s: http://127.0.0.1:$PORT/v1  model=$MODEL  max_model_len=${MAX_MODEL_LEN:-model default}  max_num_seqs=$MAX_NUM_SEQS"
+    log "READY after ${waited}s: http://127.0.0.1:$PORT/v1  model=$SERVED  max_model_len=${MAX_MODEL_LEN:-model default}  max_num_seqs=$MAX_NUM_SEQS"
     log "Next: ./dsctl.sh test $MODEL"
 }
 
@@ -510,13 +516,13 @@ cmd_test() {
     if [ "$served" != "$(served_want)" ]; then
         # A diffusion server reports its model path, which is no profile name to suggest.
         [ "$ENGINE" = diffusion ] && die "Port $PORT serves $served, not $MODEL. Stop it first: ./dsctl.sh stop"
-        die "Port $PORT serves $served, not $MODEL. Use: MODEL=$served ./dsctl.sh test"
+        die "Port $PORT serves $served, not $SERVED. Name the profile that started it: ./dsctl.sh test NAME"
     fi
     if [ "$ENGINE" = diffusion ]; then cmd_test_diffusion; return $?; fi
     log "Asking: What is 17*23-19*7? (expected 258, usually under 1 min)"
     reply=$(curl --noproxy '*' -fsS --max-time 600 "http://127.0.0.1:$PORT/v1/chat/completions" \
         -H 'Content-Type: application/json' \
-        -d "{\"model\":\"$MODEL\",\"messages\":[{\"role\":\"user\",\"content\":\"What is 17*23-19*7? Reply with the number only.\"}]${TEST_KWARGS:+,$TEST_KWARGS}}")
+        -d "{\"model\":\"$SERVED\",\"messages\":[{\"role\":\"user\",\"content\":\"What is 17*23-19*7? Reply with the number only.\"}]${TEST_KWARGS:+,$TEST_KWARGS}}")
     echo "$reply" | grep -oE '"content":"[^"]*"|"finish_reason":"[^"]*"|"completion_tokens":[0-9]+' || true
     if echo "$reply" | grep -qE '"content":"[^"]*258'; then
         log "PASS"
@@ -551,7 +557,7 @@ case ${1:-} in
     *)
         cat <<'EOF'
 Usage: ./dsctl.sh COMMAND [NAME]
-  list      every profile with its STATUS (validated, experimental or download-only) and engine
+  list      every profile with its STATUS (validated, experimental or download-only), engine and served name
   status    profiles, RAM copies, server health, download, GPU and RAM use
   download  ms-hub download of REPO at REVISION (only the INCLUDE globs, if set) into SRC, in the background
             (about 17 h per 300 GB; rerun resumes)
