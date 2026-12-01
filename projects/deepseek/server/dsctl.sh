@@ -16,6 +16,7 @@ SERVER_ENV=${SERVER_ENV:-$BASE/server.env}
 if [ -r "$SERVER_ENV" ]; then . "$SERVER_ENV"; fi
 FORBIDDEN=${FORBIDDEN:-}
 MODEL=${MODEL:-${DEFAULT_MODEL:-}}
+DRY_RUN=${DRY_RUN:-} # set by start --dry-run
 
 log() { printf '%s %s\n' "$(date '+%F %T')" "$*"; }
 die() { log "ERROR: $*" >&2; exit 1; }
@@ -314,15 +315,18 @@ cmd_start() {
     [ -r "$BASE/control.json" ] || die "Missing $BASE/control.json; run bootstrap.sh from the PC"
     grep -q '"allow_inference": *true' "$BASE/control.json" ||
         die "Inference disabled: set allow_inference to true in $BASE/control.json"
-    if api /health >/dev/null 2>&1; then
-        served=$(served_model)
-        [ "$served" = "$(served_want)" ] || die "Port $PORT already serves $served. Stop it first: ./dsctl.sh stop"
-        log "Server already running"
-        cmd_status
-        return 0
+    # A dry run only prints the command, so a server that is already up does not stop it.
+    if [ -z "$DRY_RUN" ]; then
+        if api /health >/dev/null 2>&1; then
+            served=$(served_model)
+            [ "$served" = "$(served_want)" ] || die "Port $PORT already serves $served. Stop it first: ./dsctl.sh stop"
+            log "Server already running"
+            cmd_status
+            return 0
+        fi
+        [ -z "$(server_pids)" ] || die "Server processes exist but are not healthy. Run ./dsctl.sh stop first"
+        if listening "$PORT"; then die "Port $PORT is used by another program"; fi
     fi
-    [ -z "$(server_pids)" ] || die "Server processes exist but are not healthy. Run ./dsctl.sh stop first"
-    if listening "$PORT"; then die "Port $PORT is used by another program"; fi
     if [ -n "$RUNTIME" ] && [ ! -r "$RUNTIME/VALIDATED.json" ]; then
         die "Runtime $RUNTIME is not installed and validated. Next: bash $BASE/scripts/install-glm-runtime.sh"
     fi
@@ -332,8 +336,12 @@ cmd_start() {
             *) [ $((MAX_NUM_SEQS % 8)) -eq 0 ] || die "MAX_NUM_SEQS must be 1, 2, 4 or a multiple of 8" ;;
         esac
     fi
-    cmd_stage
-    dir=$(ready_stage) || die "No READY RAM stage"
+    if [ -n "$DRY_RUN" ]; then
+        dir=$(ready_stage) || { dir=$BASE/model-ram-$MODEL-STAMP; log "No READY RAM copy yet; start would make $dir"; }
+    else
+        cmd_stage
+        dir=$(ready_stage) || die "No READY RAM stage"
+    fi
     vlog=$BASE/logs/$ENGINE-$(date +%Y%m%d-%H%M%S).log
     mkdir -p /root/.cache/{tmp,huggingface,torchinductor,triton,cuda,tilelang}
     # Profile flags come after the controller's and EXTRA_ARGS last; both engines keep a flag's last value.
@@ -344,7 +352,7 @@ cmd_start() {
         # ln -sfn into an existing directory would link inside it and serve that directory instead.
         [ ! -e "$BASE/run/$LINK_NAME" ] || [ -L "$BASE/run/$LINK_NAME" ] ||
             die "$BASE/run/$LINK_NAME exists and is not a symlink; move it aside"
-        ln -sfn "$dir" "$BASE/run/$LINK_NAME"
+        [ -n "$DRY_RUN" ] || ln -sfn "$dir" "$BASE/run/$LINK_NAME"
         args=("$PYTHON" -m sglang.multimodal_gen.runtime.entrypoints.cli.main serve
             --model-path "$BASE/run/$LINK_NAME" --num-gpus "$NUM_GPUS"
             --output-path "$OUTPUT_PATH" --host 127.0.0.1 --port "$PORT")
@@ -377,6 +385,7 @@ cmd_start() {
         "${senv[@]}" "${args[@]}")
     # The runtime's activate script sets the MACA paths and puts its venv's vllm first on PATH.
     if [ -n "$RUNTIME" ]; then run=(bash -c '. "$0/activate" && exec "$@"' "$RUNTIME" "${run[@]}"); fi
+    if [ -n "$DRY_RUN" ]; then printf '%q ' "${run[@]}"; echo; return 0; fi
     echo "# $(date -Is) $(printf '%q ' "${run[@]}")" > "$vlog"
     log "Starting $ENGINE for $MODEL from RAM stage $dir (about 2 min; log $vlog)"
     launch "$SESSION" "$vlog" "${run[@]}"
@@ -530,6 +539,7 @@ cmd_logs() {
 named=''
 for arg in "${@:2}"; do
     case $arg in
+        --dry-run) [ "${1:-}" = start ] || die "--dry-run works with start only"; DRY_RUN=1 ;;
         -*) die "Unknown option $arg" ;;
         *) [ -z "$named" ] || die "Name one profile, not $named and $arg"; named=$arg; MODEL=$arg ;;
     esac
@@ -547,8 +557,8 @@ Usage: ./dsctl.sh COMMAND [NAME]
             (about 17 h per 300 GB; rerun resumes)
   stage     copy SRC into RAM (about 10 min per 300 GB; reused while alive)
   start     stage if needed, then start the profile's engine from RAM and wait until healthy (about 2 min);
-            refuses a download-only profile
-  test      one short chat request (expects 258), or for a video model one clip, decoded and measured
+            refuses a download-only profile. start NAME --dry-run prints the command instead and runs nothing
+  test     one short chat request (expects 258), or for a video model one clip, decoded and measured
   stop      stop every vLLM or SGLang process gracefully; keeps the RAM copy
   logs      follow the newest server log
 Model:    NAME, or MODEL=NAME in front, reads models/NAME.env; without either, DEFAULT_MODEL from server.env

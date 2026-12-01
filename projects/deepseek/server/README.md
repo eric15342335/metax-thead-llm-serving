@@ -81,6 +81,7 @@ Name the profile after the command, as in `./dsctl.sh start deepseek-v4-flash-07
 | `./dsctl.sh download <profile>` | Download the profile's `REPO` at `REVISION` into its `SRC` folder with `ms-hub` in the background; rerun resumes | about 17 h per 300 GB |
 | `./dsctl.sh stage <profile>` | Copy the model into RAM only. Reuses a live, complete copy of the same `SRC`. | about 10 min, else instant |
 | `./dsctl.sh start <profile>` | `stage` if needed, start vLLM from RAM, wait for `/health` | about 2 min |
+| `./dsctl.sh start <profile> --dry-run` | Print the command `start` would run, with the profile's settings and any given in front; copies and starts nothing | instant |
 | `./dsctl.sh test <profile>` | One short chat request; expects 258 | a few seconds |
 | `./dsctl.sh stop` | Graceful stop of every vLLM process; keeps the RAM copy | about 15 s |
 | `./dsctl.sh logs` | Follow the newest vLLM log. Ctrl-C stops watching, not the server. | |

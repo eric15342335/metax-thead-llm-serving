@@ -119,8 +119,8 @@ run_dsctl() { env -u MODEL -u DEFAULT_MODEL bash "$here/dsctl.sh" "$@" 2>&1 || t
 check "a NAME after the command picks the profile" \
     "$(run_dsctl start no-such-profile | grep -o 'models/no-such-profile\.env' | head -n 1)" models/no-such-profile.env
 check "no NAME and no DEFAULT_MODEL refused" "$(run_dsctl start | grep -c 'No profile named')" 1
-check "two NAMEs or an unknown option refused" \
-    "$(run_dsctl start a b | grep -c 'Name one profile') $(run_dsctl start --bogus | grep -c 'Unknown option')" "1 1"
+check "two NAMEs, an unknown option, or --dry-run without start refused" \
+    "$(run_dsctl start a b | grep -c 'Name one profile') $(run_dsctl start --bogus | grep -c 'Unknown option') $(run_dsctl stage x --dry-run | grep -c 'start only')" "1 1 1"
 printf 'MODEL_STORE=/store\nDEFAULT_MODEL=no-such-default\n' > "$SERVER_ENV-default"
 check "DEFAULT_MODEL in server.env picks the profile" \
     "$(SERVER_ENV=$SERVER_ENV-default run_dsctl start | grep -o 'models/no-such-default\.env' | head -n 1)" models/no-such-default.env
@@ -156,6 +156,16 @@ check "the W4A8 profile asks for 4 GPUs once" \
 check "MAX_NUM_SEQS that is not 1, 2, 4 or a multiple of 8 refused" "$seqs" refused
 (MODEL=gemma-4-31b-it && load_profile && cmd_start) > /dev/null 2>&1 && only=started || only=refused
 check "start refuses a download-only profile" "$only" refused
+
+# start --dry-run prints the command and launches nothing, even while a server is up.
+echo unchanged > "$BASE/launch.txt"
+dry=$(api() { :; } && server_pids() { echo 1; } && DRY_RUN=1 && load_profile && cmd_start)
+check "dry run prints the command and launches nothing" \
+    "$(tail -n 1 <<< "$dry" | grep -c '^env .* vllm serve /root/ram-stage-dir --served-model-name fixture ') $(cat "$BASE/launch.txt")" \
+    "1 unchanged"
+dry=$(ready_stage() { return 1; } && DRY_RUN=1 && load_profile && cmd_start)
+check "dry run without a RAM copy names the one start would make" \
+    "$(tail -n 1 <<< "$dry" | grep -c " vllm serve $BASE/model-ram-fixture-STAMP ")" 1
 
 # An ENGINE=sglang profile: the same knobs reach SGLang under its own flag names, and DCP_SIZE is
 # off unless it is set.
