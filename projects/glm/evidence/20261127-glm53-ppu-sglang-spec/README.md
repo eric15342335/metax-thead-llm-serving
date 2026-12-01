@@ -2,7 +2,7 @@
 
 SSH 32236, SGLang 0.5.21, TP4. Remote folder `/root/glm-ppu-spec/`.
 
-**Result: no benchmark.** CUDA-graph capture fails, and eager benchmarks are not useful, so nothing was measured. The open item is number 9 in `task_plan.md`.
+**Result: no benchmark.** CUDA-graph capture fails, and eager benchmarks are not useful, so nothing was measured. The open item is number 2 in `task_plan.md`.
 
 | Attempt | Log | Outcome |
 | --- | --- | --- |
