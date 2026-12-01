@@ -264,7 +264,7 @@ cmd_stage() {
         dir=$BASE/model-ram-$MODEL-$stamp
         slog=$BASE/logs/ram-stage-$MODEL-$stamp.log
         log "Copying $SRC into RAM at $dir (about 10 min per 300 GB; log $slog)"
-        launch "$STAGE_SESSION" "$slog" nice -n 10 python -u "$STAGER" "$dir" --source "$SRC" ${RECURSIVE:+--recursive}
+        launch "$STAGE_SESSION" "$slog" nice -n 10 "$PYTHON" -u "$STAGER" "$dir" --source "$SRC" ${RECURSIVE:+--recursive}
         sleep 3
         read -r pid _ < <(keepers | grep -F " $dir ") || die "RAM keeper did not start; see $slog"
     fi
