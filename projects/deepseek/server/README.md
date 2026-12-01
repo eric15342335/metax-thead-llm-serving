@@ -130,7 +130,7 @@ About 5 minutes, then the first `start` (about 12 minutes). Use this when `/root
 
 What it does:
 
-- Copies `dsctl.sh`, this `README.md` and `models/*.env` to `/root/deepseek-w8a8/`, plus `ram_stage.py` and `server-packages.sh` to `/root/deepseek-w8a8/scripts/`. It also copies any files added by `bootstrap.local.sh`, an optional git-ignored file at the workspace root for your own extras.
+- Copies `dsctl.sh`, this `README.md`, `models/*.env` and `runtimes/*.env` to `/root/deepseek-w8a8/`, plus `ram_stage.py` and `server-packages.sh` to `/root/deepseek-w8a8/scripts/`. It also copies any files added by `bootstrap.local.sh`, an optional git-ignored file at the workspace root for your own extras.
 - Skips files that are already identical. Stops before setup if a server file differs, and lists it.
 - Installs missing admin and nvtop build tools with apt (see `lib/server-packages.sh`). It prevents removals, stops if apt proposes dependency upgrades unless they were explicitly authorized, and does nothing when all packages are present. Installed packages survive an instance restart but not a rebuild.
 - Then makes the tools executable, creates `logs/`, creates `control.json` with inference on if it is missing, and shows the status. Last, it runs any server commands `bootstrap.local.sh` sets in `LOCAL_SETUP`.
@@ -230,6 +230,8 @@ Each model has a profile `models/<name>.env`. The file name is the profile name:
 | `PYTHON` | Python that runs SGLang; default `python` |
 | `SGLANG_ENV=(…)`, `SGLANG_ARGS=(…)` | Like `VLLM_ENV` and `VLLM_ARGS`, for an `ENGINE=sglang` profile |
 
+Settings that belong to an image rather than a model live once in `runtimes/<name>.env`. `runtimes/sglang-maca-3.10.1.env` sets `PYTHON` and the MACA paths for SGLang 0.5.19 on MACA 3.10.1 in `/opt/conda`. A profile for that image sources it before its own settings and then adds to `SGLANG_ENV` with `+=`, as `models/glm-5.3-flash-w8a8-int8-v2-sglang.env` does.
+
 1. On the PC, copy `projects/deepseek/server/models/deepseek-v4-flash-w8a8.env` to `models/<name>.env`.
 2. Set `REPO` and `REVISION`, and set `SRC` to a new folder under the tenant folder `$MODEL_STORE/`. Replace `VLLM_ENV`, `VLLM_ARGS` and `TEST_KWARGS` with that model's own settings; the DeepSeek ones only fit DeepSeek V4. Set `STATUS=experimental`, or `download-only` while it has no serving settings.
 3. Copy it to the server with the bootstrap command (add `--update` if other files changed too).
@@ -311,7 +313,7 @@ pkill -TERM -x vllm
 
 On the server, in `/root/deepseek-w8a8/`:
 
-- `dsctl.sh`: control script. `models/*.env`: one profile per model.
+- `dsctl.sh`: control script. `models/*.env`: one profile per model. `runtimes/*.env`: settings shared by the profiles for one image.
 - `scripts/ram_stage.py`: RAM copier and keeper; checkpoint integrity verification is disabled.
 - `scripts/server-packages.sh`: installs missing apt tools; the bootstrap runs it.
 - `tools/modelscope-hub-0.5.1/`: the ModelScope CLI, installed by the first `download`. An older `scripts/modelscope_download.py` may remain from before 29 October; it is no longer used.
@@ -319,7 +321,7 @@ On the server, in `/root/deepseek-w8a8/`:
 - `control.json`: inference on/off switch.
 - Older `scripts/serve_*.sh` launchers point to old paths or settings. Use `dsctl.sh` instead. Other folders hold evidence from the 27–28 October experiments.
 
-On the PC: `dsctl.sh`, `models/`, this runbook and `bootstrap.sh` in `projects/deepseek/server/`; `ram_stage.py`, `server-packages.sh` and `xfer.sh` in the shared `lib/` (see [lib/README.md](../../../lib/README.md)). Offline checks, run from the workspace folder in Git Bash; they write only under `.cache/quality/`:
+On the PC: `dsctl.sh`, `models/`, `runtimes/`, this runbook and `bootstrap.sh` in `projects/deepseek/server/`; `ram_stage.py`, `server-packages.sh` and `xfer.sh` in the shared `lib/` (see [lib/README.md](../../../lib/README.md)). Offline checks, run from the workspace folder in Git Bash; they write only under `.cache/quality/`:
 
 - `bash projects/deepseek/server/test_dsctl.sh`
 - `bash projects/deepseek/server/test_bootstrap.sh` (the setup step on a fake `/root`)

@@ -17,8 +17,9 @@ unset MAX_MODEL_LEN MAX_NUM_SEQS MAX_BATCHED_TOKENS GPU_MEM_UTIL PORT EXTRA_ARGS
 BASE=$PWD/.cache/quality/dsctl-tests/$(date +%Y%m%d-%H%M%S)-$$
 STAGER=$here/../../../lib/ram_stage.py
 eval "real_$(declare -f cmd_stage)" # kept for the RECURSIVE check; the start checks stub cmd_stage out
-mkdir -p "$BASE/models" "$BASE/logs"
+mkdir -p "$BASE/models" "$BASE/runtimes" "$BASE/logs"
 cp "$here"/models/*.env "$BASE/models/"
+cp "$here"/runtimes/*.env "$BASE/runtimes/"
 cat > "$BASE/models/fixture.env" << 'EOF'
 STATUS=validated
 REPO=org/fixture
