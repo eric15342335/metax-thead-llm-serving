@@ -37,9 +37,12 @@ PYTHON=/opt/conda/bin/python
 GPU_MEM_UTIL=${GPU_MEM_UTIL:-0.78}
 MAX_NUM_SEQS=${MAX_NUM_SEQS:-128}
 SGLANG_ENV=(SGLANG_FIXTURE_ENV=1)
-SGLANG_ARGS=(--profile-flag a)
+. "$(dirname "${BASH_SOURCE[0]}")/../runtimes/sglang-observability.env"
+SGLANG_ARGS+=(--profile-flag a)
 if [ -n "${DCP_SIZE:-}" ]; then SGLANG_ARGS+=(--dcp-size "$DCP_SIZE"); fi
 EOF
+# The same profile without that file: every sglang profile has to carry the observability flags.
+printf 'STATUS=validated\nENGINE=sglang\nSRC=/root/fixture-src\n' > "$BASE/models/noobs-sglang.env"
 cat > "$BASE/models/fixture-diffusion.env" << 'EOF'
 STATUS=validated
 ENGINE=diffusion
@@ -113,7 +116,7 @@ check "list shows STATUS and engine" \
     "fixture-sglang validated sglang
 gemma-4-31b-it download-only -"
 check "list names the profiles that do not load" \
-    "$(grep 'does not load' <<< "$listing" | cut -d' ' -f1 | tr '\n' ' ')" "badengine badlink nostatus staff "
+    "$(grep 'does not load' <<< "$listing" | cut -d' ' -f1 | tr '\n' ' ')" "badengine badlink noobs-sglang nostatus staff "
 
 # The command line, run as a script: each of these stops while loading the profile, before it acts.
 run_dsctl() { env -u MODEL -u DEFAULT_MODEL bash "$here/dsctl.sh" "$@" 2>&1 || true; }
@@ -193,6 +196,11 @@ check "the profile's knobs reach sglang" \
 check "sglang environment and flags, no vLLM ones" \
     "$(($(at SGLANG_FIXTURE_ENV=1) < $(at /opt/conda/bin/python))) $(($(at --profile-flag) > 0)) $(at --gpu-memory-utilization) $(at --dcp-size)" \
     "1 1 -1 -1"
+check "the shared observability flags reach sglang, once each" \
+    "$(val --decode-log-interval) $(val --soft-watchdog-timeout) $(printf '%s\n' "${new[@]}" | grep -cx -- --enable-metrics) $(($(at --enable-cache-report) > 0)) $(($(at --enable-metrics-for-all-schedulers) > 0))" \
+    "10 60 1 1 1"
+check "an sglang profile without them is refused" \
+    "$( (MODEL=noobs-sglang && load_profile) 2>&1 | grep -c 'sglang-observability.env')" 1
 (unset MAX_NUM_SEQS GPU_MEM_UTIL MAX_BATCHED_TOKENS && MODEL=fixture-sglang DCP_SIZE=8 && load_profile && cmd_start) > /dev/null
 mapfile -d '' new < "$BASE/launch.txt"
 check "DCP_SIZE adds --dcp-size" "$(val --dcp-size)" 8

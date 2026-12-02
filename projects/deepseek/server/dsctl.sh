@@ -80,12 +80,18 @@ load_profile() {
     VLLM_ARGS=()
     SGLANG_ENV=()
     SGLANG_ARGS=()
+    SGLANG_OBS=''
     # shellcheck source=/dev/null
     . "$profile"
     SRC=${SRC%/}
     [[ $SRC =~ ^/[A-Za-z0-9._/+=@-]+$ ]] || die "SRC in $profile must be an absolute path without spaces"
     [ -z "$FORBIDDEN" ] || case $SRC/ in "$FORBIDDEN"/*) die "$FORBIDDEN is staff-maintained; never use it" ;; esac
     case $ENGINE in vllm | sglang | diffusion) ;; *) die "ENGINE in $profile must be vllm, sglang or diffusion" ;; esac
+    # Every sglang profile serves with the shared metrics and logging flags, so it has to source that
+    # file (its runtime env does) and append its own with SGLANG_ARGS+=(...). Diffusion is a different
+    # entry point and takes none of them.
+    [ "$ENGINE" != sglang ] || [ -n "$SGLANG_OBS" ] ||
+        die "$profile must source runtimes/sglang-observability.env, then use SGLANG_ARGS+=(...)"
     if [ "$ENGINE" = diffusion ]; then
         [[ $LINK_NAME =~ ^[A-Za-z0-9._-]+$ ]] && [ "$LINK_NAME" != . ] && [ "$LINK_NAME" != .. ] ||
             die "LINK_NAME in $profile must be a plain folder name"
