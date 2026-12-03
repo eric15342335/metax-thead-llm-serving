@@ -6,6 +6,7 @@ Check the version before applying, and re-check it after any runtime upgrade.
 | Patch | Target | Fixes |
 | --- | --- | --- |
 | `sglang-dcp-norope-kv.diff` | sglang `0.5.19+512ddff883.maca3.10.1.13` | GLM-5.3-Flash hangs after ~250k prompt tokens with `--dcp-size`. Port of sgl-project/sglang#36989; the file's own header explains every deviation |
+| `sglang-token-ids-logprobs-list.diff` | sglang `0.5.19+512ddff883.maca3.10.1.13` | A request for the logprobs of specific token ids kills every rank with `AttributeError: 'list' object has no attribute 'tolist'`. The field holds lists or tensors by design, as its own type says; the file's header has the trace |
 | `dspark-unquantized-mtp-weights.diff` | vllm-metax-plugin | Unquantized MTP weights in DSpark checkpoints |
 
 Apply with `apply.sh`, which checks the wheel version, does nothing when the patch is already in

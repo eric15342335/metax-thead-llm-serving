@@ -1,0 +1,33 @@
+Fix for the MetaX wheel sglang 0.5.19+512ddff883.maca3.10.1.13: a request that
+asks for the logprobs of specific token ids kills every rank.
+
+_normalize_decode_outputs calls .tolist() on each value in
+next_token_token_ids_logprobs_val, but that field holds either lists or GPU
+tensors by design; logits_processor.py says so where it declares the type:
+List[Union[List[float], torch.Tensor]], "Can contain either lists or GPU
+tensors (for delayed copy optimization in prefill-only requests)". When a value
+arrives as a list the comprehension raises AttributeError in the scheduler event
+loop, so all eight ranks exit and the server stops serving. Seen in production
+on 3 December 2026 at 10:29:56 UTC, on the first request of this shape, after
+15 hours of ordinary traffic.
+
+The guard is the one the same function already uses for next_token_ids three
+lines above: convert a tensor, pass a list through.
+
+Not touched, and still latent: the prefill path at batch_result_processor.py:496
+and the next_token_top_logprobs_val lines beside both, which make the same
+assumption.
+
+Apply inside site-packages:  patch -p1 -b < sglang-token-ids-logprobs-list.diff
+--- a/sglang/srt/managers/scheduler_components/batch_result_processor.py
++++ b/sglang/srt/managers/scheduler_components/batch_result_processor.py
+@@ -1050,7 +1050,8 @@
+ 
+             if logits_output.next_token_token_ids_logprobs_val:
+                 logits_output.next_token_token_ids_logprobs_val = [
+-                    v.tolist() for v in logits_output.next_token_token_ids_logprobs_val
++                    v.tolist() if torch.is_tensor(v) else v
++                    for v in logits_output.next_token_token_ids_logprobs_val
+                 ]
+         return next_token_ids, next_token_logprobs
+ 
