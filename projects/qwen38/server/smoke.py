@@ -8,6 +8,7 @@ from __future__ import annotations
 import base64
 import io
 import json
+import re
 import sys
 import time
 import urllib.request
@@ -17,10 +18,15 @@ from typing import Any
 
 from PIL import Image, ImageDraw
 
-MODEL = "Qwen3.8-Flash-Next"
 QUESTION = "What is 17 * 23 + 19? Reply with the number only."
+# The non-thinking case checks that a plain answer lands in content and not in the
+# reasoning field, so it asks for a fact instead of arithmetic: Qwen3.8-27B guesses
+# at a sum of two operations unless it reasons, while both models answer this one
+# correctly with thinking off.
+FACT = "What is the chemical symbol for gold? Reply with the symbol only."
 COMMON: dict[str, Any] = {
-    "model": MODEL,
+    # Qwen3.8-27B thinks unless told not to; the thinking case overrides this.
+    "chat_template_kwargs": {"enable_thinking": False},
     "max_tokens": 4096,
     "temperature": 0.6,
     "top_p": 0.95,
@@ -86,10 +92,17 @@ def image_url(out: Path) -> str:
     return "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode()
 
 
+def counted(text: str, colour: str) -> str | None:
+    """The first number written next to COLOUR, in whatever format the model chose."""
+    match = re.search(colour + r"\D{0,12}(\d+)", text)
+    return match.group(1) if match else None
+
+
 def image_ok(message: Message) -> bool:
-    """Both counts appear in the answer."""
-    text = answer(message).replace(" ", "")
-    return "red=3" in text and "blue=1" in text
+    """Three red squares and one blue circle. Qwen3.8-27B answers this in JSON
+    instead of the requested red=N, blue=M, so the counts are read out of the text."""
+    text = answer(message).lower()
+    return counted(text, "red") == "3" and counted(text, "blue") == "1"
 
 
 def tool_ok(message: Message) -> bool:
@@ -132,8 +145,8 @@ def main() -> int:
         ("image", {"messages": [{"role": "user", "content": image_content}]}, image_ok),
         (
             "text",
-            {"messages": [{"role": "user", "content": QUESTION}]},
-            lambda m: "410" in answer(m) and not reasoning(m),
+            {"messages": [{"role": "user", "content": FACT}]},
+            lambda m: "Au" in answer(m) and not reasoning(m),
         ),
         (
             "thinking",
@@ -155,7 +168,9 @@ def main() -> int:
             tool_ok,
         ),
     ]
-    results = [run(url, out, name, {**COMMON, **body}, ok) for name, body, ok in cases]
+    with urllib.request.urlopen(base.rstrip("/") + "/v1/models", timeout=30) as reply:
+        common = {**COMMON, "model": json.load(reply)["data"][0]["id"]}
+    results = [run(url, out, name, {**common, **body}, ok) for name, body, ok in cases]
     print("ALL PASS" if all(results) else "SOME FAILED")
     return 0 if all(results) else 1
 

@@ -56,7 +56,7 @@ Put settings before the command, for example `MAX_NUM_SEQS=32 ./dsctl.sh start <
 | `MAX_MODEL_LEN` | 1048576 (profile) | User-requested 1M limit, prompt plus answer. 262144 is the longest length that answered correctly in tests. Empty means the model's own limit. |
 | `MAX_NUM_SEQS` | 384 (0731 profile) | Maximum sequences processed per iteration; actual concurrency is bounded by KV cache. Use 1, 2, 4 or a multiple of 8. Above about 400 short requests vLLM preempts and throughput drops; 512 failed graph capture. |
 | `MAX_BATCHED_TOKENS` | 4096 | Prompt tokens processed per step |
-| `NUM_GPUS` | 8; 4 (W4A8 and MiniMax H3 profiles) | GPUs the model is split across (tensor parallel size) |
+| `NUM_GPUS` | 8; 4 (W4A8, MiniMax H3 and Qwen3.8-27B profiles) | GPUs the model is split across (tensor parallel size) |
 | `GPU_MEM_UTIL` | 0.85; 0.90 (0731 profile) | Share of each 64 GiB card that vLLM plans to use. At 0.90 the cards hold 63.9 GiB; MetaX leaves CUDA graph memory out of this budget, so higher values risk running out of memory |
 | `PORT` | 8000 | API port on the server, reachable only from the server itself and through SSH forwarding. Not the SSH port. |
 | `EXTRA_ARGS` | empty | Extra vLLM flags, for example `EXTRA_ARGS=--no-enable-prefix-caching` |
@@ -134,6 +134,17 @@ MODEL=glm-5.3-flash-w8a8-int8-v2-sglang ./dsctl.sh test
 All three serve the model name `glm-5.3-flash-w8a8-int8-v2`, the same as the vLLM profile of that name.
 
 DCP (`DCP_SIZE=8`, on in the first two profiles) spreads the attention cache across the 8 GPUs, which raises the cache from 482,432 to 2,040,320 tokens. It needs a patch to the installed SGLang ([`sglang-dcp-norope-kv.diff`](../../metax-runtime/patches/README.md)): without it, an SGLang kernel writes the MLA cache without DCP's slot division, so it writes past the per-GPU cache of 255,040 slots and every prompt longer than about 250,000 tokens hangs after exactly 249,833 tokens of prefill, with SGLang's 300 s watchdog shutting the server down ([diagnosis](../results/20261201-glm53-sglang-dsctl-smoke/README.md#cause)). Under concurrent load the same bug crashes the server within minutes, even with short prompts: every GPU reports `Xnack Error/ATU Fault` in `set_mla_kv_buffer_kernel_norope` once the running requests together reach the per-GPU slot count (2 December 2026, twice in production). The patch edits site-packages, so rebuilding the instance drops it. `bootstrap.sh` copies it to `/root/deepseek-w8a8/patches/`, and `dsctl.sh start` refuses a `DCP_SIZE` profile until `bash patches/apply.sh sglang-dcp-norope-kv.diff` has run. With the patch, `GPU_MEM_UTIL=0.74` gives a 1,131,520-token cache. Prompts up to 576,000 tokens then answer correctly, at about 5,300 input tokens/s whatever the length, and 635,000 runs out of memory in the DSA indexer, so `--context-length 576000` is the tested setting ([measurements](../../glm/evidence/20261201-glm53-c550-sglang-dcp-hicache/README.md)). `RADIX=1` adds the GPU prefix cache, which makes a repeat read of a 128k prompt cost 0.75 s instead of 20.69 s and costs no cache capacity, but each request then holds about 3 Mamba state slots instead of 1, so the scheduler admits only 26 of 128 requests until `MAX_MAMBA` is raised, and every slot costs 3,931 cache tokens. `HICACHE_RATIO` adds a host-RAM tier below it and crashes under `DCP_SIZE`. Without `DCP_SIZE`, the cache holds 482,432 tokens in total, shared by every request running at once: about 3,770 each at 128 requests, or room for about 14 requests of 32,000 tokens. The profile file explains each SGLang flag in a comment.
+
+## Qwen3.8-27B under SGLang
+
+The `qwen3.8-27b` profile serves the BF16 checkpoint on four C550 with SGLang 0.5.19, with images and speculative decoding from the checkpoint's own draft layer. It needs the same image as the GLM SGLang profiles. It is `experimental` until a start and test on the hardware have passed.
+
+```bash
+./dsctl.sh start qwen3.8-27b
+./dsctl.sh test qwen3.8-27b
+```
+
+`SPEC=0` turns speculative decoding off. `MAX_MAMBA` sets the number of recurrent state slots (default five per request in `MAX_NUM_SEQS`).
 
 ## Copy files between the PC and the server
 
