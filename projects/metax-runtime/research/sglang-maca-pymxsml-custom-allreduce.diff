@@ -1,0 +1,120 @@
+Teach SGLang's custom all-reduce probe to ask MetaX's management library instead of
+NVML, for the MetaX wheel sglang 0.5.19+512ddff883.maca3.10.1.13 on 8x MetaX C550.
+
+NOT YET SMOKE-TESTED. Do not move this file into projects/metax-runtime/patches/
+until a server start with it has been verified: apply.sh applies any .diff in that
+folder. The investigation behind it, and the checks a smoke test has to pass, are in
+projects/metax-runtime/research/sglang-custom-allreduce-maca.md.
+
+Why. Every start logs, once per rank, "Setup Custom allreduce failed with NVML Shared
+Library Not Found", and tensor-parallel collectives fall back to NCCL. The cause is one
+uncaught call: with_nvml_context runs pynvml.nvmlInit(), which raises
+NVMLError_LibraryNotFound because the MACA image ships no libnvidia-ml.so, and the
+exception escapes is_full_nvlink and can_use_custom_all_reduce_with_nvlink up to
+parallel_state.py, which logs the warning and leaves ca_comm unset.
+
+The kernels themselves are present and built for MACA. mcoplib 0.4.13 compiles
+op/sglang/csrc/allreduce/custom_all_reduce.cu into mcoplib/sgl_kernel*.so, defining
+sglang::CustomAllreduce with allreduce<__maca_bfloat16> and MCstream_st, and registering
+init_custom_ar and all_reduce as torch ops; sgl_kernel/__init__.py imports that module,
+so sgl_kernel.allreduce resolves. Only the capability probe is missing.
+
+MetaX ships pymxsml 2.3.4 (libmxsml.so in /opt/mxdriver/lib) with a one-to-one
+replacement for the four NVML calls this probe uses: mxSmlExInit, mxSmlExShutdown,
+mxSmlExDeviceGetHandleByIndex and mxSmlExDeviceGetP2PStatus, with
+MXSMLEX_P2P_CAPS_INDEX_MXLINK and MXSMLEX_P2P_STATUS_OK. Queried read-only on this node,
+it reports STATUS_OK over MetaXLink for all 56 ordered pairs of the 8 cards, which
+mx-smi topo -m corroborates with link type MX for every pair. So the True this patch
+lets through is the vendor's own answer, not a forced one.
+
+Notes on the hunks:
+- is_cuda() is true on MACA through cu-bridge, so _is_maca is a separate flag and is
+  tested before the pynvml branch in both with_nvml_context and is_full_nvlink.
+- is_maca() already exists in this wheel (sglang/srt/utils/common.py:181).
+- The except is broad because pymxsml's exception type was not established. Narrow it
+  once a smoke test shows what mxSmlExDeviceGetP2PStatus raises on a bad pair.
+- custom_all_reduce_v2 needs no change. dispatch_custom_allreduce tries it first, and
+  its gate is_one_nvlink_clique catches its own query failure and returns False, so v2
+  declines on its own and v1 is the only path that raises.
+- Nothing here touches can_p2p / gpu_p2p_access_check, which forks a subprocess to test
+  real IPC between each pair and has never been run on MACA. If that is what fails next,
+  SGLANG_SKIP_P2P_CHECK=1 trusts torch.cuda.can_device_access_peer instead.
+
+--- a/sglang/srt/distributed/device_communicators/custom_all_reduce_utils.py
++++ b/sglang/srt/distributed/device_communicators/custom_all_reduce_utils.py
+@@ -22,7 +22,7 @@
+ from sglang.srt.distributed.device_communicators.cuda_wrapper import CudaRTLibrary
+ from sglang.srt.distributed.parallel_state import in_the_same_node_as
+ from sglang.srt.environ import envs as sglang_envs
+-from sglang.srt.utils import is_cuda, is_hip, is_musa
++from sglang.srt.utils import is_cuda, is_hip, is_maca, is_musa
+ from sglang.srt.utils.cuda_vmm_utils import _gpu_fabric_clique
+ 
+ logger = logging.getLogger(__name__)
+@@ -30,6 +30,7 @@
+ _is_cuda = is_cuda()
+ _is_hip = is_hip()
+ _is_musa = is_musa()
++_is_maca = is_maca()
+ 
+ if _is_cuda:
+     try:
+@@ -43,6 +44,13 @@
+     except ImportError as e:
+         logger.warning("Failed to import pymtml with %r", e)
+ 
++if _is_maca:
++    try:
++        import pymxsml.mxsml_extension as pymxsml
++    except ImportError as e:
++        logger.warning("Failed to import pymxsml with %r", e)
++        pymxsml = None
++
+ if _is_hip:
+     try:
+         from amdsmi import (
+@@ -340,6 +348,12 @@
+                 return fn(*args, **kwargs)
+             finally:
+                 amdsmi_shut_down()
++        elif _is_maca:
++            pymxsml.mxSmlExInit()
++            try:
++                return fn(*args, **kwargs)
++            finally:
++                pymxsml.mxSmlExShutdown()
+         else:
+             pynvml.nvmlInit()
+             try:
+@@ -369,6 +383,31 @@
+                         logger.error("AMD 1 hop XGMI detection failed.", exc_info=error)
+                         return False
+         return True
++    elif _is_maca:
++        """
++        query if the set of gpus are fully connected by MetaXLink
++        """
++        handles = [
++            pymxsml.mxSmlExDeviceGetHandleByIndex(i) for i in physical_device_ids
++        ]
++        for i, handle in enumerate(handles):
++            for j, peer_handle in enumerate(handles):
++                if i < j:
++                    try:
++                        p2p_status = pymxsml.mxSmlExDeviceGetP2PStatus(
++                            handle,
++                            peer_handle,
++                            pymxsml.MXSMLEX_P2P_CAPS_INDEX_MXLINK,
++                        )
++                        if p2p_status != pymxsml.MXSMLEX_P2P_STATUS_OK:
++                            return False
++                    except Exception:
++                        logger.exception(
++                            "MetaXLink detection failed. This is normal if your"
++                            " machine has no MetaXLink equipped."
++                        )
++                        return False
++        return True
+     else:
+         """
+         query if the set of gpus are fully connected by nvlink (1 hop)
