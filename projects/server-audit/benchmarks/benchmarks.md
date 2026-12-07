@@ -55,6 +55,8 @@ Copy counts 2×array bytes; write 1×; triad 3×. Algorithmic byte counts exclud
 
 **PASS:** all eight ranks completed a 1 MiB FP32 all-reduce through the installed `nccl`-named backend. Every output element was 36 (sum of rank values 1–8). This verifies this small collective path, not large-model distributed compatibility or interconnect peak speed.
 
+All-reduce latency and the MetaXLink topology were measured separately on 7 December 2026 and are in [interconnect.md](interconnect.md).
+
 ## Reproducibility and files
 
 All remote files are under `/root/codex-audit-2026-10-24/benchmarks/`. Existing shared project paths were not used. Generated scripts contain no file-deletion operations. The reusable launch scripts pin temporary/cache paths under the same `/root/` directory.
