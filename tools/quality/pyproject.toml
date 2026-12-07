@@ -13,6 +13,13 @@ dependencies = [
   "seaborn==0.13.2",
   "pandas-stubs==3.1.0.261029",
   "types-seaborn==0.13.2.20261107",
+  # projects/glm/scripts/hf_bf16_to_ms_int8.py, so the type checker sees its packages
+  "compressed-tensors==0.13.0",
+  "ms2hf==0.1.1",
+  "psutil==7.2.2",
+  "safetensors==0.8.0",
+  "torch==2.15.0",
+  "types-psutil==7.2.2.20261206",
 ]
 
 [tool.ruff]
@@ -25,3 +32,8 @@ select = ["E", "F", "I", "B", "UP"]
 [tool.mypy]
 strict = true
 python_version = "3.10"
+
+# These packages ship no py.typed marker; their sources carry annotations.
+[[tool.mypy.overrides]]
+module = ["compressed_tensors.*", "ms2hf"]
+follow_untyped_imports = true
