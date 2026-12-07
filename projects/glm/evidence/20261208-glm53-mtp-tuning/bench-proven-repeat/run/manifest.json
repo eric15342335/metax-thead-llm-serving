@@ -1,0 +1,67 @@
+{
+  "argv": [
+    "bench_matrix.py",
+    "--output",
+    "/root/glm-mtp-20261208/bench-proven-repeat/run",
+    "--short-levels",
+    "1",
+    "--short-waves",
+    "2",
+    "--short-min-requests",
+    "16",
+    "--short-max-output",
+    "512",
+    "--context-targets",
+    ""
+  ],
+  "arguments": {
+    "output": "/root/glm-mtp-20261208/bench-proven-repeat/run",
+    "effort": "low",
+    "short_levels": "1",
+    "short_waves": "2",
+    "short_min_requests": "16",
+    "short_words": "400",
+    "short_max_output": "512",
+    "context_source": "None",
+    "context_targets": "",
+    "context_levels": "1,2,4",
+    "context_requests": "4",
+    "context_max_batch_tokens": "1048576",
+    "context_max_output": "256"
+  },
+  "model": "glm-5.3-flash-w8a8-int8-v2",
+  "server_version": "{\"server\": \"SGLang\", \"version\": \"0.5.19+512ddff883.maca3.10.1.13\"}",
+  "tool_commit": null,
+  "started_unix": 1796673360.1513798,
+  "stages": {
+    "short": {
+      "1": {
+        "completed": 16,
+        "stopped_naturally": 0,
+        "output_limit_reached": 16,
+        "elapsed_seconds": 96.44278672523797,
+        "completion_tokens_including_reasoning": 8192,
+        "prompt_tokens": 550,
+        "request_throughput_per_second": 0.165901469081181,
+        "input_tokens_per_second": 5.702862999665597,
+        "output_tokens_per_second": 84.94155216956467,
+        "total_tokens_per_second": 90.64441516923027,
+        "first_generated_text_p50_seconds": 0.2077493518590927,
+        "first_generated_text_p95_seconds": 0.22669042367488146,
+        "first_generated_text_p99_seconds": 0.24667722824960947,
+        "request_latency_p50_seconds": 6.078805142082274,
+        "request_latency_p95_seconds": 6.276521862484515,
+        "request_latency_p99_seconds": 6.422422658093273,
+        "text_event_gap_p50_seconds": 0.025199206545948982,
+        "text_event_gap_p95_seconds": 0.02630878835916519,
+        "text_event_gap_p99_seconds": 0.028359971791505796,
+        "first_answer_p50_seconds": 0.481187186203897,
+        "estimated_tpot_p50_seconds": 0.011488819252444457,
+        "estimated_tpot_p95_seconds": 0.011873677517825086,
+        "timing_note": "Text-event gaps are not guaranteed one-token ITL; TPOT is estimated from usage and first/last text events."
+      }
+    }
+  },
+  "phase": "complete",
+  "finished_unix": 1796673456.6602445
+}
