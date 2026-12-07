@@ -1,0 +1,56 @@
+Scores from the cycle JSON files, scored by score_cycles.py (failure rules in its docstring).
+
+file: cycles_notier.json  cycles: 8
+  seed 1000: PASS  host_tokens={'fresh': 0.0, 'flood': 0.0, 'replay': 0.0}
+  seed 2000: PASS  host_tokens={'fresh': 0.0, 'flood': 0.0, 'replay': 0.0}
+  seed 3000: PASS  host_tokens={'fresh': 0.0, 'flood': 0.0, 'replay': 0.0}
+  seed 4000: PASS  host_tokens={'fresh': 0.0, 'flood': 0.0, 'replay': 0.0}
+  seed 5000: PASS  host_tokens={'fresh': 0.0, 'flood': 0.0, 'replay': 0.0}
+  seed 6000: PASS  host_tokens={'fresh': 0.0, 'flood': 0.0, 'replay': 0.0}
+  seed 7000: PASS  host_tokens={'fresh': 0.0, 'flood': 0.0, 'replay': 0.0}
+  seed 8000: PASS  host_tokens={'fresh': 0.0, 'flood': 0.0, 'replay': 0.0}
+cycles failed: 0 of 8; fact exact: 8 of 8
+
+file: cycles_ratio2.json  cycles: 8
+  seed 1000: PASS  host_tokens={'fresh': 0.0, 'flood': 0.0, 'replay': 5696.0}
+  seed 2000: PASS  host_tokens={'fresh': 0.0, 'flood': 0.0, 'replay': 2240.0}
+  seed 3000: PASS  host_tokens={'fresh': 0.0, 'flood': 0.0, 'replay': 5696.0}
+  seed 4000: PASS  host_tokens={'fresh': 64.0, 'flood': 0.0, 'replay': 5696.0}
+  seed 5000: PASS  host_tokens={'fresh': 64.0, 'flood': 0.0, 'replay': 5696.0}
+  seed 6000: PASS  host_tokens={'fresh': 64.0, 'flood': 0.0, 'replay': 5696.0}
+  seed 7000: PASS  host_tokens={'fresh': 64.0, 'flood': 0.0, 'replay': 5696.0}
+  seed 8000: PASS  host_tokens={'fresh': 64.0, 'flood': 0.0, 'replay': 5696.0}
+cycles failed: 0 of 8; fact exact: 8 of 8
+
+file: cycles_ratio8.json  cycles: 8
+  seed 1000: PASS  host_tokens={'fresh': 0.0, 'flood': 0.0, 'replay': 5696.0}
+  seed 2000: PASS  host_tokens={'fresh': 0.0, 'flood': 0.0, 'replay': 2240.0}
+  seed 3000: PASS  host_tokens={'fresh': 0.0, 'flood': 0.0, 'replay': 5696.0}
+  seed 4000: PASS  host_tokens={'fresh': 64.0, 'flood': 0.0, 'replay': 5696.0}
+  seed 5000: PASS  host_tokens={'fresh': 64.0, 'flood': 0.0, 'replay': 5696.0}
+  seed 6000: PASS  host_tokens={'fresh': 64.0, 'flood': 0.0, 'replay': 5696.0}
+  seed 7000: PASS  host_tokens={'fresh': 64.0, 'flood': 0.0, 'replay': 5696.0}
+  seed 8000: PASS  host_tokens={'fresh': 64.0, 'flood': 0.0, 'replay': 5696.0}
+cycles failed: 0 of 8; fact exact: 8 of 8
+
+file: cycles_ratio10.json  cycles: 8
+  seed 1000: PASS  host_tokens={'fresh': 0.0, 'flood': 0.0, 'replay': 5696.0}
+  seed 2000: PASS  host_tokens={'fresh': 0.0, 'flood': 0.0, 'replay': 2240.0}
+  seed 3000: PASS  host_tokens={'fresh': 0.0, 'flood': 0.0, 'replay': 5696.0}
+  seed 4000: PASS  host_tokens={'fresh': 64.0, 'flood': 0.0, 'replay': 5696.0}
+  seed 5000: PASS  host_tokens={'fresh': 64.0, 'flood': 0.0, 'replay': 5696.0}
+  seed 6000: PASS  host_tokens={'fresh': 64.0, 'flood': 0.0, 'replay': 5696.0}
+  seed 7000: PASS  host_tokens={'fresh': 64.0, 'flood': 0.0, 'replay': 5696.0}
+  seed 8000: PASS  host_tokens={'fresh': 64.0, 'flood': 0.0, 'replay': 5696.0}
+cycles failed: 0 of 8; fact exact: 8 of 8
+
+file: cycles_ratio11b.json  cycles: 8
+  seed 1000: PASS  host_tokens={'fresh': 0.0, 'flood': 0.0, 'replay': 5696.0}
+  seed 2000: PASS  host_tokens={'fresh': 0.0, 'flood': 0.0, 'replay': 2240.0}
+  seed 3000: PASS  host_tokens={'fresh': 0.0, 'flood': 0.0, 'replay': 5696.0}
+  seed 4000: PASS  host_tokens={'fresh': 64.0, 'flood': 0.0, 'replay': 5696.0}
+  seed 5000: PASS  host_tokens={'fresh': 64.0, 'flood': 0.0, 'replay': 5696.0}
+  seed 6000: PASS  host_tokens={'fresh': 64.0, 'flood': 0.0, 'replay': 5696.0}
+  seed 7000: PASS  host_tokens={'fresh': 64.0, 'flood': 0.0, 'replay': 5696.0}
+  seed 8000: PASS  host_tokens={'fresh': 64.0, 'flood': 0.0, 'replay': 5696.0}
+cycles failed: 0 of 8; fact exact: 8 of 8
