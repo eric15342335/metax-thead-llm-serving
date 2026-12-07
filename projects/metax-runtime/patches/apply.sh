@@ -3,7 +3,7 @@
 #   bash apply.sh sglang-dcp-norope-kv.diff
 #   bash apply.sh --check sglang-dcp-norope-kv.diff
 # Applying twice is a no-op, so a bootstrap can call it on every run. Run the --check form before
-# starting a DCP profile: unpatched, DCP hangs after about 250k prefill tokens instead of failing.
+# starting a DCP profile: unpatched, DCP crashes under concurrent load and hangs on long prompts.
 set -euo pipefail
 check=0
 if [ "${1:-}" = "--check" ]; then

@@ -5,7 +5,7 @@ Check the version before applying, and re-check it after any runtime upgrade.
 
 | Patch | Target | Fixes |
 | --- | --- | --- |
-| `sglang-dcp-norope-kv.diff` | sglang `0.5.19+512ddff883.maca3.10.1.13` | GLM-5.3-Flash hangs after ~250k prompt tokens with `--dcp-size`. Port of sgl-project/sglang#36989; the file's own header explains every deviation |
+| `sglang-dcp-norope-kv.diff` | sglang `0.5.19+512ddff883.maca3.10.1.13` | GLM-5.3-Flash with `--dcp-size` crashes under concurrent load (`Xnack Error/ATU Fault`) and hangs after ~250k prompt tokens. Port of sgl-project/sglang#36989; the file's own header explains every deviation |
 | `sglang-token-ids-logprobs-list.diff` | sglang `0.5.19+512ddff883.maca3.10.1.13` | A request for the logprobs of specific token ids kills every rank with `AttributeError: 'list' object has no attribute 'tolist'`. The field holds lists or tensors by design, as its own type says; the file's header has the trace |
 | `dspark-unquantized-mtp-weights.diff` | vllm-metax-plugin | Unquantized MTP weights in DSpark checkpoints |
 
@@ -17,9 +17,12 @@ bash apply.sh sglang-dcp-norope-kv.diff
 bash apply.sh --check sglang-dcp-norope-kv.diff
 ```
 
-Run the `--check` form before starting a profile with `DCP_SIZE`: unpatched, DCP hangs after about
-250k prefill tokens instead of failing. It prints `APPLIED` or `NOT APPLIED` and exits non-zero for
-the second.
+Run the `--check` form before starting a profile with `DCP_SIZE`; `dsctl.sh start` runs it and refuses
+to start when it fails. Unpatched, DCP crashes within minutes under concurrent load, with every GPU
+reporting `Xnack Error/ATU Fault` in `set_mla_kv_buffer_kernel_norope`, and a single long prompt
+hangs after about 250k prefill tokens. The `--check` form prints `APPLIED` or `NOT APPLIED` and exits non-zero for
+the second. The patch lives in site-packages, so rebuilding the instance drops it: apply it again
+after every rebuild.
 
 `--fuzz=0` matters, and `apply.sh` passes it. With the default fuzz of 2, hunks in this patch landed
 in the wrong functions and one was rejected silently enough to look like a success. The reverse

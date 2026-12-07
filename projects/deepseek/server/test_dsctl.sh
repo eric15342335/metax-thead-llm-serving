@@ -17,7 +17,7 @@ unset MAX_MODEL_LEN MAX_NUM_SEQS MAX_BATCHED_TOKENS GPU_MEM_UTIL PORT EXTRA_ARGS
 BASE=$PWD/.cache/quality/dsctl-tests/$(date +%Y%m%d-%H%M%S)-$$
 STAGER=$here/../../../lib/ram_stage.py
 eval "real_$(declare -f cmd_stage)" # kept for the RECURSIVE check; the start checks stub cmd_stage out
-mkdir -p "$BASE/models" "$BASE/runtimes" "$BASE/logs"
+mkdir -p "$BASE/models" "$BASE/runtimes" "$BASE/logs" "$BASE/patches"
 cp "$here"/models/*.env "$BASE/models/"
 cp "$here"/runtimes/*.env "$BASE/runtimes/"
 cat > "$BASE/models/fixture.env" << 'EOF'
@@ -202,7 +202,12 @@ check "the shared observability flags reach sglang, once each" \
     "10 60 1 1 1"
 check "an sglang profile without them is refused" \
     "$( (MODEL=noobs-sglang && load_profile) 2>&1 | grep -c 'sglang-observability.env')" 1
-(unset MAX_NUM_SEQS GPU_MEM_UTIL MAX_BATCHED_TOKENS && MODEL=fixture-sglang DCP_SIZE=8 && load_profile && cmd_start) > /dev/null
+# A stub apply.sh stands in for the DCP patch check: it reports applied when PATCHED=1.
+printf '[ "${PATCHED:-}" = 1 ]\n' > "$BASE/patches/apply.sh"
+check "DCP_SIZE without the patch refused" \
+    "$( (MODEL=fixture-sglang DCP_SIZE=8 && load_profile && cmd_start) 2>&1 | grep -c 'needs sglang-dcp-norope-kv.diff')" 1
+(unset MAX_NUM_SEQS GPU_MEM_UTIL MAX_BATCHED_TOKENS && MODEL=fixture-sglang DCP_SIZE=8 PATCHED=1 && export PATCHED &&
+    load_profile && cmd_start) > /dev/null
 mapfile -d '' new < "$BASE/launch.txt"
 check "DCP_SIZE adds --dcp-size" "$(val --dcp-size)" 8
 

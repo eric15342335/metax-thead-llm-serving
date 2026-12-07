@@ -343,6 +343,11 @@ cmd_start() {
     if [ -n "$RUNTIME" ] && [ ! -r "$RUNTIME/VALIDATED.json" ]; then
         die "Runtime $RUNTIME is not installed and validated. Next: bash $BASE/scripts/install-glm-runtime.sh"
     fi
+    # Rebuilding the instance drops the patch from site-packages. Unpatched, DCP crashes under load.
+    if [ "$ENGINE" = sglang ] && [ -n "${DCP_SIZE:-}" ] &&
+        ! PYTHON=$PYTHON bash "$BASE/patches/apply.sh" --check sglang-dcp-norope-kv.diff > /dev/null 2>&1; then
+        die "DCP_SIZE needs sglang-dcp-norope-kv.diff applied. Next: bash $BASE/patches/apply.sh sglang-dcp-norope-kv.diff"
+    fi
     if [ "$ENGINE" != diffusion ]; then # a video server batches by request, not by sequence
         case $MAX_NUM_SEQS in
             1 | 2 | 4) ;;

@@ -7,6 +7,8 @@
 #   lib/{ram_stage.py,server-packages.sh} -> /root/deepseek-w8a8/scripts/
 #   projects/metax-runtime/install-glm-runtime.sh and, once recorded, glm-runtime/glm-runtime.lock
 #                                        -> /root/deepseek-w8a8/scripts/
+#   projects/metax-runtime/patches/{apply.sh,*.diff} -> /root/deepseek-w8a8/patches/
+#     (copied, not applied; dsctl.sh refuses a DCP start until it is)
 #   projects/metax-runtime/glm-runtime/{sources/*.tar.gz,vendor-wheels/*.whl} -> /root/glm53-cache/
 #     (pinned archives and MetaX wheels the instance cannot download; about 90 min at 0.5 Mbit/s)
 #   anything added to FROM and TO by bootstrap.local.sh (git-ignored, at the workspace root); it
@@ -53,6 +55,10 @@ TO=("$d/dsctl.sh" "$d/README.md" "$d/server.env" "$d/scripts/ram_stage.py" "$d/s
 rt=$ws/projects/metax-runtime
 FROM+=("$rt/install-glm-runtime.sh")
 TO+=("$d/scripts/install-glm-runtime.sh")
+for f in "$rt"/patches/apply.sh "$rt"/patches/*.diff; do
+    FROM+=("$f")
+    TO+=("$d/patches/${f##*/}")
+done
 for f in "$rt"/glm-runtime/{glm-runtime.lock,sources/*.tar.gz,vendor-wheels/*.whl}; do
     [ -e "$f" ] || continue
     FROM+=("$f")
