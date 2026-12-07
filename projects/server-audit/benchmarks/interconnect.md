@@ -144,7 +144,7 @@ data, just the long way round.
 
 The 20 µs P2P/IPC floor is not pure software overhead either — it is launch, barrier and the
 MetaXLink hop combined. What shows it is a floor is the flatness: 8 KiB through 64 KiB all land at
-20–22 µs, a 8× payload increase for about 9% more time, so at those sizes almost nothing is being
+20–22 µs, an 8× payload increase for about 9% more time, so at those sizes almost nothing is being
 paid per byte.
 
 Carried through the ×90 extrapolation, SHM would put **3.88 ms (8 KiB) to 4.16 ms (24 KiB)** per
