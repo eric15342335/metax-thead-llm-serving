@@ -19,7 +19,6 @@ About 2 minutes. About 12 minutes after an instance restart, because the model m
 Use the server from your PC while the SSH window stays open:
 
 - OpenAI-compatible base URL `http://127.0.0.1:8000/v1`, with the model name that `./dsctl.sh status` shows after `model=`. The server has no API key. If a client insists on one, type any text.
-- Open WebUI is installed in the workspace folder `open-webui-deployment/`. Run `.\open-webui-deployment\.venv\Scripts\open-webui.exe serve`, open `http://localhost:8080`, and add the base URL above as an OpenAI connection if it is not listed.
 
 ## Stop the server
 
