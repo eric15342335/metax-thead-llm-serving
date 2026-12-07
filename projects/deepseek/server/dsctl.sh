@@ -57,6 +57,7 @@ listening() {
 # ENGINE picks the server: vllm, or sglang, which reads the same knobs under its own flag names and
 # is started by PYTHON -m sglang.launch_server, or diffusion for a video model, which runs SGLang's
 # sglang.multimodal_gen entry point on NUM_GPUS cards and reads the same SGLANG_ENV and SGLANG_ARGS.
+# With sglang, @MODEL_DIR@ in SGLANG_ARGS becomes the RAM copy's folder.
 # LINK_NAME is the folder name a diffusion server sees: SGLang picks the pipeline from the model
 # path's basename, so the RAM copy is served through a symlink called LINK_NAME.
 # OUTPUT_PATH is where a diffusion server writes its clips.
@@ -98,7 +99,7 @@ load_profile() {
     fi
     case $STATUS in validated | experimental | download-only) ;; *) die "STATUS in $profile must be validated, experimental or download-only" ;; esac
     : "${MAX_MODEL_LEN:=}" "${MAX_NUM_SEQS:=4}" "${MAX_BATCHED_TOKENS:=4096}"
-    : "${GPU_MEM_UTIL:=0.85}" "${PORT:=8000}" "${EXTRA_ARGS:=}" "${START_TIMEOUT:=1200}"
+    : "${GPU_MEM_UTIL:=0.85}" "${PORT:=8000}" "${EXTRA_ARGS:=}" "${EXTRA_ENV:=}" "${START_TIMEOUT:=1200}"
     : "${REVISION:=}" "${DOWNLOAD_ROUNDS:=20}"
     : "${NUM_GPUS:=8}" "${OUTPUT_PATH:=/root/$MODEL-out}"
     : "${TEST_SHORT_EDGE:=768}" "${TEST_DURATION:=4.0}" "${GEN_TIMEOUT:=3600}"
@@ -378,7 +379,7 @@ cmd_start() {
             --host 127.0.0.1 --port "$PORT")
         if [ -n "$MAX_MODEL_LEN" ]; then args+=(--context-length "$MAX_MODEL_LEN"); fi
         # shellcheck disable=SC2206  # EXTRA_ARGS is split into separate flags on purpose
-        args+=("${SGLANG_ARGS[@]}" $EXTRA_ARGS)
+        args+=("${SGLANG_ARGS[@]//@MODEL_DIR@/$dir}" $EXTRA_ARGS)
         senv=("${SGLANG_ENV[@]}")
     else
         args=(vllm serve "$dir" --served-model-name "$SERVED" --tensor-parallel-size "$NUM_GPUS"
@@ -390,6 +391,8 @@ cmd_start() {
         args+=("${VLLM_ARGS[@]}" $EXTRA_ARGS)
         senv=("${VLLM_ENV[@]}")
     fi
+    # shellcheck disable=SC2206  # EXTRA_ENV is split into separate VAR=VALUE words on purpose
+    senv+=($EXTRA_ENV)
     run=(env NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost
         TMPDIR=/root/.cache/tmp HF_HOME=/root/.cache/huggingface XDG_CACHE_HOME=/root/.cache
         TORCHINDUCTOR_CACHE_DIR=/root/.cache/torchinductor TRITON_CACHE_DIR=/root/.cache/triton
@@ -574,7 +577,7 @@ Usage: ./dsctl.sh COMMAND [NAME]
   stop      stop every vLLM or SGLang process gracefully; keeps the RAM copy
   logs      follow the newest server log
 Model:    NAME, or MODEL=NAME in front, reads models/NAME.env; without either, DEFAULT_MODEL from server.env
-Settings: MAX_MODEL_LEN MAX_NUM_SEQS=4 MAX_BATCHED_TOKENS=4096 GPU_MEM_UTIL=0.85 PORT=8000 EXTRA_ARGS=
+Settings: MAX_MODEL_LEN MAX_NUM_SEQS=4 MAX_BATCHED_TOKENS=4096 GPU_MEM_UTIL=0.85 PORT=8000 EXTRA_ARGS= EXTRA_ENV=
           NUM_GPUS=8 REVISION (download) DOWNLOAD_ROUNDS=20
 Video:    OUTPUT_PATH TEST_SHORT_EDGE=768 TEST_DURATION=4.0
 Example:  MAX_NUM_SEQS=32 ./dsctl.sh start deepseek-v4-flash-0731-w8a8

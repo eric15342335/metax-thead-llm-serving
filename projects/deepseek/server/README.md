@@ -189,7 +189,7 @@ Each model has a profile `models/<name>.env`. The file name is the profile name:
 | `RUNTIME` | Optional venv prefix from `scripts/install-glm-runtime.sh`. `start` refuses until its `VALIDATED.json` exists, then runs vLLM through its `activate` script. Empty means `/opt/conda`'s vLLM 0.28 |
 | `ENGINE` | `vllm` (default) or `sglang`. With `sglang`, `start` runs `PYTHON -m sglang.launch_server` and passes `GPU_MEM_UTIL`, `MAX_NUM_SEQS`, `MAX_BATCHED_TOKENS` and `MAX_MODEL_LEN` as `--mem-fraction-static`, `--max-running-requests`, `--chunked-prefill-size` and `--context-length` |
 | `PYTHON` | Python that runs SGLang; default `python` |
-| `SGLANG_ENV=(…)`, `SGLANG_ARGS=(…)` | Like `VLLM_ENV` and `VLLM_ARGS`, for an `ENGINE=sglang` profile |
+| `SGLANG_ENV=(…)`, `SGLANG_ARGS=(…)` | Like `VLLM_ENV` and `VLLM_ARGS`, for an `ENGINE=sglang` profile. `@MODEL_DIR@` in `SGLANG_ARGS` becomes the RAM copy's folder |
 
 Settings that belong to an image rather than a model live once in `runtimes/<name>.env`. `runtimes/sglang-maca-3.10.1.env` sets `PYTHON` and the MACA paths for SGLang 0.5.19 on MACA 3.10.1 in `/opt/conda`. A profile for that image sources it before its own settings and then adds to `SGLANG_ENV` with `+=`, as `models/glm-5.3-flash-w8a8-int8-v2-sglang.env` does.
 

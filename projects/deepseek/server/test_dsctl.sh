@@ -38,7 +38,7 @@ GPU_MEM_UTIL=${GPU_MEM_UTIL:-0.78}
 MAX_NUM_SEQS=${MAX_NUM_SEQS:-128}
 SGLANG_ENV=(SGLANG_FIXTURE_ENV=1)
 . "$(dirname "${BASH_SOURCE[0]}")/../runtimes/sglang-observability.env"
-SGLANG_ARGS+=(--profile-flag a)
+SGLANG_ARGS+=(--profile-flag a --draft-path @MODEL_DIR@)
 if [ -n "${DCP_SIZE:-}" ]; then SGLANG_ARGS+=(--dcp-size "$DCP_SIZE"); fi
 EOF
 # The same profile without that file: every sglang profile has to carry the observability flags.
@@ -196,6 +196,7 @@ check "the profile's knobs reach sglang" \
 check "sglang environment and flags, no vLLM ones" \
     "$(($(at SGLANG_FIXTURE_ENV=1) < $(at /opt/conda/bin/python))) $(($(at --profile-flag) > 0)) $(at --gpu-memory-utilization) $(at --dcp-size)" \
     "1 1 -1 -1"
+check "@MODEL_DIR@ becomes the RAM stage" "$(val --draft-path)" /root/ram-stage-dir
 check "the shared observability flags reach sglang, once each" \
     "$(val --decode-log-interval) $(val --soft-watchdog-timeout) $(printf '%s\n' "${new[@]}" | grep -cx -- --enable-metrics) $(($(at --enable-cache-report) > 0)) $(($(at --enable-metrics-for-all-schedulers) > 0))" \
     "10 60 1 1 1"
