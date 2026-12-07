@@ -18,7 +18,7 @@ cmake --build nvtop/build -j"$(nproc)"
 ./nvtop/build/src/nvtop
 ```
 
-Run from the directory where the new `nvtop` source directory should be created, such as `/root`. The last command runs the build; it does not install it system-wide. `--no-upgrade` skips explicitly requested installed packages but does not prevent dependency upgrades. Use `lib/server-packages.sh` to detect such upgrades and stop before installing unless explicitly authorized.
+Run from the directory where the new `nvtop` source directory should be created, such as `/root`. The last command runs the build; it does not install it system-wide. `--no-upgrade` skips explicitly requested installed packages but does not prevent dependency upgrades. `lib/server-packages.sh` installs such upgrades and records the versions before and after.
 
 The [27 October observation](../projects/deepseek/docs/throughput-optimization-2026-10-27.md) records a working 3.3.2 snapshot at `/root/nvtop/build/src/nvtop`, with `/usr/local/bin/nvtop` linked to it. It does not establish that the recipe above was the command used for that build.
 

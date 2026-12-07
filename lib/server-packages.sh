@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Install the admin and debugging tools the server scripts rely on (dsctl.sh and glmctl.sh need
 # curl), on Ubuntu 22.04 or 24.04. Does nothing when all are installed. Refuses removals and
-# dependency upgrades unless explicitly authorized. Points Ubuntu sources at APT_MIRROR, keeping
-# a backup. Both bootstraps run it as root.
+# MACA/MetaX/KMD changes; installs the dependency upgrades apt needs and records versions before
+# and after under APT_EVIDENCE_DIR. Points Ubuntu sources at APT_MIRROR, keeping a backup.
+# Both bootstraps run it as root.
 set -euo pipefail
 APT_MIRROR=${APT_MIRROR:-https://mirrors.huaweicloud.com/ubuntu}
 APT_MIRROR=${APT_MIRROR%/}
@@ -54,21 +55,15 @@ record_versions() {
             printf '%s=<not-installed>\n' "$package"
     done
 }
-if [ -n "${APT_EVIDENCE_DIR:-}" ]; then
-    case $APT_EVIDENCE_DIR in /root/*) ;; *) echo 'APT_EVIDENCE_DIR must be under /root' >&2; exit 1 ;; esac
-    mkdir -p "$APT_EVIDENCE_DIR"
-    grep '^Inst ' <<< "$plan" > "$APT_EVIDENCE_DIR/apt-changes.txt" || true
-    record_versions > "$APT_EVIDENCE_DIR/apt-pins-before.txt"
-    trap 'record_versions > "$APT_EVIDENCE_DIR/apt-pins-after.txt"' EXIT
-fi
+APT_EVIDENCE_DIR=${APT_EVIDENCE_DIR:-/root/apt-evidence-$(date +%Y%m%d-%H%M%S)}
+case $APT_EVIDENCE_DIR in /root/*) ;; *) echo 'APT_EVIDENCE_DIR must be under /root' >&2; exit 1 ;; esac
+mkdir -p "$APT_EVIDENCE_DIR"
+grep '^Inst ' <<< "$plan" > "$APT_EVIDENCE_DIR/apt-changes.txt" || true
+record_versions > "$APT_EVIDENCE_DIR/apt-pins-before.txt"
+trap 'record_versions > "$APT_EVIDENCE_DIR/apt-pins-after.txt"' EXIT
 if printf '%s\n' "${changed_packages[@]}" | grep -qiE 'maca|metax|kmd|^mx'; then
     echo "$plan" >&2
     echo 'Protected MACA/MetaX/mx/KMD package change proposed; refusing installation' >&2
-    exit 1
-fi
-if [ "${ALLOW_DEPENDENCY_UPGRADES:-0}" != 1 ] && grep -qE '^Inst [^ ]+ \[[^]]+\] \(' <<< "$plan"; then
-    echo "$plan" >&2
-    echo 'Dependency upgrades proposed; stop and obtain authorization before setting ALLOW_DEPENDENCY_UPGRADES=1' >&2
     exit 1
 fi
 "${apt[@]}" install -y --no-install-recommends --no-upgrade --no-remove "${PACKAGES[@]}"

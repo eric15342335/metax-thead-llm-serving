@@ -68,8 +68,8 @@ bash /root/glm-ppu-validation/server-packages.sh
 The bootstrap runs this before `glmctl.sh start`; it is `lib/server-packages.sh`
 in the workspace, shared with the DeepSeek bootstrap. It installs missing admin
 tools (`curl`, which `glmctl.sh` needs, plus `ss`, `lsof`, `strace`, `tmux` and
-others) and does nothing when all are present. It prevents removals and stops
-on proposed dependency upgrades unless explicitly authorized. On this Ubuntu 24.04 image it first backs up the deb822 source to
+others) and does nothing when all are present. It prevents removals, installs
+the dependency upgrades apt needs and records versions in `/root/apt-evidence-STAMP/`. On this Ubuntu 24.04 image it first backs up the deb822 source to
 `/root/apt-backup-STAMP/` and points its URIs at
 `https://mirrors.aliyun.com/ubuntu/` if they point elsewhere (the saved image uses
 T-Head Artifactory), keeping suites, components and the Ubuntu signing key.

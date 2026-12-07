@@ -94,7 +94,7 @@ What it does:
 
 - Copies `dsctl.sh`, this `README.md`, `models/*.env` and `runtimes/*.env` to `/root/deepseek-w8a8/`, plus `ram_stage.py` and `server-packages.sh` to `/root/deepseek-w8a8/scripts/`. It also copies any files added by `bootstrap.local.sh`, an optional git-ignored file at the workspace root for your own extras.
 - Skips files that are already identical. Stops before setup if a server file differs, and lists it.
-- Installs missing admin and nvtop build tools with apt (see `lib/server-packages.sh`). It prevents removals, stops if apt proposes dependency upgrades unless they were explicitly authorized, and does nothing when all packages are present. Installed packages survive an instance restart but not a rebuild.
+- Installs missing admin and nvtop build tools with apt (see `lib/server-packages.sh`). It prevents removals, installs the dependency upgrades apt needs and records versions in `/root/apt-evidence-STAMP/`, and does nothing when all packages are present. Installed packages survive an instance restart but not a rebuild.
 - Then makes the tools executable, creates `logs/`, creates `control.json` with inference on if it is missing, and shows the status. Last, it runs any server commands `bootstrap.local.sh` sets in `LOCAL_SETUP`.
 
 After you change a file locally, run the same command with `--update` at the end. Server files that differ are renamed to `NAME.old-STAMP`, then replaced. Nothing is deleted.
@@ -256,7 +256,6 @@ pkill -TERM -x vllm
 | `MiniMax H3 requires ffmpeg and ffprobe … missing executables: ffprobe` | The MetaX image ships no `ffprobe`, and its `/usr/bin/ffmpeg` is a MetaX build that cannot load `libxcb-shm.so.0`. Run `bash /root/deepseek-w8a8/scripts/server-packages.sh`; it installs Ubuntu's `ffmpeg` package over both. |
 | Every H3 request fails with `No such file or directory: 'ninja'` | The same script installs `ninja-build`, which SGLang needs to compile the fused QKNorm+RoPE kernel on first use. |
 | `Failed to fetch … mirrors.huaweicloud.com … Connection refused` | The instance's outbound path is not up yet. Wait, then run `server-packages.sh` again; it installs nothing until the mirror answers. |
-| `Dependency upgrades proposed` from `server-packages.sh` | Record the versions and rerun with `ALLOW_DEPENDENCY_UPGRADES=1 APT_EVIDENCE_DIR=/root/apt-evidence-$(date +%Y%m%d-%H%M%S)`. |
 | H3 reports `Could not find model at …` and tries to download from Hugging Face | SGLang reads the pipeline from the folder name, so `--model-path` must be a folder whose name contains `minimax-h3` and which holds `FL2VA/`, not `FL2VA/` itself. `--model-id` and `--pipeline-class-name` do not override this. See `models/minimax-h3-fl2va.env`. |
 | `Inference disabled` | Set `"allow_inference": true` in `/root/deepseek-w8a8/control.json`. |
 | `Download into … is not complete` | `MODEL=<name> ./dsctl.sh download`; it resumes. |
