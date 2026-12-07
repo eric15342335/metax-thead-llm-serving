@@ -1,0 +1,18 @@
+{
+  "model": "qwen3.8-27b",
+  "source": "https://www.rfc-editor.org/rfc/rfc9293.txt",
+  "workload": "Repeated RFC text with three inserted retrieval records",
+  "token_note": "Raw tokenizer counts exclude chat template overhead",
+  "expected": {
+    "alpha": "RIVER-8427",
+    "beta": "CEDAR-5193",
+    "gamma": "ORBIT-2068"
+  },
+  "cases": [
+    {
+      "target": 260000,
+      "raw_prompt_tokens": 259584,
+      "dataset": "/root/deepseek-w8a8/results/qwen3.8-27b-spec-20261201-193540/matrix-ctx260k/ctx/context-260000.jsonl"
+    }
+  ]
+}
