@@ -21,6 +21,12 @@ PORT=${PORT:-}
 if [ -z "${SSH:-}" ]; then
     SSH=ssh
     if [ -x /c/Windows/System32/OpenSSH/ssh.exe ]; then SSH=/c/Windows/System32/OpenSSH/ssh.exe; fi
+    # Windows OpenSSH reaches an agent only through a named pipe. Given a Unix-socket agent, the one
+    # Git Bash's ssh-agent creates, it opens the path as an ordinary file and writes the agent request
+    # into it: the socket is replaced by a 894-byte regular file and every client, this script's own
+    # later connections included, then fails with "Bad file descriptor". Git's ssh does speak to it,
+    # at the cost of the ProxyCommand hosts above, so prefer it whenever such an agent is in use.
+    if [ -n "${SSH_AUTH_SOCK:-}" ] && [[ $SSH_AUTH_SOCK != *'\pipe\'* ]]; then SSH=ssh; fi
 fi
 ROUNDS=${ROUNDS:-10}
 FORBIDDEN=${FORBIDDEN:-}
