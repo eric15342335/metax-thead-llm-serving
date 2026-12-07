@@ -1,0 +1,86 @@
+TorchCodec is unavailable (not installed or native dependencies could not be loaded). Text-only inference can continue; video decoding will use decord if available.
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+flashinfer.comm unified allreduce_fusion API is not available, falling back to standard implementation
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+Version info:Mcoplib_Version = '0.4.13'
+Build_Maca_Version = '3.9.0.31'
+Build_Torch_Version = '2.10.0+metax3.9.0.8'
+Min_Compatibility_Maca_Version = '3.7.0'
+GIT_BRANCH = 'HEAD'
+GIT_COMMIT = '7419a0a'
+Vllm Op Version = 0.28.0
+SGlang Op Version  = 0.5.17 
+
+INFO mcoplib version: None
+
+INFO: Torch version compatibility check passed: build=2.10.0+metax3.9.0.8, runtime=2.10.0+metax3.10.1.3.
+
+WARNING: Release maca version incompatibility,  building env maca=3.9, building env maca=3.10. 
+
+INFO: MACA minimum compatibility check passed: 3.10.1 >= 3.7.0.
+
+published runtime context; tp_size = 1
+INSTANTIATED ok; num_context_features=6 gamma=8 num_stages=5 block_size=8
+markov_head=VanillaMarkov confidence_head=DSparkConfidenceHead
+
+=== model named_parameters (47) ===
+  confidence_head.proj.bias                            (1,)
+  confidence_head.proj.weight                          (1, 4352)
+  fc.weight                                            (4096, 24576)
+  hidden_norm.weight                                   (4096,)
+  layers.0.input_layernorm.weight                      (4096,)
+  layers.0.mlp.down_proj.weight                        (4096, 12288)
+  layers.0.mlp.gate_up_proj.weight                     (24576, 4096)
+  layers.0.post_attention_layernorm.weight             (4096,)
+  layers.0.self_attn.k_norm.weight                     (64,)
+  layers.0.self_attn.o_proj.weight                     (4096, 4096)
+  layers.0.self_attn.q_norm.weight                     (64,)
+  layers.0.self_attn.qkv_proj.weight                   (12288, 4096)
+  layers.1.input_layernorm.weight                      (4096,)
+  layers.1.mlp.down_proj.weight                        (4096, 12288)
+  layers.1.mlp.gate_up_proj.weight                     (24576, 4096)
+  layers.1.post_attention_layernorm.weight             (4096,)
+  layers.1.self_attn.k_norm.weight                     (64,)
+  layers.1.self_attn.o_proj.weight                     (4096, 4096)
+  layers.1.self_attn.q_norm.weight                     (64,)
+  layers.1.self_attn.qkv_proj.weight                   (12288, 4096)
+  layers.2.input_layernorm.weight                      (4096,)
+  layers.2.mlp.down_proj.weight                        (4096, 12288)
+  layers.2.mlp.gate_up_proj.weight                     (24576, 4096)
+  layers.2.post_attention_layernorm.weight             (4096,)
+  layers.2.self_attn.k_norm.weight                     (64,)
+  layers.2.self_attn.o_proj.weight                     (4096, 4096)
+  layers.2.self_attn.q_norm.weight                     (64,)
+  layers.2.self_attn.qkv_proj.weight                   (12288, 4096)
+  layers.3.input_layernorm.weight                      (4096,)
+  layers.3.mlp.down_proj.weight                        (4096, 12288)
+  layers.3.mlp.gate_up_proj.weight                     (24576, 4096)
+  layers.3.post_attention_layernorm.weight             (4096,)
+  layers.3.self_attn.k_norm.weight                     (64,)
+  layers.3.self_attn.o_proj.weight                     (4096, 4096)
+  layers.3.self_attn.q_norm.weight                     (64,)
+  layers.3.self_attn.qkv_proj.weight                   (12288, 4096)
+  layers.4.input_layernorm.weight                      (4096,)
+  layers.4.mlp.down_proj.weight                        (4096, 12288)
+  layers.4.mlp.gate_up_proj.weight                     (24576, 4096)
+  layers.4.post_attention_layernorm.weight             (4096,)
+  layers.4.self_attn.k_norm.weight                     (64,)
+  layers.4.self_attn.o_proj.weight                     (4096, 4096)
+  layers.4.self_attn.q_norm.weight                     (64,)
+  layers.4.self_attn.qkv_proj.weight                   (12288, 4096)
+  markov_head.markov_w1.weight                         (154880, 256)
+  markov_head.markov_w2.weight                         (154880, 256)
+  norm.weight                                          (4096,)
+
+=== checkpoint key routing ===
+  mapped   : 62
+  skipped  : 2  ['embed_tokens.weight', 'lm_head.weight']
+  unmatched: 0  []
+  model params with no checkpoint weight: 0  []
+
+=== real load_weights dry run ===
+LOAD PASS: load_weights returned without error
+[rank0]:[W1207 21:45:31.195530782 ProcessGroupNCCL.cpp:1559] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())
