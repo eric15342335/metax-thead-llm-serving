@@ -1,5 +1,19 @@
 # MetaX V4.1 runtime image (local build)
 
+## Refreshing a vendor image (8 December 2026)
+
+[maca-image/](maca-image/README.md) rebuilds any MetaX MACA image with Ubuntu updates, current
+Python packages, a MetaX-enabled nvtop and optionally an SGLang branch, without replacing a single
+vendor-compiled wheel — the check is what each wheel's binaries link against, not its version
+string. One command writes the upload tarball; it refuses to save if a vendor package moved.
+
+First use: `sglang_0.5.21-maca.ai3.10.1.13-torch2.10-py312-ubuntu22.04-amd64-stage1.tar`
+(git-ignored), MetaX `release/v0.5.21` at `2e9f616a` over the 0.5.19 base, 86 apt and 72 pip
+packages upgraded, 74 pinned, nvtop 3.3.2. `[UNTESTED]` on a GPU: the PC has no MetaX device.
+The upload description for it is
+[sglang_0.5.21-...-stage1.txt](sglang_0.5.21-maca.ai3.10.1.13-torch2.10-py312-ubuntu22.04-amd64-stage1.txt).
+MACA images run on MetaX hardware only, not on the T-Head PPU-ZW810 (vllm-sail).
+
 ## Official MetaX Tarballs & KMD 3.8.30 Gate (27 November 2026)
 
 Two official MetaX container archives are saved locally (git-ignored) and audited read-only in [tarball-audit.md](tarball-audit.md) (`[INSPECTED]` / `[UNTESTED]` on KMD `3.8.30`):
