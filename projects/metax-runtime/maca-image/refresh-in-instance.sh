@@ -72,8 +72,10 @@ if [ -n "$SGLANG_BRANCH" ]; then
             | tar -xz -C "$WORKSPACE/sglang-src" --strip-components=1
     fi
     # --no-deps keeps pip from resolving the vendor's MACA wheels away; safe_upgrade.py
-    # does the resolving afterwards, with the pins in front of it.
-    "$PIP" install --no-cache-dir --no-build-isolation --no-deps -e "$WORKSPACE/sglang-src/python"
+    # does the resolving afterwards, with the pins in front of it. The tarball carries no
+    # .git, so setuptools_scm would fall back to 0.0.0.dev0 without the version spelled out.
+    SETUPTOOLS_SCM_PRETEND_VERSION=${SGLANG_BRANCH##*/v} \
+        "$PIP" install --no-cache-dir --no-build-isolation --no-deps -e "$WORKSPACE/sglang-src/python"
 fi
 
 step 'upgrading the Python packages the pins allow'

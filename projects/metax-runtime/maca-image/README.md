@@ -45,7 +45,8 @@ matter.
 so the result becomes a new image through the panel's save-as-image button and no
 archive is uploaded at all. Copy it and `safe_upgrade.py` to `/root/maca-refresh/` and
 run it there; it leaves the same evidence files the Dockerfile does, and the panel
-captures `/root` along with the rest of the container filesystem.
+captures `/root` along with the rest of the container filesystem. The SGLang install is
+editable, so `$WORKSPACE/sglang-src` has to stay where it is for the image to import it.
 
 The instance's network decides how the script fetches its sources. An instance reaches
 `mirrors.aliyun.com` and `codeload.github.com` directly, with no proxy configured and
