@@ -47,6 +47,7 @@ __pycache__/
 /projects/**/bandwidth.log
 /projects/**/results/probe-*/raw/
 /projects/**/results/ppu-bench-*/raw/
+/projects/**/results/bench-*/raw/
 /projects/**/*.pt.trace.json.gz
 /projects/**/ctx*.jsonl
 /projects/**/context-*.jsonl
