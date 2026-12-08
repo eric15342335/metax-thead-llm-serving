@@ -75,7 +75,8 @@ load_profile() {
     LINK_NAME=''
     TEST_KWARGS=''
     ENGINE=vllm
-    PYTHON=python
+    # The refreshed MACA image leaves conda off a detached process's PATH, where bare python fails.
+    PYTHON=$(command -v python 2>/dev/null || echo /opt/conda/bin/python)
     INCLUDE=()
     VLLM_ENV=()
     VLLM_ARGS=()
@@ -248,17 +249,17 @@ cmd_fetch() {
     done
     mkdir -p "$SRC/.download"
     # Compare versions: an import alone also succeeds on an image's own copy (0.4.6 on the PPU images).
-    if [ "$(PYTHONPATH=$MS_HUB python -c 'import importlib.metadata as m; print(m.version("modelscope-hub"))' \
+    if [ "$(PYTHONPATH=$MS_HUB "$PYTHON" -c 'import importlib.metadata as m; print(m.version("modelscope-hub"))' \
         2>/dev/null)" != "$MS_HUB_VERSION" ]; then
         log "Installing modelscope-hub $MS_HUB_VERSION into $MS_HUB"
         # PyPI itself: the PPU images' pip.conf names T-Head's internal index, unreachable from here.
-        python -m pip install --no-cache-dir --upgrade --index-url https://pypi.org/simple \
+        "$PYTHON" -m pip install --no-cache-dir --upgrade --index-url https://pypi.org/simple \
             --target "$MS_HUB" "modelscope-hub==$MS_HUB_VERSION" || die "pip could not install modelscope-hub $MS_HUB_VERSION"
     fi
     for round in $(seq 1 "$DOWNLOAD_ROUNDS"); do
         log "Round $round of $DOWNLOAD_ROUNDS: modelscope-hub $MS_HUB_VERSION, $REPO at $REVISION${listed:+, only $listed}"
         rc=0
-        PYTHONPATH=$MS_HUB python -u -m modelscope_hub.cli.main download "$REPO" \
+        PYTHONPATH=$MS_HUB "$PYTHON" -u -m modelscope_hub.cli.main download "$REPO" \
             --revision "$REVISION" --local-dir "$SRC" --max-workers 4 "${include[@]}" || rc=$?
         if [ "$rc" -eq 0 ]; then
             printf '{"repo": "%s", "revision": "%s", "include": [%s], "tool": "modelscope-hub %s", "finished": "%s"}\n' \
