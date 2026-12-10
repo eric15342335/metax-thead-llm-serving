@@ -5,6 +5,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import shutil
 import struct
 import tempfile
@@ -18,6 +19,7 @@ from unittest import mock
 import hf_to_ms_w8a8 as conv
 import torch
 from huggingface_hub import RepoFile
+from huggingface_hub.utils._safetensors import TensorInfo
 from safetensors import safe_open
 from safetensors.torch import save_file
 
@@ -184,6 +186,94 @@ def _deepseek_reference_map() -> dict[str, str]:
     }
 
 
+LM, MTP = "model.language_model.layers.0.mlp.experts", "mtp.layers.0.mlp.experts"
+
+
+def _qwen4_source() -> list[dict[str, torch.Tensor]]:
+    """A Qwen4-shaped checkpoint: fused experts [experts, rows, columns] in BF16."""
+    torch.manual_seed(2)
+    return [
+        {
+            "model.language_model.embed_tokens.weight": torch.randn(16, 8).bfloat16(),
+            f"{LM}.gate_up_proj": torch.randn(4, 8, 16).bfloat16(),
+            "model.visual.blocks.0.mlp.linear_fc1.weight": torch.randn(8, 16),
+        },
+        {
+            f"{LM}.down_proj": torch.randn(4, 16, 4).bfloat16(),
+            f"{MTP}.gate_up_proj": torch.randn(2, 8, 16).bfloat16(),
+            f"{MTP}.down_proj": torch.randn(2, 16, 4).bfloat16(),
+        },
+    ]
+
+
+def _qwen4_reference_map() -> dict[str, str]:
+    """Per-expert weights; the language model's are INT8, MTP's stay BF16."""
+    first, second = SHARDS
+    reference_map = {
+        "model.language_model.embed_tokens.weight": first,
+        "model.visual.blocks.0.mlp.linear_fc1.weight": first,
+        "model.visual.blocks.0.mlp.linear_fc1.weight_scale": first,
+    }
+    for expert in range(4):
+        for name, shard in (("gate", first), ("up", first), ("down", second)):
+            key = f"{LM}.{expert}.{name}_proj.weight"
+            reference_map |= {key: shard, f"{key}_scale": shard}
+            if expert < 2:
+                reference_map[f"{MTP}.{expert}.{name}_proj.weight"] = second
+    return reference_map
+
+
+def _expert_slices(
+    shards: list[dict[str, torch.Tensor]], experts: str
+) -> Iterator[tuple[str, torch.Tensor]]:
+    """Each expert's weights as transformers reads them: gate is the first half."""
+    tensors = {**shards[0], **shards[1]}
+    gate_up, down = tensors[f"{experts}.gate_up_proj"], tensors[f"{experts}.down_proj"]
+    rows = gate_up.shape[1] // 2
+    for expert in range(gate_up.shape[0]):
+        yield f"{experts}.{expert}.gate_proj.weight", gate_up[expert, :rows]
+        yield f"{experts}.{expert}.up_proj.weight", gate_up[expert, rows:]
+        yield f"{experts}.{expert}.down_proj.weight", down[expert]
+
+
+GLM_CONFIG = {"model_type": "glm", "torch_dtype": "bfloat16"}
+
+
+def _glm_source() -> list[dict[str, torch.Tensor]]:
+    torch.manual_seed(1)
+    return [
+        {"l.q.weight": torch.randn(32, 16).bfloat16(), "l.n.weight": torch.ones(32)},
+        {"l.k.weight": torch.randn(8, 16).bfloat16()},
+    ]
+
+
+def _glm_reference_map() -> dict[str, str]:
+    first, second = SHARDS
+    return {
+        "l.q.weight": first,
+        "l.n.weight": first,
+        "l.k.weight": second,
+        "l.q.weight_scale": first,
+        "l.k.weight_scale": second,
+    }
+
+
+def _run_glm(target: dict[str, bytes]) -> None:
+    """Convert the GLM-shaped checkpoint into target, not as a dry run."""
+    with tempfile.TemporaryDirectory() as tmp:
+        source = _write_source(Path(tmp) / "src", _glm_source(), GLM_CONFIG)
+        reference = _write_reference(
+            Path(tmp) / "ref",
+            _glm_reference_map(),
+            {**GLM_CONFIG, "quantization_config": QUANTIZATION},
+        )
+        with (
+            _offline(source, reference, target, "GLM-5.3-Flash") as work,
+            mock.patch.object(conv, "DRY_RUN", False),
+        ):
+            conv._run(work / "meta")  # pylint: disable=protected-access
+
+
 DEEPSEEK_SOURCE_CONFIG = {
     "model_type": "deepseek_v4",
     "expert_dtype": "fp4",
@@ -196,6 +286,9 @@ DEEPSEEK_REFERENCE_CONFIG = {
     "vocab_size": 16,
     "compression_config": {"quant_method": "compressed-tensors", **QUANTIZATION},
 }
+
+
+TERABYTE = 10**12
 
 
 @contextlib.contextmanager
@@ -213,7 +306,12 @@ def _offline(
             sync_repositories=lambda **_: [],
             MODEL=model,
             WORK_DIR=Path(work) / "sync",
-            DOWNLOAD_BYTES=1_000_000,
+            psutil=SimpleNamespace(
+                virtual_memory=lambda: SimpleNamespace(available=TERABYTE)
+            ),
+        ),
+        mock.patch.object(
+            shutil, "disk_usage", lambda _: SimpleNamespace(free=TERABYTE)
         ),
         mock.patch.dict(os.environ, {"HF_TOKEN": "x", "MS_TOKEN": "x"}),
         contextlib.redirect_stdout(io.StringIO()),
@@ -221,19 +319,20 @@ def _offline(
         yield Path(work)
 
 
-def _info(dtype: str, shape: list[int], size: int = 0) -> SimpleNamespace:
-    return SimpleNamespace(dtype=dtype, shape=shape, data_offsets=(0, size))
+def _info(dtype: Any, shape: list[int], size: int = 0) -> TensorInfo:
+    return TensorInfo(dtype, shape, (0, size))
 
 
-def _plan(tensors: dict[str, SimpleNamespace], **fields: Any) -> conv.Plan:
+def _plan(tensors: dict[str, TensorInfo], **fields: Any) -> conv.Plan:
+    scales = fields.get("scales", {})
     values: dict[str, Any] = {
-        "weight_map": dict.fromkeys(tensors, "s"),
+        "weight_map": {key: "s" for key in tensors if key not in scales.values()},
         "quantized": frozenset(),
         "config": {"quantization_config": QUANTIZATION},
-        "shard_sizes": {"s": sum(info.data_offsets[1] for info in tensors.values())},
-        "source_files": frozenset(),
+        "files": {"s": sum(info.data_offsets[1] for info in tensors.values())},
         "tensors": tensors,
         "scales": {},
+        "parts": {},
     }
     return conv.Plan(**(values | fields))
 
@@ -339,12 +438,13 @@ class PlanTests(unittest.TestCase):
         """An unknown MODEL names the known ones."""
         with mock.patch.object(conv, "MODEL", "Qwen"):
             with self.assertRaisesRegex(
-                ValueError, r"\['DeepSeek-V4-Flash-0731', 'GLM-5.3-Flash'\]"
+                ValueError,
+                r"\['DeepSeek-V4-Flash-0731', 'GLM-5.3-Flash', 'Qwen4-35B-A3B'\]",
             ):
                 conv.load_plan(cast(Any, FakeHub(Path())), cast(Any, None), Path())
 
     def test_default_destination(self) -> None:
-        """DST names the source, without a BF16 suffix."""
+        """DST names the source, without a number format suffix."""
         module = ast.parse(Path(conv.__file__).read_text(encoding="utf-8"))
         (expression,) = [
             node.value
@@ -358,9 +458,11 @@ class PlanTests(unittest.TestCase):
                 "u/Blackfrost-AI-GLM-5.3-Flash-Derisked-W8A8-INT8"
             ),
             conv.SRC: "u/prem-research-DeepSeek-V4-Flash-0731-abliterated-W8A8-INT8",
+            "o/Qwen4-35B-A3B-Unbound": "u/o-Qwen4-35B-A3B-Unbound-W8A8-INT8",
+            "o/Model-fp8": "u/o-Model-W8A8-INT8",
         }
         for source, destination in sources.items():
-            names = {"MS_USER": "u", "SRC": source}
+            names = {"MS_USER": "u", "SRC": source, "re": re, "FORMAT": conv.FORMAT}
             self.assertEqual(eval(code, names), destination)  # pylint: disable=eval-used
 
     def test_key_mismatch(self) -> None:
@@ -414,7 +516,7 @@ class PlanTests(unittest.TestCase):
         )
         output = 8192 * 65536 + 4 * 8192
         self.assertEqual(plan.output_bytes("s"), output)
-        disk = plan.shard_sizes["s"] + output
+        disk = plan.files["s"] + output
         ram = output + conv.WORKSPACE_PER_ELEMENT * 8192 * 65536
         for free, limits in ((disk - 1, None), (5 * disk, conv.Limits(5, 1, 1))):
             with mock.patch.multiple(
@@ -430,6 +532,145 @@ class PlanTests(unittest.TestCase):
             ):
                 if limits is None:
                     with self.assertRaisesRegex(RuntimeError, "needs 0.8 GB of disk"):
+                        conv.capacity(plan)
+                else:
+                    self.assertEqual(conv.capacity(plan), limits)
+
+    def test_split_experts(self) -> None:
+        """Each fused tensor gives each expert its weights, gate before up."""
+        parts = conv.split_experts(
+            {
+                "a.experts.gate_up_proj": _info("BF16", [2, 8, 16], 512),
+                "a.experts.down_proj": _info("BF16", [2, 16, 4], 256),
+                "a.experts.0.w1.weight": _info("BF16", [4, 16], 128),
+                "a.gate.weight": _info("BF16", [2, 16], 64),
+            }
+        )
+        expected = {
+            f"a.experts.{expert}.{name}.weight": (fused, expert, rows)
+            for expert in range(2)
+            for name, fused, rows in (
+                ("gate_proj", "a.experts.gate_up_proj", slice(0, 4)),
+                ("up_proj", "a.experts.gate_up_proj", slice(4, 8)),
+                ("down_proj", "a.experts.down_proj", slice(0, 16)),
+            )
+        }
+        self.assertEqual({k: p[:3] for k, p in parts.items()}, expected)
+        gate = parts["a.experts.1.gate_proj.weight"].info
+        down = parts["a.experts.1.down_proj.weight"].info
+        self.assertEqual((gate.dtype, gate.shape), ("BF16", [4, 16]))
+        self.assertEqual((down.shape, down.data_offsets), ([16, 4], (0, 128)))
+        self.assertEqual(gate.data_offsets, (0, 128))
+
+    def test_split_refusals(self) -> None:
+        """Refuse a fused tensor that is not 3-D, uneven, miscounted or [in, out]."""
+        gate_up = "a.experts.gate_up_proj"
+        cases = {
+            r"Cannot split a.experts.gate_up_proj, a BF16 \[8, 16\]": {
+                gate_up: _info("BF16", [8, 16])
+            },
+            r"a BF16 \[4, 7, 16\], into 2 weights for each of the 4 experts": {
+                gate_up: _info("BF16", [4, 7, 16])
+            },
+            r"down_proj, a BF16 \[2, 16, 4\], .* the 4 experts of a$": {
+                gate_up: _info("BF16", [4, 8, 16]),
+                "a.experts.down_proj": _info("BF16", [2, 16, 4]),
+            },
+            # Llama 4's [experts, hidden, 2 x intermediate] and [experts, I, H].
+            r"of a split into gate \[8, 8\], up \[8, 8\] and down \[4, 16\]": {
+                gate_up: _info("BF16", [2, 16, 8]),
+                "a.experts.down_proj": _info("BF16", [2, 4, 16]),
+            },
+        }
+        for message, tensors in cases.items():
+            with self.assertRaisesRegex(ValueError, message):
+                conv.split_experts(tensors)
+
+    def test_capacity_decoded(self) -> None:
+        """The workspace counts a decoded weight kept as BF16 when it is the largest."""
+        tensors = {
+            "big.weight": _info("F8_E4M3", [4096, 16384], 4096 * 16384),
+            "big.scale": _info("F32", [32, 128], 4 * 32 * 128),
+            "small.weight": _info("BF16", [8, 8], 128),
+        }
+        plan = _plan(
+            tensors,
+            quantized=frozenset({"small.weight"}),
+            scales={"big.weight": "big.scale"},
+        )
+        output = 2 * 4096 * 16384 + 8 * 8 + 4 * 8
+        ram = output + conv.WORKSPACE_PER_ELEMENT * 4096 * 16384
+        for spare, limits in ((-1, None), (0, conv.Limits(5, 1, 1))):
+            with mock.patch.multiple(
+                conv,
+                shutil=SimpleNamespace(
+                    disk_usage=lambda _: SimpleNamespace(free=2**30)
+                ),
+                psutil=SimpleNamespace(
+                    virtual_memory=lambda s=spare: SimpleNamespace(
+                        available=ram + conv.DOWNLOAD_BYTES + s
+                    )
+                ),
+            ):
+                if limits is None:
+                    with self.assertRaisesRegex(RuntimeError, "GB of RAM"):
+                        conv.capacity(plan)
+                else:
+                    self.assertEqual(conv.capacity(plan), limits)
+
+    def test_downloaded_shard_differs(self) -> None:
+        """convert_shard refuses a shard that does not hold the planned tensors."""
+        plan = _plan({"a.weight": _info("BF16", [2, 2], 8)})
+        with tempfile.TemporaryDirectory() as tmp:
+            save_file({"b.weight": torch.ones(2, 2)}, Path(tmp) / "s")
+            with self.assertRaisesRegex(
+                ValueError, r"missing \['a.weight'\], extra \['b.weight'\]"
+            ):
+                conv.convert_shard(
+                    "s", Path(tmp) / "s", Path(tmp) / "t", plan, cast(Any, None)
+                )
+
+    def test_exclude(self) -> None:
+        """hf2ms skips the files this script writes and the source's checksums."""
+        written = [
+            "model-00001-of-00002.safetensors",
+            "config.json",
+            "model.safetensors.index.json",
+            "README.md",
+            "SHA256SUMS",
+        ]
+        for name in written:
+            self.assertTrue(re.search(conv.EXCLUDE, name), name)
+        for name in ("tokenizer.json", "generation_config.json"):
+            self.assertFalse(re.search(conv.EXCLUDE, name), name)
+
+    def test_capacity_fused(self) -> None:
+        """RAM holds a fused 1 GB tensor while its 512 weights are quantized."""
+        fused = {"l.experts.gate_up_proj": _info("BF16", [256, 1024, 2048], 2**30)}
+        parts = conv.split_experts(fused)
+        plan = _plan(
+            fused | {key: part.info for key, part in parts.items()},
+            weight_map=dict.fromkeys(parts, "s"),
+            quantized=frozenset(parts),
+            parts=parts,
+        )
+        output = 512 * (512 * 2048 + 4 * 512)
+        self.assertEqual(plan.output_bytes("s"), output)
+        ram = output + conv.WORKSPACE_PER_ELEMENT * 512 * 2048 + 2**30
+        for spare, limits in ((-1, None), (0, conv.Limits(1, 1, 1))):
+            with mock.patch.multiple(
+                conv,
+                shutil=SimpleNamespace(
+                    disk_usage=lambda _: SimpleNamespace(free=4 * 2**30)
+                ),
+                psutil=SimpleNamespace(
+                    virtual_memory=lambda s=spare: SimpleNamespace(
+                        available=ram + conv.DOWNLOAD_BYTES + s
+                    )
+                ),
+            ):
+                if limits is None:
+                    with self.assertRaisesRegex(RuntimeError, "GB of RAM"):
                         conv.capacity(plan)
                 else:
                     self.assertEqual(conv.capacity(plan), limits)
@@ -495,41 +736,16 @@ class RunTests(unittest.TestCase):
 
     def test_glm(self) -> None:
         """A BF16 source converts as before: no decoding, the config gains one key."""
-        torch.manual_seed(1)
-        shards = [
-            {
-                "l.q.weight": torch.randn(32, 16).bfloat16(),
-                "l.n.weight": torch.ones(32),
-            },
-            {"l.k.weight": torch.randn(8, 16).bfloat16()},
-        ]
-        config = {"model_type": "glm", "torch_dtype": "bfloat16"}
+        shards, reference_map = _glm_source(), _glm_reference_map()
+        target = {SHARDS[1]: b"done"}
+        _run_glm(target)
         with tempfile.TemporaryDirectory() as tmp:
-            source = _write_source(Path(tmp) / "src", shards, config)
-            weight_map = {"l.q.weight": SHARDS[0], "l.n.weight": SHARDS[0]}
-            weight_map |= {"l.k.weight": SHARDS[1]}
-            reference_map = {
-                **weight_map,
-                "l.q.weight_scale": SHARDS[0],
-                "l.k.weight_scale": SHARDS[1],
-            }
-            reference = _write_reference(
-                Path(tmp) / "ref",
-                reference_map,
-                {**config, "quantization_config": QUANTIZATION},
-            )
-            target = {SHARDS[1]: b"done"}
-            with (
-                _offline(source, reference, target, "GLM-5.3-Flash") as work,
-                mock.patch.object(conv, "DRY_RUN", False),
-            ):
-                conv._run(work / "meta")  # pylint: disable=protected-access
-                (work / "out.safetensors").write_bytes(target[SHARDS[0]])
-                output = _tensors(work / "out.safetensors")
+            (Path(tmp) / "out.safetensors").write_bytes(target[SHARDS[0]])
+            output = _tensors(Path(tmp) / "out.safetensors")
         self.assertEqual(target[SHARDS[1]], b"done")
         # The text that the script wrote before it read other references; write_text
         # ends its lines with CRLF on Windows only.
-        expected_config = config | {"quantization_config": QUANTIZATION}
+        expected_config = GLM_CONFIG | {"quantization_config": QUANTIZATION}
         self.assertEqual(
             target[conv.CONFIG].decode().replace("\r\n", "\n"),
             json.dumps(expected_config, indent=2) + "\n",
@@ -542,9 +758,77 @@ class RunTests(unittest.TestCase):
         self.assertEqual(output["l.q.weight"].dtype, torch.int8)
         card = target[conv.README].decode().replace("\r", "")
         self.assertNotIn("decoded first", card)
-        self.assertIn("2 of its 3 tensors", card)
+        self.assertIn("Of the 3 tensors here besides the INT8 scales, 2,", card)
         self.assertIn("- chat\n- int8\n- w8a8\n- compressed-tensors\n", card)
         self.assertNotIn("BF16\n", card.split("---")[1])
+
+    def test_failed_shard(self) -> None:
+        """A failed shard leaves the index out, so the repository cannot load."""
+        convert = conv.convert_shard
+
+        def fail_second(shard: str, *args: Any) -> float:
+            if shard == SHARDS[1]:
+                raise ValueError("refused")
+            return convert(shard, *args)
+
+        target: dict[str, bytes] = {}
+        with (
+            mock.patch.object(conv, "convert_shard", fail_second),
+            self.assertRaisesRegex(RuntimeError, "Some files failed"),
+        ):
+            _run_glm(target)
+        self.assertIn(SHARDS[0], target)
+        self.assertNotIn(SHARDS[1], target)
+        self.assertNotIn(conv.INDEX, target)
+
+    def test_index_kept(self) -> None:
+        """An index already on ModelScope is not written again."""
+        target = {conv.INDEX: b"old"}
+        _run_glm(target)
+        self.assertEqual(target[conv.INDEX], b"old")
+        self.assertIn(SHARDS[1], target)
+
+    def test_nothing_to_convert(self) -> None:
+        """With every shard on ModelScope, a rerun skips the RAM and disk check."""
+        target = {SHARDS[0]: b"a", SHARDS[1]: b"b"}
+        with mock.patch.object(conv, "capacity", None):
+            _run_glm(target)
+        self.assertEqual((target[SHARDS[0]], target[SHARDS[1]]), (b"a", b"b"))
+        self.assertIn(conv.INDEX, target)
+        self.assertIn(conv.CONFIG, target)
+
+    def test_qwen4(self) -> None:
+        """Fused experts split per expert, then quantize or copy like other weights."""
+        shards, reference_map = _qwen4_source(), _qwen4_reference_map()
+        config = {"model_type": "qwen4_moe"}
+        with tempfile.TemporaryDirectory() as tmp:
+            source = _write_source(Path(tmp) / "src", shards, config)
+            reference = _write_reference(
+                Path(tmp) / "ref",
+                reference_map,
+                {**config, "quantization_config": QUANTIZATION},
+            )
+            target: dict[str, bytes] = {}
+            with _offline(source, reference, target, "Qwen4-35B-A3B") as work:
+                conv._run(work / "dry")  # pylint: disable=protected-access
+                self.assertEqual(target, {})
+                with mock.patch.object(conv, "DRY_RUN", False):
+                    conv._run(work / "real")  # pylint: disable=protected-access
+                for shard in SHARDS:
+                    (work / shard).write_bytes(target[shard])
+                outputs = {**_tensors(work / SHARDS[0]), **_tensors(work / SHARDS[1])}
+        self.assertEqual(json.loads(target[conv.INDEX])["weight_map"], reference_map)
+        self.assertEqual(set(outputs), set(reference_map))
+        self.assertIn(b"split into one weight per expert", target[conv.README])
+        for key, exact in _expert_slices(shards, LM):
+            self.assertEqual(
+                (outputs[key].dtype, outputs[key].shape), (torch.int8, exact.shape)
+            )
+            dequantized = outputs[key].float() * outputs[f"{key}_scale"]
+            error = (dequantized - exact.float()).norm() / exact.norm()
+            self.assertLess(float(error), 0.02, key)
+        for key, exact in _expert_slices(shards, MTP):
+            self.assertTrue(torch.equal(outputs[key], exact), key)
 
 
 if __name__ == "__main__":
