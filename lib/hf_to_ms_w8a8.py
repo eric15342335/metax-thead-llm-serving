@@ -15,8 +15,8 @@ run time, so the checkpoint holds no activation scales. Weights that the source 
 as FP8 with block scales or as packed FP4 with group scales are decoded first; those
 the reference keeps unquantized become BF16, and the source's scales are dropped.
 Expert weights that the source fuses into one tensor per layer are split per expert,
-as the reference stores them. Every other tensor is copied unchanged, and a shard
-with nothing to quantize, decode or split is uploaded as it was downloaded.
+unless the reference keeps that tensor whole. Every other tensor is copied unchanged,
+and a shard with nothing to quantize, decode or split is uploaded as it was downloaded.
 config.json gets
 the reference's description of the quantization, and the model card names the source
 and the format.
@@ -70,6 +70,11 @@ SRC_REVISION = "c146f219d26e1422080c307ef1ea39e64fef69b8"
 # DeepSeek: MODEL = "DeepSeek-V4-Flash-0731",
 # SRC = "prem-research/DeepSeek-V4-Flash-0731-abliterated",
 # SRC_REVISION = "457210de3a9d27d8142407cd0dac7b6ed6ad9325"
+# Qwen3.8: MODEL = "Qwen3.8-Flash-Next",
+# SRC = "trohrbaugh/Qwen3.8-Flash-Next-heretic-2",
+# SRC_REVISION = "207cd22c347a81e8d60e2f536c955da885641afb"; or the gated
+# SRC = "orcarouter/Qwen3.8-Flash-Next-Uncensored", whose gate HF_TOKEN's account
+# must accept, SRC_REVISION = "32a925741f0eb3c61954e72f1e63316d5fa039ac"
 DST = f"{MS_USER}/{re.sub(f'-{FORMAT}$', '', SRC.replace('/', '-'))}-W8A8-INT8"
 DRY_RUN = True  # True = only list files + create repo. Then set False, rerun.
 # The run that creates the repository, a dry run included, fixes its visibility.
@@ -98,9 +103,13 @@ REFERENCES = {
         "Apsara-Stack/Qwen4-35B-A3B-INT8",
         "79deecd3cf5e5dac4c8b2927de7deb41bf074d1d",
     ),
+    "Qwen3.8-Flash-Next": Reference(
+        "T-HEAD/Qwen3.8-Flash-Next-MoE-Quant-W-INT8-PerChannel-A-INT8-PerToken",
+        "48edd0fce942c78f4ae7e463f21266b84e8b1beb",
+    ),
 }
-# compressed-tensors 0.13.0 wrote T-HEAD's quantization_config and 0.18.0 wrote
-# Apsara-Stack's; MetaX's names no version. All three describe the same int-quantized
+# compressed-tensors 0.13.0 wrote T-HEAD's quantization_configs and 0.18.0 wrote
+# Apsara-Stack's; MetaX's names no version. All of them describe the same int-quantized
 # per-channel INT8 weights, which make_quantizer checks. safetensors 0.8 writes
 # tensors straight from memory; older versions copy each shard to bytes first. ms2hf
 # accepts any modelscope from 1.9 and any huggingface_hub from 0.20, so they are
@@ -139,7 +148,8 @@ QUANTIZATION_KEYS = ("quantization_config", "compression_config", "expert_dtype"
 VALUES_PER_ELEMENT = {"F8_E4M3": 1, "I8": 2, "U8": 2}
 # The weights of each expert in a fused expert tensor [experts, rows, columns], in
 # order, each an equal range of rows and [out, in] like nn.Linear. Qwen4's order was
-# checked numerically against Apsara-Stack's INT8 reference. split_experts refuses an
+# checked numerically against Apsara-Stack's INT8 reference, and Qwen3.8-Flash-Next's
+# against T-HEAD's. split_experts refuses an
 # [experts, in, out] layout by its shapes, but rows that interleave gate and up
 # cannot be told apart this way.
 FUSED_EXPERTS = {"gate_up_proj": ("gate_proj", "up_proj"), "down_proj": ("down_proj",)}
@@ -319,10 +329,11 @@ def load_plan(hf: HuggingFaceBackend, ms: ModelScopeBackend, meta_dir: Path) -> 
         for file in headers.files_metadata.values()
         for key, info in file.tensors.items()
     }
-    weight_map, scales, parts = _output_weights(headers.weight_map, tensors)
-    quantized = _to_quantize(
-        set(weight_map), set(_read_json(reference[INDEX])["weight_map"]), ref.repo
+    reference_keys = set(_read_json(reference[INDEX])["weight_map"])
+    weight_map, scales, parts = _output_weights(
+        headers.weight_map, tensors, reference_keys
     )
+    quantized = _to_quantize(set(weight_map), reference_keys, ref.repo)
     plan = Plan(
         weight_map,
         quantized,
@@ -351,11 +362,17 @@ def load_plan(hf: HuggingFaceBackend, ms: ModelScopeBackend, meta_dir: Path) -> 
 
 
 def _output_weights(
-    weight_map: Mapping[str, str], tensors: Mapping[str, TensorInfo]
+    weight_map: Mapping[str, str],
+    tensors: Mapping[str, TensorInfo],
+    reference: set[str],
 ) -> tuple[dict[str, str], dict[str, str], dict[str, Part]]:
-    """The output's tensors by source shard, the source's scales, and the parts."""
+    """The output's tensors by source shard, the source's scales, and the parts.
+
+    A fused expert tensor that the reference holds, such as T-HEAD's Qwen3.8 MTP
+    experts, is kept whole.
+    """
     scales = _stored_scales(weight_map)
-    parts = split_experts(tensors)
+    parts = split_experts({k: v for k, v in tensors.items() if k not in reference})
     dropped = {*scales.values(), *(part.source for part in parts.values())}
     kept = {key: file for key, file in weight_map.items() if key not in dropped}
     split = {key: weight_map[part.source] for key, part in parts.items()}
@@ -784,8 +801,8 @@ def _model_card(hf: HuggingFaceBackend, plan: Plan, meta_dir: Path) -> str:
         else ""
     )
     split = (
-        "Each fused expert tensor of the source is split into one weight per expert, "
-        f"as in {ref}. "
+        "The fused expert tensors of the source are split into one weight per expert "
+        f"where {ref} stores them that way. "
         if plan.parts
         else ""
     )

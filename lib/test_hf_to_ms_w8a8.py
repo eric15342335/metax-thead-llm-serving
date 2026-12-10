@@ -223,6 +223,24 @@ def _qwen4_reference_map() -> dict[str, str]:
     return reference_map
 
 
+def _qwen38_source() -> list[dict[str, torch.Tensor]]:
+    """A Qwen3.8-shaped checkpoint, with the MTP experts in a shard of their own."""
+    first, second = _qwen4_source()
+    return [
+        first | {f"{LM}.down_proj": second[f"{LM}.down_proj"]},
+        {key: tensor for key, tensor in second.items() if key.startswith(MTP)},
+    ]
+
+
+def _qwen38_reference_map() -> dict[str, str]:
+    """T-HEAD's layout: INT8 language model experts, MTP's fused in BF16."""
+    first, second = SHARDS
+    reference_map = {
+        key: first for key in _qwen4_reference_map() if not key.startswith(MTP)
+    }
+    return reference_map | {f"{MTP}.gate_up_proj": second, f"{MTP}.down_proj": second}
+
+
 def _expert_slices(
     shards: list[dict[str, torch.Tensor]], experts: str
 ) -> Iterator[tuple[str, torch.Tensor]]:
@@ -439,7 +457,8 @@ class PlanTests(unittest.TestCase):
         with mock.patch.object(conv, "MODEL", "Qwen"):
             with self.assertRaisesRegex(
                 ValueError,
-                r"\['DeepSeek-V4-Flash-0731', 'GLM-5.3-Flash', 'Qwen4-35B-A3B'\]",
+                r"\['DeepSeek-V4-Flash-0731', 'GLM-5.3-Flash', 'Qwen3.8-Flash-Next', "
+                r"'Qwen4-35B-A3B'\]",
             ):
                 conv.load_plan(cast(Any, FakeHub(Path())), cast(Any, None), Path())
 
@@ -677,7 +696,6 @@ class PlanTests(unittest.TestCase):
                 else:
                     self.assertEqual(conv.capacity(plan), limits)
 
-
     def test_capacity_unchanged(self) -> None:
         """A shard with nothing to convert needs disk for its file and no RAM."""
         tensors = {
@@ -859,6 +877,34 @@ class RunTests(unittest.TestCase):
             self.assertLess(float(error), 0.02, key)
         for key, exact in _expert_slices(shards, MTP):
             self.assertTrue(torch.equal(outputs[key], exact), key)
+
+    def test_qwen38(self) -> None:
+        """Fused tensors the reference keeps stay whole; their shard is copied."""
+        shards, reference_map = _qwen38_source(), _qwen38_reference_map()
+        config = {"model_type": "qwen4_exp"}
+        with tempfile.TemporaryDirectory() as tmp:
+            source = _write_source(Path(tmp) / "src", shards, config)
+            reference = _write_reference(
+                Path(tmp) / "ref",
+                reference_map,
+                {**config, "quantization_config": QUANTIZATION},
+            )
+            target: dict[str, bytes] = {}
+            with (
+                _offline(source, reference, target, "Qwen3.8-Flash-Next") as work,
+                mock.patch.object(conv, "DRY_RUN", False),
+            ):
+                conv._run(work / "real")  # pylint: disable=protected-access
+                (work / SHARDS[0]).write_bytes(target[SHARDS[0]])
+                outputs = _tensors(work / SHARDS[0])
+            self.assertEqual(target[SHARDS[1]], (source / SHARDS[1]).read_bytes())
+        self.assertEqual(json.loads(target[conv.INDEX])["weight_map"], reference_map)
+        first = {key for key, shard in reference_map.items() if shard == SHARDS[0]}
+        self.assertEqual(set(outputs), first)
+        for key, exact in _expert_slices(shards, LM):
+            dequantized = outputs[key].float() * outputs[f"{key}_scale"]
+            error = (dequantized - exact.float()).norm() / exact.norm()
+            self.assertLess(float(error), 0.02, key)
 
 
 if __name__ == "__main__":
