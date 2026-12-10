@@ -9,8 +9,11 @@ import re
 import shutil
 import struct
 import tempfile
+import threading
+import time
 import unittest
 from collections.abc import Iterator, Mapping
+from concurrent.futures import CancelledError
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
@@ -539,23 +542,23 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(plan.output_bytes("s"), output)
         disk = plan.files["s"] + output
         ram = output + conv.WORKSPACE_PER_ELEMENT * 8192 * 65536
-        for free, limits in ((disk - 1, None), (5 * disk, conv.Limits(5, 1, 1))):
+        available = ram + conv.DOWNLOAD_BYTES
+        full = conv.Limits(1, 1, 1, 5 * disk, available)
+        for free, limits in ((disk - 1, None), (5 * disk, full)):
             with mock.patch.multiple(
                 conv,
                 shutil=SimpleNamespace(
                     disk_usage=lambda _, f=free: SimpleNamespace(free=f)
                 ),
                 psutil=SimpleNamespace(
-                    virtual_memory=lambda: SimpleNamespace(
-                        available=ram + conv.DOWNLOAD_BYTES
-                    )
+                    virtual_memory=lambda: SimpleNamespace(available=available)
                 ),
             ):
                 if limits is None:
                     with self.assertRaisesRegex(RuntimeError, "needs 0.8 GB of disk"):
-                        conv.capacity(plan)
+                        conv.capacity(plan, ["s"])
                 else:
-                    self.assertEqual(conv.capacity(plan), limits)
+                    self.assertEqual(conv.capacity(plan, ["s"]), limits)
 
     def test_split_experts(self) -> None:
         """Each fused tensor gives each expert its weights, gate before up."""
@@ -621,7 +624,8 @@ class PlanTests(unittest.TestCase):
         )
         output = 2 * 4096 * 16384 + 8 * 8 + 4 * 8
         ram = output + conv.WORKSPACE_PER_ELEMENT * 4096 * 16384
-        for spare, limits in ((-1, None), (0, conv.Limits(5, 1, 1))):
+        full = conv.Limits(1, 1, 1, 2**30, ram + conv.DOWNLOAD_BYTES)
+        for spare, limits in ((-1, None), (0, full)):
             with mock.patch.multiple(
                 conv,
                 shutil=SimpleNamespace(
@@ -635,9 +639,9 @@ class PlanTests(unittest.TestCase):
             ):
                 if limits is None:
                     with self.assertRaisesRegex(RuntimeError, "GB of RAM"):
-                        conv.capacity(plan)
+                        conv.capacity(plan, ["s"])
                 else:
-                    self.assertEqual(conv.capacity(plan), limits)
+                    self.assertEqual(conv.capacity(plan, ["s"]), limits)
 
     def test_downloaded_shard_differs(self) -> None:
         """convert_shard refuses a shard that does not hold the planned tensors."""
@@ -678,7 +682,8 @@ class PlanTests(unittest.TestCase):
         output = 512 * (512 * 2048 + 4 * 512)
         self.assertEqual(plan.output_bytes("s"), output)
         ram = output + conv.WORKSPACE_PER_ELEMENT * 512 * 2048 + 2**30
-        for spare, limits in ((-1, None), (0, conv.Limits(1, 1, 1))):
+        full = conv.Limits(1, 1, 1, 4 * 2**30, ram + conv.DOWNLOAD_BYTES)
+        for spare, limits in ((-1, None), (0, full)):
             with mock.patch.multiple(
                 conv,
                 shutil=SimpleNamespace(
@@ -692,36 +697,73 @@ class PlanTests(unittest.TestCase):
             ):
                 if limits is None:
                     with self.assertRaisesRegex(RuntimeError, "GB of RAM"):
-                        conv.capacity(plan)
+                        conv.capacity(plan, ["s"])
                 else:
-                    self.assertEqual(conv.capacity(plan), limits)
+                    self.assertEqual(conv.capacity(plan, ["s"]), limits)
 
     def test_capacity_unchanged(self) -> None:
-        """A shard with nothing to convert needs disk for its file and no RAM."""
-        tensors = {
-            "a.weight": _info("BF16", [8, 8], 128),
-            "n.weight": _info("BF16", [10**6, 10**5], 2 * 10**11),
-        }
+        """A large shard with nothing to convert does not cut the shards in flight."""
+        tensors = {f"w{i}.weight": _info("BF16", [8, 8], 128) for i in range(5)}
+        tensors["n.weight"] = _info("BF16", [10**6, 10**5], 2 * 10**11)
+        small = [f"s{i}" for i in range(5)]
         plan = _plan(
             tensors,
-            weight_map={"a.weight": "s", "n.weight": "t"},
-            quantized=frozenset({"a.weight"}),
-            files={"s": 128, "t": 2 * 10**11},
+            weight_map={f"w{i}.weight": small[i] for i in range(5)} | {"n.weight": "t"},
+            quantized=frozenset(f"w{i}.weight" for i in range(5)),
+            files=dict.fromkeys(small, 128) | {"t": 2 * 10**11},
         )
-        self.assertEqual((plan.converted("s"), plan.converted("t")), (True, False))
-        ram = plan.output_bytes("s") + conv.WORKSPACE_PER_ELEMENT * 64
+        self.assertEqual((plan.converted("s0"), plan.converted("t")), (True, False))
+        need = plan.need("s0")
+        self.assertEqual(plan.need("t"), conv.Need(2 * 10**11, 0))
+        free = 2 * 10**11 + 3 * need.disk
+        available = 3 * need.ram + 5 * conv.DOWNLOAD_BYTES
         with mock.patch.multiple(
             conv,
-            shutil=SimpleNamespace(
-                disk_usage=lambda _: SimpleNamespace(free=2 * 10**11)
-            ),
+            shutil=SimpleNamespace(disk_usage=lambda _: SimpleNamespace(free=free)),
             psutil=SimpleNamespace(
-                virtual_memory=lambda: SimpleNamespace(
-                    available=ram + conv.DOWNLOAD_BYTES
-                )
+                virtual_memory=lambda: SimpleNamespace(available=available)
             ),
         ):
-            self.assertEqual(conv.capacity(plan), conv.Limits(1, 1, 1))
+            self.assertEqual(
+                conv.capacity(plan, [*small, "t"]),
+                conv.Limits(5, 5, 3, free, available),
+            )
+
+    def test_budget_order(self) -> None:
+        """A later, smaller request waits behind an earlier one that does not fit."""
+        budget = conv.Budget(10)
+        budget.take(6)
+        order: list[str] = []
+
+        def take(name: str, amount: int) -> None:
+            budget.take(amount)
+            order.append(name)
+
+        waiters = budget._changed._waiters  # type: ignore[attr-defined]  # pylint: disable=protected-access
+        for count, name, amount in ((1, "big", 6), (2, "small", 1)):
+            threading.Thread(target=take, args=(name, amount), daemon=True).start()
+            deadline = time.monotonic() + 5
+            while len(waiters) < count and time.monotonic() < deadline:
+                time.sleep(0.001)
+        # Four bytes are free, but the small request waits behind the big one.
+        self.assertEqual((len(waiters), order), (2, []))
+        budget.give(6)
+        deadline = time.monotonic() + 5
+        while len(order) < 2 and time.monotonic() < deadline:
+            time.sleep(0.001)
+        self.assertEqual((sorted(order), budget.free), (["big", "small"], 3))
+
+    def test_stopped_shard(self) -> None:
+        """After a stop, a shard that gets the disk hands it back and does not start."""
+        plan = _plan({"n.weight": _info("BF16", [5], 10)})
+        limits = conv.Limits(1, 1, 0, 10, 10)
+        transfer, stop = conv._make_transfer(  # pylint: disable=protected-access
+            plan, cast(Any, None), cast(Any, None), cast(Any, None), limits
+        )
+        stop.set()
+        for _ in range(2):  # the second would wait forever for a disk not given back
+            with self.assertRaises(CancelledError):
+                transfer("s")
 
 
 class RunTests(unittest.TestCase):

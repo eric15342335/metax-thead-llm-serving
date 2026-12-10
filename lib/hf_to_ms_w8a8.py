@@ -29,16 +29,20 @@ writes the INT8 weight.
 The checkpoints are larger than a Colab disk holds, so tools that quantize a local
 copy cannot run here. This script streams them instead: the files other than weights
 go through ms2hf's sync_repositories(), the code behind hf2ms, and up to WORKERS
-threads each download one shard, quantize it, upload it and delete it. The first
-shard runs alone, so that a broken setup fails after one download. The index is
-uploaded last, so the repository cannot be loaded until every shard is there.
+threads each download one shard, quantize it, upload it and delete it. Each shard
+holds the disk and RAM it needs out of what the runtime has free at the start, so
+the same settings suit any Colab machine. The first shard runs alone, so that a
+broken setup fails after one download. The index is uploaded last, so the
+repository cannot be loaded until every shard is there.
 """
 
 # Colab installs the packages when the cell runs, so the imports follow the install.
 # ruff: noqa: E402
 # pylint: disable=wrong-import-position
 
+import contextlib
 import functools
+import itertools
 import json
 import math
 import os
@@ -48,8 +52,8 @@ import subprocess
 import sys
 import tempfile
 import threading
-from collections.abc import Callable, Mapping
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from collections.abc import Callable, Iterator, Mapping
+from concurrent.futures import CancelledError, ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from getpass import getpass
 from pathlib import Path
@@ -79,7 +83,7 @@ DST = f"{MS_USER}/{re.sub(f'-{FORMAT}$', '', SRC.replace('/', '-'))}-W8A8-INT8"
 DRY_RUN = True  # True = only list files + create repo. Then set False, rerun.
 # The run that creates the repository, a dry run included, fixes its visibility.
 PRIVATE = False
-WORKERS = 6  # shards in flight; fewer if the disk cannot hold them
+WORKERS = 6  # shards in flight at most; fewer if the disk and RAM cannot hold them
 WORK_DIR = Path("/content/sync")
 
 
@@ -224,6 +228,13 @@ def _size(info: TensorInfo) -> int:
     return end - start
 
 
+class Need(NamedTuple):
+    """Bytes of disk and of RAM."""
+
+    disk: int
+    ram: int
+
+
 @dataclass(frozen=True)
 class Plan:
     """The source's tensors and files, which weights to quantize, and their config.
@@ -273,6 +284,32 @@ class Plan:
         """
         changed = self.quantized | self.scales.keys() | self.parts.keys()
         return not changed.isdisjoint(self.weights_in(shard))
+
+    def need(self, shard: str) -> Need:
+        """The disk and the RAM that a shard holds at its peak.
+
+        On disk the source file and then the output, unless the source is the
+        output. In RAM, while it converts, the output, the workspace of its largest
+        decoded or quantized weight and its largest fused expert tensor. An FP4
+        source makes an output about twice its size.
+        """
+        if not self.converted(shard):
+            return Need(self.files[shard], 0)
+        keys = self.weights_in(shard)
+        converted = keys & (self.quantized | self.scales.keys())
+        largest = max((math.prod(self.shape(key)) for key in converted), default=0)
+        fused = max(
+            (
+                _size(self.tensors[self.parts[key].source])
+                for key in keys & self.parts.keys()
+            ),
+            default=0,
+        )
+        output = self.output_bytes(shard)
+        return Need(
+            self.files[shard] + output,
+            output + WORKSPACE_PER_ELEMENT * largest + fused,
+        )
 
     def output_map(self) -> dict[str, str]:
         """The output index, with each scale in the same shard as its weight."""
@@ -618,11 +655,54 @@ def convert_shard(
 
 @dataclass(frozen=True)
 class Limits:
-    """Shards in flight, shards downloading, and shards quantizing at once."""
+    """Shards in flight, downloading and quantizing at once, and the bytes of disk
+    and RAM that they share."""
 
     workers: int
     downloads: int
     quantizing: int
+    disk: int
+    ram: int
+
+
+class Budget:
+    """Bytes of disk or RAM, handed out in the order they are asked for.
+
+    In order, so that a shard that needs much waits for the shards before it to
+    finish instead of being passed by smaller ones for the whole run.
+    """
+
+    def __init__(self, total: int) -> None:
+        self.free = total
+        self._tickets = itertools.count()
+        self._serving = 0
+        self._changed = threading.Condition()
+
+    def take(self, amount: int) -> None:
+        """Wait for this caller's turn and for amount bytes, and hold them."""
+        with self._changed:
+            ticket = next(self._tickets)
+            self._changed.wait_for(
+                lambda: self._serving == ticket and self.free >= amount
+            )
+            self.free -= amount
+            self._serving += 1
+            self._changed.notify_all()
+
+    def give(self, amount: int) -> None:
+        """Hand back bytes that take held."""
+        with self._changed:
+            self.free += amount
+            self._changed.notify_all()
+
+    @contextlib.contextmanager
+    def held(self, amount: int) -> Iterator[None]:
+        """Hold amount bytes inside the block."""
+        self.take(amount)
+        try:
+            yield
+        finally:
+            self.give(amount)
 
 
 def _make_transfer(
@@ -631,14 +711,24 @@ def _make_transfer(
     ms: ModelScopeBackend,
     quantize: Quantize,
     limits: Limits,
-) -> Callable[[str], float]:
+) -> tuple[Callable[[str], float], threading.Event]:
+    """The transfer of one shard, and the event that stops shards not yet started."""
+    stop = threading.Event()
     downloads = threading.Semaphore(limits.downloads)
-    quantizing = threading.Semaphore(limits.quantizing)
+    disk, ram = Budget(limits.disk), Budget(limits.ram)
 
     def transfer(shard: str) -> float:
+        need = plan.need(shard)
+        with disk.held(need.disk):
+            # A shard that waited for the disk while the run stopped does not start.
+            if stop.is_set():
+                raise CancelledError(shard)
+            return send(shard, need)
+
+    def send(shard: str, need: Need) -> float:
         shard_dir = Path(tempfile.mkdtemp(prefix="int8-", dir=WORK_DIR))
         try:
-            with downloads:
+            with downloads, ram.held(DOWNLOAD_BYTES):
                 source = _retried(
                     lambda: hf.download_file(
                         SRC, "model", SRC_REVISION, shard, shard_dir, False
@@ -648,7 +738,7 @@ def _make_transfer(
             target, error = source, 0.0
             if plan.converted(shard):
                 target = shard_dir / "int8.safetensors"
-                with quantizing:
+                with ram.held(need.ram):
                     error = convert_shard(shard, source, target, plan, quantize)
                 source.unlink()
             message = f"hf2ms: sync {shard} (W8A8 INT8)"
@@ -660,11 +750,14 @@ def _make_transfer(
         finally:
             shutil.rmtree(shard_dir, ignore_errors=True)
 
-    return transfer
+    return transfer, stop
 
 
 def _run_shards(
-    transfer: Callable[[str], float], shards: list[str], workers: int
+    transfer: Callable[[str], float],
+    stop: threading.Event,
+    shards: list[str],
+    workers: int,
 ) -> list[FileResult]:
     def run_one(shard: str) -> FileResult:
         try:
@@ -689,43 +782,45 @@ def _run_shards(
         # Finish the shards already running, so that a rerun cannot overlap them.
         running = sum(future.running() for future in futures)
         print(f"Stopping: waiting for {running} running shards", flush=True)
+        stop.set()
         pool.shutdown(wait=True, cancel_futures=True)
         raise
     pool.shutdown()
     return results
 
 
-def capacity(plan: Plan) -> Limits:
-    """Split the disk and the RAM free now between the stages of the shards.
+def capacity(plan: Plan, shards: list[str]) -> Limits:
+    """Measure the disk and the RAM free now, and how many shards fit in them.
 
-    A shard in flight holds its source file and then its output file on disk. A
-    download holds DOWNLOAD_BYTES of RAM, and a quantization holds the output shard,
-    the workspace of the largest decoded or quantized weight and the largest fused
-    expert tensor. An FP4 source makes an output about twice its size. A shard with
-    nothing to convert needs only its source file. Uploads stream from disk in 16 MB
-    reads.
+    Each shard holds its own need while it runs (see Plan.need), and a download
+    holds DOWNLOAD_BYTES of RAM, so a large shard runs beside small ones instead of
+    setting the pace for all of them. Uploads stream from disk in 16 MB reads.
     """
-    outputs = {
-        shard: plan.output_bytes(shard) if plan.converted(shard) else 0
-        for shard in plan.shards
-    }
-    converted = plan.quantized | plan.scales.keys()
-    largest = max((math.prod(plan.shape(key)) for key in converted), default=0)
-    fused = max((_size(plan.tensors[p.source]) for p in plan.parts.values()), default=0)
+    needs = [plan.need(shard) for shard in shards]
     free = shutil.disk_usage(WORK_DIR).free
     available = psutil.virtual_memory().available
-    disk_need = max(plan.files[shard] + outputs[shard] for shard in outputs)
-    quantize_need = max(outputs.values()) + WORKSPACE_PER_ELEMENT * largest + fused
-    if free < disk_need or available < quantize_need + DOWNLOAD_BYTES:
+    disk_need = max(need.disk for need in needs)
+    ram_need = max(need.ram for need in needs) + DOWNLOAD_BYTES
+    if free < disk_need or available < ram_need:
         raise RuntimeError(
             f"One shard needs {disk_need / 1e9:.1f} GB of disk and "
-            f"{(quantize_need + DOWNLOAD_BYTES) / 1e9:.1f} GB of RAM; "
+            f"{ram_need / 1e9:.1f} GB of RAM; "
             f"{free / 1e9:.1f} and {available / 1e9:.1f} GB are free"
         )
-    workers = min(WORKERS, free // disk_need)
-    downloads = min(DOWNLOADS, workers, (available - quantize_need) // DOWNLOAD_BYTES)
-    quantizing = (available - downloads * DOWNLOAD_BYTES) // quantize_need
-    return Limits(workers, downloads, min(workers, quantizing))
+    # More shards than the smallest ones fill the disk with would only wait.
+    workers = min(WORKERS, _fitting([need.disk for need in needs], free))
+    # The RAM budget holds back downloads that do not fit beside a conversion.
+    downloads = min(DOWNLOADS, workers)
+    # Only an estimate, for torch's threads: the RAM budget decides at run time.
+    rams = [need.ram for need in needs if need.ram]
+    room = available - downloads * DOWNLOAD_BYTES
+    quantizing = min(workers, max(1, _fitting(rams, room))) if rams else 0
+    return Limits(workers, downloads, quantizing, free, available)
+
+
+def _fitting(sizes: list[int], room: int) -> int:
+    """How many of the smallest sizes fit in room together."""
+    return sum(total <= room for total in itertools.accumulate(sorted(sizes)))
 
 
 def _clear_work_dir() -> None:
@@ -836,16 +931,17 @@ def _run(meta_dir: Path) -> None:
     existing = {item.path for item in ms.list_files(DST, "model", None)}
     todo = sorted(plan.shards - existing)
     # Only the shards need the disk and RAM that capacity checks.
-    limits = capacity(plan) if todo else Limits(WORKERS, 0, 0)
+    limits = capacity(plan, todo) if todo else Limits(WORKERS, 0, 0, 0, 0)
     torch.set_num_threads(max(1, (os.cpu_count() or 1) // max(1, limits.quantizing)))
-    results = copy_other_files(limits.workers)
+    results = copy_other_files(WORKERS)
     results += [
         FileResult(shard, "skipped", "already exists")
         for shard in sorted(plan.shards & existing)
     ]
     print(
-        f"{len(todo)} shards to convert, {min(limits.workers, len(todo))} at a time: "
-        f"{limits.downloads} downloading and {limits.quantizing} quantizing at once"
+        f"{len(todo)} shards to convert, up to {min(limits.workers, len(todo))} at a "
+        f"time and {limits.downloads} downloading, in {limits.disk / 1e9:.0f} GB of "
+        f"disk and {limits.ram / 1e9:.0f} GB of RAM"
     )
     texts = [CONFIG, *({README} & plan.files.keys())]
     if DRY_RUN:
@@ -860,7 +956,7 @@ def _run(meta_dir: Path) -> None:
         card = _model_card(hf, plan, meta_dir)
         results.append(_upload_text(ms, README, card, meta_dir / "out"))
     results += _run_shards(
-        _make_transfer(plan, hf, ms, quantize, limits), todo, limits.workers
+        *_make_transfer(plan, hf, ms, quantize, limits), todo, limits.workers
     )
     if INDEX not in existing and not any(r.status == "failed" for r in results):
         index = json.dumps({"metadata": {}, "weight_map": plan.output_map()}, indent=2)
