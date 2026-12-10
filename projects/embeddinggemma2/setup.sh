@@ -45,9 +45,10 @@ log "Installing modelscope-hub 0.5.1"
 
 # llama-server serves /v1/embeddings. GitHub is unreachable, so build it from the llama.cpp
 # copy inside llama-cpp-python's source package on the PyPI mirror.
-log "Downloading the text-only BF16 GGUF to $MODEL_DIR"
+# Q8_0 and its vision projector, as n100's ai-stack-embed-1 serves, so both can share a load balancer.
+log "Downloading the Q8_0 GGUF and its projector to $MODEL_DIR"
 "$BASE/.venv/bin/python" -u -m modelscope_hub.cli.main download ggml-org/embeddinggemma-2-GGUF \
-    --local-dir "$MODEL_DIR" --include embeddinggemma-2-BF16.gguf
+    --local-dir "$MODEL_DIR" --include embeddinggemma-2-Q8_0.gguf --include mmproj-embeddinggemma-2-Q8_0.gguf
 if [ ! -x "$BASE/llama.cpp/build/bin/llama-server" ]; then
     log "Building llama-server"
     tmp=$(mktemp -d)
