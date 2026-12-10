@@ -1,0 +1,38 @@
+{
+  "argv": [
+    "/root/bench/bench_matrix.py",
+    "--short-levels",
+    "1,2,4,8,16,32,64,128,256",
+    "--short-waves",
+    "2",
+    "--short-min-requests",
+    "8",
+    "--short-max-output",
+    "256",
+    "--output",
+    "/root/qwen38/results/bench-spec-off"
+  ],
+  "arguments": {
+    "output": "/root/qwen38/results/bench-spec-off",
+    "effort": "low",
+    "short_levels": "1,2,4,8,16,32,64,128,256",
+    "short_waves": "2",
+    "short_min_requests": "8",
+    "short_words": "400",
+    "short_max_output": "256",
+    "context_source": "None",
+    "context_targets": "",
+    "context_levels": "1,2,4",
+    "context_requests": "4",
+    "context_max_batch_tokens": "1048576",
+    "context_max_output": "256"
+  },
+  "model": "Qwen3.8-Flash-Next",
+  "server_version": "{\"version\":\"0.32.0\"}",
+  "tool_commit": null,
+  "started_unix": 1796934078.387125,
+  "stages": {},
+  "phase": "stopped",
+  "error": "RuntimeError('Incomplete natural completion: {\"index\": 2, \"prompt\": \"Run c128, request 3 of 256. Explain TCP congestion avoidance in about 400 words.\", \"reasoning\": \"\", \"content\": \"**[\", \"usage\": {\"prompt_tokens\": 39, \"total_tokens\": 41, \"completion_tokens\": 2, \"completion_tokens_details\": {\"reasoning_tokens\": 0}}, \"finish_reason\": \"\", \"done\": true, \"elapsed_seconds\": 13.696282197954133, \"first_generated_text_seconds\": 0.17824611300602555, \"first_answer_seconds\": 0.17824611300602555, \"text_event_seconds\": [0.17824611300602555, 0.2155416189925745]}')",
+  "finished_unix": 1796934466.566497
+}

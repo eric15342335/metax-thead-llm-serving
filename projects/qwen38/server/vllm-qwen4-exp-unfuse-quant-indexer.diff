@@ -1,0 +1,39 @@
+diff --git a/vllm/models/qwen4_exp/nvidia/indexer_qsa.py b/vllm/models/qwen4_exp/nvidia/indexer_qsa.py
+index c8ffa0dbfb..399ec12b44 100644
+--- a/vllm/models/qwen4_exp/nvidia/indexer_qsa.py
++++ b/vllm/models/qwen4_exp/nvidia/indexer_qsa.py
+@@ -53,7 +53,7 @@ def apply_qsa_rope(
+         )
+         return tensor.reshape(shape)
+ 
+-    rotated = rotary_emb.apply_rotary_emb.forward_cuda(
++    rotated = rotary_emb.apply_rotary_emb(
+         tensor[..., :rotary_dim],
+         cos,
+         sin,
+diff --git a/vllm/models/qwen4_exp/nvidia/model.py b/vllm/models/qwen4_exp/nvidia/model.py
+index 2fb056bde4..fbb7afbfb7 100644
+--- a/vllm/models/qwen4_exp/nvidia/model.py
++++ b/vllm/models/qwen4_exp/nvidia/model.py
+@@ -701,7 +701,7 @@ class Qwen4ExpForCausalLM(
+     IsHybrid,
+ ):
+     packed_modules_mapping = {
+-        "qkv_proj": ["q_proj", "k_proj", "v_proj", "indexer.index_qk_proj"],
++        "qkv_proj": ["q_proj", "k_proj", "v_proj"],
+         "gate_up_proj": ["gate_proj", "up_proj"],
+         "kv_proj": ["key_proj", "value_proj"],
+         "in_proj_qkvz": ["in_proj_qkv", "in_proj_z"],
+diff --git a/vllm/models/qwen4_exp/nvidia/qsa.py b/vllm/models/qwen4_exp/nvidia/qsa.py
+index 9f0934d5a0..23d2b95271 100644
+--- a/vllm/models/qwen4_exp/nvidia/qsa.py
++++ b/vllm/models/qwen4_exp/nvidia/qsa.py
+@@ -496,7 +496,7 @@ class Qwen4ExpQSAAttention(Qwen3NextAttention, AttentionLayerBase):
+         self.use_fused_qsa_prepare = (
+             self.use_fused_qk_norm_rope_gate and self.indexer.use_fused_pre_indexer
+         )
+-        self.fuse_indexer_projection = vllm_config.lora_config is None
++        self.fuse_indexer_projection = False  # shortcut: keep index_qk_proj unfused for mixed-quant checkpoints
+         if self.fuse_indexer_projection:
+             self.index_qk_size = self.indexer.index_qk_proj.output_size
+             self.qkv_proj = Qwen4ExpQSAQKVIndexerLinear(
