@@ -4,18 +4,20 @@ Paste this file into one Google Colab cell, edit the settings below and run it, 
 with DRY_RUN = True. The dry run creates the ModelScope repository, checks the plan
 and the quantization settings, and lists what it would transfer without downloading
 any weights. A rerun skips every shard that is already on ModelScope, so a stopped
-run resumes where it stopped, as hf2ms does.
+run resumes where it stopped, as hf2ms does. It trusts those shards by name, so a
+changed SRC_REVISION or a changed script needs a new DST.
 
 The output has the layout of a published INT8 checkpoint of the same model, chosen by
-MODEL in REFERENCES: T-HEAD's for GLM-5.3-Flash, MetaX's for DeepSeek-V4-Flash-0731.
-vLLM and SGLang load it as compressed-tensors W8A8. Every weight that has a
-weight_scale in the reference's index becomes INT8 with one FP32 scale per output
-row, shape [out, 1], rounded to nearest. Activations are quantized per token at run
-time, so the checkpoint holds no activation scales. Weights that the source stores as
-FP8 with block scales or as packed FP4 with group scales are decoded first; those the
-reference keeps unquantized become BF16, and the source's scales are dropped. Every
-other tensor is copied unchanged. config.json gets the reference's description of the
-quantization, and the model card names the source and the format.
+MODEL in REFERENCES. vLLM and SGLang load it as compressed-tensors W8A8. Every weight
+that has a weight_scale in the reference's index becomes INT8 with one FP32 scale per
+output row, shape [out, 1], rounded to nearest. Activations are quantized per token at
+run time, so the checkpoint holds no activation scales. Weights that the source stores
+as FP8 with block scales or as packed FP4 with group scales are decoded first; those
+the reference keeps unquantized become BF16, and the source's scales are dropped.
+Expert weights that the source fuses into one tensor per layer are split per expert,
+as the reference stores them. Every other tensor is copied unchanged. config.json gets
+the reference's description of the quantization, and the model card names the source
+and the format.
 
 compressed-tensors, the library that defines the format, does the arithmetic: the
 weight settings come from the reference's config, calculate_qparams() turns each
@@ -38,6 +40,7 @@ import functools
 import json
 import math
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -50,6 +53,9 @@ from getpass import getpass
 from pathlib import Path
 from typing import Any, NamedTuple, TypeVar
 
+# A number format, such as BF16 or fp8, at the end of a repository name or as a tag.
+FORMAT = r"(?i:bf|fp|int|mxfp|nvfp)\d+"
+
 # EDIT
 MS_USER = "username"
 MODEL = "DeepSeek-V4-Flash-0731"  # a key of REFERENCES
@@ -59,7 +65,9 @@ SRC = "prem-research/DeepSeek-V4-Flash-0731-abliterated"
 SRC_REVISION = "457210de3a9d27d8142407cd0dac7b6ed6ad9325"
 # GLM: MODEL = "GLM-5.3-Flash", SRC = "Blackfrost-AI/GLM-5.3-Flash-Derisked-BF16",
 # SRC_REVISION = "645b66a9fa6b75e9a660a2ca31466427c042c69a"
-DST = f"{MS_USER}/{SRC.replace('/', '-').removesuffix('-BF16')}-W8A8-INT8"
+# Qwen4: MODEL = "Qwen4-35B-A3B", SRC = "nokeepai/Qwen4-35B-A3B-Unbound",
+# SRC_REVISION = "c146f219d26e1422080c307ef1ea39e64fef69b8"
+DST = f"{MS_USER}/{re.sub(f'-{FORMAT}$', '', SRC.replace('/', '-'))}-W8A8-INT8"
 DRY_RUN = True  # True = only list files + create repo. Then set False, rerun.
 # The run that creates the repository, a dry run included, fixes its visibility.
 PRIVATE = False
@@ -83,14 +91,22 @@ REFERENCES = {
         "metax-tech/DeepSeek-V4-Flash-0731-W8A8",
         "d657939f0fda8be6a8572339bc1e2b2db0a897ab",
     ),
+    "Qwen4-35B-A3B": Reference(
+        "Apsara-Stack/Qwen4-35B-A3B-INT8",
+        "79deecd3cf5e5dac4c8b2927de7deb41bf074d1d",
+    ),
 }
-# compressed-tensors 0.13.0 wrote T-HEAD's quantization_config. safetensors 0.8
-# writes tensors straight from memory; older versions copy each shard to bytes first.
-# ms2hf accepts any modelscope from 1.9, so it is pinned here as well.
+# compressed-tensors 0.13.0 wrote T-HEAD's quantization_config and 0.18.0 wrote
+# Apsara-Stack's; MetaX's names no version. All three describe the same int-quantized
+# per-channel INT8 weights, which make_quantizer checks. safetensors 0.8 writes
+# tensors straight from memory; older versions copy each shard to bytes first. ms2hf
+# accepts any modelscope from 1.9 and any huggingface_hub from 0.20, so they are
+# pinned here as well; TensorInfo and get_safetensors_metadata come from the latter.
 REQUIREMENTS = (
     "ms2hf==0.1.1",
     "modelscope==1.40.3",
     "modelscope-hub==0.7.3",
+    "huggingface_hub==2.6.0",
     "compressed-tensors==0.13.0",
     "safetensors==0.8.0",
 )
@@ -108,16 +124,25 @@ RETRY_SLEEP = 10.0
 # A tensor's relative rounding error stays near 1% for these weights. A quarter means
 # the scale or the packing is wrong, not that the tensor is hard to quantize.
 MAX_ERROR = 0.25
-# Peak RAM per element of the largest quantized weight while it is decoded,
-# quantized and checked, measured on a 4096 x 16384 weight: 12 bytes from BF16
-# (0.8 GB), 16 from FP8 with block scales. A quarter more leaves slack.
-WORKSPACE_PER_ELEMENT = 20
+# Peak RAM per element of the largest decoded or quantized weight, above its inputs,
+# measured on a 4096 x 16384 weight: 17 bytes from FP4 to INT8 (the .long() index
+# into FP4_VALUES), 13 from BF16 to INT8, 12 from FP8 to INT8, 8 from FP8 to BF16.
+# About a quarter more than the worst case leaves slack.
+WORKSPACE_PER_ELEMENT = 22
 # The config keys that describe how a checkpoint is quantized.
 QUANTIZATION_KEYS = ("quantization_config", "compression_config", "expert_dtype")
-FLOAT_DTYPES = {"BF16", "F16", "F32"}
-PACKED_DTYPES = {"I8", "U8"}  # two FP4 values per byte
-# hf-xet's own limit on files downloaded at once. About 8 shards at 14 MB/s each
-# filled a 1 Gbps link, and every extra download only adds buffers.
+# The stored types that decode reads, and the values in each element: FP8, or FP4
+# packed two to a byte.
+VALUES_PER_ELEMENT = {"F8_E4M3": 1, "I8": 2, "U8": 2}
+# The weights of each expert in a fused expert tensor [experts, rows, columns], in
+# order, each an equal range of rows and [out, in] like nn.Linear. Qwen4's order was
+# checked numerically against Apsara-Stack's INT8 reference. split_experts refuses an
+# [experts, in, out] layout by its shapes, but rows that interleave gate and up
+# cannot be told apart this way.
+FUSED_EXPERTS = {"gate_up_proj": ("gate_proj", "up_proj"), "down_proj": ("down_proj",)}
+# This script's limit on shards downloading at once, chosen to match hf-xet's default
+# concurrency. About 8 shards at 14 MB/s each filled a 1 Gbps link, and every extra
+# download only adds buffers.
 DOWNLOADS = 8
 # hf-xet keeps at least 1 GB prefetched for each file it downloads, plus a buffer
 # per file. Its high-performance mode doubles the buffers and crashed a Colab run.
@@ -172,55 +197,85 @@ def _read_json(path: str | Path) -> Any:
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
+class Part(NamedTuple):
+    """One expert's weight in a fused expert tensor: its rows of the expert's slice."""
+
+    source: str
+    expert: int
+    rows: slice
+    info: TensorInfo  # as if the weight were stored alone
+
+
+def _size(info: TensorInfo) -> int:
+    start, end = info.data_offsets
+    return end - start
+
+
 @dataclass(frozen=True)
 class Plan:
-    """The source's tensors and files, which weights to quantize, and their config."""
+    """The source's tensors and files, which weights to quantize, and their config.
+
+    weight_map holds the tensors that the output holds, by source shard: the source's
+    scales are left out, and fused expert tensors are split into their parts.
+    """
 
     weight_map: Mapping[str, str]
     quantized: frozenset[str]
     config: Mapping[str, Any]
-    shard_sizes: Mapping[str, int]
-    source_files: frozenset[str]
-    tensors: Mapping[str, TensorInfo]
+    files: Mapping[str, int]  # every file of the source, and its size
+    tensors: Mapping[str, TensorInfo]  # the source's tensors and the parts
     # Each weight that the source stores as FP8 or FP4, and its scale there.
     scales: Mapping[str, str]
+    parts: Mapping[str, Part]
 
-    def _tensors_in(self, shard: str) -> set[str]:
+    @property
+    def shards(self) -> set[str]:
+        """The source's shards, each converted to the output shard of that name."""
+        return set(self.weight_map.values())
+
+    def weights_in(self, shard: str) -> set[str]:
+        """The output tensors that come from a shard."""
         return {key for key, file in self.weight_map.items() if file == shard}
+
+    def stored_as(self, key: str) -> str:
+        """The source tensor that holds a weight: a fused one, or the weight."""
+        return self.parts[key].source if key in self.parts else key
 
     def check_shard(self, shard: str, names: set[str]) -> None:
         """Refuse a shard whose tensors are not the ones the index places there."""
-        if names != self._tensors_in(shard):
-            raise ValueError(f"{shard} does not hold the tensors {INDEX} lists")
+        keys = self.weights_in(shard)
+        scales = {self.scales[key] for key in keys & self.scales.keys()}
+        expected = {self.stored_as(key) for key in keys} | scales
+        if names != expected:
+            raise ValueError(
+                f"{shard} does not hold the tensors {INDEX} lists: "
+                f"missing {sorted(expected - names)[:3]}, "
+                f"extra {sorted(names - expected)[:3]}"
+            )
 
     def output_map(self) -> dict[str, str]:
         """The output index, with each scale in the same shard as its weight."""
-        dropped = set(self.scales.values())
-        kept = {
-            key: file for key, file in self.weight_map.items() if key not in dropped
-        }
         scales = {f"{key}_scale": self.weight_map[key] for key in self.quantized}
-        return {**kept, **scales}
+        return {**self.weight_map, **scales}
 
     def shape(self, key: str) -> list[int]:
-        """The shape of a tensor as the output holds it; packed FP4 has two per byte."""
+        """The shape of a weight as the output holds it."""
         info = self.tensors[key]
-        if key in self.scales and info.dtype in PACKED_DTYPES:
-            return [info.shape[0], 2 * info.shape[1]]
+        if key in self.scales:
+            return [info.shape[0], VALUES_PER_ELEMENT[info.dtype] * info.shape[1]]
         return info.shape
 
     def output_bytes(self, shard: str) -> int:
         """The size of a shard's output, from the source's headers."""
         total = 0
-        for key in self._tensors_in(shard) - set(self.scales.values()):
+        for key in self.weights_in(shard):
             elements = math.prod(self.shape(key))
             if key in self.quantized:
                 total += elements + 4 * self.shape(key)[0]
             elif key in self.scales:
                 total += 2 * elements
             else:
-                start, end = self.tensors[key].data_offsets
-                total += end - start
+                total += _size(self.tensors[key])
         return total
 
 
@@ -235,16 +290,12 @@ def _check_revision(hf: HuggingFaceBackend) -> None:
         ) from None
 
 
-def _reference() -> Reference:
-    if MODEL not in REFERENCES:
-        raise ValueError(f"MODEL {MODEL!r} is not one of {sorted(REFERENCES)}")
-    return REFERENCES[MODEL]
-
-
 def load_plan(hf: HuggingFaceBackend, ms: ModelScopeBackend, meta_dir: Path) -> Plan:
     """Quantize the weights the reference quantized; refuse a source that differs."""
+    if MODEL not in REFERENCES:
+        raise ValueError(f"MODEL {MODEL!r} is not one of {sorted(REFERENCES)}")
     _check_revision(hf)
-    ref = _reference()
+    ref = REFERENCES[MODEL]
     reference = {
         name: ms.download_file(
             ref.repo, "model", ref.revision, name, meta_dir / "reference", False
@@ -252,43 +303,52 @@ def load_plan(hf: HuggingFaceBackend, ms: ModelScopeBackend, meta_dir: Path) -> 
         for name in (CONFIG, INDEX)
     }
     headers = hf.api.get_safetensors_metadata(SRC, revision=SRC_REVISION)
-    weight_map = headers.weight_map
-    scales = _stored_scales(weight_map)
+    tensors = {
+        key: info
+        for file in headers.files_metadata.values()
+        for key, info in file.tensors.items()
+    }
+    weight_map, scales, parts = _output_weights(headers.weight_map, tensors)
     quantized = _to_quantize(
-        set(weight_map) - set(scales.values()),
-        set(_read_json(reference[INDEX])["weight_map"]),
-        ref.repo,
+        set(weight_map), set(_read_json(reference[INDEX])["weight_map"]), ref.repo
     )
-    files = _source_files(hf, set(weight_map.values()))
-    config = merge_config(
-        _read_json(
-            hf.download_file(SRC, "model", SRC_REVISION, CONFIG, meta_dir, False)
-        ),
-        _read_json(reference[CONFIG]),
-    )
-    sizes = {shard: files[shard] for shard in set(weight_map.values())}
     plan = Plan(
         weight_map,
         quantized,
-        config,
-        sizes,
-        frozenset(files),
-        {
-            key: info
-            for file in headers.files_metadata.values()
-            for key, info in file.tensors.items()
-        },
+        merge_config(
+            _read_json(
+                hf.download_file(SRC, "model", SRC_REVISION, CONFIG, meta_dir, False)
+            ),
+            _read_json(reference[CONFIG]),
+        ),
+        _source_files(hf, set(headers.weight_map.values())),
+        tensors | {key: part.info for key, part in parts.items()},
         scales,
+        parts,
     )
     for shard, file in headers.files_metadata.items():
         plan.check_shard(shard, set(file.tensors))
     _check_decodable(plan)
     print(
         f"Plan: {len(quantized)} of {len(weight_map)} tensors to INT8 in "
-        f"{len(sizes)} shards, the largest {max(sizes.values()) / 1e9:.1f} GB; "
-        f"{len(scales)} weights decoded from FP8 or FP4"
+        f"{len(plan.shards)} shards, the largest "
+        f"{max(plan.files[shard] for shard in plan.shards) / 1e9:.1f} GB; "
+        f"{len(scales)} weights decoded from FP8 or FP4, {len(parts)} split from "
+        "fused expert tensors"
     )
     return plan
+
+
+def _output_weights(
+    weight_map: Mapping[str, str], tensors: Mapping[str, TensorInfo]
+) -> tuple[dict[str, str], dict[str, str], dict[str, Part]]:
+    """The output's tensors by source shard, the source's scales, and the parts."""
+    scales = _stored_scales(weight_map)
+    parts = split_experts(tensors)
+    dropped = {*scales.values(), *(part.source for part in parts.values())}
+    kept = {key: file for key, file in weight_map.items() if key not in dropped}
+    split = {key: weight_map[part.source] for key, part in parts.items()}
+    return kept | split, scales, parts
 
 
 def _to_quantize(source: set[str], reference: set[str], repo: str) -> frozenset[str]:
@@ -318,22 +378,73 @@ def _stored_scales(weight_map: Mapping[str, str]) -> dict[str, str]:
     }
 
 
+def split_experts(tensors: Mapping[str, TensorInfo]) -> dict[str, Part]:
+    """Each expert's weights in the fused expert tensors; refuse one that won't split.
+
+    A layer's fused tensors must hold the same number of experts.
+    """
+    parts: dict[str, Part] = {}
+    experts: dict[str, int] = {}
+    shapes: dict[str, dict[str, list[int]]] = {}
+    for key, info in tensors.items():
+        layer, _, name = key.rpartition(".experts.")
+        if name not in FUSED_EXPERTS:
+            continue
+        weights, shape = FUSED_EXPERTS[name], info.shape
+        if (
+            len(shape) != 3
+            or experts.setdefault(layer, shape[0]) != shape[0]
+            or shape[1] % len(weights)
+        ):
+            raise ValueError(
+                f"Cannot split {key}, a {info.dtype} {shape}, into {len(weights)} "
+                f"weights for each of the {experts.get(layer, '?')} experts of {layer}"
+            )
+        rows = shape[1] // len(weights)
+        alone = TensorInfo(
+            info.dtype, [rows, shape[2]], (0, _size(info) // shape[0] // len(weights))
+        )
+        shapes.setdefault(layer, {}).update(dict.fromkeys(weights, alone.shape))
+        for expert in range(shape[0]):
+            for i, weight in enumerate(weights):
+                parts[f"{layer}.experts.{expert}.{weight}.weight"] = Part(
+                    key, expert, slice(i * rows, (i + 1) * rows), alone
+                )
+    _check_layout(shapes)
+    return parts
+
+
+def _check_layout(shapes: Mapping[str, Mapping[str, list[int]]]) -> None:
+    """Refuse split experts that are not [I, H] for gate and up and [H, I] for down.
+
+    An [experts, in, out] layout, such as Llama 4's, splits into shapes that fail.
+    """
+    for layer, found in shapes.items():
+        gate, up, down = (found.get(f"{name}_proj") for name in ("gate", "up", "down"))
+        if gate != up or (gate and down and down != gate[::-1]):
+            raise ValueError(
+                f"The fused experts of {layer} split into gate {gate}, up {up} and "
+                f"down {down}, not [I, H], [I, H] and [H, I]"
+            )
+
+
 def _check_decodable(plan: Plan) -> None:
     """Refuse a weight that convert_shard cannot read, in the dry run already."""
     for key in plan.quantized - plan.scales.keys():
-        if plan.tensors[key].dtype not in FLOAT_DTYPES:
+        if plan.tensors[key].dtype not in {"BF16", "F16", "F32"}:
             raise ValueError(f"Cannot quantize {key}, a {plan.tensors[key].dtype}")
+    # check_shard has placed each scale in its weight's shard, and decode multiplies
+    # by any floating-point scale.
     for key, scale in plan.scales.items():
         weight, blocks = plan.tensors[key], plan.tensors[scale]
         if not (
-            weight.dtype in PACKED_DTYPES | {"F8_E4M3"}
-            and blocks.dtype in FLOAT_DTYPES | {"F8_E8M0"}
+            weight.dtype in VALUES_PER_ELEMENT
+            and blocks.dtype.startswith(("F", "BF"))
             and len(weight.shape) == 2 == len(blocks.shape)
             and all(
                 math.ceil(size / _block(size, count)) == count
                 for size, count in zip(plan.shape(key), blocks.shape, strict=True)
             )
-            and plan.weight_map[key] == plan.weight_map[scale]
         ):
             raise ValueError(
                 f"Cannot decode {key}, a {weight.dtype} {weight.shape}, "
@@ -434,10 +545,7 @@ def _block(size: int, count: int) -> int:
 
 
 def decode(weight: torch.Tensor, scale: torch.Tensor) -> torch.Tensor:
-    """Decode an FP8 or packed FP4 weight (low nibble first) to FP32 with its scale.
-
-    Each scale covers one block of the weight; see _block.
-    """
+    """Decode an FP8 or packed FP4 weight (low nibble first) with its block scales."""
     if weight.dtype == torch.float8_e4m3fn:
         values = weight.float()
     else:
@@ -454,11 +562,20 @@ def convert_shard(
     """Write the INT8 version of one shard; return its worst relative error."""
     output: dict[str, torch.Tensor] = {}
     worst = 0.0
+    fused: dict[str, torch.Tensor] = {}
     with safe_open(source, framework="pt") as tensors:
-        names = set(tensors.keys())
-        plan.check_shard(shard, names)
-        for key in names - set(plan.scales.values()):
-            tensor = tensors.get_tensor(key)
+        plan.check_shard(shard, set(tensors.keys()))
+        # In the order of their source tensors, so that one fused tensor at a time is
+        # in RAM. safetensors 0.8 writes the parts that stay views of it.
+        for key in sorted(plan.weights_in(shard), key=plan.stored_as):
+            part = plan.parts.get(key)
+            if part is None:
+                tensor = tensors.get_tensor(key)
+            else:
+                if part.source not in fused:
+                    fused.clear()
+                    fused[part.source] = tensors.get_tensor(part.source)
+                tensor = fused[part.source][part.expert, part.rows]
             if key in plan.scales:
                 tensor = decode(tensor, tensors.get_tensor(plan.scales[key]))
             if key in plan.quantized:
@@ -552,16 +669,19 @@ def capacity(plan: Plan) -> Limits:
     """Split the disk and the RAM free now between the stages of the shards.
 
     A shard in flight holds its source file and then its output file on disk. A
-    download holds DOWNLOAD_BYTES of RAM, and a quantization holds the output shard
-    plus the FP32 workspace of the largest quantized weight. An FP4 source makes an
-    output about twice its size. Uploads stream from disk in 16 MB reads.
+    download holds DOWNLOAD_BYTES of RAM, and a quantization holds the output shard,
+    the workspace of the largest decoded or quantized weight and the largest fused
+    expert tensor. An FP4 source makes an output about twice its size. Uploads stream
+    from disk in 16 MB reads.
     """
-    outputs = {shard: plan.output_bytes(shard) for shard in plan.shard_sizes}
-    largest = max((math.prod(plan.shape(key)) for key in plan.quantized), default=0)
+    outputs = {shard: plan.output_bytes(shard) for shard in plan.shards}
+    converted = plan.quantized | plan.scales.keys()
+    largest = max((math.prod(plan.shape(key)) for key in converted), default=0)
+    fused = max((_size(plan.tensors[p.source]) for p in plan.parts.values()), default=0)
     free = shutil.disk_usage(WORK_DIR).free
     available = psutil.virtual_memory().available
-    disk_need = max(plan.shard_sizes[shard] + outputs[shard] for shard in outputs)
-    quantize_need = max(outputs.values()) + WORKSPACE_PER_ELEMENT * largest
+    disk_need = max(plan.files[shard] + outputs[shard] for shard in outputs)
+    quantize_need = max(outputs.values()) + WORKSPACE_PER_ELEMENT * largest + fused
     if free < disk_need or available < quantize_need + DOWNLOAD_BYTES:
         raise RuntimeError(
             f"One shard needs {disk_need / 1e9:.1f} GB of disk and "
@@ -637,22 +757,28 @@ def _model_card(hf: HuggingFaceBackend, plan: Plan, meta_dir: Path) -> str:
     )
     card.data.base_model = SRC
     card.data.base_model_relation = "quantized"
-    formats = {"bf16", "fp8", "fp4"}
-    tags = [tag for tag in card.data.tags or [] if tag.lower() not in formats]
+    tags = [tag for tag in card.data.tags or [] if not re.fullmatch(FORMAT, tag)]
     card.data.tags = list(dict.fromkeys([*tags, "int8", "w8a8", "compressed-tensors"]))
+    ref = REFERENCES[MODEL].repo
     decoded = (
         "Weights that the source stores as FP8 or FP4 were decoded first, and those "
-        f"that {_reference().repo} keeps unquantized are BF16. "
+        f"that {ref} keeps unquantized are BF16. "
         if plan.scales
+        else ""
+    )
+    split = (
+        "Each fused expert tensor of the source is split into one weight per expert, "
+        f"as in {ref}. "
+        if plan.parts
         else ""
     )
     card.text = (
         f"> **W8A8 INT8.** This is {SRC} at revision {SRC_REVISION[:7]}. "
-        f"{len(plan.quantized)} of its {len(plan.weight_map) - len(plan.scales)} "
-        f"tensors, the weights that {_reference().repo} quantizes, are INT8, rounded "
+        f"Of the {len(plan.weight_map)} tensors here besides the INT8 scales, "
+        f"{len(plan.quantized)}, the weights that {ref} quantizes, are INT8, rounded "
         "to nearest from the source weights with one FP32 scale per output row, and "
         "activations are quantized to INT8 per token at run time. "
-        f"{decoded}The other tensors keep their source types. The files besides "
+        f"{decoded}{split}The other tensors keep their source types. The files besides "
         "README.md, config.json and the weights are copied unchanged and may describe "
         "the source's format. The original card follows; where it describes the "
         "weights' format, it describes the source model.\n\n"
@@ -672,34 +798,33 @@ def _run(meta_dir: Path) -> None:
     plan = load_plan(hf, ms, meta_dir)
     quantize = make_quantizer(plan.config)
     _clear_work_dir()
-    limits = capacity(plan)
-    torch.set_num_threads(max(1, (os.cpu_count() or 1) // limits.quantizing))
     _create_target(ms)
-    results = copy_other_files(limits.workers)
     existing = {item.path for item in ms.list_files(DST, "model", None)}
-    todo = sorted(plan.shard_sizes.keys() - existing)
+    todo = sorted(plan.shards - existing)
+    # Only the shards need the disk and RAM that capacity checks.
+    limits = capacity(plan) if todo else Limits(WORKERS, 0, 0)
+    torch.set_num_threads(max(1, (os.cpu_count() or 1) // max(1, limits.quantizing)))
+    results = copy_other_files(limits.workers)
     results += [
         FileResult(shard, "skipped", "already exists")
-        for shard in sorted(plan.shard_sizes.keys() & existing)
+        for shard in sorted(plan.shards & existing)
     ]
     print(
         f"{len(todo)} shards to convert, {min(limits.workers, len(todo))} at a time: "
         f"{limits.downloads} downloading and {limits.quantizing} quantizing at once"
     )
-    texts = [CONFIG, *({README} & plan.source_files)]
+    texts = [CONFIG, *({README} & plan.files.keys())]
     if DRY_RUN:
         planned = [*todo, *texts, *({INDEX} - existing)]
         _summarize(results + [FileResult(name, "dry-run", "") for name in planned])
         return
     # Regenerated on every run: ModelScope may create its own README.md, and both
     # files are small.
-    write = {
-        CONFIG: lambda: json.dumps(plan.config, indent=2) + "\n",
-        README: lambda: _model_card(hf, plan, meta_dir),
-    }
-    results += [
-        _upload_text(ms, name, write[name](), meta_dir / "out") for name in texts
-    ]
+    config = json.dumps(plan.config, indent=2) + "\n"
+    results.append(_upload_text(ms, CONFIG, config, meta_dir / "out"))
+    if README in texts:
+        card = _model_card(hf, plan, meta_dir)
+        results.append(_upload_text(ms, README, card, meta_dir / "out"))
     results += _run_shards(
         _make_transfer(plan, hf, ms, quantize, limits), todo, limits.workers
     )
