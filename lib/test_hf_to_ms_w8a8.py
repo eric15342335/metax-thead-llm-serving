@@ -678,6 +678,34 @@ class PlanTests(unittest.TestCase):
                     self.assertEqual(conv.capacity(plan), limits)
 
 
+    def test_capacity_unchanged(self) -> None:
+        """A shard with nothing to convert needs disk for its file and no RAM."""
+        tensors = {
+            "a.weight": _info("BF16", [8, 8], 128),
+            "n.weight": _info("BF16", [10**6, 10**5], 2 * 10**11),
+        }
+        plan = _plan(
+            tensors,
+            weight_map={"a.weight": "s", "n.weight": "t"},
+            quantized=frozenset({"a.weight"}),
+            files={"s": 128, "t": 2 * 10**11},
+        )
+        self.assertEqual((plan.converted("s"), plan.converted("t")), (True, False))
+        ram = plan.output_bytes("s") + conv.WORKSPACE_PER_ELEMENT * 64
+        with mock.patch.multiple(
+            conv,
+            shutil=SimpleNamespace(
+                disk_usage=lambda _: SimpleNamespace(free=2 * 10**11)
+            ),
+            psutil=SimpleNamespace(
+                virtual_memory=lambda: SimpleNamespace(
+                    available=ram + conv.DOWNLOAD_BYTES
+                )
+            ),
+        ):
+            self.assertEqual(conv.capacity(plan), conv.Limits(1, 1, 1))
+
+
 class RunTests(unittest.TestCase):
     """Run the whole script on small checkpoints through fake hubs."""
 

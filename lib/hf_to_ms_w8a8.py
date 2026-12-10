@@ -15,7 +15,9 @@ run time, so the checkpoint holds no activation scales. Weights that the source 
 as FP8 with block scales or as packed FP4 with group scales are decoded first; those
 the reference keeps unquantized become BF16, and the source's scales are dropped.
 Expert weights that the source fuses into one tensor per layer are split per expert,
-as the reference stores them. Every other tensor is copied unchanged. config.json gets
+as the reference stores them. Every other tensor is copied unchanged, and a shard
+with nothing to quantize, decode or split is uploaded as it was downloaded.
+config.json gets
 the reference's description of the quantization, and the model card names the source
 and the format.
 
@@ -253,6 +255,14 @@ class Plan:
                 f"missing {sorted(expected - names)[:3]}, "
                 f"extra {sorted(names - expected)[:3]}"
             )
+
+    def converted(self, shard: str) -> bool:
+        """Whether a shard has a weight to quantize, decode or split.
+
+        The output of a shard that has none is the source file.
+        """
+        changed = self.quantized | self.scales.keys() | self.parts.keys()
+        return not changed.isdisjoint(self.weights_in(shard))
 
     def output_map(self) -> dict[str, str]:
         """The output index, with each scale in the same shard as its weight."""
@@ -618,10 +628,12 @@ def _make_transfer(
                     ),
                     f"Download {shard}",
                 )
-            target = shard_dir / "int8.safetensors"
-            with quantizing:
-                error = convert_shard(shard, source, target, plan, quantize)
-            source.unlink()
+            target, error = source, 0.0
+            if plan.converted(shard):
+                target = shard_dir / "int8.safetensors"
+                with quantizing:
+                    error = convert_shard(shard, source, target, plan, quantize)
+                source.unlink()
             message = f"hf2ms: sync {shard} (W8A8 INT8)"
             _retried(
                 lambda: ms.upload_file(DST, "model", shard, target, message),
@@ -672,10 +684,14 @@ def capacity(plan: Plan) -> Limits:
     A shard in flight holds its source file and then its output file on disk. A
     download holds DOWNLOAD_BYTES of RAM, and a quantization holds the output shard,
     the workspace of the largest decoded or quantized weight and the largest fused
-    expert tensor. An FP4 source makes an output about twice its size. Uploads stream
-    from disk in 16 MB reads.
+    expert tensor. An FP4 source makes an output about twice its size. A shard with
+    nothing to convert needs only its source file. Uploads stream from disk in 16 MB
+    reads.
     """
-    outputs = {shard: plan.output_bytes(shard) for shard in plan.shards}
+    outputs = {
+        shard: plan.output_bytes(shard) if plan.converted(shard) else 0
+        for shard in plan.shards
+    }
     converted = plan.quantized | plan.scales.keys()
     largest = max((math.prod(plan.shape(key)) for key in converted), default=0)
     fused = max((_size(plan.tensors[p.source]) for p in plan.parts.values()), default=0)
