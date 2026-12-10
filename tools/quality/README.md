@@ -16,7 +16,7 @@ $env:PYTHONPATH = (Resolve-Path lib).Path
 
 The gate puts `lib/` on `PYTHONPATH` and `MYPYPATH`, so checked files can import the shared tools. Unit tests need the same `PYTHONPATH`, as above.
 
-Checks: Ruff (E, F, I, B, UP; I covers import sorting), Ruff format, Pylint defaults, strict mypy targeting Python 3.10, and default pyscn. The gate uses the retained `.venv-benchmark-checks` environment with Ruff 0.17.2, Pylint 4.1.3, mypy 2.4.0 and pyscn 1.33.0. `requirements.lock.txt` and `uv.lock` record the dependencies. The environment also holds the packages that `projects/glm/scripts/hf_bf16_to_ms_int8.py` imports (PyTorch for CPU, compressed-tensors, ms2hf, safetensors and psutil), so that mypy and Pylint check that script against the real libraries. The mypy cache is written to `.cache/quality/mypy` and can be deleted at any time.
+Checks: Ruff (E, F, I, B, UP; I covers import sorting), Ruff format, Pylint defaults, strict mypy targeting Python 3.10, and default pyscn. The gate uses the retained `.venv-benchmark-checks` environment with Ruff 0.17.2, Pylint 4.1.3, mypy 2.4.0 and pyscn 1.33.0. `requirements.lock.txt` and `uv.lock` record the dependencies. The environment also holds the packages that `lib/hf_to_ms_w8a8.py` imports (PyTorch for CPU, compressed-tensors, ms2hf, safetensors and psutil), so that mypy and Pylint check that script against the real libraries. The mypy cache is written to `.cache/quality/mypy` and can be deleted at any time.
 
 The gate certifies only the files it checks. It does not cover historical experiment scripts or vendor packages.
 

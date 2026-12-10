@@ -13,7 +13,7 @@ dependencies = [
   "seaborn==0.13.2",
   "pandas-stubs==3.1.0.261029",
   "types-seaborn==0.13.2.20261107",
-  # projects/glm/scripts/hf_bf16_to_ms_int8.py, so the type checker sees its packages
+  # lib/hf_to_ms_w8a8.py, so the type checker sees its packages
   "compressed-tensors==0.13.0",
   "ms2hf==0.1.1",
   "psutil==7.2.2",
