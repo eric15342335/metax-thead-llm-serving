@@ -457,7 +457,9 @@ class PlanTests(unittest.TestCase):
             "Blackfrost-AI/GLM-5.3-Flash-Derisked-BF16": (
                 "u/Blackfrost-AI-GLM-5.3-Flash-Derisked-W8A8-INT8"
             ),
-            conv.SRC: "u/prem-research-DeepSeek-V4-Flash-0731-abliterated-W8A8-INT8",
+            "prem-research/DeepSeek-V4-Flash-0731-abliterated": (
+                "u/prem-research-DeepSeek-V4-Flash-0731-abliterated-W8A8-INT8"
+            ),
             "o/Qwen4-35B-A3B-Unbound": "u/o-Qwen4-35B-A3B-Unbound-W8A8-INT8",
             "o/Model-fp8": "u/o-Model-W8A8-INT8",
         }

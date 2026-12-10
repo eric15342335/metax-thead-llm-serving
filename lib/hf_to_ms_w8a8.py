@@ -57,21 +57,22 @@ from typing import Any, NamedTuple, TypeVar
 FORMAT = r"(?i:bf|fp|int|mxfp|nvfp)\d+"
 
 # EDIT
-MS_USER = "username"
-MODEL = "DeepSeek-V4-Flash-0731"  # a key of REFERENCES
-SRC = "prem-research/DeepSeek-V4-Flash-0731-abliterated"
+MS_USER = "eric310"
+MODEL = "Qwen4-35B-A3B"  # a key of REFERENCES
+SRC = "nokeepai/Qwen4-35B-A3B-Unbound"
 # A commit of SRC, so that a resumed run reads the same files as the first one.
 # Change it together with SRC; the script names the newest commit if it is wrong.
-SRC_REVISION = "457210de3a9d27d8142407cd0dac7b6ed6ad9325"
+SRC_REVISION = "c146f219d26e1422080c307ef1ea39e64fef69b8"
 # GLM: MODEL = "GLM-5.3-Flash", SRC = "Blackfrost-AI/GLM-5.3-Flash-Derisked-BF16",
 # SRC_REVISION = "645b66a9fa6b75e9a660a2ca31466427c042c69a"
-# Qwen4: MODEL = "Qwen4-35B-A3B", SRC = "nokeepai/Qwen4-35B-A3B-Unbound",
-# SRC_REVISION = "c146f219d26e1422080c307ef1ea39e64fef69b8"
+# DeepSeek: MODEL = "DeepSeek-V4-Flash-0731",
+# SRC = "prem-research/DeepSeek-V4-Flash-0731-abliterated",
+# SRC_REVISION = "457210de3a9d27d8142407cd0dac7b6ed6ad9325"
 DST = f"{MS_USER}/{re.sub(f'-{FORMAT}$', '', SRC.replace('/', '-'))}-W8A8-INT8"
 DRY_RUN = True  # True = only list files + create repo. Then set False, rerun.
 # The run that creates the repository, a dry run included, fixes its visibility.
 PRIVATE = False
-WORKERS = 21  # shards in flight; fewer if the disk cannot hold them
+WORKERS = 6  # shards in flight; fewer if the disk cannot hold them
 WORK_DIR = Path("/content/sync")
 
 
