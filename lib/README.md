@@ -7,6 +7,7 @@ Code that works for every model and server lives here, one copy each. Project fo
 | `xfer.sh` | Copy a file or folder between the PC and a server; resumes broken copies and checks each copy's size and modification time | Both bootstraps; run it directly too |
 | `ram_stage.py` | Copy a checkpoint into sealed RAM files (memfd) without integrity verification and keep them alive; optional `--recursive` preserves nested model partitions | DeepSeek `dsctl.sh`, GLM `glmctl.sh`, MiniMax-H3 |
 | `server-packages.sh` | Install missing admin, debugging, FFmpeg, htop/btop and nvtop build packages on Ubuntu 22.04/24.04; prevents removals and protected MACA/MetaX/mx/KMD changes, installs the dependency upgrades apt needs, and records exact before/after versions under APT_EVIDENCE_DIR (default `/root/apt-evidence-STAMP`). Points Jammy and Noble sources at APT_MIRROR (Huawei Cloud by default) while preserving the original source file | Both bootstraps, before anything else on the server |
+| `tunnel-key.sh` | Put the gateway's tunnel public key (`TUNNEL_KEY` in `server.env`) in the server's `authorized_keys`, limited to forwarding port 8000, plus 8001 with `--allow-8001`, with no shell. A rerun replaces its line instead of adding one, `--remove` deletes it, and it refuses to run on the H3 API host. No official tool writes a key line with these options idempotently: `ssh-copy-id` neither adds options nor replaces a line. Offline check: `bash lib/test_tunnel_key.sh` | Both bootstraps, after `server-packages.sh` |
 | `serving_sweep.py` | Streaming benchmark collector; reads the model name from the server. Kept beside `vllm bench serve` (which the DeepSeek suite uses) because that tool counts reasoning text as the first token and does not time the start of the answer, and because it also runs against GLM's SGLang server without vLLM there | DeepSeek and GLM sweeps, `validate_four_long.py` |
 | `prepare_context_cases.py` | Long-context retrieval prompts, measured with the server's tokenizer | DeepSeek and GLM sweeps |
 | `bench_matrix.py` | Runs one benchmark: a short-prompt concurrency sweep plus a prompt length x concurrency matrix via `serving_sweep.py` and `prepare_context_cases.py`. Writes `manifest.json` with the arguments, model, server version, and the tools' git commit (`null` on a server, where the tools are copied without git). Copy it next to those two on the server | DeepSeek 13 November benchmark |
@@ -24,6 +25,7 @@ Offline checks, from the workspace root; they write only under `.cache/quality/`
 
 ```bash
 bash lib/test_xfer.sh
+bash lib/test_tunnel_key.sh
 PYTHON=python bash lib/test_longctx_probe.sh
 ```
 
