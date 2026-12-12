@@ -12,6 +12,8 @@ with 4-way set-associative lock-free seqlock headers and GIL-free parallel
 TP0..TPN-1 to read concurrently with zero per-page file syscalls.
 """
 
+# pylint: disable=too-many-lines
+
 from __future__ import annotations
 
 import ctypes
@@ -24,7 +26,7 @@ import sys
 import threading
 from collections import OrderedDict
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from concurrent.futures import Future, ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass
 from typing import Any, Protocol, TypeAlias, TypeVar, cast, runtime_checkable
 
@@ -233,11 +235,36 @@ def _parse_options(storage_config: HiCacheStorageConfig) -> _BackendOptions:
     )
 
 
+def _mem_available_bytes() -> int:
+    """Return ``MemAvailable`` from ``/proc/meminfo`` in bytes."""
+    with open("/proc/meminfo", encoding="ascii") as meminfo:
+        for line in meminfo:
+            if line.startswith("MemAvailable:"):
+                return int(line.split()[1]) * 1024
+    raise RuntimeError("MemAvailable is missing from /proc/meminfo")
+
+
+def _check_capacity(what: str, need: int, available: int, config_key: str) -> None:
+    """Raise ``RuntimeError`` if ``need`` bytes do not fit in ``available`` bytes."""
+    if need > available:
+        raise RuntimeError(
+            f"SharedRAMHiCache: {what} needs {need / _GIB_BYTES:.1f} GiB but only "
+            f"{available / _GIB_BYTES:.1f} GiB is available; lower {config_key} in "
+            "--hicache-storage-backend-extra-config."
+        )
+
+
 class _SharedMmapArena:  # pylint: disable=too-many-instance-attributes
     """Cross-process 4-way set-associative ``mmap`` cache backed by ``shm_dir``."""
 
     def __init__(
-        self, shm_dir: str, arena_name: str, max_bytes: int, page_bytes: int
+        self,
+        shm_dir: str,
+        arena_name: str,
+        max_bytes: int,
+        page_bytes: int,
+        *,
+        reserved_bytes: int = 0,
     ) -> None:
         if page_bytes <= 0:
             raise ValueError(f"page_bytes must be positive, got {page_bytes}")
@@ -261,6 +288,25 @@ class _SharedMmapArena:  # pylint: disable=too-many-instance-attributes
 
         self._meta_fd = os.open(self.meta_path, os.O_CREAT | os.O_RDWR, 0o600)
         self._data_fd = os.open(self.data_path, os.O_CREAT | os.O_RDWR, 0o600)
+        # ftruncate only makes sparse files, so check that tmpfs can back them all.
+        self.unbacked_bytes = meta_size + data_size
+        if sys.platform != "win32":
+            backed = sum(
+                os.fstat(fd).st_blocks * 512 for fd in (self._meta_fd, self._data_fd)
+            )
+            self.unbacked_bytes = max(0, self.unbacked_bytes - backed)
+            vfs = os.statvfs(shm_dir)
+            try:
+                _check_capacity(
+                    f"shared arena {safe_name} on {shm_dir}",
+                    self.unbacked_bytes + reserved_bytes,
+                    vfs.f_bavail * vfs.f_frsize,
+                    "max_memory_gb (kv) or extra_shared_memory_gb (other pools)",
+                )
+            except RuntimeError:
+                os.close(self._meta_fd)
+                os.close(self._data_fd)
+                raise
         self._init_backing_files(meta_size, data_size, num_buckets, page_bytes)
 
         self._meta_mm = mmap.mmap(self._meta_fd, meta_size, access=mmap.ACCESS_WRITE)
@@ -531,6 +577,8 @@ class SharedRAMHiCache(HiCacheStorage):  # pylint: disable=too-many-instance-att
         self._shared_arenas: dict[str, _SharedMmapArena] = {}
         self._local_pools: dict[str, _LocalPageablePool] = {}
         self._arena_lock = threading.Lock()
+        self._shared_unbacked_bytes = 0
+        self._local_budget_bytes = 0
         self.registered_pools: dict[str, Any] = {}
         self._primary_pool_name = str(PoolName.KV)
         logger.info(
@@ -567,6 +615,8 @@ class SharedRAMHiCache(HiCacheStorage):  # pylint: disable=too-many-instance-att
             page_size=page_size,
             page_bytes=page_bytes,
         )
+        # Create the store now, so a sizing error fails startup, not a request.
+        self._get_store(name, page_bytes)
 
     def _infer_page_bytes(self, host_pool: Any, page_size: int) -> int:
         """Determine total byte size of one page (across all segments) from ``host_pool``."""
@@ -616,14 +666,58 @@ class SharedRAMHiCache(HiCacheStorage):  # pylint: disable=too-many-instance-att
                         arena_name,
                         max_bytes=budget,
                         page_bytes=page_bytes,
+                        reserved_bytes=self._shared_unbacked_bytes,
                     )
+                    try:
+                        self._reserve_host_ram(pool_name, arena.unbacked_bytes, 0)
+                    except RuntimeError:
+                        arena.close()
+                        raise
                     self._shared_arenas[pool_name] = arena
                 return arena
             local_pool = self._local_pools.get(pool_name)
             if local_pool is None:
+                self._reserve_host_ram(pool_name, 0, self._options.rank_local_bytes)
                 local_pool = _LocalPageablePool(self._options.rank_local_bytes)
                 self._local_pools[pool_name] = local_pool
             return local_pool
+
+    def _reserve_host_ram(
+        self, pool_name: str, shared_bytes: int, local_bytes: int
+    ) -> None:
+        """Check that host RAM can back every store created so far, then count it."""
+        # Shared files are backed once for all ranks; local pools once per rank.
+        tp_size = max(1, int(getattr(self._config, "tp_size", 1) or 1))
+        shared_total = self._shared_unbacked_bytes + shared_bytes
+        local_total = self._local_budget_bytes + local_bytes
+        need = shared_total + tp_size * local_total
+        if sys.platform != "win32":
+            if local_bytes:
+                config_key = "rank_local_memory_gb"
+            elif pool_name == str(PoolName.KV):
+                config_key = "max_memory_gb"
+            else:
+                config_key = "extra_shared_memory_gb"
+            _check_capacity(
+                f"host RAM for pool {pool_name}",
+                need,
+                _mem_available_bytes(),
+                config_key,
+            )
+        self._shared_unbacked_bytes = shared_total
+        self._local_budget_bytes = local_total
+        logger.info(
+            "SharedRAMHiCache(tp%d): pool %s needs %.1f GiB shared + %.1f GiB local; "
+            "totals %.1f GiB shared + %d ranks x %.1f GiB local = %.1f GiB",
+            self._config.tp_rank,
+            pool_name,
+            shared_bytes / _GIB_BYTES,
+            local_bytes / _GIB_BYTES,
+            shared_total / _GIB_BYTES,
+            tp_size,
+            local_total / _GIB_BYTES,
+            need / _GIB_BYTES,
+        )
 
     def _scoped_key(self, key: str, pool_name: str) -> str:
         return f"{pool_name}:{key}"
@@ -636,6 +730,8 @@ class SharedRAMHiCache(HiCacheStorage):  # pylint: disable=too-many-instance-att
         futures: list[Future[bool]] = [
             self._executor.submit(fn, task) for task in tasks
         ]
+        # Wait for every copy before returning, even if one fails.
+        wait(futures)
         return [fut.result() for fut in futures]
 
     def batch_exists(
@@ -648,10 +744,14 @@ class SharedRAMHiCache(HiCacheStorage):  # pylint: disable=too-many-instance-att
         kv_state = self._pools.get(self._primary_pool_name)
         if kv_state is None or not keys:
             return 0
-        store = self._get_store(kv_state.name, kv_state.page_bytes)
-        for idx, key in enumerate(keys):
-            if not store.contains(self._scoped_key(key, kv_state.name)):
-                return idx
+        try:
+            store = self._get_store(kv_state.name, kv_state.page_bytes)
+            for idx, key in enumerate(keys):
+                if not store.contains(self._scoped_key(key, kv_state.name)):
+                    return idx
+        except Exception:  # pylint: disable=broad-exception-caught
+            self._log_failure("exists", kv_state.name, len(keys))
+            return 0
         return len(keys)
 
     def batch_exists_v2(
@@ -665,19 +765,25 @@ class SharedRAMHiCache(HiCacheStorage):  # pylint: disable=too-many-instance-att
         kv_pages = self.batch_exists(keys)
         hit_count: dict[str, int] = {PoolName.KV: kv_pages} if kv_pages else {}
         final_pages = kv_pages
-        for transfer in pool_transfers or []:
-            if final_pages == 0:
-                break
-            name = str(transfer.name)
-            state = self._pools.get(name)
-            if state is None:
-                final_pages = 0
-                break
-            store = self._get_store(name, state.page_bytes)
-            boundary = self._match_pool_boundary(keys, kv_pages, transfer, store, name)
-            if boundary:
-                hit_count[transfer.name] = boundary
-            final_pages = min(final_pages, boundary)
+        try:
+            for transfer in pool_transfers or []:
+                if final_pages == 0:
+                    break
+                name = str(transfer.name)
+                state = self._pools.get(name)
+                if state is None:
+                    final_pages = 0
+                    break
+                store = self._get_store(name, state.page_bytes)
+                boundary = self._match_pool_boundary(
+                    keys, kv_pages, transfer, store, name
+                )
+                if boundary:
+                    hit_count[transfer.name] = boundary
+                final_pages = min(final_pages, boundary)
+        except Exception:  # pylint: disable=broad-exception-caught
+            self._log_failure("exists", "auxiliary", len(keys))
+            return PoolTransferResult(0, {})
         if kv_pages > 0 and final_pages == 0:
             logger.debug(
                 "SharedRAMHiCache.batch_exists_v2(tp%d): "
@@ -711,7 +817,7 @@ class SharedRAMHiCache(HiCacheStorage):  # pylint: disable=too-many-instance-att
                 return prefix_len
         return 0
 
-    def _transfer_pool(
+    def _transfer_pool(  # pylint: disable=too-many-return-statements
         self,
         pool_name: str,
         keys: list[str],
@@ -726,20 +832,36 @@ class SharedRAMHiCache(HiCacheStorage):  # pylint: disable=too-many-instance-att
         expected_tokens = len(keys) * state.page_size
         if host_indices.numel() not in (len(keys), expected_tokens):
             return [False] * len(keys)
-        page_segments = _resolve_pool_meta(state.pool, host_indices, len(keys))
-        if page_segments is None:
-            return [False] * len(keys)
-        store = self._get_store(pool_name, state.page_bytes)
-        tasks = [
-            (self._scoped_key(key, pool_name), segs)
-            for key, segs in zip(keys, page_segments, strict=True)
-        ]
-        if is_write:
+        try:
+            page_segments = _resolve_pool_meta(state.pool, host_indices, len(keys))
+            if page_segments is None:
+                return [False] * len(keys)
+            store = self._get_store(pool_name, state.page_bytes)
+            tasks = [
+                (self._scoped_key(key, pool_name), segs)
+                for key, segs in zip(keys, page_segments, strict=True)
+            ]
+            if is_write:
+                return self._run_parallel(
+                    tasks, lambda item: store.write_segments(item[0], item[1])
+                )
             return self._run_parallel(
-                tasks, lambda item: store.write_segments(item[0], item[1])
+                tasks, lambda item: store.read_segments(item[0], item[1])
             )
-        return self._run_parallel(
-            tasks, lambda item: store.read_segments(item[0], item[1])
+        except Exception:  # pylint: disable=broad-exception-caught
+            self._log_failure("write" if is_write else "read", pool_name, len(keys))
+            return [False] * len(keys)
+
+    def _log_failure(self, operation: str, pool_name: str, num_keys: int) -> None:
+        """Log a backend error that is reported to SGLang as misses."""
+        # SGLang's storage threads catch only queue.Empty: a raised error would
+        # stop this rank's thread and leave the other ranks in a collective.
+        logger.exception(
+            "SharedRAMHiCache(tp%d): %s of %d %s pages failed; reporting misses",
+            self._config.tp_rank,
+            operation,
+            num_keys,
+            pool_name,
         )
 
     def batch_get_v1(
