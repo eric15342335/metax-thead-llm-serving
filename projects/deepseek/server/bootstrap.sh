@@ -44,7 +44,7 @@ case ${1:-} in
     '') ;;
     --update) REPLACE=1 ;;
     *)
-        sed -n '2,20s/^# \{0,1\}//p' "$0"
+        sed -n '2,21s/^# \{0,1\}//p' "$0"
         exit 2
         ;;
 esac

@@ -19,7 +19,8 @@ bash -c "$SETUP" _ "$r" > "$r/setup-3.txt"
 if grep -q false "$r/deepseek-w8a8/control.json" && [ -d "$r/deepseek-w8a8/logs" ] &&
     grep -q "Created control.json" "$r/setup-1.txt" && ! grep -q Created "$r/setup-2.txt" &&
     [ "$(grep -h -c status-ran "$r"/setup-*.txt | tr -d '\n')" = 111 ] &&
-    [ "$(grep -h -c packages-ran "$r"/setup-*.txt | tr -d '\n')" = 111 ]; then
+    [ "$(grep -h -c packages-ran "$r"/setup-*.txt | tr -d '\n')" = 111 ] &&
+    [ "$(grep -h -c key-ran "$r"/setup-*.txt | tr -d '\n')" = 111 ]; then
     echo "ok   setup installs packages and keeps an existing control.json; files in $r"
 else
     echo "FAIL setup check; files in $r"
