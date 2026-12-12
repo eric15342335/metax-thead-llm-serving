@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Qwen3.8-Flash-Next W8A8 INT8 under SGLang 0.5.21 on 4x MetaX C550 (64 GiB HBM, 699 GiB cgroup RAM).
-# Tuned from GLM-5.3-Flash v3 SGLang profile; GLM/KDA/DSA/DSPARK/DCP/shared_ram_hicache flags dropped.
+# Qwen3.8-Flash-Next W8A8 INT8 under SGLang 0.5.21 on MetaX C550 (64 GiB HBM per card).
+# Tuned from GLM-5.3-Flash v3 SGLang profile; GLM/KDA/DSA/DSPARK/DCP flags dropped.
+#
+# The defaults below are the TP8 high-concurrency deployment on the 8-card node (1,399 GiB cgroup
+# RAM): 448 running requests, which is 2240 mamba slots / 5, the divisor the configurator uses with
+# the prefix cache and the overlap scheduler on. Start it with no PROFILE_ENV at all.
+# The 4-card node (699 GiB cgroup RAM) is PROFILE_ENV=/root/qwen38/tp4.env.
 
 PROFILE_ENV=${PROFILE_ENV:-}
 if [ -n "$PROFILE_ENV" ] && [ -f "$PROFILE_ENV" ]; then
@@ -16,31 +21,33 @@ MODEL_PATH=${MODEL_PATH:-/root/ram-qwen3.8-flash-next}
 SERVED_NAME=${SERVED_NAME:-qwen3.8-flash-next}
 HOST=${HOST:-127.0.0.1}
 PORT=${PORT:-8000}
-TP_SIZE=${TP_SIZE:-4}
+TP_SIZE=${TP_SIZE:-8}
 EP_SIZE=${EP_SIZE:-1}
 
 CONTEXT_LEN=${CONTEXT_LEN:-262144}
-GPU_MEM_UTIL=${GPU_MEM_UTIL:-0.90}
-MAX_NUM_SEQS=${MAX_NUM_SEQS:-64}
+GPU_MEM_UTIL=${GPU_MEM_UTIL:-0.84}
+MAX_NUM_SEQS=${MAX_NUM_SEQS:-448}
 MAX_BATCHED_TOKENS=${MAX_BATCHED_TOKENS:-4096}
-MAX_MAMBA=${MAX_MAMBA:-320}
-CUDA_GRAPH_MAX_BS_DECODE=${CUDA_GRAPH_MAX_BS_DECODE:-}
+MAX_MAMBA=${MAX_MAMBA:-2240}
+CUDA_GRAPH_MAX_BS_DECODE=${CUDA_GRAPH_MAX_BS_DECODE:-448}
 CUDA_GRAPH_BS_DECODE=${CUDA_GRAPH_BS_DECODE:-"1 2 4 8 16 32 64"}
-ENABLE_PRIORITY_SCHEDULING=${ENABLE_PRIORITY_SCHEDULING:-0}
+ENABLE_PRIORITY_SCHEDULING=${ENABLE_PRIORITY_SCHEDULING:-1}
 KV_DTYPE=${KV_DTYPE:-fp8_e4m3}
 SGLANG_QSA_USE_EXTERNAL_KERNEL=${SGLANG_QSA_USE_EXTERNAL_KERNEL:-0}
 
-# HiCache sized for 699 GiB cgroup RAM: 221 GiB staged weights + ~141 GB L2 (4*24 KV + 4*11.2 Mamba) + 100G L3 + ~35 GiB runtime/PLE <= ~490 GiB.
+# HiCache sized for the 8-card node's 1,399 GiB cgroup RAM: 221 GiB staged weights + ~260 GB L2
+# (8*24 KV + 8*8.4 Mamba) + 600 GB L3 + ~35 GiB runtime/PLE <= ~1,120 GiB.
 HICACHE=${HICACHE:-1}
 HICACHE_SIZE_GB=${HICACHE_SIZE_GB:-24}
 HICACHE_L3_DIR=${HICACHE_L3_DIR:-/dev/shm/hicache-l3}
 HICACHE_L3_MAX_SIZE=${HICACHE_L3_MAX_SIZE:-100G}
-# L3 backend: file (SGLang's own, HICACHE_L3_DIR/HICACHE_L3_MAX_SIZE) or dynamic (shared_ram_hicache.SharedRAMHiCache).
-HICACHE_L3_BACKEND=${HICACHE_L3_BACKEND:-file}
+# L3 backend: dynamic (shared_ram_hicache.SharedRAMHiCache), file (SGLang's own,
+# HICACHE_L3_DIR/HICACHE_L3_MAX_SIZE) or none (L2 only, no storage tier).
+HICACHE_L3_BACKEND=${HICACHE_L3_BACKEND:-dynamic}
 HICACHE_L3_SHM_DIR=${HICACHE_L3_SHM_DIR:-/dev/shm/hicache-l3-shm}
-HICACHE_L3_MAX_MEMORY_GB=${HICACHE_L3_MAX_MEMORY_GB:-300}
-HICACHE_L3_RANK_LOCAL_GB=${HICACHE_L3_RANK_LOCAL_GB:-10}
-HICACHE_L3_EXTRA_SHARED_GB=${HICACHE_L3_EXTRA_SHARED_GB:-60}
+HICACHE_L3_MAX_MEMORY_GB=${HICACHE_L3_MAX_MEMORY_GB:-600}
+HICACHE_L3_RANK_LOCAL_GB=${HICACHE_L3_RANK_LOCAL_GB:-8}
+HICACHE_L3_EXTRA_SHARED_GB=${HICACHE_L3_EXTRA_SHARED_GB:-8}
 HICACHE_L3_NUM_WORKERS=${HICACHE_L3_NUM_WORKERS:-8}
 
 # Speculative decoding: 0 = off, 1 = NEXTN MTP (shipped inside checkpoint).
@@ -52,7 +59,7 @@ ADAPTIVE_SPEC_CFG=${ADAPTIVE_SPEC_CFG:-/root/qwen38/qwen3.8-flash-adaptive-spec.
 
 LOG_DIR=${LOG_DIR:-/root/qwen38/logs}
 mkdir -p "$LOG_DIR" /root/.cache/{tmp,huggingface,torchinductor,triton,cuda,tilelang}
-[ "$HICACHE" = 1 ] && mkdir -p "$HICACHE_L3_DIR"
+if [ "$HICACHE" = 1 ] && [ "$HICACHE_L3_BACKEND" = file ]; then mkdir -p "$HICACHE_L3_DIR"; fi
 
 ENV_ARGS=(
   NO_PROXY=127.0.0.1,localhost
@@ -117,7 +124,9 @@ if [ "$HICACHE" = 1 ]; then
     --hicache-write-policy write_through_selective
     --hicache-io-backend direct
   )
-  if [ "$HICACHE_L3_BACKEND" = dynamic ]; then
+  if [ "$HICACHE_L3_BACKEND" = none ]; then
+    :
+  elif [ "$HICACHE_L3_BACKEND" = dynamic ]; then
     SGLANG_ARGS+=(
       --hicache-storage-backend dynamic
       --hicache-storage-backend-extra-config "{\"backend_name\":\"shared_ram_hicache.SharedRAMHiCache\",\"module_path\":\"shared_ram_hicache\",\"class_name\":\"SharedRAMHiCache\",\"interface_v1\":1,\"max_memory_gb\":$HICACHE_L3_MAX_MEMORY_GB,\"extra_shared_memory_gb\":$HICACHE_L3_EXTRA_SHARED_GB,\"rank_local_memory_gb\":$HICACHE_L3_RANK_LOCAL_GB,\"num_workers\":$HICACHE_L3_NUM_WORKERS,\"shm_dir\":\"$HICACHE_L3_SHM_DIR\"}"
