@@ -2,7 +2,7 @@
 
 [`shared_ram_hicache.py`](../shared_ram_hicache.py) is an L3 storage backend for SGLang's hierarchical KV cache (HiCache). It stores evicted KV pages in host RAM under `/dev/shm` so repeated prompt prefixes can be loaded back instead of prefilled again. The GLM-5.3-Flash v3 SGLang profile uses it.
 
-`pageable_ram_hicache.py` in the same folder is an older, never-deployed draft of the same class and has the same hang (the 12 December one, see [Troubleshooting](#troubleshooting)). Do not use it.
+An older, never-deployed draft of the same class, `pageable_ram_hicache.py`, had the same hang (the 12 December one, see [Troubleshooting](#troubleshooting)). It has been removed; commit `fbd19f8` holds the last copy.
 
 ## How it fits into SGLang
 
