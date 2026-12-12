@@ -7,6 +7,7 @@ vllm-sail 0.31.1 PPU runtime at `/opt/qwen38-vllm-20261022`, tensor parallel 4. 
 | Location | Purpose |
 | --- | --- |
 | [server/serve.sh](server/serve.sh) | The launch command. Copied to `/root/qwen38/scripts/serve.sh`; extra arguments after the RAM folder override its flags |
+| [server/serve-sglang-c550.sh](server/serve-sglang-c550.sh), [server/tp4.env](server/tp4.env) | The SGLang launcher for the MetaX C550 deployment, and the only profile beside its own TP8 defaults. Copied to `/root/qwen38/serve-sglang.sh` |
 | [server/smoke.py](server/smoke.py) | Image, text, thinking and tool-call acceptance test; exits 0 only when all pass |
 | [server/sdpa_repro.py](server/sdpa_repro.py) | Standalone repro of the PyTorch attention hang on PPU (one device) |
 | ../../lib/ram_stage.py | Shared RAM copier, used unchanged |
@@ -45,6 +46,27 @@ leaves the workers.
 | `--reasoning-parser qwen3` | Separates thinking from the answer when thinking is requested. |
 | `VLLM_SAIL_USE_PLA=0` | A colleague's 9 November run used PLA (`VLLM_SAIL_USE_PLA=1`, `VLLM_GDN_DECODE_KERNEL=pla`, `--additional-config '{"gdn_prefill_backend": "pla"}'`) from a private `/opt/qwen38-vllm-20261022/optional/pla-b8f72a2-20261109` package: FlashQLA CUDA kernels for the Gated DeltaNet linear-attention layers of the language model. Not on the tenant drive or this host; without it vllm-sail uses its Triton/FLA kernels. It does not affect vision. |
 | `--engram-config` | Keeps the n-gram embedding (PLE) on the device. |
+
+## SGLang on MetaX C550
+
+A second deployment of the same checkpoint, under SGLang 0.5.21 on MetaX C550 cards, launched by
+[server/serve-sglang-c550.sh](server/serve-sglang-c550.sh) (`/root/qwen38/serve-sglang.sh`). Two
+configurations are kept, and nothing else:
+
+| Deployment | How to start | Running requests | Mamba slots | `mem-fraction-static` | L3 |
+| --- | --- | --- | --- | --- | --- |
+| TP8, 8 cards, high concurrency | `bash /root/qwen38/serve-sglang.sh`, no profile | 448 | 2,240 | 0.84 | `SharedRAMHiCache`, 600 GB |
+| TP4 + EP4, 4 cards | `PROFILE_ENV=/root/qwen38/tp4.env bash /root/qwen38/serve-sglang.sh` | 64 | 320 | 0.90 | SGLang `file`, 100G |
+
+The TP8 numbers are the launcher's own defaults, so a bare start is the real deployment. They used
+to live in a `tp8-judge.env` profile, and a start that forgot `PROFILE_ENV` silently served the node
+at 64 running requests for hours on 12 December 2026.
+
+`--max-running-requests` is capped at `--max-mamba-cache-size / 5` with the prefix cache and the
+overlap scheduler both on, so the two move together: 448 needs 2,240 slots, and 512 would need
+2,560. The slots are allocated inside the static fraction, so raising them shrinks the KV token
+pool rather than asking for more HBM. `mem-fraction-static` is 0.84 because 0.86 ran out of device
+memory. `HICACHE_L3_BACKEND` takes `dynamic`, `file` or `none`.
 
 ## Results
 
