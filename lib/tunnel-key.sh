@@ -8,31 +8,32 @@
 # No from= option: the gateway arrives through the cluster's SSH gateway, so the server never sees its
 # address. Refuses on the H3 API host (/root/h3api-tunnel.sh exists), which must not get the key.
 set -euo pipefail
-ports=(8000)
+opts='restrict,port-forwarding,permitopen="127.0.0.1:8000"'
 remove=
 env_file=
+usage() {
+    sed -n '2,9s/^# \{0,1\}//p' "$0"
+    exit 2
+}
 for a in "$@"; do
     case $a in
-        --allow-8001) ports+=(8001) ;;
+        --allow-8001) opts+=',permitopen="127.0.0.1:8001"' ;;
         --remove) remove=1 ;;
-        -*) env_file= && break ;;
+        -*) usage ;;
         *) env_file=$a ;;
     esac
 done
-if [ -z "$env_file" ] || [ ! -r "$env_file" ]; then
-    sed -n '2,9s/^# \{0,1\}//p' "$0"
-    exit 2
-fi
-if [ -e "${H3_MARKER:-/root/h3api-tunnel.sh}" ]; then
-    echo "tunnel-key: this is the H3 API host; not touching its keys" >&2
-    exit 1
-fi
+[ -n "$env_file" ] && [ -r "$env_file" ] || usage
 key=$(sed -n 's/^TUNNEL_KEY=//p' "$env_file" | tail -n 1)
 key=${key#[\"\']}
 key=${key%[\"\']}
 if [ -z "$key" ]; then
     echo "tunnel-key: TUNNEL_KEY is empty in $env_file; skipped"
     exit 0
+fi
+if [ -e "${H3_MARKER:-/root/h3api-tunnel.sh}" ]; then
+    echo "tunnel-key: this is the H3 API host; not touching its keys" >&2
+    exit 1
 fi
 if ! [[ $key =~ ^(ssh-ed25519|ssh-rsa|ecdsa-sha2-[a-z0-9]+)\ ([A-Za-z0-9+/]+=*)(\ .*)?$ ]]; then
     echo "tunnel-key: TUNNEL_KEY is not one public key line" >&2
@@ -45,14 +46,12 @@ mkdir -p "$dir"
 chmod 700 "$dir"
 touch "$file"
 tmp=$(mktemp "$file.XXXXXX")
-grep -vF -- " $body" "$file" > "$tmp" || true
+grep -vF -- " $body" "$file" > "$tmp" || [ $? = 1 ]
 if [ -n "$remove" ]; then
     echo "tunnel-key: removed the tunnel key from $file"
 else
-    opts='restrict,port-forwarding'
-    for p in "${ports[@]}"; do opts+=",permitopen=\"127.0.0.1:$p\""; done
     printf '%s,command="/bin/false" %s\n' "$opts" "$key" >> "$tmp"
-    echo "tunnel-key: tunnel key in $file, forwarding only to port(s) ${ports[*]}"
+    echo "tunnel-key: tunnel key in $file with $opts"
 fi
 chmod 600 "$tmp"
 mv "$tmp" "$file"
