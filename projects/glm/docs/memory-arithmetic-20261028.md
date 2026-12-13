@@ -43,8 +43,8 @@ Prior source-derived C1/1M physical cache estimate 5786*1594624=9226494464 bytes
 
 ## Reproduction
 
-.venv-benchmark-checks/Scripts/python.exe -B projects/glm/scripts/memory_arithmetic.py
-Optional positional checkpoint path adds safetensors payload census. Remote version first executed after full local quality gate. Ruff/import sorting/format, Pylint 10/10, strict mypy, pyscn PASS. Arithmetic includes independent known-result assertions. Header inventory consumed real 62 shard headers successfully. Local output projects/glm/evidence/memory-arithmetic-20261028.txt; remote initial census /root/glm-ppu-validation/memory-arithmetic-20261028.json (contains KDA and checkpoint census; later KV arithmetic executed locally).
+.venv-benchmark-checks/Scripts/python.exe -B projects/glm/scripts/memory_arithmetic.py (deleted on 13 December 2026: [projects/glm/scripts/memory_arithmetic.py](https://github.com/eric15342335/metax-thead-llm-serving/blob/123f5b7096f126271d7955f92fb338673468bf77/projects/glm/scripts/memory_arithmetic.py))
+Optional positional checkpoint path adds safetensors payload census. Remote version first executed after full local quality gate. Ruff/import sorting/format, Pylint 10/10, strict mypy, pyscn PASS. Arithmetic includes independent known-result assertions. Header inventory consumed real 62 shard headers successfully. Local output [projects/glm/evidence/memory-arithmetic-20261028.txt](https://github.com/eric15342335/metax-thead-llm-serving/blob/123f5b7096f126271d7955f92fb338673468bf77/projects/glm/evidence/memory-arithmetic-20261028.txt); remote initial census /root/glm-ppu-validation/memory-arithmetic-20261028.json (contains KDA and checkpoint census; later KV arithmetic executed locally).
 
 Primary architecture references:
 https://huggingface.co/zai-org/GLM-5.3-Flash/blob/main/config.json

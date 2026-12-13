@@ -817,7 +817,7 @@ Exact argument vector from projects/glm/evidence/glm53-flash-zw810-rerun-2026112
 ~~~sh
 /opt/glm-flash/builds/factory-compat-20261021T152817Z/venv/bin/python -m sglang.launch_server --model-path /root/glm-ppu-validation/model-ram-glm-20261122-143629 --tp-size 8 --context-length 1048576 --host 0.0.0.0 --port 8000 --served-model-name model --trust-remote-code --attention-backend nsa --quantization w8a8_int8 --kv-cache-dtype bfloat16 --reasoning-parser glm45 --tool-call-parser glm47 --dsa-prefill-backend tilelang --dsa-decode-backend tilelang --disable-custom-all-reduce --disable-shared-experts-fusion --weight-loader-disable-mmap --model-loader-extra-config '{"num_threads": 2}' --mem-fraction-static 0.86 --enable-metrics --mamba-radix-cache-strategy extra_buffer_lazy
 ~~~
-Recorded shell lines from projects/glm/evidence/glm53-flash-zw810-rerun-20261122/profiles-run3.sh:
+Recorded shell lines from [projects/glm/evidence/glm53-flash-zw810-rerun-20261122/profiles-run3.sh](https://github.com/eric15342335/metax-thead-llm-serving/blob/123f5b7096f126271d7955f92fb338673468bf77/projects/glm/evidence/glm53-flash-zw810-rerun-20261122/profiles-run3.sh):
 ~~~sh
 export NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost
   setsid bash -c 'source /usr/local/PPU_SDK/envsetup.sh cuda; export CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7; unset NCCL_ALGO; exec python3 -B -u "$0" "$@"' \
@@ -986,7 +986,7 @@ Every request stopped naturally, the server stayed healthy after each one, and t
 CUTLASS packed-INT8 NaN/Inf, dropped DSA scale, DeepGEMM autotune timeout, torchcodec/visual.* failure, glm45/glm47 crash or demonstrated enable_thinking / reasoning_effort bug in the measured sweep: NOT FOUND IN WORKSPACE. The launch log records reasoning_config=ReasoningToggleConfig(toggle_param=None, default_enabled=None, special_case='always', effort_kwarg=None).
 The local FP8 profile projects/deepseek/server/models/orca-glm-5.3-flash-fp8.env pins eric310/GLM-5.3-Flash-FP8 at 8e0bec98011f8a6bc86a67f0be3c7ea1c6582b3b. Proof of identity with orcarouter/GLM-5.3-Flash-Uncensored-FP8, identical config, 12,479 edited matrices or correct FP8 scale decoding and calibrated accuracy after conversion: NOT FOUND IN WORKSPACE. The frozen launcher binds a specific model contract. Its acceptance and the publisher scores apply to the T-HEAD weights.
 ## 6. Benchmark client and accuracy
-Verbatim benchmark lines from projects/glm/evidence/glm53-flash-zw810-rerun-20261122/profiles-run3.sh:
+Verbatim benchmark lines from [projects/glm/evidence/glm53-flash-zw810-rerun-20261122/profiles-run3.sh](https://github.com/eric15342335/metax-thead-llm-serving/blob/123f5b7096f126271d7955f92fb338673468bf77/projects/glm/evidence/glm53-flash-zw810-rerun-20261122/profiles-run3.sh):
 ~~~sh
   python3 -B "$repo/lib/serving_sweep.py" --dataset "$data" --output "$result" --concurrency "$level" --max-output-tokens "$cap" --effort max || { log "FAILED $result"; return 1; }
   run_case "sweep/sweep-c$level.jsonl" "$level" 4096 "sweep/c$level" || true
