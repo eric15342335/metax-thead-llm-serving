@@ -45,7 +45,7 @@ const slower64 = rest
   .sort((x, y) => y.d - x.d);
 const sentence =
   base && fastest1 && slower64.length && slower64.every((s) => s.d < 0) && (value(fastest1.points, 1) ?? 0) > (value(base.points, 1) ?? 0)
-    ? `At 1 client, ${fastest1.label} is ${delta(value(fastest1.points, 1), value(base.points, 1)).slice(1)} faster than no speculation; at 64 clients every speculative mode is slower, by ${delta(value(slower64[0].a.points, 64), value(base.points, 64)).slice(1)} (${slower64[0].a.label}) to ${delta(value(slower64.at(-1)!.a.points, 64), value(base.points, 64)).slice(1)} (${slower64.at(-1)!.a.label}).`
+    ? `At 1 client, ${fastest1.label} beats no speculation by ${delta(value(fastest1.points, 1), value(base.points, 1)).slice(1)}; at 64 clients every speculative mode is slower, from ${delta(value(slower64[0].a.points, 64), value(base.points, 64)).slice(1)} behind with ${slower64[0].a.label} to ${delta(value(slower64.at(-1)!.a.points, 64), value(base.points, 64)).slice(1)} behind with ${slower64.at(-1)!.a.label}.`
     : undefined;
 // The change view leads: small low-concurrency gains are hard to see on the absolute axis.
 const spec: ChartSpec | undefined = featured && {
@@ -61,9 +61,8 @@ const archived = runs.length - currentRuns.length;
 <StarlightPage frontmatter={{ title: "LLM Inference on MetaX C550 & T-Head PPU-ZW810", tableOfContents: false }}>
   <div class="lab not-content home">
     <p class="scope secondary">
-      Reproducible SGLang and vLLM serving configurations, concurrency benchmarks (1 to 384 concurrent requests), and deploy
-      runbooks for MetaX and T-Head accelerators. All pages and tables are generated from the run artifacts in the repository,
-      for engineers and coding agents.
+      Serving benchmarks and deploy runbooks for SGLang and vLLM on MetaX C550 and T-Head PPU-ZW810. Current sweeps span 1
+      to 64 clients, older runs up to 384. Every table reads straight from the repository run folders.
     </p>
     <div class="metabar mono">
       <div class="seps"><ul><li>{runs.length} runs</li>{perGpu.map((t) => <li>{t}</li>)}<li>Latest: {latest?.date}</li></ul></div>
@@ -79,7 +78,7 @@ const archived = runs.length - currentRuns.length;
 
     <section class="section" aria-labelledby="setups">
       <div class="section-head">
-        <h2 id="setups">Current Recommended Setups</h2>
+        <h2 id="setups">Fastest Setups by Concurrency</h2>
         {
           setupGpus.length > 1 && (
             <div class="tabs" data-gpu-tabs role="group" aria-label="Hardware">
@@ -89,7 +88,11 @@ const archived = runs.length - currentRuns.length;
           )
         }
       </div>
-      <p class="muted small note">From the current comparison runs: the fastest speculation setting over each concurrency range.</p>
+      <p class="muted small note">Highest output tok/s per concurrency level for GLM-5.3-Flash on 8x MetaX C550, SGLang 0.5.21.</p>
+      <p class="small note caveat">
+        Caveat: mem_fraction_static ranged from 0.76 to 0.82 across these runs, changing KV cache size, so any lead mixes
+        speculation with memory budget.
+      </p>
       <table class="data setups">
         <thead>
           <tr>
@@ -135,7 +138,7 @@ const archived = runs.length - currentRuns.length;
         }
       </table>
 
-      <h3 class="others-head">Other models: newest run</h3>
+      <h3 class="others-head">Other models and hardware: latest run</h3>
       {
         gpus.map((g) => (
           <div class="others-group" data-gpu={g}>
@@ -145,7 +148,7 @@ const archived = runs.length - currentRuns.length;
                 <li>
                   <span>EmbeddingGemma 2</span>
                   <span class="nowrap muted">Node CPU</span>
-                  <span>Deployed beside GLM-5.3-Flash by the <a href={url("/runbooks/deploy-glm/")}>deploy runbook</a>; no benchmark run recorded.</span>
+                  <span>No benchmark recorded; deployed beside GLM-5.3-Flash by the <a href={url("/runbooks/deploy-glm/")}>deploy runbook</a>.</span>
                 </li>
               )}
               {others
@@ -172,7 +175,7 @@ const archived = runs.length - currentRuns.length;
       featured && spec && (
         <section class="section" aria-labelledby="featured">
           <div class="section-head">
-            <h2 id="featured">Featured Comparison: Speculative Decoding Crossover</h2>
+            <h2 id="featured">GLM-5.3-Flash Speculation vs Concurrency</h2>
             <a href={url(`/results/?select=${featured.constituents?.join(",")}`)}>Open in Results Index →</a>
           </div>
           <div class="seps mono muted small subtitle">
@@ -236,21 +239,24 @@ const archived = runs.length - currentRuns.length;
             ))
           }
         </ul>
-        <p class="small"><a href={url("/results/")}>Browse all {runs.length} runs (including {archived} historical, obsolete or failed) →</a></p>
+        <p class="small"><a href={url("/results/")}>All {runs.length} runs, including {archived} archived →</a></p>
       </div>
       <div>
-        <div class="section-head"><h2>Documentation & Machine-Readable Data</h2></div>
+        <div class="section-head"><h2>Docs and Exports</h2></div>
         <dl class="docs">
           <dt><a href={url("/runbooks/deploy-glm/")}>Deploy runbook</a></dt>
-          <dd class="secondary">One command that deploys GLM-5.3-Flash on a C550 server, and what it prints.</dd>
+          <dd class="secondary">One command deploys GLM-5.3-Flash and EmbeddingGemma 2 on 8x MetaX C550, with step output and exit codes.</dd>
           <dt><a href={url("/hardware/c550/")}>Hardware notes</a></dt>
-          <dd class="secondary">MetaX C550 and T-Head PPU-ZW810: memory, drivers, runtime images and quirks.</dd>
+          <dd class="secondary">Memory, drivers, runtime images, and quirks for MetaX C550 and T-Head PPU-ZW810.</dd>
           <dt><a href={url("/models/glm-5.3-flash/")}>Model pages</a></dt>
-          <dd class="secondary">Checkpoints, quantization and serving settings per model.</dd>
+          <dd class="secondary">Checkpoints, quantization, and serving settings for each of the six models.</dd>
           <dt><a href={url("/history/glm-5.3-flash/")}>Dated reports and history</a></dt>
-          <dd class="secondary">Investigations and bring-up records from {[...runs].sort(newestFirst).at(-1)?.date} to {latest?.date}.</dd>
+          <dd class="secondary">
+            Investigations and bring-up records from {[...runs].sort(newestFirst).at(-1)?.date} to {latest?.date}. Archived logs, not current
+            instructions.
+          </dd>
           <dt class="seps"><ul><li><a href={url("/results/runs.json")}>runs.json</a></li><li><a href={url("/results/runs.csv")}>runs.csv</a></li></ul></dt>
-          <dd class="secondary">Every run's metadata and per-concurrency numbers, in JSON and in CSV.</dd>
+          <dd class="secondary">Metadata and per-concurrency numbers for every run in both formats.</dd>
         </dl>
       </div>
     </section>
@@ -279,6 +285,9 @@ const archived = runs.length - currentRuns.length;
   .note {
     margin: 0 0 0.5rem;
     max-width: 70ch;
+  }
+  .caveat {
+    color: var(--lab-pill-historical);
   }
   .nowrap {
     white-space: nowrap;
