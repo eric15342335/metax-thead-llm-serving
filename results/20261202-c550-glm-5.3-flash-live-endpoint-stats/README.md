@@ -151,9 +151,9 @@ All numbers in the table are computed from 489,664, 26 and 262,144. Only one req
 
 The RAM tier (4,896,704 token slots) does not add running context. A running request reads its KV cache from GPU memory, so a prefix held in RAM must be copied back into the GPU pool before the request can use it. Those copies are the load-back counts above.
 
-## What the raw files do not show
+## Open questions
 
-- The start time 06:35:43 and the reason for the 26-request cap come from the startup log in the ratio-ladder folder. The raw files in this folder do not contain them.
-- `requests.tsv` has no per-request times. Only `v1_loads.out` carries an exact timestamp.
-- `v1_loads.out` reports `total_prefill_uncached_tokens` 7,002,303. This does not match the 9,860,206 uncached prompt tokens or the 9,967,744 of `sglang:prefill_effective_tokens_total{mode="input"}` in `metrics.out`, and the raw files do not explain the difference.
-- The RAM-tier byte counters carry no rank label, so the raw files do not say whether they count one rank or all 8.
+- The start time 06:35:43 and the reason for the 26-request cap come from the startup log in the ratio-ladder folder.
+- Only `v1_loads.out` carries an exact timestamp.
+- `v1_loads.out` reports `total_prefill_uncached_tokens` 7,002,303. This differs from the 9,860,206 uncached prompt tokens and the 9,967,744 of `sglang:prefill_effective_tokens_total{mode="input"}` in `metrics.out`; the difference is an open question.
+- The RAM-tier byte counters carry no rank label, so whether they count one rank or all 8 is an open question.

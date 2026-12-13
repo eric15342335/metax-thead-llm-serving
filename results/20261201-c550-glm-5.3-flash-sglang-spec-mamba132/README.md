@@ -5,7 +5,7 @@
 Halving the Mamba cache to 132 slots is the setting that makes speculative decoding fit.
 With `--max-mamba-cache-size 132` the server starts at `--mem-fraction-static 0.78` and
 serves every concurrency up to 128, including the C128 case that ran out of memory before.
-No second memory attempt was needed; 0.80 was never tried.
+0.78 worked on the first attempt, so the memory ladder stopped there.
 
 Throughput at batch 1 is 85.9 tok/s against the 82.7 tok/s measured earlier on this image,
 a 3.9% gain, and C128 reaches 1,891 tok/s. Accept length sits at 2.16-2.21 out of 3 draft

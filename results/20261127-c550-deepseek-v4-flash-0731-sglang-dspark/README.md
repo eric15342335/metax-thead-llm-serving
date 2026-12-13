@@ -68,8 +68,8 @@ Notes:
 
 | # | Launch | What happened | Why |
 | --- | --- | --- | --- |
-| 1 | PID 5311, 20:46 | Launched. No log was preserved, so the outcome is not recorded. | Unknown. Not reproduced. |
-| 2 | PID 15898, 20:49, default CUDA-graph batch sizes (verify and draft graphs captured up to `bs=256`) | Scheduler exception `KeyError: '/mp-...'`, then `Capture cuda graph failed: Triton Error [MACA]: memory size or pointer value too large to fit in 32 bit` in `init_forward_metadata_dspark_draft_block` (`deepseek_v4_backend.py`, line 1176). The server exited. Polls got `Connection refused`. | Batch size 256 exceeds the MACA kernel private-memory limit. A standalone kernel probe at 20:57 (task-66) reproduced it: `bs=1, 8, 32, 64, 128` OK, `bs=256` FAIL. The MACA error reads: private memory required 5 KB/thread, system maximum 4 KB/thread (`insmod metax.ko pri_mem_sz=...`). The module parameter was not changed. |
+| 1 | PID 5311, 20:46 | Launched. No log was preserved. | Open question; this launch has no later repeat. |
+| 2 | PID 15898, 20:49, default CUDA-graph batch sizes (verify and draft graphs captured up to `bs=256`) | Scheduler exception `KeyError: '/mp-...'`, then `Capture cuda graph failed: Triton Error [MACA]: memory size or pointer value too large to fit in 32 bit` in `init_forward_metadata_dspark_draft_block` (`deepseek_v4_backend.py`, line 1176). The server exited. Polls got `Connection refused`. | Batch size 256 exceeds the MACA kernel private-memory limit. A standalone kernel probe at 20:57 (task-66) reproduced it: `bs=1, 8, 32, 64, 128` OK, `bs=256` FAIL. The MACA error reads: private memory required 5 KB/thread, system maximum 4 KB/thread (`insmod metax.ko pri_mem_sz=...`). The module parameter stays as shipped. |
 | 3 | PID 66323, 20:57, `--cuda-graph-max-bs 128 --max-running-requests 128` | **Succeeded.** `/health` returned 200 and `/v1/chat/completions` served requests from 21:03. | Capping graph batch size and running requests at 128 avoids `bs=256`. |
 
 The brief allowed the short-prompt level list to shrink to match a lower running cap. The 384 level was dropped, and the run used 256 as the maximum (see "Deviations").

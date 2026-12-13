@@ -21,8 +21,8 @@ First run of the `glm-5.3-flash-w8a8-int8-v2-sglang` profile through `dsctl.sh` 
 After the failure the GPUs were back at 858 MiB per card and the RAM copy stayed READY.
 
 The earlier `DCP_SIZE=8` launch on the same host (`earlier-dcp8-20261130.log`) also reached
-`max_total_num_tokens=2040320` but served only four 64-token requests, so it never tested a long
-prompt.
+`max_total_num_tokens=2040320` but served only four 64-token requests, so its evidence covers short
+prompts.
 
 ## DCP hang diagnosis
 

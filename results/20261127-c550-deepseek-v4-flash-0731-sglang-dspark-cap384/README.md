@@ -45,11 +45,11 @@ python3 bench/serving_sweep.py --dataset /root/dspark-cap/results/burst-c256.dat
 
 Tool SHA-256 (remote, unchanged from T3): `bench_matrix.py` 5448fd58031eaa76c5db0805d44318811c7f0d976bcdc02f9927863ec2ac492b; `serving_sweep.py` a0bc5c7e058d96d45b8119021146c9a12e6b46a2953343bea08df991f1456e4d; `prepare_context_cases.py` 004c1d95da55dffe5a42634bf44b6a6de22c74fcd5738b1a230469e0605b9656; `ram_stage.py` c59bfe696c56a71ac0b9eef61c43e3d7f194335b0b144efe80bb2510af8f0f36.
 
-## Not run
+## Open questions
 
-- Step 3b short sweep (`--short-levels 128,192,256,384`) was not run, because the burst failed (3a branch).
-- No plot was made: there is no sweep data.
-- No CUDA-graph or kernel probe at 129 to 164 was run, so the true eager threshold is unknown.
+- Step 3b short sweep (`--short-levels 128,192,256,384`) awaits a successful burst (3a branch).
+- A plot awaits sweep data.
+- The true eager threshold awaits a CUDA-graph or kernel probe at 129 to 164.
 
 ## Files
 

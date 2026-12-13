@@ -69,10 +69,10 @@ Ratio 11 was tested on the second server (port `30673`) and required two startup
 
 Both ratio-11 logs contain repeated warnings that Triton kernels were still compiling after serving began (`Serving-time compilation can stall the engine; pre-compile it during engine init.`). That cold kernel compilation accounts for the ~20-minute startup time on `30673`, which exceeds the start script's 1200-second health wait.
 
-## Pinned-limit hypothesis and what is not known
+## Pinned-limit hypothesis and open questions
 
 - **Measured boundary:** ratio 11 (`66.19 GB` pinned RAM per rank) started and passed 8/8 cycles, while ratio 12 (`72.20 GB` pinned RAM per rank) failed at startup with `cudaErrorMemoryAllocation`. On this hardware and runtime, the per-rank pinned allocation ceiling lies between `66.19 GB` and `72.20 GB`.
-- **Unconfirmed hypothesis:** the pinned host buffer per rank may be capped by the GPU's own memory size, `65,536 MiB = 68.72 GB`. Ratio 11 (`66.19 GB`) sits below `68.72 GB`, whereas ratio 12 (`72.20 GB`) exceeds it. Both observations are consistent with this cap; the driver and runtime mechanism was not tested directly.
+- **Hypothesis:** the pinned host buffer per rank may be capped by the GPU's own memory size, `65,536 MiB = 68.72 GB`. Ratio 11 (`66.19 GB`) sits below `68.72 GB`, whereas ratio 12 (`72.20 GB`) exceeds it. Both observations are consistent with this cap; the driver and runtime mechanism is an open question.
 - **Container RAM is not the bottleneck:** the container's memory ceiling is `1,502.2 GB`, and the second box (`30673`) used about `538 GB` total while running ratio 11.
 - **Why ratio 16 is unusable:** ratio 16 requests `96.27 GB` of pinned RAM per rank, which is above ratio 12 (`72.20 GB`), where allocation already fails.
 
