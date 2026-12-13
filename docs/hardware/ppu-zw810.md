@@ -1,8 +1,54 @@
 # PPU-ZW810
 
-T-Head PPU-ZW810 cards (96 GB each). The serving runbook is [serve/ppu-zw810/README.md](../../serve/ppu-zw810/README.md).
+Repository benchmarks on the T-Head PPU-ZW810 exceed vendor slide claims by wide margins, while single-user decode stalls on inter-card synchronization.
 
-## Appendix: topology and ICN commands
+## Hardware and topology
+
+Instances here carry four or eight devices with 2.0 TiB host RAM; one observed host ran Ubuntu 24.04. The vendor tool `ppu-smi` reports 98,304 MiB per card, equal to 96 GiB. Device queries report 72 SMs and 64 MB of L2 cache.
+
+On the captured eight-card instance, `ppu-smi topo -m -po` reports 7 ICN link slots per card with links 1, 2 and 6 reading `<inactive>`. Each card reaches four peers over 50 GB/s `ICN1` links and three over `SYS` through PCIe and NUMA interconnects. Under `ppu-smi topo -mp -po`, every pair crosses PCIe and NUMA, confirming ICN carries peer traffic, and `ppu-smi topo -p2p n` reports `OK` for every pair. Two cards map to each of four PPU NUMA nodes, with CPU affinity split across devices 0 to 3 and 4 to 7.
+
+No driver or firmware version is recorded in this repository, nor is a vendor spec sheet. The link pattern and NUMA mapping come from one capture and remain unconfirmed on other instances.
+
+## Measured performance
+
+Repository microbenchmarks on four idle cards under the PPU PyTorch build measured 1.6x the BF16 compute and 1.8x the memory bandwidth of the MetaX C550.
+
+| Metric | Repository measurement | Notes |
+| --- | --- | --- |
+| BF16 / FP16 matmul | 406.5 to 407.4 / 405.1 to 406.7 TFLOP/s | Cards agreed within 1% |
+| FP32 / INT8 matmul | 107.6 to 107.8 TFLOP/s / 666 to 669 TOPS | TF32 off; internal FP32 format unverified |
+| 1 GiB memory copy | 2,086 to 2,093 GB/s | Read plus write; 1,864 to 1,879 GB/s write-only |
+| Eight-card AllReduce | 157.35 GB/s at 128 MiB; 62.09 µs at 8 KiB | SDK single-process, default algorithm |
+
+External vendor slides claim 123 TFLOP/s BF16 and 246 TOPS INT8. An external vendor spec sheet quotes 2,765 GB/s memory bandwidth.
+
+In repository measurements, single-user decode spent roughly 7 ms across about 96 inter-card synchronizations at 75 µs each, while weight reads took 0.8 ms. Peer copy tests split into two bands near 88 GB/s and 43 GB/s across card pairs. In that AllReduce sweep, numeric and ICN device orders matched within noise, while Ring trailed at small payloads. One loaded benchmark recorded 236 W mean power, 278 W peak, and 48 °C max; no sustained thermal test or eight-card compute measurement exists.
+
+## Stack and operational traps
+
+MACA images from the MetaX stack do not run here. Instances use vLLM or SGLang; `glmctl.sh` and the serving runbook live in [serve/ppu-zw810/README.md](../../serve/ppu-zw810/README.md).
+
+* **Isolated runtimes:** The vLLM stack ran from `/opt` on `vllm 0.31.1.dev0+gdb9527a46.d20261022`, `vllm-sail 0.1.dev1+gbab03b443.d20261022`, and `torch 2.13.0+v0.1.0.ppu2.2.0`. The SGLang controller needs PCCL 2.2.1 at its tested path; it creates or reuses an isolated copy with a separate IPC path and leaves vendor libraries unchanged.
+* **Cold-start cost:** Startup stages checkpoints into RAM under `/root/` without integrity checks. Cold staging and cold graph compilation each took about 14 minutes in one session, so reuse live RAM checkpoints and compiled caches.
+* **Staging lock:** If staging fails with `OSError: [Errno 16] Device or resource busy` in `fcntl(F_ADD_SEALS)`, retry the same command.
+* **Allocator headroom:** Long-context runs hold VRAM near 97.8% because the allocator reserves it, so a 95% VRAM guard fires false alarms.
+
+## Serving runs
+
+All three passing runs below used W8A8 weights, with BF16 KV cache unless noted.
+
+| Model | Config | Repository result |
+| --- | --- | --- |
+| DeepSeek V4 Flash 0731 | TP4, SGLang 0.5.17, FP8 KV | 3,687 peak output tok/s; 41/41 retrieval to 998,863 tokens; W4A8 preflight only |
+| [Qwen3.8-Flash-Next](../models/qwen3.8-flash-next.md) | TP4, vLLM | 60/60 long-context answers to 250K at 124.1 tok/s single-stream; 5,839 tok/s peak at 256 clients |
+| GLM-5.3-Flash | TP8, SGLang | 46.3 tok/s at 1 client, 1,145.6 at 64; 1,048,000-token retrieval passed |
+
+On four devices under SGLang 0.5.21, that last model failed before serving with `AssertionError: warp_row_tiles must be greater than 16, got 8` during prefill CUDA graph capture. Disabling prefill graphs hit the same TileLang assertion in decode capture, blocking EAGLE too; no fix has been attempted.
+
+[MiniMax-H3](../models/minimax-h3.md) does not run here: the diffusion module fails to import, and no PPU platform or recipe exists.
+
+## Appendix: ppu-smi capture
 
 ```text
 [root:~]$ # Clean topology matrix without NIC columns
