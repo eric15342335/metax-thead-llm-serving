@@ -94,10 +94,10 @@ The sync figure is an upper bound. Our test goes through Python and NCCL with a 
 
 ## How this was measured
 
-- Tools (extended this session, both pass `tools/quality/check.ps1`): [`benchmark.py`](../../../server-audit/benchmarks/benchmark.py) SHA-256 `ca0f9ac4bcd8532f0c2b5a4e98b4a8e0c2f28eeff72596ebfd6ca80a6c4280e3` and [`collective.py`](../../../server-audit/benchmarks/collective.py) SHA-256 `584a020a65154c28c1a606b41e28a2172bd06a69adb7d1a1c724ab69aaa1d4d9`. With no extra flags they behave exactly like the October audit versions.
+- Tools (extended this session, both pass `tools/quality/check.ps1`): [`benchmark.py`](../../projects/server-audit/benchmarks/benchmark.py) SHA-256 `ca0f9ac4bcd8532f0c2b5a4e98b4a8e0c2f28eeff72596ebfd6ca80a6c4280e3` and [`collective.py`](../../projects/server-audit/benchmarks/collective.py) SHA-256 `584a020a65154c28c1a606b41e28a2172bd06a69adb7d1a1c724ab69aaa1d4d9`. With no extra flags they behave exactly like the October audit versions.
 - Per card: `benchmark.py --gpu N --buffer-mib 1024 --gemm-size 8192 --gemm-dtypes float32,float16,bfloat16,int8 --skinny-rows 1,8,32,128,256,1024,4096 --peer`. Median of 7 runs after 2 warmups, device synced around each run. All-ones inputs, every output checked.
 - All-reduce: `torch.distributed.run --nproc-per-node=4 collective.py --iters 50 --sizes 5120,…,268435456`, BF16. Bus bandwidth uses the NCCL convention (× 2(n−1)/n). NCCL 2.27.3 as shipped with the PPU PyTorch.
 - Runtime: `/opt/qwen38-vllm-20261022/venv` with its `isolated-env.json`. The full run script is `raw/run.sh`.
 - Raw JSON, logs, `ppu-smi` before/after and `topo.txt` are in `raw/` (git-ignored); hashes are in `../../raw-files.sha256`.
 - Spec references: [Alibaba PPU page](https://help.aliyun.com/en/document_detail/2864586.html) (2,765 GB/s, 810E model); October MetaX C550 numbers from `server-audit/report.md`.
-- Live-traffic numbers: [probe-20261119-185153](../probe-20261119-185153/README.md). Single-user and 256-user speeds: [bench-20261117-181304](../bench-20261117-181304/README.md).
+- Live-traffic numbers: [probe-20261119-185153](../20261119-ppu-zw810-qwen3.8-flash-next-live-probe/README.md). Single-user and 256-user speeds: [bench-20261117-181304](../20261117-ppu-zw810-qwen3.8-flash-next-bench-1813/README.md).

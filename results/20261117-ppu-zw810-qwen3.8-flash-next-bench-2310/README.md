@@ -1,6 +1,6 @@
 # Qwen3.8-Flash-Next benchmark, 17 November 2026: 250K prompts with 2 and 4 clients
 
-This run fills the two cases that the [partial run](../bench-20261117-181304/README.md) did not reach.
+This run fills the two cases that the [partial run](../20261117-ppu-zw810-qwen3.8-flash-next-bench-1813/README.md) did not reach.
 - Started at 23:10 (UTC+8).
 - It used the same server, launch, RAM copy and tool versions (SHA-256 identical, see [manifest.json](manifest.json)).
 - The prompts are byte-identical to that run's: `ctx/context-250000.jsonl` matches.
@@ -43,5 +43,5 @@ The rates are the same as in the earlier report: ¥0.8 per million input tokens 
 ## Files
 
 - [tables.md](tables.md), `concurrency.png/.svg` and `context.png/.svg` come from `lib/plot_bench.py results/bench-20261117-181304 results/bench-20261117-231057 --output results/bench-20261117-231057 --utc-offset-hours 8`.
-- `ctx-250000/c*-summary.json`, [manifest.json](manifest.json) and the run log [../bench-20261117-231057.log](../bench-20261117-231057.log) are tracked.
+- `ctx-250000/c*-summary.json`, [manifest.json](manifest.json) and the run log [../bench-20261117-231057.log](run.log) are tracked.
 - The request records, Prometheus snapshots, prompts and `telemetry.log` are git-ignored. Their SHA-256 hashes are in `../../raw-files.sha256`.

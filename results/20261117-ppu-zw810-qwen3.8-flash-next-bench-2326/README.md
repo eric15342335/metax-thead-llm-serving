@@ -1,6 +1,6 @@
 # Qwen3.8-Flash-Next benchmark, 17 November 2026: 256 to 1024 clients
 
-This run tests short prompts above the 256-client cap of the [earlier run](../bench-20261117-181304/README.md). It started at 23:26 (UTC+8).
+This run tests short prompts above the 256-client cap of the [earlier run](../20261117-ppu-zw810-qwen3.8-flash-next-bench-1813/README.md). It started at 23:26 (UTC+8).
 
 **Server change.** The server was restarted with `serve.sh RAM_DIR --max-num-seqs 1024`, all other flags unchanged, and the smoke test passed (image, text, thinking, tool call).
 - The KV cache is now 2,052,191 tokens; it was 2,138,302 with 256.
@@ -48,5 +48,5 @@ This is inferred from the startup log and has not been tested.
 ## Files
 
 - [tables.md](tables.md) and `concurrency.png/.svg` come from `lib/plot_bench.py results/bench-20261117-232607 --output results/bench-20261117-232607 --utc-offset-hours 8`.
-- `short/c*-summary.json`, [manifest.json](manifest.json) and the run log [../bench-20261117-232607.log](../bench-20261117-232607.log) are tracked.
+- `short/c*-summary.json`, [manifest.json](manifest.json) and the run log [../bench-20261117-232607.log](run.log) are tracked.
 - The request records, Prometheus snapshots and `telemetry.log` are git-ignored. Their SHA-256 hashes are in `../../raw-files.sha256`.

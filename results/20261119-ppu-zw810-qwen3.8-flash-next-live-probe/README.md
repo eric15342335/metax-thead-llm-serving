@@ -83,7 +83,7 @@ All traffic arrives over an SSH tunnel. We only measured what was used, not the 
 
 ## How close to the hardware limits?
 
-> **Update 20 Nov:** we have since measured the cards ourselves ([ppu-bench-20261119-235857](../ppu-bench-20261119-235857/README.md)). The spec-sheet figures below were too low for compute (407 BF16 TFLOP/s and ~668 INT8 TOPS measured) and too high for usable bandwidth (~2.0–2.09 TB/s measured). With measured numbers the shares are ~9% (1 user), ~36% (256 users) and ~1.1% (live compute).
+> **Update 20 Nov:** we have since measured the cards ourselves ([ppu-bench-20261119-235857](../20261119-ppu-zw810-qwen3.8-flash-next-bench/README.md)). The spec-sheet figures below were too low for compute (407 BF16 TFLOP/s and ~668 INT8 TOPS measured) and too high for usable bandwidth (~2.0–2.09 TB/s measured). With measured numbers the shares are ~9% (1 user), ~36% (256 users) and ~1.1% (live compute).
 
 Inputs (estimates, please read the caveats below):
 
@@ -120,8 +120,8 @@ Inputs (estimates, please read the caveats below):
 
 ## How this was measured
 
-- Tool: [`lib/live_probe.sh`](../../../../lib/live_probe.sh) (SHA-256 `2c6b128d58234c6040f76402012442d46cdcac6b781bc998f34a7de67b00fd27` as run; the repo copy differs only by a comment and the nvtop stdin fix). Run as `live_probe.sh /root/qwen38/results/probe-20261119-185153 60 5`.
+- Tool: [`lib/live_probe.sh`](../../lib/live_probe.sh) (SHA-256 `2c6b128d58234c6040f76402012442d46cdcac6b781bc998f34a7de67b00fd27` as run; the repo copy differs only by a comment and the nvtop stdin fix). Run as `live_probe.sh /root/qwen38/results/probe-20261119-185153 60 5`.
 - Two scrapes of vLLM `/metrics` 61.3 s apart (rates are the counter differences), 12 samples of running/waiting/KV and `ppu-smi` 5 s apart, cgroup `cpu.stat`, `memory.*`, `io.stat` and pressure files, `/proc/net/dev`, then `top -b`, `ps`, `vmstat 1 5` and one nvtop frame. htop and btop are interactive only, so we used `top -b` and `vmstat` for the same data.
 - Hardware limits: [Alibaba PPU spec page](https://help.aliyun.com/en/document_detail/2864586.html) for bandwidth; the INT8 figure source is noted in `.planning/workspace/findings.md`.
 - Raw files are in `raw/` (git-ignored); their hashes are in `../../raw-files.sha256`.
-- Server: `serve.sh` unchanged from the [project README](../../README.md), `--max-num-seqs 256`, prefix caching on.
+- Server: `serve.sh` unchanged from the [project README](../../projects/qwen38/README.md), `--max-num-seqs 256`, prefix caching on.

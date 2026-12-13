@@ -4,7 +4,7 @@
 - Completed: the whole short-prompt sweep and 13 of 15 long-context cases.
 - Not run: 250K-token prompts with 2 and 4 clients. The interrupted 2-client case had left only a
   before-snapshot and an empty request log; both were deleted.
-- Those two cases ran later in [bench-20261117-231057](../bench-20261117-231057/README.md). The sweep above 256 clients ran in [bench-20261117-232607](../bench-20261117-232607/README.md).
+- Those two cases ran later in [bench-20261117-231057](../20261117-ppu-zw810-qwen3.8-flash-next-bench-2310/README.md). The sweep above 256 clients ran in [bench-20261117-232607](../20261117-ppu-zw810-qwen3.8-flash-next-bench-2326/README.md).
 
 ## Setup
 
@@ -12,7 +12,7 @@
 | --- | --- |
 | Server | 4 × PPU-ZW810 (96 GiB), SSH port 31558 instance |
 | Runtime | vllm-sail 0.31.1.dev0+gdb9527a46.d20261022, `/opt/qwen38-vllm-20261022` |
-| Launch | [../../server/serve.sh](../../../../serve/ppu-zw810/qwen3.8-flash-next/serve.sh) on RAM copy `model-ram-<colleague>-20261117-170105`. Settings: TP4, `--max-num-seqs 256`, `--gpu-memory-utilization 0.90`, prefix caching on, graph mode, `--mm-encoder-attn-backend TRITON_ATTN`, thinking off by default |
+| Launch | [../../server/serve.sh](../../serve/ppu-zw810/qwen3.8-flash-next/serve.sh) on RAM copy `model-ram-<colleague>-20261117-170105`. Settings: TP4, `--max-num-seqs 256`, `--gpu-memory-utilization 0.90`, prefix caching on, graph mode, `--mm-encoder-attn-backend TRITON_ATTN`, thinking off by default |
 | Model | <colleague> W8A8 export: INT8 per-channel weights, INT8 per-token dynamic activations, BF16 vision tower and gates. The KV cache is BF16, 2,138,302 tokens |
 | Client | `lib/bench_matrix.py` on the server over loopback. Arguments and tool SHA-256 are in [manifest.json](manifest.json) |
 | Tools | `bench_matrix.py` d6c76d5e…, `serving_sweep.py` 34958326…, `prepare_context_cases.py` 39946c10… |
@@ -109,4 +109,4 @@ These figures use the real-time list price. Batch calls are half price, and cach
 - `tables.md`, `concurrency.png/.svg` and `context.png/.svg` come from `lib/plot_bench.py results/bench-20261117-181304 --utc-offset-hours 8`.
 - `short/` and `ctx-*/` hold one summary per case (tracked) plus requests and Prometheus snapshots. The raw files are git-ignored, and their SHA-256 hashes are in `../../raw-files.sha256`.
 - `telemetry.log` is also listed there.
-- The run log [../bench-20261117-181304.log](../bench-20261117-181304.log) is tracked. Its last line records the interruption.
+- The run log [../bench-20261117-181304.log](run.log) is tracked. Its last line records the interruption.
