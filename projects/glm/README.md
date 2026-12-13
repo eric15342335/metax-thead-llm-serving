@@ -2,7 +2,7 @@
 
 24 November C550 near-256K prefill memory measurement and 0.85 budget decision: [evidence](evidence/20261124-c550-prefill-memory/README.md).
 
-**Start here: [server runbook](server/README.md).**
+**Start here: [server runbook](../../serve/ppu-zw810/README.md).**
 
 From Git Bash at the workspace root:
 

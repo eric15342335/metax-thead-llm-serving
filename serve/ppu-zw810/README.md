@@ -5,7 +5,7 @@
 Run in Git Bash from the workspace root:
 
 ```bash
-bash projects/glm/server/bootstrap.sh 31317 8000
+bash serve/ppu-zw810/glm-5.3-flash/bootstrap.sh 31317 8000
 ```
 
 First argument is the SSH port; second is the SGLang API port. Both shown values
@@ -77,8 +77,8 @@ Aliyun's official reference: https://developer.aliyun.com/mirror/ubuntu .
 
 ## Evidence and limits
 
-See [RAM workflow and investigation](../docs/ram-inference.md),
-[command record](../docs/launch-command-record.md) and `../evidence/`.
+See [RAM workflow and investigation](../../projects/glm/docs/ram-inference.md),
+[command record](../../projects/glm/docs/launch-command-record.md) and `../evidence/`.
 The IPC path substitution is an unsupported compatibility patch to an isolated
 library copy; the installed SDK is unchanged. Eight-card collectives, real weight
 loading, health and short generation passed. Throughput, concurrency, 1M requests
@@ -89,4 +89,4 @@ gate and RAM guard unit test. They do not certify all vendor code.
 
 Live controller reuse was tested 28 October 2026: validated keeper4273 and retained healthy server53840 on8000. No restart or checkpoint recopy occurred.
 
-Concurrency-one measurement recipe: `bash measure-c1.sh 8000` (512 output tokens, three sequential requests after warmup). Results and allocation breakdown: [speed and memory](../docs/speed-memory-20261028.md).
+Concurrency-one measurement recipe: `bash measure-c1.sh 8000` (512 output tokens, three sequential requests after warmup). Results and allocation breakdown: [speed and memory](../../projects/glm/docs/speed-memory-20261028.md).

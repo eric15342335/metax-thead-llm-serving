@@ -6,10 +6,10 @@ vllm-sail 0.31.1 PPU runtime at `/opt/qwen38-vllm-20261022`, tensor parallel 4. 
 
 | Location | Purpose |
 | --- | --- |
-| [server/serve.sh](server/serve.sh) | The launch command. Copied to `/root/qwen38/scripts/serve.sh`; extra arguments after the RAM folder override its flags |
+| [server/serve.sh](../../serve/ppu-zw810/qwen3.8-flash-next/serve.sh) | The launch command. Copied to `/root/qwen38/scripts/serve.sh`; extra arguments after the RAM folder override its flags |
 | [server/serve-sglang-c550.sh](../../serve/c550/qwen3.8-flash-next/serve-sglang-c550.sh), [server/tp4.env](../../serve/c550/qwen3.8-flash-next/tp4.env) | The SGLang launcher for the MetaX C550 deployment, and the only profile beside its own TP8 defaults. Copied to `/root/qwen38/serve-sglang.sh` |
-| [server/smoke.py](server/smoke.py) | Image, text, thinking and tool-call acceptance test; exits 0 only when all pass |
-| [server/sdpa_repro.py](server/sdpa_repro.py) | Standalone repro of the PyTorch attention hang on PPU (one device) |
+| [server/smoke.py](../../serve/ppu-zw810/qwen3.8-flash-next/smoke.py) | Image, text, thinking and tool-call acceptance test; exits 0 only when all pass |
+| [server/sdpa_repro.py](../../serve/ppu-zw810/qwen3.8-flash-next/sdpa_repro.py) | Standalone repro of the PyTorch attention hang on PPU (one device) |
 | ../../lib/ram_stage.py | Shared RAM copier, used unchanged |
 | ../../lib/bench_matrix.py, serving_sweep.py, prepare_context_cases.py | Shared benchmark tools; copied flat to `/root/qwen38/bench/` |
 

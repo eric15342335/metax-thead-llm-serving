@@ -33,7 +33,7 @@ export PATH=/opt/qwen38-vllm-20261022/native-sdk/PPU_SDK/bin:/opt/qwen38-vllm-20
 export LD_LIBRARY_PATH=/opt/qwen38-vllm-20261022/native-sdk/pccl/lib:/opt/qwen38-vllm-20261022/native-sdk/PPU_SDK/lib:/usr/local/PPU_SDK/CUDA_SDK/lib64:/usr/local/PPU_SDK/lib:/usr/local/lib:/usr/local/PPU_SDK/CUDA_SDK/lib64:/usr/local/PPU_SDK/lib:
 ```
 
-Additional exports set in `/root/qwen38/scripts/serve.sh` (identical to [../../server/serve.sh](../../server/serve.sh)):
+Additional exports set in `/root/qwen38/scripts/serve.sh` (identical to [../../server/serve.sh](../../../../serve/ppu-zw810/qwen3.8-flash-next/serve.sh)):
 ```bash
 export VLLM_PLUGINS=ppu
 export VLLM_USE_DEEP_GEMM=1

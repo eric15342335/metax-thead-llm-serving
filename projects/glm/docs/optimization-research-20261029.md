@@ -36,7 +36,7 @@ From the [29 October benchmark](benchmark-20261029.md) and its
 
 ## Before any experiment
 
-- [launch_from_ram.py](../scripts/launch_from_ram.py) passes only
+- [launch_from_ram.py](../../../serve/ppu-zw810/glm-5.3-flash/launch_from_ram.py) passes only
   `--mem-fraction-static` and `--enable-metrics` to the image launcher. Each
   experiment first needs an option there that passes extra server args
   through, checked with `tools/quality/check.ps1`.

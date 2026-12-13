@@ -12,7 +12,7 @@
 | --- | --- |
 | Server | 4 × PPU-ZW810 (96 GiB), SSH port 31558 instance |
 | Runtime | vllm-sail 0.31.1.dev0+gdb9527a46.d20261022, `/opt/qwen38-vllm-20261022` |
-| Launch | [../../server/serve.sh](../../server/serve.sh) on RAM copy `model-ram-<colleague>-20261117-170105`. Settings: TP4, `--max-num-seqs 256`, `--gpu-memory-utilization 0.90`, prefix caching on, graph mode, `--mm-encoder-attn-backend TRITON_ATTN`, thinking off by default |
+| Launch | [../../server/serve.sh](../../../../serve/ppu-zw810/qwen3.8-flash-next/serve.sh) on RAM copy `model-ram-<colleague>-20261117-170105`. Settings: TP4, `--max-num-seqs 256`, `--gpu-memory-utilization 0.90`, prefix caching on, graph mode, `--mm-encoder-attn-backend TRITON_ATTN`, thinking off by default |
 | Model | <colleague> W8A8 export: INT8 per-channel weights, INT8 per-token dynamic activations, BF16 vision tower and gates. The KV cache is BF16, 2,138,302 tokens |
 | Client | `lib/bench_matrix.py` on the server over loopback. Arguments and tool SHA-256 are in [manifest.json](manifest.json) |
 | Tools | `bench_matrix.py` d6c76d5e…, `serving_sweep.py` 34958326…, `prepare_context_cases.py` 39946c10… |
