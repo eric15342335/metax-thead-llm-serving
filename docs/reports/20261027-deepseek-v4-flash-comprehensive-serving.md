@@ -114,7 +114,7 @@ Stage `prefill-b4096-eight`: same server instance as the single requests above, 
 
 - Anchor: 80 natural completions, 134519 generated tokens, server counters matched in every case, no empty answer. Reasoning was 35–42 % of generated tokens.
 - Correct answers checked: purchase arithmetic (134 yuan) and a throughput comparison (40 against 50 tok/s, 25 % more).
-- The interval-merging code answer breaks the "do not change the input" rule: `sorted()` copies only the outer list and `last[1] = ...` edits the caller's inner lists. Found by reading the code; it was not run. In the `max-num-seqs 32` 16-request cohort only the 2-client answer had this bug.
+- The interval-merging code answer breaks the "do not change the input" rule: `sorted()` copies only the outer list and `last[1] = ...` edits the caller's inner lists. Found by reading the code. In the `max-num-seqs 32` 16-request cohort only the 2-client answer had this bug.
 - `max-num-seqs 32`, 16 requests: 80 natural stops, 134283 tokens, counters matched, no empty answer.
 - Prefix cache: the anchor counters show 952 prefix-query tokens and zero hits (`anchor/prefix-cache-audit.json`). The ~70 % hit rate logged earlier came from Open WebUI chat history, not from these benchmarks.
 

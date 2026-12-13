@@ -2,7 +2,7 @@
 
 ## 1. Bottom line
 
-1. **Try BF16 KDA state first, with an accuracy gate.** The pinned fork accepts `--mamba-ssm-dtype bfloat16`; the local state formula predicts about **9.9 GiB/card saved** at the current pool size. Accuracy impact for this model is unknown, so test quality before using the savings to add cache slots. [verified: `exec_.py` in the pinned fork](https://raw.githubusercontent.com/t-head/sglang-for-sail/e62cdd0084212b7cb535b7de645fc985df9c3dca/python/sglang/srt/arg_groups/fields/exec_.py) [inferred from `memory-arithmetic-20261028.md`]
+1. **Try BF16 KDA state first, with an accuracy gate.** The pinned fork accepts `--mamba-ssm-dtype bfloat16`; the local state formula predicts about **9.9 GiB/card saved** at the current pool size. Accuracy impact for this model is an open question, so test quality before using the savings to add cache slots. [verified: `exec_.py` in the pinned fork](https://raw.githubusercontent.com/t-head/sglang-for-sail/e62cdd0084212b7cb535b7de645fc985df9c3dca/python/sglang/srt/arg_groups/fields/exec_.py) [inferred from `memory-arithmetic-20261028.md`]
 
 2. **Tune KDA slots, KV capacity, and request caps as one budget.** Current memory is already tight: the near-1M-token run peaked at roughly 95–96 GiB/card. Keep `--mem-fraction-static` at or below the measured 0.86 until a safer margin is demonstrated. [verified: `benchmark-20261029.md`, `speed-memory-20261028.md`]
 
@@ -77,17 +77,17 @@
 ### Precision, quantization, and request-side levers
 
 - **KV/indexer precision.** Keep BF16 main KV. The SAIL roadmap says SM80/89 lack FP8 compute for the relevant path. [verified: [T-Head SAIL roadmap](https://github.com/sgl-project/sglang/issues/37519)] The local arithmetic estimates the DSA indexer cache at about 0.35 GiB/card for 1M tokens versus roughly 11.36 GiB/card for the latent cache, so indexer compression has limited total-memory upside. [verified: `memory-arithmetic-20261028.md`]  
-  `--qsa-indexer-dtype` exists in the args list, but accepted values and GLM behavior are unknown. The fork defaults are `SGLANG_OPT_USE_FP4_INDEXER_CACHE=True` and `SGLANG_SAIL_BF16_INDEXER=False`. Do not change these without confirming runtime dtype and correctness. [verified: fork environment registry] [unknown: effective GLM indexer dtype]  
+  `--qsa-indexer-dtype` exists in the args list, and its accepted values and GLM behavior are open questions. The fork defaults are `SGLANG_OPT_USE_FP4_INDEXER_CACHE=True` and `SGLANG_SAIL_BF16_INDEXER=False`. Do not change these without confirming runtime dtype and correctness. [verified: fork environment registry] [unknown: effective GLM indexer dtype]  
   No source reviewed established an INT8 **main latent KV** path on SAIL; distinguish that from INT8/FP4 indexer-cache work. [unknown]
 
-- **Weight quantization.** The T-Head MXFP4 checkpoint is not verified on ZW810. A third-party GLM W4A8 card targets SM90-class hardware. No T-Head GLM-5.3-Flash W4A8 checkpoint was verified. [unknown: T-Head MXFP4/W4A8 on ZW810] [secondary: [third-party W4A8 model card](https://huggingface.co/gpustack/GLM-5.3-W4A8)] Defer until the vendor confirms both checkpoint and kernel compatibility.
+- **Weight quantization.** Open questions: the T-Head MXFP4 checkpoint on ZW810, and a T-Head GLM-5.3-Flash W4A8 checkpoint. A third-party GLM W4A8 card targets SM90-class hardware. [unknown: T-Head MXFP4/W4A8 on ZW810] [secondary: [third-party W4A8 model card](https://huggingface.co/gpustack/GLM-5.3-W4A8)] Defer until the vendor confirms both checkpoint and kernel compatibility.
 
 - **Request shape.** GLM-5.3-Flash supports request-level `reasoning_effort` values `low`, `high`, and `max`; the cookbook says `max` is the default. This is a chat-template request field, not a server CLI flag. Use identical output caps, prompts, sampling, and effort for performance comparisons; lower reasoning may reduce output work, but its quality tradeoff must be evaluated. [verified: [GLM-5.3-Flash cookbook](https://github.com/sgl-project/sglang/blob/main/docs/cookbook/autoregressive/GLM/GLM-5.3-Flash.mdx)]  
   `--stream-interval` is present and currently 1. Compare 1 versus 4 for event overhead and perceived streaming cadence. For multiple replicas in a future deployment, SGLang Router’s `cache_aware` policy can route to the worker with the longest cached prefix; this is router configuration, not a server flag, and does not apply to the current single TP8 server. [verified: local `vendor-server-args.txt`; [SGLang Router README](https://github.com/sgl-project/sglang/blob/main/experimental/sgl-router/README.md)]
 
 ### Watchdog event
 
-The repeated 32K-prompt run once hit the 300-second watchdog on all ranks and exited; after restart, the repeated prompt completed and reused most of the prefix. The root cause is unknown. [verified: `benchmark-20261029.md`] A related upstream Mamba radix-cache issue documents prefix reuse edge cases, but does not match this watchdog failure. [verified: [SGLang issue #22935](https://github.com/sgl-project/sglang/issues/22935)]  
+The repeated 32K-prompt run once hit the 300-second watchdog on all ranks and exited; after restart, the repeated prompt completed and reused most of the prefix. Open question: the root cause. [verified: `benchmark-20261029.md`] A related upstream Mamba radix-cache issue documents prefix reuse edge cases, but does not match this watchdog failure. [verified: [SGLang issue #22935](https://github.com/sgl-project/sglang/issues/22935)]  
 For a controlled long-context reproduction, `--watchdog-timeout 600` is in the args list; raising it only delays failure detection. Leave `--dist-timeout` unchanged absent evidence of a collective timeout. Stop if logs show no forward progress. No exact issue matching this SAIL failure was found. [unknown]
 
 ## 4. Ordered test plan

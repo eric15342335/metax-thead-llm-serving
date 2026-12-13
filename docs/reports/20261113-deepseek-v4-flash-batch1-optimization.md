@@ -78,7 +78,7 @@ Five GPT-6 Luna researchers at xhigh effort, run from the PC with `codex exec -m
 | luna5.md | Host-RAM use: native KV offload, LMCache, Mooncake Store, expert offload |
 | brief.md, addendum.txt | The prompts they were given, including the facts measured that day |
 
-These are model reports, not verified by this workspace. Claims that matter were checked against the primary sources they cite, and against the installed runtime on the server.
+These are model reports. Claims that matter were checked against the primary sources they cite, and against the installed runtime on the server.
 
 ## Appendix: research brief
 
@@ -232,22 +232,22 @@ The upstream [v0.28.0 MTP loader](https://github.com/vllm-project/vllm/blob/v0.2
 
 - **LMCache CPU prefix cache:** In upstream v0.28, `--kv-offloading-backend lmcache` routes to `LMCacheMPConnector`; its pool size comes from LMCache, not `--kv-offloading-size` ([vLLM v0.28 API](https://docs.vllm.ai/en/v0.28.0/api/vllm/config/vllm/), date unknown). Current LMCache docs use `lmcache server --l1-size-gb <GiB> --eviction-policy LRU`; L1 is pinned CPU DRAM by default ([MP quickstart](https://docs.lmcache.ai/mp/quickstart.html), date unknown). Their Qwen3-8B long-document example reports mean TTFT **757→185 ms** and benchmark duration **23.47→13.79 s**; not C550 or decode TPOT ([LMCache benchmark](https://docs.lmcache.ai/getting_started/benchmarking.html), date unknown).
 
-- **Mooncake Store:** Upstream v0.28 docs provide `MOONCAKE_CONFIG_PATH=...` plus `--kv-transfer-config '{"kv_connector":"MooncakeStoreConnector","kv_role":"kv_both"}'`; pool capacity is configured separately, with `global_segment_size` per GPU and `local_buffer_size` ([vLLM v0.28 guide](https://docs.vllm.ai/en/v0.28.0/features/mooncake_store_connector_usage/), date unknown). Requires a Mooncake master and compatible SDK. vLLM reported **3.8× throughput** and **46× lower P50 TTFT** on 12 GB200 GPUs with agent traces, not this single-node MACA workload ([Mooncake results](https://github.com/vllm-project/vllm-project.github.io/blob/main/_posts/2026-05-06-mooncake-store.md), 2026-05-06). MACA support is unverified.
+- **Mooncake Store:** Upstream v0.28 docs provide `MOONCAKE_CONFIG_PATH=...` plus `--kv-transfer-config '{"kv_connector":"MooncakeStoreConnector","kv_role":"kv_both"}'`; pool capacity is configured separately, with `global_segment_size` per GPU and `local_buffer_size` ([vLLM v0.28 guide](https://docs.vllm.ai/en/v0.28.0/features/mooncake_store_connector_usage/), date unknown). Requires a Mooncake master and compatible SDK. vLLM reported **3.8× throughput** and **46× lower P50 TTFT** on 12 GB200 GPUs with agent traces, not this single-node MACA workload ([Mooncake results](https://github.com/vllm-project/vllm-project.github.io/blob/main/_posts/2026-05-06-mooncake-store.md), 2026-05-06). Open question: MACA support.
 
 - **Expert weight offload:** Upstream v0.28 exposes `--cpu-offload-gb`, `--cpu-offload-params experts`, `--offload-backend prefetch`, `--offload-params experts`, and grouping flags. First version unknown; all appear in [v0.28 engine args](https://docs.vllm.ai/en/v0.28.0/configuration/engine_args/) (date unknown). UVA reads host weights during forward passes and requires a fast GPU link. KTransformers uses custom kernels; its paper’s DeepSeek decode results are different models and hardware ([SOSP ’25 paper](https://madsys.cs.tsinghua.edu.cn/publication/ktransformers-unleashing-the-full-potential-of-cpu/gpu-hybrid-inference-for-moe-models/SOSP25-chen.pdf), 2025-10). Your weights already fit on GPU; offload has no demonstrated batch-1 benefit here.
 
 ### Two cache candidates
 
-1. **LMCache, unverified on MACA:** start with a bounded 256 GiB pool:
+1. **LMCache, MACA support open:** start with a bounded 256 GiB pool:
    ```sh
    export PYTHONHASHSEED=0
    lmcache server --l1-size-gb 256 --eviction-policy LRU --chunk-size 256
    ```
    Add to vLLM: `--kv-transfer-config '{"kv_connector":"LMCacheMPConnector","kv_role":"kv_both","kv_connector_extra_config":{"lmcache.mp.host":"localhost","lmcache.mp.port":5555}}'`. Requires a compatible LMCache build and working MACA host-memory pinning. Helps repeated chats/documents and preemption recovery; **not TPOT**.
 
-2. **Mooncake Store, unverified on MACA:** add `MOONCAKE_CONFIG_PATH=mooncake.json` and the connector flag above; set a bounded CPU pool in the JSON. Requires Mooncake master/client and MACA-compatible buffer registration. More useful for shared prefixes across instances than your one-instance workload.
+2. **Mooncake Store, MACA support open:** add `MOONCAKE_CONFIG_PATH=mooncake.json` and the connector flag above; set a bounded CPU pool in the JSON. Requires Mooncake master/client and MACA-compatible buffer registration. More useful for shared prefixes across instances than your one-instance workload.
 
-Next: test LMCache with the bounded pool only after confirming its MACA connector and pinning work. **Risk:** neither candidate has public C550 validation or evidence of reducing 15.5 ms TPOT.
+Next: test LMCache with the bounded pool only after confirming its MACA connector and pinning work. **Risk:** public C550 validation and any effect on the 15.5 ms TPOT are open questions for both candidates.
 
 ## Appendix: brief addendum
 

@@ -2,7 +2,7 @@
 
 ## Result
 
-**The old 49K figure was not a context ceiling.** The 27 October calculation estimated 9.014 GiB of KV per GPU for one 1,048,576-token request. The 8K configuration then had a 15.37 GiB KV budget per GPU. Those numbers showed a mathematical fit, not verified 1M inference.
+**The old 49K figure was not a context ceiling.** The 27 October calculation estimated 9.014 GiB of KV per GPU for one 1,048,576-token request. The 8K configuration then had a 15.37 GiB KV budget per GPU. Those numbers showed a mathematical fit.
 
 This calculation describes the 8×64 GiB setup at **27 October, 22:13 HKT**. It does not account for every runtime workspace, graph or kernel allocation.
 
@@ -10,8 +10,8 @@ This calculation describes the 8×64 GiB setup at **27 October, 22:13 HKT**. It 
 
 - Later 1M runs reserved about **14.45 GiB of KV per card**. See the [serving report](20261027-deepseek-v4-flash-comprehensive-serving.md) for snapshots.
 - The profile now sets a 1M context limit and four sequences. vLLM was last observed stopped on **28 October at 14:53 HKT**.
-- One synthetic ~1M prompt failed to answer correctly. The four-request ~300K validation never ran.
-- Neither the log's equivalent token capacity nor four configured slots guarantees four simultaneous full-length requests.
+- One synthetic ~1M prompt failed to answer correctly. Open question: the four-request ~300K validation.
+- Open question: four simultaneous full-length requests. The log's equivalent token capacity and the four configured slots are configuration, not a run.
 
 Run from the workspace:
 

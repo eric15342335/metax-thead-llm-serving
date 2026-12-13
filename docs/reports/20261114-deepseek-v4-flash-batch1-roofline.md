@@ -187,8 +187,8 @@ Workspace evidence: [server audit benchmarks](../../results/20261024-c550-host-m
 External, accessed 14 November 2026:
 
 - MetaX MACA performance tuning guide, chapter 6 (profiling tools): https://gitee.com/metax-maca/mxmaca-performance-tuning-guide
-- mcTracer manual (not yet read): https://developer.metax-tech.com/api/client/document/preview/676/split_files/mctracer.html
-- mcTracer-Viewer manual (not yet read): https://developer.metax-tech.com/api/client/document/preview/676/split_files/mctracer_viewer.html
+- mcTracer manual (to read): https://developer.metax-tech.com/api/client/document/preview/676/split_files/mctracer.html
+- mcTracer-Viewer manual (to read): https://developer.metax-tech.com/api/client/document/preview/676/split_files/mctracer_viewer.html
 - vLLM 0.28 profiling guide: https://docs.vllm.ai/en/v0.28.0/contributing/profiling/
 - MetaX vLLM PR #344 (DSpark weight loading): https://github.com/MetaX-MACA/vLLM-metax/pull/344
 - C550 third-party spec page, memory bandwidth blank: https://flopper.io/gpu/metax-c550/spec-sheet
