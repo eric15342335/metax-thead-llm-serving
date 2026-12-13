@@ -176,12 +176,12 @@ that case's own requests and prompt tokens.
 Two cases failed that check and were re-measured after the other traffic stopped:
 
 - The first NEXTN-2 sweep, at 2, 4, 16 and 24 clients, with up to 5 extra requests and 63,000
-  extra prompt tokens inside one case. It is kept as `bench-nextn2-polluted/` and none of its
+  extra prompt tokens inside one case. It was dropped ([`bench-nextn2-polluted/`](https://github.com/eric15342335/metax-thead-llm-serving/tree/123f5b7096f126271d7955f92fb338673468bf77/projects/glm/evidence/20261208-glm53-mtp-tuning/bench-nextn2-polluted) at the last commit that had it) and none of its
   numbers appear above; the clean sweep replaced it whole.
 - The adaptive sweep at 1 client, which absorbed 13 extra requests and 477,625 extra prompt
   tokens. That one level was re-measured on its own after the same warmup wave
   (`bench-adaptive3-c1/`), and its files are the 1-client row of the adaptive column; the polluted
-  originals are kept beside the run as `bench-adaptive3/short-c1-polluted/`.
+  originals were dropped ([`bench-adaptive3/short-c1-polluted/`](https://github.com/eric15342335/metax-thead-llm-serving/tree/123f5b7096f126271d7955f92fb338673468bf77/projects/glm/evidence/20261208-glm53-mtp-tuning/bench-adaptive3/short-c1-polluted)).
 
 ### What that check cannot see, and one case it missed
 

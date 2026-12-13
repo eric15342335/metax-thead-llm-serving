@@ -4,9 +4,9 @@
 
 | SGLang attempt | Result | Evidence |
 | --- | --- | --- |
-| 1 | SGLang `0.5.21+1ccf267d76` rejected `--cuda-graph-max-bs 256` as ambiguous during argument parsing. | [Launcher](launch-attempt1-ambiguous-flag.sh), `Log`, `PID` |
-| 2 | Changed the flag to `--cuda-graph-max-bs-decode 256`. PID 20271 started at 06:32:14 +08:00. All 62 shards loaded. The scheduler exited at 06:38:18 while sizing the KV cache. SGLang reported `Loaded weights leave no GPU memory for the KV cache under --mem-fraction-static=0.9.` | [Launcher](launch-attempt2-kv-memory.sh), `Log`, `PID` |
-| 3 | PID 30576 started at 06:39:02 +08:00 with 128 running requests, decode graphs through batch 128, and 256 Mamba slots requested. All ranks allocated the 256 Mamba slots and a BF16 KV pool of 92,736 tokens. All ranks hit `AssertionError: warp_row_tiles must be greater than 16, got 8` at 06:50:11 during breakable prefill CUDA graph capture. | [Launcher](launch.sh), `Log`, `PID` |
+| 1 | SGLang `0.5.21+1ccf267d76` rejected `--cuda-graph-max-bs 256` as ambiguous during argument parsing. | [Launcher](https://github.com/eric15342335/metax-thead-llm-serving/blob/123f5b7096f126271d7955f92fb338673468bf77/projects/glm/evidence/20261127-glm53-ppu-sglang-tp4/launch-attempt1-ambiguous-flag.sh), `Log`, `PID` |
+| 2 | Changed the flag to `--cuda-graph-max-bs-decode 256`. PID 20271 started at 06:32:14 +08:00. All 62 shards loaded. The scheduler exited at 06:38:18 while sizing the KV cache. SGLang reported `Loaded weights leave no GPU memory for the KV cache under --mem-fraction-static=0.9.` | [Launcher](https://github.com/eric15342335/metax-thead-llm-serving/blob/123f5b7096f126271d7955f92fb338673468bf77/projects/glm/evidence/20261127-glm53-ppu-sglang-tp4/launch-attempt2-kv-memory.sh), `Log`, `PID` |
+| 3 | PID 30576 started at 06:39:02 +08:00 with 128 running requests, decode graphs through batch 128, and 256 Mamba slots requested. All ranks allocated the 256 Mamba slots and a BF16 KV pool of 92,736 tokens. All ranks hit `AssertionError: warp_row_tiles must be greater than 16, got 8` at 06:50:11 during breakable prefill CUDA graph capture. | [Launcher](https://github.com/eric15342335/metax-thead-llm-serving/blob/123f5b7096f126271d7955f92fb338673468bf77/projects/glm/evidence/20261127-glm53-ppu-sglang-tp4/launch.sh), `Log`, `PID` |
 
 | Staging attempt | Result | Evidence |
 | --- | --- | --- |
