@@ -17,10 +17,10 @@ A four-way comparison on 13 December 2026 measured aggregate output tokens/s und
 
 | Mode | Short: 1 / 8 / 32 / 64 | Coding: 1 / 16 / 64 | Agentic: 1 / 64 | Long-ctx TPOT p50 |
 | --- | --- | --- | --- | --- |
-| No speculation | 58 / 323 / 770 / 1,104 | 58 / 497 / 1,110 | 54 / 907 | 18.1 ms |
-| MTP adaptive | 84 / 343 / 748 / 968 | 99 / 599 / 1,021 | 75 / 764 | 9.4 ms |
-| DFlash2, block 8 | 92 / 329 / 545 / 613 | 129 / 551 / 848 | 80 / 613 | 8.4 ms |
-| DSpark, gamma 8 | 55 / 209 / 347 / 371 | 62 / 300 / 435 | 44 / 300 | 37.1 ms |
+| No speculation | [58.2 / 323.4 / 769.7 / 1,103.7](../../results/20261213-c550-glm-5.3-flash-nospec-b1-64/README.md) | [58.1 / 497.5 / 1,109.9](../../results/20261213-c550-glm-5.3-flash-nospec-coding/README.md) | [54.3 / 907.3](../../results/20261213-c550-glm-5.3-flash-nospec-agentic/README.md) | [18.1 ms](../../results/20261213-c550-glm-5.3-flash-nospec-b1-64/README.md) |
+| MTP adaptive | [83.6 / 343.4 / 748.1 / 968.4](../../results/20261213-c550-glm-5.3-flash-mtp-b1-64/README.md) | [99.2 / 599.3 / 1,021.0](../../results/20261213-c550-glm-5.3-flash-mtp-coding/README.md) | [75.0 / 764.3](../../results/20261213-c550-glm-5.3-flash-mtp-agentic/README.md) | [9.4 ms](../../results/20261213-c550-glm-5.3-flash-mtp-b1-64/README.md) |
+| DFlash2, block 8 | [92.1 / 328.8 / 544.9 / 613.5](../../results/20261213-c550-glm-5.3-flash-dflash2-b1-64-082/README.md) | [129.2 / 551.4 / 848.1](../../results/20261213-c550-glm-5.3-flash-dflash2-coding/README.md) | [80.1 / 613.2](../../results/20261213-c550-glm-5.3-flash-dflash2-agentic/README.md) | [8.4 ms](../../results/20261213-c550-glm-5.3-flash-dflash2-b1-64-082/README.md) |
+| DSpark, gamma 8 | [55.2 / 208.6 / 347.4 / 370.7](../../results/20261213-c550-glm-5.3-flash-dspark-g8-b1-64-0.78/README.md) | [62.0 / 299.7 / 435.4](../../results/20261213-c550-glm-5.3-flash-dspark-g8-coding/README.md) | [44.1 / 300.1](../../results/20261213-c550-glm-5.3-flash-dspark-g8-agentic/README.md) | [37.1 ms](../../results/20261213-c550-glm-5.3-flash-dspark-g8-b1-64-0.78/README.md) |
 
 Coding runs capped output at 512 tokens and agentic runs at 96 tokens. Single-client coding decode reached 142.6 tokens/s with DFlash2 versus 115.2 with MTP and 61.7 plain. On 32,010-token prompts, all four modes answered 4/4 correctly with 4.50 to 4.77 s TTFT p50.
 
