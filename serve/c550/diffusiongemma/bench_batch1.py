@@ -22,6 +22,7 @@ import json
 import statistics
 import time
 import urllib.request
+from typing import Any
 
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -47,9 +48,11 @@ def ask(base: str, model: str, prompt: str, max_tokens: int) -> tuple[int, float
     return int(payload["usage"]["completion_tokens"]), elapsed
 
 
-def measure(base: str, model: str, prompts: list[str], max_tokens: int) -> dict:
+def measure(
+    base: str, model: str, prompts: list[str], max_tokens: int
+) -> dict[str, Any]:
     """Run every prompt twice and keep the warm pass of each."""
-    rows = []
+    rows: list[dict[str, Any]] = []
     for prompt in prompts:
         ask(base, model, prompt, max_tokens)  # warmup, discarded
         tokens, elapsed = ask(base, model, prompt, max_tokens)
