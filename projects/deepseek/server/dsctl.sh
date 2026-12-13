@@ -102,6 +102,8 @@ load_profile() {
     : "${MAX_MODEL_LEN:=}" "${MAX_NUM_SEQS:=4}" "${MAX_BATCHED_TOKENS:=4096}"
     : "${GPU_MEM_UTIL:=0.85}" "${PORT:=8000}" "${EXTRA_ARGS:=}" "${EXTRA_ENV:=}" "${START_TIMEOUT:=1200}"
     : "${REVISION:=}" "${DOWNLOAD_ROUNDS:=20}"
+    : "${REQUEST_LOG:=3}"
+    [[ $REQUEST_LOG =~ ^[0-3]$ ]] || die "REQUEST_LOG must be 0 (off) to 3, got $REQUEST_LOG"
     : "${NUM_GPUS:=8}" "${OUTPUT_PATH:=/root/$MODEL-out}"
     : "${TEST_SHORT_EDGE:=768}" "${TEST_DURATION:=4.0}" "${GEN_TIMEOUT:=3600}"
     [[ $NUM_GPUS =~ ^[1-9][0-9]*$ ]] || die "NUM_GPUS must be a positive whole number, got $NUM_GPUS"
@@ -208,6 +210,11 @@ cmd_status() {
     echo "== Container RAM"
     awk -v u="$(cat /sys/fs/cgroup/memory.current)" -v l="$(cat /sys/fs/cgroup/memory.max)" \
         'BEGIN { printf "%.0f GiB used of %.0f GiB limit\n", u / 2^30, l / 2^30 }'
+    echo "== Request logs"
+    echo "unencrypted: $(du -sh "$BASE/logs/requests" 2>/dev/null | cut -f1 || true), encrypted in $BASE/log-archive:" \
+        "$(find "$BASE/log-archive" -name '*.zst.gpg' 2>/dev/null | wc -l) files, $(du -sh "$BASE/log-archive" 2>/dev/null | cut -f1 || true)," \
+        "archivers running: $(pgrep -fc '/log-archive\.sh ' || true)"
+    grep -h ERROR "$BASE"/logs/log-archive-*.log 2>/dev/null | tail -n 3 || true
 }
 
 cmd_download() {
@@ -314,6 +321,37 @@ cmd_stage() {
     log "RAM stage READY: $dir (keeper PID $pid)"
 }
 
+# Run scripts/log-archive.sh in the background on request-log folder DIR, logging to
+# logs/log-archive-<DIR name>.log. Usage: archiver DIR [--server-pid PID]
+archiver() {
+    local name=log-archive-${1##*/}
+    launch "$name" "$BASE/logs/$name.log" env LOG_ARCHIVE_KEY="$LOG_ARCHIVE_KEY" \
+        LOG_ARCHIVE_PUBKEY="$BASE/log-archive.pub.asc" LOG_ARCHIVE_GNUPGHOME="$BASE/log-archive-gnupg" \
+        bash "$BASE/scripts/log-archive.sh" "${@:2}" "$1" "$BASE/log-archive"
+}
+
+# Start the archiver on request-log folder DIR for server PID: it compresses and encrypts each hourly
+# file into log-archive/ once SGLang closes it, and the last one once the server exits. An older
+# folder that no archiver holds (its archiver died with an instance restart, say) is finished too.
+# Usage: start_archiver DIR PID
+start_archiver() {
+    local d
+    if [ -z "${LOG_ARCHIVE_KEY:-}" ] || [ ! -r "$BASE/log-archive.pub.asc" ]; then
+        log "WARNING: no LOG_ARCHIVE_KEY in server.env or no $BASE/log-archive.pub.asc, so the request logs in $1 stay unencrypted"
+        return 0
+    fi
+    archiver "$1" --server-pid "$2"
+    for d in "$BASE"/logs/requests/*; do
+        [ -d "$d" ] && [ "$d" != "$1" ] && ! pgrep -f "/log-archive\.sh .*$d " > /dev/null || continue
+        log "Request logs in $d were left unencrypted; encrypting them now"
+        archiver "$d"
+    done
+    sleep 2
+    running "log-archive-${1##*/}" ||
+        log "WARNING: the request-log archiver stopped at once, so $1 stays unencrypted; see logs/log-archive-${1##*/}.log"
+    log "Request logs: $1; each hourly file is encrypted into $BASE/log-archive once SGLang closes it"
+}
+
 # What /v1/models reports for this profile: the model name, or for a diffusion server the symlink
 # it was started from.
 served_want() {
@@ -321,7 +359,7 @@ served_want() {
 }
 
 cmd_start() {
-    local dir vlog served args senv run waited=0
+    local dir vlog served args senv run waited=0 stamp reqdir=''
     [ "$STATUS" != download-only ] || die "$MODEL is download-only: it has no tested serving settings. Profiles: ./dsctl.sh list"
     [ "$STATUS" != experimental ] || log "WARNING: $MODEL has not been started and tested through dsctl.sh yet"
     [ -r "$BASE/control.json" ] || die "Missing $BASE/control.json; run bootstrap.sh from the PC"
@@ -361,7 +399,8 @@ cmd_start() {
         cmd_stage
         dir=$(ready_stage) || die "No READY RAM stage"
     fi
-    vlog=$BASE/logs/$ENGINE-$(date +%Y%m%d-%H%M%S).log
+    stamp=$(date +%Y%m%d-%H%M%S)
+    vlog=$BASE/logs/$ENGINE-$stamp.log
     mkdir -p /root/.cache/{tmp,huggingface,torchinductor,triton,cuda,tilelang}
     # Profile flags come after the controller's and EXTRA_ARGS last; both engines keep a flag's last value.
     if [ "$ENGINE" = diffusion ]; then
@@ -384,6 +423,13 @@ cmd_start() {
             --max-running-requests "$MAX_NUM_SEQS" --chunked-prefill-size "$MAX_BATCHED_TOKENS"
             --host 127.0.0.1 --port "$PORT")
         if [ -n "$MAX_MODEL_LEN" ]; then args+=(--context-length "$MAX_MODEL_LEN"); fi
+        # Request logs (REQUEST_LOG is SGLang's level; 0 leaves them to the profile) go to their own
+        # folder as JSON lines, never to the server log, and start_archiver encrypts them.
+        if [ "$REQUEST_LOG" != 0 ]; then
+            reqdir=$BASE/logs/requests/$stamp
+            args+=(--log-requests --log-requests-level "$REQUEST_LOG" --log-requests-format json
+                --log-requests-target "$reqdir")
+        fi
         # shellcheck disable=SC2206  # EXTRA_ARGS is split into separate flags on purpose
         args+=("${SGLANG_ARGS[@]//@MODEL_DIR@/$dir}" $EXTRA_ARGS)
         senv=("${SGLANG_ENV[@]}")
@@ -410,6 +456,7 @@ cmd_start() {
     echo "# $(date -Is) $(printf '%q ' "${run[@]}")" > "$vlog"
     log "Starting $ENGINE for $MODEL from RAM stage $dir (about 2 min; log $vlog)"
     launch "$SESSION" "$vlog" "${run[@]}"
+    if [ -n "$reqdir" ]; then start_archiver "$reqdir" "$(cat "$BASE/logs/$SESSION.pid")"; fi
     until api /health >/dev/null 2>&1; do
         if ! running "$SESSION"; then
             tail -n 30 "$vlog" >&2
@@ -442,6 +489,7 @@ cmd_stop() {
         waited=$((waited + 2))
     done
     log "Server stopped after ${waited}s; GPUs free. RAM stage kept for the next fast start."
+    if pgrep -f '/log-archive\.sh ' > /dev/null; then log "Request-log archivers encrypt the last files in the background; see ./dsctl.sh status"; fi
 }
 
 # Inspect a generated clip. sglang #34227 exited cleanly while writing dark frames and noise audio,
@@ -585,6 +633,7 @@ Usage: ./dsctl.sh COMMAND [NAME]
 Model:    NAME, or MODEL=NAME in front, reads models/NAME.env; without either, DEFAULT_MODEL from server.env
 Settings: MAX_MODEL_LEN MAX_NUM_SEQS=4 MAX_BATCHED_TOKENS=4096 GPU_MEM_UTIL=0.85 PORT=8000 EXTRA_ARGS= EXTRA_ENV=
           NUM_GPUS=8 REVISION (download) DOWNLOAD_ROUNDS=20
+SGLang:   REQUEST_LOG=3 (0 = off; encrypted when server.env sets LOG_ARCHIVE_KEY)
 Video:    OUTPUT_PATH TEST_SHORT_EDGE=768 TEST_DURATION=4.0
 Example:  MAX_NUM_SEQS=32 ./dsctl.sh start deepseek-v4-flash-0731-w8a8
           NUM_GPUS=4 ./dsctl.sh start minimax-h3-fl2va && ./dsctl.sh test minimax-h3-fl2va

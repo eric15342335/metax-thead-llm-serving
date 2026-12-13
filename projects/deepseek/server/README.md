@@ -61,8 +61,19 @@ Put settings before the command, for example `MAX_NUM_SEQS=32 ./dsctl.sh start <
 | `PORT` | 8000 | API port on the server, reachable only from the server itself and through SSH forwarding. Not the SSH port. |
 | `EXTRA_ARGS` | empty | Extra vLLM flags, for example `EXTRA_ARGS=--no-enable-prefix-caching` |
 | `START_TIMEOUT` | 1200 | Seconds `start` waits for the server to become healthy |
+| `REQUEST_LOG` | 3 | SGLang only: `--log-requests-level` of the request log (3 keeps whole prompts, outputs and images). 0 leaves request logging to the profile |
 
 Measured output speed with short written questions and low reasoning effort (27 October): 1 client about 56 tokens/s; 4 clients about 172 tokens/s with `MAX_NUM_SEQS=4`; 32 clients about 675 tokens/s with `MAX_NUM_SEQS=32`.
+
+## Request logs (SGLang)
+
+`start` sends every SGLang request log to `logs/requests/<start time>/` as JSON lines, one file per hour (SGLang's own rotation), and keeps it out of the server log. Beside the server it runs `scripts/log-archive.sh`, which compresses each closed file with zstd, encrypts it to the public key `LOG_ARCHIVE_KEY` (in `server.env`: the fingerprint of the key's encryption subkey; the key file is `log-archive.pub.asc`, copied by the bootstrap) and only then deletes the plaintext. When the server stops, the archiver does the same for the last file and exits. A later `start` also finishes any older folder whose archiver died, for example with an instance restart. `status` shows what is still unencrypted, what is archived and the archivers' latest errors.
+
+The server holds no secret key, so the archives can be read only with the key's secret half. Root on the server can still read the current hour's plaintext and redirect future archives to another key.
+
+Download `/root/deepseek-w8a8/log-archive/*.zst.gpg` with `lib/xfer.sh`, then on the PC: `gpg -d FILE.zst.gpg | zstd -d --long=31 > FILE.jsonl`. To finish a folder by hand after its server has stopped (the script skips files that are still open): `LOG_ARCHIVE_KEY=... LOG_ARCHIVE_PUBKEY=log-archive.pub.asc LOG_ARCHIVE_GNUPGHOME=log-archive-gnupg bash scripts/log-archive.sh logs/requests/STAMP log-archive`.
+
+Measured on 13 December 2026 on a 945 MB level-3 log of agent traffic: zstd with `--long=31` reached 10.9x at any level from 3 to 22 (the archiver's level 12 takes about 1 s per GB and about 2 GiB of memory), but files compressed separately reached only 3.3x at 64 MB, 6.9x at 256 MB and 9.1x at 512 MB, because the same screenshots recur across the whole history. At that day's traffic, about 3.8 GB an hour, each hourly file is about 4 GB.
 
 ## Known problems: read before sending long prompts
 

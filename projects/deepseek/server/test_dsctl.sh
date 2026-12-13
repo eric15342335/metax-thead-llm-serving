@@ -13,7 +13,7 @@ printf 'MODEL_STORE=/store\nFORBIDDEN=/staff\nDOWNLOAD_PROXY=http://127.0.0.1:31
 # shellcheck source=dsctl.sh
 . "$here/dsctl.sh"
 unset MAX_MODEL_LEN MAX_NUM_SEQS MAX_BATCHED_TOKENS GPU_MEM_UTIL PORT EXTRA_ARGS START_TIMEOUT \
-    REVISION DOWNLOAD_ROUNDS
+    REVISION DOWNLOAD_ROUNDS REQUEST_LOG LOG_ARCHIVE_KEY
 BASE=$PWD/.cache/quality/dsctl-tests/$(date +%Y%m%d-%H%M%S)-$$
 STAGER=$here/../../../lib/ram_stage.py
 eval "real_$(declare -f cmd_stage)" # kept for the RECURSIVE check; the start checks stub cmd_stage out
@@ -210,6 +210,34 @@ check "DCP_SIZE without the patch refused" \
     load_profile && cmd_start) > /dev/null
 mapfile -d '' new < "$BASE/launch.txt"
 check "DCP_SIZE adds --dcp-size" "$(val --dcp-size)" 8
+
+# Request logs: level 3 as JSON into their own folder under logs/requests; REQUEST_LOG=0 leaves them
+# to the profile.
+(MODEL=fixture-sglang && load_profile && cmd_start) > /dev/null 2>&1
+mapfile -d '' new < "$BASE/launch.txt"
+check "SGLang request logs go to their own folder as level-3 JSON" \
+    "$(val --log-requests-level) $(val --log-requests-format) $(($(at --log-requests) > 0)) ${new[$(($(at --log-requests-target) + 1))]%/*}" \
+    "3 json 1 $BASE/logs/requests"
+(MODEL=fixture-sglang REQUEST_LOG=0 && load_profile && cmd_start) > /dev/null 2>&1
+mapfile -d '' new < "$BASE/launch.txt"
+check "REQUEST_LOG outside 0 to 3 refused" "$( (MODEL=fixture-sglang REQUEST_LOG=foo && load_profile) 2>&1 | grep -c 'REQUEST_LOG must be')" 1
+check "REQUEST_LOG=0 adds no request-log flags" "$(at --log-requests) $(at --log-requests-target)" "-1 -1"
+# start_archiver launches the archiver on the folder for that server PID, or warns without a key.
+check "no LOG_ARCHIVE_KEY: request logs stay plaintext, with a warning" \
+    "$( (LOG_ARCHIVE_KEY='' && start_archiver "$BASE/logs/requests/s1" 42) 2>&1 | grep -c 'stay unencrypted')" 1
+touch "$BASE/log-archive.pub.asc"
+(LOG_ARCHIVE_KEY=ABC && start_archiver "$BASE/logs/requests/s1" 42) > /dev/null
+mapfile -d '' new < "$BASE/launch.txt"
+check "start_archiver runs log-archive.sh on the folder for the server PID" \
+    "$(at LOG_ARCHIVE_KEY=ABC) $(val --server-pid) ${new[*]: -2}" "1 42 $BASE/logs/requests/s1 $BASE/log-archive"
+# An older folder that no archiver holds gets a one-shot run (no --server-pid); one that has an
+# archiver is left to it.
+command mkdir -p "$BASE/logs/requests/s0" "$BASE/logs/requests/s2" # mkdir is stubbed out here
+swept=$(launch() { shift 2 && echo "${*: -3:1} ${*: -2:1}"; } && running() { :; } && sleep() { :; } &&
+    pgrep() { [[ $* == *requests/s2* ]]; } && LOG_ARCHIVE_KEY=ABC && start_archiver "$BASE/logs/requests/s1" 42 | grep -v '^20')
+check "start also finishes older folders that no archiver holds" "$swept" \
+    "42 $BASE/logs/requests/s1
+$BASE/scripts/log-archive.sh $BASE/logs/requests/s0"
 
 # An ENGINE=diffusion profile: the video entry point, served through the LINK_NAME symlink so
 # SGLang's registry recognizes the folder name, with NUM_GPUS reaching both the flag and the profile.
