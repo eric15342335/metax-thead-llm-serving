@@ -52,7 +52,7 @@ Flags from [`glm-5.3-flash-w8a8-int8-v3-sglang.env`](../../serve/c550/models/glm
 ```bash
 --enable-hierarchical-cache
 --hicache-storage-backend dynamic
---hicache-storage-backend-extra-config '{"backend_name":"shared_ram_hicache.SharedRAMHiCache","module_path":"shared_ram_hicache","class_name":"SharedRAMHiCache","interface_v1":1,"max_memory_gb":360,"extra_shared_memory_gb":90,"rank_local_memory_gb":35,"num_workers":8,"shm_dir":"/dev/shm/hicache-l3-shm"}'
+--hicache-storage-backend-extra-config '{"backend_name":"shared_ram_hicache.SharedRAMHiCache","module_path":"shared_ram_hicache","class_name":"SharedRAMHiCache","interface_v1":1,"max_memory_gb":230,"extra_shared_memory_gb":57,"rank_local_memory_gb":33,"num_workers":8,"shm_dir":"/dev/shm/hicache-l3-shm"}'
 --hicache-storage-prefetch-policy timeout
 ```
 
@@ -87,7 +87,7 @@ host RAM   >= that, minus what is already written to /dev/shm,
               + TP size × rank_local_memory_gb                  (Mamba, one copy per rank)
 ```
 
-With the production settings on TP8, L3 budgets 360 + 90 = 450 GiB in `/dev/shm` and 8 × 35 = 280 GiB of process memory, about 730 GiB in total. That sits on top of L2 (`--hicache-size 60` is 60 GB per rank, 480 GB on TP8) and everything else on the host. Check before starting:
+With the production settings on TP8, L3 budgets 230 + 57 = 287 GiB in `/dev/shm` and 8 × 33 = 264 GiB of process memory, 551 GiB in total: the 1,399 GiB cgroup limit minus 50 GiB headroom, the 306 GiB staged checkpoint and 492 GiB of L2 and processes. That sits on top of L2 (`--hicache-size 60` is 60 GB per rank, 480 GB on TP8) and everything else on the host. Check before starting:
 
 ```bash
 df -h /dev/shm
@@ -106,7 +106,7 @@ The files are sparse and only use RAM as pages are written. The backend runs its
 In the server log, each rank should print:
 
 ```
-Initialized SharedRAMHiCache (<prefix>:tp0): max_kv_gb=360.0, extra_shared_gb=90.0, rank_local_gb=35.0, workers=8, shm_dir=/dev/shm/hicache-l3-shm
+Initialized SharedRAMHiCache (<prefix>:tp0): max_kv_gb=230.0, extra_shared_gb=57.0, rank_local_gb=33.0, workers=8, shm_dir=/dev/shm/hicache-l3-shm
 SharedRAMHiCache(tp0): pool <pool> needs ... GiB shared + 0.0 GiB local; totals ...
 ```
 
