@@ -53,7 +53,7 @@ Flags from [`glm-5.3-flash-w8a8-int8-v3-sglang.env`](../projects/deepseek/server
 --enable-hierarchical-cache
 --hicache-storage-backend dynamic
 --hicache-storage-backend-extra-config '{"backend_name":"shared_ram_hicache.SharedRAMHiCache","module_path":"shared_ram_hicache","class_name":"SharedRAMHiCache","interface_v1":1,"max_memory_gb":360,"extra_shared_memory_gb":90,"rank_local_memory_gb":35,"num_workers":8,"shm_dir":"/dev/shm/hicache-l3-shm"}'
---hicache-storage-prefetch-policy wait_complete
+--hicache-storage-prefetch-policy timeout
 ```
 
 Keys SGLang reads:
