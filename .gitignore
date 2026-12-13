@@ -49,6 +49,7 @@ __pycache__/
 /projects/**/results/probe-*/raw/
 /projects/**/results/ppu-bench-*/raw/
 /projects/**/results/bench-*/raw/
+/projects/**/results/**/raw-*/
 /projects/**/*.pt.trace.json.gz
 /projects/**/ctx*.jsonl
 /projects/**/context-*.jsonl
