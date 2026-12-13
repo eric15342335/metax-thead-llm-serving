@@ -1,0 +1,84 @@
+run,date,gpu,cards,model,engine,version,kind,status,speculative,title
+20261024-c550-host-microbenchmarks,2026-10-24,c550,unknown,none,none,none,benchmark,historical,none,"C550 host CPU, memory and interconnect microbenchmarks"
+20261027-c550-deepseek-v4-flash-comprehensive,2026-10-27,c550,8,deepseek-v4-flash,vllm,0.28.0,benchmark,obsolete,none,"DeepSeek V4 Flash preview checkpoint: serving suite, 27-28 October 2026"
+20261027-c550-deepseek-v4-flash-eager-profile-2048,2026-10-27,c550,8,deepseek-v4-flash,vllm,0.28.0,diagnosis,obsolete,none,DeepSeek V4 Flash preview checkpoint: eager-mode profiler capture
+20261027-c550-deepseek-v4-flash-graph-mode-trials,2026-10-27,c550,8,deepseek-v4-flash,vllm,0.28.0,diagnosis,obsolete,none,DeepSeek V4 Flash preview checkpoint: graph-mode trials
+20261028-c550-deepseek-v4-flash-server-logs,2026-10-28,c550,8,deepseek-v4-flash,vllm,0.28.0,diagnosis,obsolete,none,DeepSeek V4 Flash preview checkpoint: server logs of 27-28 October
+20261028-ppu-zw810-glm-5.3-flash-launch-evidence,2026-10-28,ppu-zw810,unknown,glm-5.3-flash,unknown,unknown,diagnosis,historical,none,GLM-5.3-Flash on PPU-ZW810: October launch evidence archives
+20261029-ppu-zw810-glm-5.3-flash-benchmark,2026-10-29,ppu-zw810,unknown,glm-5.3-flash,unknown,unknown,benchmark,historical,none,GLM-5.3-Flash on PPU-ZW810: 29 October benchmark
+20261029-ppu-zw810-glm-5.3-flash-tp4,2026-10-29,ppu-zw810,4,glm-5.3-flash,unknown,unknown,benchmark,historical,none,"GLM-5.3-Flash on four PPU-ZW810: TP4 baseline and MTP, 29 October"
+20261113-c550-deepseek-v4-flash-0731-comprehensive,2026-11-13,c550,8,deepseek-v4-flash,vllm,0.28.0,benchmark,historical,none,DeepSeek 0731 comprehensive benchmark
+20261113-c550-deepseek-v4-flash-0731-throughput-tuning,2026-11-13,c550,8,deepseek-v4-flash,vllm,0.28.0,benchmark,historical,none,DeepSeek 0731 throughput tuning
+20261113-c550-glm-5.3-flash-vllm-tp8,2026-11-13,c550,8,glm-5.3-flash,vllm,0.30.0,benchmark,superseded,none,"GLM-5.3-Flash W8A8 on 8x C550, vLLM, 13 November 2026"
+20261114-c550-deepseek-v4-flash-0731-batch1-decode-profile,2026-11-14,c550,8,deepseek-v4-flash,vllm,0.28.0,diagnosis,historical,none,DeepSeek 0731 batch-1 decode profile
+20261114-c550-glm-5.3-flash-vllm-profile-sweep,2026-11-14,c550,8,glm-5.3-flash,vllm,0.30.0,benchmark,superseded,none,"GLM-5.3-Flash W8A8 profile and sweep, 14 November 2026"
+20261115-c550-deepseek-v4-flash-0731-w4a8,2026-11-15,c550,4,deepseek-v4-flash,vllm,0.28.0,benchmark,historical,none,DeepSeek V4 Flash 0731 W4A8 on four C550s
+20261115-c550-minimax-h3-deployment,2026-11-15,c550,4,minimax-h3,vllm,unknown,failed-attempt,failed,none,MiniMax H3 C550 deployment attempt
+20261115-ppu-zw810-deepseek-v4-flash-0731-vllm,2026-11-15,ppu-zw810,4,deepseek-v4-flash,sglang,0.5.17,benchmark,historical,none,DeepSeek V4 Flash 0731 W8A8 on four PPUs
+20261115-ppu-zw810-deepseek-v4-flash-0731-w4a8,2026-11-15,ppu-zw810,4,deepseek-v4-flash,sglang,0.5.17,diagnosis,historical,none,DeepSeek V4 Flash 0731 W4A8 on PPU: preflight
+20261117-ppu-zw810-qwen3.8-flash-next-bench-1813,2026-11-17,ppu-zw810,4,qwen3.8-flash-next,vllm,unknown,benchmark,historical,none,"Qwen3.8-Flash-Next benchmark, 17 November 2026 (partial)"
+20261117-ppu-zw810-qwen3.8-flash-next-bench-2310,2026-11-17,ppu-zw810,4,qwen3.8-flash-next,vllm,unknown,benchmark,historical,none,Qwen3.8-Flash-Next benchmark: 250K prompts with 2 and 4 clients
+20261117-ppu-zw810-qwen3.8-flash-next-bench-2326,2026-11-17,ppu-zw810,4,qwen3.8-flash-next,vllm,unknown,benchmark,historical,none,Qwen3.8-Flash-Next benchmark: 256 to 1024 clients
+20261119-ppu-zw810-qwen3.8-flash-next-bench,2026-11-19,ppu-zw810,4,none,none,none,benchmark,historical,none,PPU-ZW810 microbenchmarks: what the card can do
+20261119-ppu-zw810-qwen3.8-flash-next-live-probe,2026-11-19,ppu-zw810,4,qwen3.8-flash-next,vllm,unknown,diagnosis,historical,none,Qwen3.8-Flash-Next under real traffic: a 1-minute snapshot
+20261122-c550-glm-5.3-flash-vllm-batch1-diagnosis,2026-11-22,c550,8,glm-5.3-flash,vllm,0.30.0,diagnosis,historical,none,Batch-1 slowdown under MAX_NUM_SEQS=384 diagnosed
+20261122-c550-glm-5.3-flash-vllm-graphfix-bench,2026-11-22,c550,8,glm-5.3-flash,vllm,0.30.0,benchmark,historical,none,GLM-5.3-Flash W8A8 full benchmark with the pinned CUDA graph list
+20261122-c550-glm-5.3-flash-vllm-rerun,2026-11-22,c550,8,glm-5.3-flash,vllm,0.30.0,benchmark,superseded,none,"GLM-5.3-Flash W8A8 on 8x C550, rerun, 22 November 2026"
+20261122-ppu-zw810-glm-5.3-flash-first-run,2026-11-22,ppu-zw810,8,glm-5.3-flash,sglang,unknown,benchmark,historical,none,GLM-5.3-Flash W8A8 on eight ZW810 PPUs
+20261122-ppu-zw810-glm-5.3-flash-rerun,2026-11-22,ppu-zw810,8,glm-5.3-flash,sglang,unknown,benchmark,historical,none,"GLM-5.3-Flash W8A8 on eight ZW810 PPUs, rerun"
+20261123-c550-glm-5.3-flash-fp8-orca,2026-11-23,c550,8,glm-5.3-flash,vllm,unknown,benchmark,historical,none,Orca GLM-5.3-Flash W8A8 on 8 C550s
+20261124-c550-glm-5.3-flash-prefill-memory,2026-11-24,c550,8,glm-5.3-flash,vllm,unknown,diagnosis,historical,none,GLM-5.3-Flash near-limit prefill memory
+20261127-c550-deepseek-v4-flash-0731-sglang,2026-11-27,c550,8,deepseek-v4-flash,sglang,0.5.19,benchmark,historical,none,"DeepSeek-V4-Flash-0731 W8A8 on 8x C550, SGLang, no speculation"
+20261127-c550-deepseek-v4-flash-0731-sglang-dspark,2026-11-27,c550,8,deepseek-v4-flash,sglang,0.5.19,benchmark,historical,none,"DeepSeek-V4-Flash-0731 W8A8 on 8x C550, SGLang, DSpark"
+20261127-c550-deepseek-v4-flash-0731-sglang-dspark-cap384,2026-11-27,c550,8,deepseek-v4-flash,sglang,0.5.19,diagnosis,historical,none,DSpark with --max-running-requests 384: 128 is not a graph-only limit
+20261127-c550-deepseek-v4-flash-0731-sglang-spec-vs-nospec,2026-11-27,c550,8,deepseek-v4-flash,sglang,0.5.19,comparison,historical,none,DeepSeek C550: no speculative decoding vs. DSpark
+20261127-c550-glm-5.3-flash-sglang,2026-11-27,c550,8,glm-5.3-flash,sglang,0.5.19,benchmark,historical,none,"GLM-5.3-Flash W8A8 on 8x C550, SGLang, no speculation"
+20261127-c550-glm-5.3-flash-sglang-spec,2026-11-27,c550,8,glm-5.3-flash,sglang,0.5.19,failed-attempt,failed,none,GLM-5.3-Flash speculative SGLang attempt on 8x C550
+20261127-ppu-zw810-glm-5.3-flash-sglang-spec,2026-11-27,ppu-zw810,4,glm-5.3-flash,sglang,0.5.21,failed-attempt,failed,none,GLM-5.3-Flash W8A8 with EAGLE on 4x PPU-ZW810
+20261127-ppu-zw810-glm-5.3-flash-sglang-tp4,2026-11-27,ppu-zw810,4,glm-5.3-flash,sglang,0.5.21,failed-attempt,failed,none,GLM-5.3-Flash W8A8 INT8 on four PPU-ZW810 cards
+20261127-ppu-zw810-qwen3.8-flash-next-tp4,2026-11-27,ppu-zw810,4,qwen3.8-flash-next,vllm,0.31.1,benchmark,historical,none,"Qwen3.8-Flash-Next on 4x PPU-ZW810, TP4, no speculation"
+20261201-c550-glm-5.3-flash-sglang-dcp-hicache,2026-12-01,c550,8,glm-5.3-flash,sglang,0.5.19,benchmark,historical,none,"GLM-5.3-Flash on 8x C550: long context, prefix caching, and what they cost"
+20261201-c550-glm-5.3-flash-sglang-smoke,2026-12-01,c550,8,glm-5.3-flash,sglang,0.5.19,diagnosis,historical,none,"GLM-5.3-Flash under SGLang through dsctl.sh, smoke test"
+20261201-c550-glm-5.3-flash-sglang-spec-mamba132,2026-12-01,c550,8,glm-5.3-flash,sglang,0.5.19,benchmark,historical,none,"GLM-5.3-Flash speculative decoding on 8x C550, Mamba 132"
+20261201-c550-qwen3.8-27b-sglang-bench,2026-12-01,c550,4,qwen3.8-27b,sglang,0.5.19,comparison,historical,none,Qwen3.8-27B BF16 on 4x C550: speculative decoding on vs. off
+20261201-c550-qwen3.8-27b-sglang-smoke,2026-12-01,c550,4,qwen3.8-27b,sglang,0.5.19,diagnosis,historical,none,"Qwen3.8-27B under SGLang through dsctl.sh, smoke test"
+20261202-c550-glm-5.3-flash-hicache-ratio-ladder,2026-12-02,c550,8,glm-5.3-flash,sglang,0.5.19,diagnosis,historical,none,GLM-5.3-Flash HiCache ratio ladder
+20261202-c550-glm-5.3-flash-live-endpoint-stats,2026-12-02,c550,8,glm-5.3-flash,sglang,0.5.19,diagnosis,historical,none,GLM-5.3-Flash live endpoint stats
+20261205-c550-glm-5.3-flash-sglang-ep8-vs-ep1,2026-12-05,c550,8,glm-5.3-flash,sglang,0.5.19,comparison,historical,none,GLM-5.3-Flash on 8x C550: expert parallel 8 vs. 1
+20261206-c550-glm-5.3-flash-sglang-kpool-metadata-fusion,2026-12-06,c550,8,glm-5.3-flash,sglang,0.5.19,diagnosis,historical,none,Does the DSA kpool metadata fusion flag speed up GLM-5.3-Flash?
+20261208-c550-diffusiongemma-w8a8-vs-bf16,2026-12-08,c550,2,diffusiongemma,vllm,0.30.0,comparison,historical,none,W8A8 made DiffusionGemma smaller and slower
+20261208-c550-glm-5.3-flash-dspark-config-translation,2026-12-08,c550,8,glm-5.3-flash,sglang,0.5.19,diagnosis,historical,none,The GLM-5.3-Flash DSpark speculator loads into SGLang
+20261208-c550-glm-5.3-flash-sglang-mtp-tuning,2026-12-08,c550,8,glm-5.3-flash,sglang,0.5.19,benchmark,historical,none,Tuning MTP speculative decoding for GLM-5.3-Flash on 8x C550
+20261211-c550-qwen3.8-flash-next-sglang-ep4-bf16-nospec,2026-12-11,c550,4,qwen3.8-flash-next,sglang,0.5.21,benchmark,historical,none,"Qwen3.8-Flash-Next on C550, SGLang EP4 BF16, no speculation"
+20261211-c550-qwen3.8-flash-next-sglang-ep4-mtp1,2026-12-11,c550,4,qwen3.8-flash-next,sglang,0.5.21,benchmark,historical,none,"Qwen3.8-Flash-Next on C550, SGLang EP4, MTP 1 step"
+20261211-c550-qwen3.8-flash-next-sglang-spec-off,2026-12-11,c550,unknown,qwen3.8-flash-next,sglang,0.5.21,benchmark,historical,none,"Qwen3.8-Flash-Next on C550, SGLang, speculation off"
+20261211-c550-qwen3.8-flash-next-sglang-spec-on,2026-12-11,c550,unknown,qwen3.8-flash-next,sglang,0.5.21,benchmark,historical,none,"Qwen3.8-Flash-Next on C550, SGLang, speculation on"
+20261211-c550-qwen3.8-flash-next-sglang-spec-on-d2,2026-12-11,c550,unknown,qwen3.8-flash-next,sglang,0.5.21,benchmark,historical,none,"Qwen3.8-Flash-Next on C550, SGLang, speculation on, 2 draft steps"
+20261211-c550-qwen3.8-flash-next-sglang-spec-on-fixed,2026-12-11,c550,unknown,qwen3.8-flash-next,sglang,0.5.21,benchmark,historical,none,"Qwen3.8-Flash-Next on C550, SGLang, speculation on, fixed steps"
+20261211-c550-qwen3.8-flash-next-sglang-tp4-fp8-nospec,2026-12-11,c550,4,qwen3.8-flash-next,sglang,0.5.21,benchmark,historical,none,"Qwen3.8-Flash-Next on C550, SGLang TP4 FP8, no speculation"
+20261211-c550-qwen3.8-flash-next-sglang-tp4-fp8-nospec-hicache,2026-12-11,c550,4,qwen3.8-flash-next,sglang,unknown,diagnosis,historical,none,"Qwen3.8-Flash-Next on C550, SGLang TP4 FP8, HiCache probe"
+20261211-c550-qwen3.8-flash-next-sglang-tp8-judge-448,2026-12-11,c550,8,qwen3.8-flash-next,sglang,0.5.21,benchmark,historical,none,"Qwen3.8-Flash-Next on C550, SGLang TP8, 448-request judge run"
+20261211-c550-qwen3.8-flash-next-vllm-spec-off,2026-12-11,c550,4,qwen3.8-flash-next,vllm,0.32.0,benchmark,historical,none,"Qwen3.8-Flash-Next W8A8 on 4x C550, vLLM, speculation off"
+20261211-c550-qwen3.8-flash-next-vllm-spec-on,2026-12-11,c550,4,qwen3.8-flash-next,vllm,0.32.0,benchmark,historical,none,"Qwen3.8-Flash-Next W8A8 on 4x C550, vLLM, speculation on"
+20261213-c550-glm-5.3-flash-dflash2-agentic,2026-12-13,c550,8,glm-5.3-flash,sglang,0.5.21,benchmark,current,none,"GLM-5.3-Flash, DFlash2 draft, agentic traffic"
+20261213-c550-glm-5.3-flash-dflash2-b1-64-082,2026-12-13,c550,8,glm-5.3-flash,sglang,0.5.21,benchmark,current,none,"GLM-5.3-Flash, DFlash2 draft, batch 1 to 64"
+20261213-c550-glm-5.3-flash-dflash2-b124,2026-12-13,c550,8,glm-5.3-flash,sglang,0.5.21,benchmark,historical,none,"GLM-5.3-Flash, DFlash2 draft, batch 1 to 4 repeat"
+20261213-c550-glm-5.3-flash-dflash2-cap32,2026-12-13,c550,8,glm-5.3-flash,sglang,0.5.21,benchmark,historical,none,"GLM-5.3-Flash, DFlash2 draft capped at 32"
+20261213-c550-glm-5.3-flash-dflash2-coding,2026-12-13,c550,8,glm-5.3-flash,sglang,0.5.21,benchmark,current,none,"GLM-5.3-Flash, DFlash2 draft, coding traffic"
+20261213-c550-glm-5.3-flash-dspark-g8-agentic,2026-12-13,c550,8,glm-5.3-flash,sglang,0.5.21,benchmark,current,none,"GLM-5.3-Flash, DSpark gamma 8, agentic traffic"
+20261213-c550-glm-5.3-flash-dspark-g8-b1-64-0.78,2026-12-13,c550,8,glm-5.3-flash,sglang,0.5.21,benchmark,current,none,"GLM-5.3-Flash, DSpark gamma 8, batch 1 to 64"
+20261213-c550-glm-5.3-flash-dspark-g8-coding,2026-12-13,c550,8,glm-5.3-flash,sglang,0.5.21,benchmark,current,none,"GLM-5.3-Flash, DSpark gamma 8, coding traffic"
+20261213-c550-glm-5.3-flash-l3-anomaly,2026-12-13,c550,8,glm-5.3-flash,sglang,0.5.21,diagnosis,current,none,GLM-5.3-Flash: a write-only L3 cache on the live endpoint
+20261213-c550-glm-5.3-flash-mtp-agentic,2026-12-13,c550,8,glm-5.3-flash,sglang,0.5.21,benchmark,current,none,"GLM-5.3-Flash, MTP adaptive, agentic traffic"
+20261213-c550-glm-5.3-flash-mtp-b1-64,2026-12-13,c550,8,glm-5.3-flash,sglang,0.5.21,benchmark,current,none,"GLM-5.3-Flash, MTP adaptive, batch 1 to 64"
+20261213-c550-glm-5.3-flash-mtp-b124,2026-12-13,c550,8,glm-5.3-flash,sglang,0.5.21,benchmark,historical,none,"GLM-5.3-Flash, MTP adaptive, batch 1 to 4 repeat"
+20261213-c550-glm-5.3-flash-mtp-coding,2026-12-13,c550,8,glm-5.3-flash,sglang,0.5.21,benchmark,current,none,"GLM-5.3-Flash, MTP adaptive, coding traffic"
+20261213-c550-glm-5.3-flash-nospec-agentic,2026-12-13,c550,8,glm-5.3-flash,sglang,0.5.21,benchmark,current,none,"GLM-5.3-Flash, no speculation, agentic traffic"
+20261213-c550-glm-5.3-flash-nospec-b1-64,2026-12-13,c550,8,glm-5.3-flash,sglang,0.5.21,benchmark,current,none,"GLM-5.3-Flash, no speculation, batch 1 to 64"
+20261213-c550-glm-5.3-flash-nospec-b124,2026-12-13,c550,8,glm-5.3-flash,sglang,0.5.21,benchmark,historical,none,"GLM-5.3-Flash, no speculation, batch 1 to 4 repeat"
+20261213-c550-glm-5.3-flash-nospec-coding,2026-12-13,c550,8,glm-5.3-flash,sglang,0.5.21,benchmark,current,none,"GLM-5.3-Flash, no speculation, coding traffic"
+20261213-c550-glm-5.3-flash-spec-compare-4way,2026-12-13,c550,8,glm-5.3-flash,sglang,0.5.21,comparison,current,none,"GLM-5.3-Flash: four speculative modes, batch 1 to 64"
+20261213-c550-glm-5.3-flash-spec-compare-b1-64-chart,2026-12-13,c550,8,glm-5.3-flash,sglang,0.5.21,comparison,historical,none,"GLM-5.3-Flash: speculative modes with the cap-32 draft, batch 1 to 64"
+20261213-c550-glm-5.3-flash-spec-compare-b124,2026-12-13,c550,8,glm-5.3-flash,sglang,0.5.21,comparison,historical,none,"GLM-5.3-Flash: speculative modes, batch 1 to 4 repeat"
+20261213-c550-glm-5.3-flash-traffic-agentic-4way,2026-12-13,c550,8,glm-5.3-flash,sglang,0.5.21,comparison,current,none,GLM-5.3-Flash: four speculative modes under agentic traffic
+20261213-c550-glm-5.3-flash-traffic-coding-4way,2026-12-13,c550,8,glm-5.3-flash,sglang,0.5.21,comparison,current,none,GLM-5.3-Flash: four speculative modes under coding traffic
