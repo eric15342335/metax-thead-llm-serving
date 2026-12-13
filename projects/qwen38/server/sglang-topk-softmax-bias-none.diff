@@ -1,0 +1,20 @@
+--- a/python/sglang/srt/layers/moe/topk.py
++++ b/python/sglang/srt/layers/moe/topk.py
+@@ -1086,14 +1086,9 @@
+         # ===== END TO BE REFACTORED ====
+         elif _is_cuda or use_rocm_triton:
+             # Unified Triton router (subsumes the AOT topk_softmax CUDA kernel).
+-            if _is_maca:
+-                from mcoplib.triton_sglang_moe_fused_gate import (
+-                    moe_fused_gate as _jit_moe_fused_gate,
+-                )
+-            else:
+-                from sglang.kernels.ops.moe.moe_fused_gate import (
+-                    moe_fused_gate as _jit_moe_fused_gate,
+-                )
++            from sglang.kernels.ops.moe.moe_fused_gate import (
++                moe_fused_gate as _jit_moe_fused_gate,
++            )
+ 
+             topk_weights, topk_ids = _jit_moe_fused_gate(
+                 gating_output,
