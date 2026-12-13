@@ -1,0 +1,386 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import StatusPill from "../../components/StatusPill.astro";
+import { chartPoints, METRIC_LABELS, type Metric } from "../../lib/chart-spec.ts";
+import { engineName, gpuName, hardware, label, methodName, modelName, stack, tokens } from "../../lib/format.ts";
+import { at, mainSeries, speculation } from "../../lib/runs.ts";
+import { allRuns, runUrl, url } from "../../lib/site.ts";
+import { hasSweep, newestFirst } from "../../lib/views.ts";
+
+const { runs } = await allRuns();
+const ordered = [...runs].sort((a, b) => Number(b.status === "current") - Number(a.status === "current") || newestFirst(a, b));
+const current = runs.filter((r) => r.status === "current").length;
+const withHistory = runs.filter((r) => r.status === "current" || r.status === "historical").length;
+const dates = runs.map((r) => r.date).sort();
+const hwKey = (r: (typeof runs)[number]) => `${r.gpu.name}|${r.gpu.cards}`;
+const facet = (values: string[]) => [...new Set(values)].sort();
+const facets = [
+  { key: "hw", name: "Hardware", options: facet(runs.map(hwKey)).map((v) => [v, hardware(runs.find((r) => hwKey(r) === v)!)]) },
+  { key: "model", name: "Model", options: facet(runs.map((r) => r.model)).map((v) => [v, modelName(v)]) },
+  { key: "engine", name: "Engine", options: facet(runs.map((r) => r.engine.name)).map((v) => [v, engineName(v)]) },
+  { key: "spec", name: "Speculation", options: facet(runs.flatMap((r) => speculation(r) ?? [])).map((v) => [v, methodName(v)]) },
+  { key: "work", name: "Workload", options: facet(runs.flatMap((r) => r.workload?.name ?? [])).map((v) => [v, label(v)]) },
+  { key: "kind", name: "Kind", options: facet(runs.map((r) => r.kind)).map((v) => [v, label(v)]) },
+];
+// What the client needs to chart a selection.
+const chartData = Object.fromEntries(
+  runs.filter(hasSweep).map((r) => [
+    r.run,
+    {
+      title: r.title,
+      date: r.date,
+      model: modelName(r.model),
+      hardware: hardware(r),
+      stack: stack(r),
+      spec: speculation(r) ?? null,
+      workload: r.workload?.name ?? null,
+      points: chartPoints(mainSeries(r)?.short ?? []),
+    },
+  ]),
+);
+// The default cohort: the newest current comparison, preferring the short-prompt workload.
+const comparisons = runs.filter((r) => r.status === "current" && r.kind === "comparison" && r.constituents?.length).sort(newestFirst);
+const cohort = comparisons.find((r) => r.workload?.name === "short") ?? comparisons[0];
+const presets = runs
+  .filter((r) => r.kind === "comparison" && r.constituents?.every((id) => id in chartData))
+  .sort(newestFirst)
+  .slice(0, 3);
+const views: Metric[] = ["pareto", "output", "ttft", "tpot", "latency", "input"];
+const c = (r: (typeof runs)[number], level: number) => at(mainSeries(r)?.short ?? [], level)?.output_tok_s ?? null;
+---
+
+<StarlightPage frontmatter={{ title: "Results Index", tableOfContents: false }}>
+  <div class="lab not-content results" data-cohort={cohort?.constituents?.join(",") ?? ""}>
+    <div class="stats mono">
+      <span data-showing aria-live="polite">Showing {current} current of {runs.length} total runs</span>
+      · {runs.filter((r) => r.gpu.name === "c550").length} C550 · {runs.filter((r) => r.gpu.name === "ppu-zw810").length} PPU-ZW810 ·
+      {dates[0]} to {dates.at(-1)} ·
+      <button type="button" class="link" data-export>Export filtered CSV</button> ·
+      <a href={url("/results/runs.json")}>All runs JSON</a>
+    </div>
+
+    <form class="filters panel" data-filters onsubmit="return false">
+      <div class="row">
+        <div class="tabs" role="group" aria-label="Status" data-status-tabs>
+          <button type="button" data-status="current" aria-pressed="true">Current only ({current})</button>
+          <button type="button" data-status="historical" aria-pressed="false">Current + Historical ({withHistory})</button>
+          <button type="button" data-status="all" aria-pressed="false">All incl. Obsolete & Failed ({runs.length})</button>
+        </div>
+        <input type="search" name="q" placeholder="Filter by title, run, model or engine…" aria-label="Filter runs" />
+      </div>
+      <div class="row facets">
+        {
+          facets.map((f) => (
+            <label>
+              <span class="visually-hidden">{f.name}</span>
+              <select name={f.key}>
+                <option value="">{f.name}: All</option>
+                {f.options.map(([v, text]) => <option value={v}>{text}</option>)}
+              </select>
+            </label>
+          ))
+        }
+        <button type="button" class="link" data-reset hidden>Reset filters</button>
+      </div>
+    </form>
+
+    <section class="workspace panel" aria-label="Comparison">
+      <div class="controls">
+        <div class="tabs" role="group" aria-label="View" data-views>
+          {views.map((v) => <button type="button" data-view={v} aria-pressed={String(v === "pareto")}>{METRIC_LABELS[v]}</button>)}
+        </div>
+        <span class="mono small"><span data-notice class="bad"></span> <button type="button" class="link" data-clear>Clear selection (<span data-count>0</span>/6)</button></span>
+      </div>
+      <div class="strip contract" data-contract>Select runs below to compare them.</div>
+      <div class="canvas">
+        <div class="chart" id="compare-chart"></div>
+        <div class="message" data-message hidden></div>
+        <noscript><p class="muted">The comparison chart needs JavaScript; every run's numbers are in the table below and on its page.</p></noscript>
+      </div>
+      <div class="strip diff" data-diff></div>
+      <div class="presets" data-presets hidden>
+        Presets:
+        {presets.map((p, i) => <>{i > 0 && " · "}<button type="button" class="link" data-preset={p.constituents?.join(",")}>{p.title}</button></>)}
+      </div>
+    </section>
+
+    <div class="scroll list" tabindex="0" role="region" aria-label="Scrollable table">
+      <table class="data runs-table">
+        <thead>
+          <tr>
+            <th><span class="visually-hidden">Compare</span></th>
+            <th><button type="button" class="sort" data-sort="date">Date ↓</button></th>
+            <th>Status</th>
+            <th>Run & Configuration</th>
+            <th>Kind</th>
+            <th class="num"><button type="button" class="sort" data-sort="c1">c=1 tok/s</button></th>
+            <th class="num"><button type="button" class="sort" data-sort="c8">c=8 tok/s</button></th>
+            <th class="num"><button type="button" class="sort" data-sort="c64">c=64 tok/s</button></th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            ordered.map((r) => (
+              <tr
+                data-id={r.run}
+                data-status={r.status}
+                data-hw={hwKey(r)}
+                data-model={r.model}
+                data-engine={r.engine.name}
+                data-spec={speculation(r) ?? ""}
+                data-work={r.workload?.name ?? ""}
+                data-kind={r.kind}
+                data-date={r.date}
+                data-c1={c(r, 1) ?? ""}
+                data-c8={c(r, 8) ?? ""}
+                data-c64={c(r, 64) ?? ""}
+                data-search={`${r.title} ${r.run} ${modelName(r.model)} ${stack(r)} ${gpuName(r.gpu.name)}`.toLowerCase()}
+                class={r.status === "current" ? "" : "dim"}
+              >
+                <td>
+                  <input
+                    type="checkbox"
+                    aria-label={`Compare ${r.title}`}
+                    disabled={!hasSweep(r)}
+                    title={hasSweep(r) ? "Add to the comparison chart" : "No comparable concurrency sweep"}
+                  />
+                </td>
+                <td class="mono">{r.date}</td>
+                <td><StatusPill status={r.status} /></td>
+                <td>
+                  <a class="title" href={runUrl(r.run)}>{r.title}</a>
+                  <div class="mono muted sub">
+                    {hardware(r)} · {stack(r)}{speculation(r) ? ` · ${methodName(speculation(r))}` : ""}{r.workload?.name ? ` · ${label(r.workload.name)}` : ""}
+                  </div>
+                </td>
+                <td class="muted">{label(r.kind)}</td>
+                <td class="num" data-label="c=1">{tokens(c(r, 1))}</td>
+                <td class="num" data-label="c=8">{tokens(c(r, 8))}</td>
+                <td class="num" data-label="c=64">{tokens(c(r, 64))}</td>
+              </tr>
+            ))
+          }
+          <tr class="none" data-none hidden>
+            <td colspan="8">
+              No runs match the current filters. <button type="button" class="link" data-include>Include historical and failed runs</button> ·
+              <button type="button" class="link" data-reset>Reset all filters</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <script type="application/json" id="chart-data" set:html={JSON.stringify(chartData)} />
+  </div>
+</StarlightPage>
+
+<style>
+  .stats {
+    color: var(--lab-secondary);
+    margin-top: 0.25rem;
+  }
+  .lab :global(button.link) {
+    font: inherit;
+    color: var(--lab-accent);
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 1rem;
+    background: var(--lab-surface);
+    padding: 1rem;
+    display: grid;
+    gap: 0.75rem;
+  }
+  .filters .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .filters .facets {
+    justify-content: flex-start;
+  }
+  .filters .tabs,
+  .controls .tabs {
+    min-width: 0;
+  }
+  .filters input[type="search"],
+  .filters select {
+    font: inherit;
+    font-size: 0.8125rem;
+    height: 2rem;
+    color: var(--lab-text);
+    background: var(--lab-canvas);
+    border: 1px solid var(--lab-border);
+    border-radius: 6px;
+    padding: 0 0.5rem;
+  }
+  .filters input[type="search"] {
+    width: 16.25rem;
+    max-width: 100%;
+  }
+  .workspace {
+    margin-top: 1.5rem;
+    overflow: hidden;
+  }
+  .controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.375rem 0.75rem;
+    background: var(--lab-surface);
+    border-bottom: 1px solid var(--lab-border);
+  }
+  .contract {
+    border-bottom: 1px solid var(--lab-border);
+    min-height: 2rem;
+  }
+  .canvas {
+    position: relative;
+    padding: 1rem;
+    height: 420px;
+  }
+  .canvas .chart {
+    height: 100%;
+  }
+  .message {
+    position: absolute;
+    inset: 1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 0.75rem;
+    text-align: center;
+    color: var(--lab-secondary);
+  }
+  .message.warn {
+    color: var(--lab-pill-historical);
+    background: var(--lab-pill-historical-bg);
+    border-radius: 6px;
+    padding: 1rem;
+  }
+  .diff {
+    border-top: 1px solid var(--lab-border);
+  }
+  .diff:empty {
+    display: none;
+  }
+  .presets {
+    padding: 0.5rem 0.75rem;
+    border-top: 1px solid var(--lab-border);
+    font-size: 0.8125rem;
+  }
+  .list {
+    margin-top: 1.5rem;
+  }
+  .runs-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+  .runs-table .sort {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+  .runs-table .title {
+    font-weight: 500;
+  }
+  .runs-table .sub {
+    font-size: 0.75rem;
+    margin-top: 0.125rem;
+  }
+  .runs-table tr.dim .title {
+    color: var(--lab-dim);
+  }
+  .runs-table tr.none td {
+    text-align: center;
+    padding: 4rem 1rem;
+  }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  @media (max-width: 767px) {
+    .canvas {
+      height: 300px;
+    }
+    .runs-table thead {
+      display: none;
+    }
+    .runs-table,
+    .runs-table tbody {
+      display: block;
+    }
+    .runs-table tbody tr:not([hidden]) {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      grid-template-areas: "box title status" "date sub sub" "c1 c8 c64";
+      gap: 0.25rem 0.5rem;
+      border: 1px solid var(--lab-border);
+      border-radius: 6px;
+      padding: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .runs-table td {
+      border: 0 !important;
+      padding: 0 !important;
+      height: auto !important;
+    }
+    .runs-table td:nth-child(1) {
+      grid-area: box;
+    }
+    .runs-table td:nth-child(2) {
+      grid-area: date;
+    }
+    .runs-table td:nth-child(3) {
+      grid-area: status;
+    }
+    .runs-table td:nth-child(4) {
+      grid-area: title;
+    }
+    .runs-table td:nth-child(4) .sub {
+      display: none;
+    }
+    .runs-table td:nth-child(5) {
+      display: none;
+    }
+    .runs-table td:nth-child(6) {
+      grid-area: c1;
+    }
+    .runs-table td:nth-child(7) {
+      grid-area: c8;
+    }
+    .runs-table td:nth-child(8) {
+      grid-area: c64;
+    }
+    .runs-table td.num {
+      text-align: left;
+    }
+    .runs-table td.num::before {
+      content: attr(data-label) " ";
+      color: var(--lab-muted);
+    }
+    .runs-table tr.none {
+      display: block;
+    }
+  }
+</style>
+
+<script>
+  import "../../scripts/results.ts";
+</script>
