@@ -17,7 +17,7 @@ Repository microbenchmarks on four idle cards under the PPU PyTorch build measur
 | Metric | Repository measurement | Notes |
 | --- | --- | --- |
 | BF16 / FP16 matmul | 406.5 to 407.4 / 405.1 to 406.7 TFLOP/s | Cards agreed within 1% |
-| FP32 / INT8 matmul | 107.6 to 107.8 TFLOP/s / 666 to 669 TOPS | TF32 off; internal FP32 format unverified |
+| FP32 / INT8 matmul | 107.6 to 107.8 TFLOP/s / 666 to 669 TOPS | TF32 off; open question: the internal FP32 format |
 | 1 GiB memory copy | 2,086 to 2,093 GB/s | Read plus write; 1,864 to 1,879 GB/s write-only |
 | Eight-card AllReduce | 157.35 GB/s at 128 MiB; 62.09 µs at 8 KiB | SDK single-process, default algorithm |
 

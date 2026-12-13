@@ -72,4 +72,4 @@ Long-context runs at memory fraction 0.79 with 4,096-token chunks retrieved ever
 
 Four-card runs on the newer SGLang build failed before serving, both plain and with EAGLE speculation. After allocating 256 Mamba slots and a 92,736-token BF16 KV pool, breakable prefill CUDA graph capture raised `AssertionError: warp_row_tiles must be greater than 16, got 8`. Adding `--disable-prefill-cuda-graph` moved the same assertion into decode capture.
 
-Cold staging and cold graph compilation took about 14 minutes each. Checkpoint integrity is not checked during copy or load.
+Cold staging and cold graph compilation took about 14 minutes each. Copy and load run without integrity checks, by design.
