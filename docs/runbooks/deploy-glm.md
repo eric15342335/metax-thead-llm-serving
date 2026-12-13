@@ -1,6 +1,6 @@
 # Deploy GLM-5.3-Flash on a C550 server
 
-One command sets up the standard GLM-5.3-Flash server (profile `glm-5.3-flash-w8a8-int8-v3-sglang`, SGLang 0.5.21 on 8x MetaX C550) and the EmbeddingGemma 2 server beside it. This page is all you need to read.
+One command sets up the standard GLM-5.3-Flash server (profile `glm-5.3-flash-w8a8-int8-v3-sglang-nol3`, SGLang 0.5.21 on 8x MetaX C550) and the EmbeddingGemma 2 server beside it. This page is all you need to read. To serve another profile, set `PROFILE=NAME`; it must be a profile of `serve/c550/models/`.
 
 ## Before you start
 

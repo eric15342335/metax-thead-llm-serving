@@ -15,7 +15,7 @@ here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 ws=$(cd "$here/../.." && pwd)
 # shellcheck source=../../lib/xfer.sh
 . "$ws/lib/xfer.sh"
-PROFILE=${PROFILE:-glm-5.3-flash-w8a8-int8-v3-sglang}
+PROFILE=${PROFILE:-glm-5.3-flash-w8a8-int8-v3-sglang-nol3}
 out=$ws/.cache/deploy
 latest=$out/latest.txt
 
