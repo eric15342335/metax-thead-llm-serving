@@ -100,3 +100,25 @@ __pycache__/
 
 # Another session's dsctl test scratch, which also tripped the duplicate check.
 /projects/deepseek/server/.cache/
+
+# Raw records in the run folders under results/: kept on disk beside the reports, not versioned.
+/results/**/*-requests.jsonl
+/results/**/*.prom
+/results/**/telemetry*.log
+/results/**/mpstat.log
+/results/**/bandwidth.log
+/results/**/*.pt.trace.json.gz
+/results/**/ctx*.jsonl
+/results/**/context-*.jsonl
+/results/**/*.dataset.jsonl
+/results/**/raw/
+/results/**/raw-*/
+/results/**/*.log
+/results/**/*.out
+/results/**/*.pid
+/results/**/*.stdout
+/results/**/*.tar
+/results/**/*.tar.gz
+/results/**/diagnostic/tokeni*.json
+/results/**/diagnostic/rendered.json
+/results/**/runtime/logs/install-*.log
