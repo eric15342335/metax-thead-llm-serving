@@ -75,9 +75,17 @@ function filter(): void {
   }
   const dates = showing.map((r) => r.dataset.date ?? "").sort();
   const range = root.querySelector<HTMLElement>("[data-range]")!;
-  range.textContent = dates.length ? `${dates[0]} to ${dates.at(-1)}` : "";
+  range.textContent = !dates.length ? "" : dates[0] === dates.at(-1) ? dates[0] : `${dates[0]} to ${dates.at(-1)}`;
   range.hidden = !dates.length;
   const changed = status !== "current" || query.value !== "" || FACETS.some((k) => facetValue(k));
+  // The phone drawer's summary names the active facets, so they show while it is closed.
+  const active = FACETS.filter((k) => facetValue(k)).map((k) => {
+    const select = form.elements.namedItem(k) as HTMLSelectElement;
+    return select.selectedOptions[0]?.textContent ?? k;
+  });
+  root.querySelector("[data-filter-summary]")!.textContent = active.length
+    ? `Filters (${active.length} active): ${active.join(", ")}`
+    : "Filters: none active";
   for (const b of root.querySelectorAll<HTMLElement>(".filters [data-reset]")) b.hidden = !changed;
   for (const b of root.querySelectorAll("[data-status-tabs] button")) {
     b.setAttribute("aria-pressed", String((b as HTMLElement).dataset.status === status));
@@ -111,6 +119,7 @@ function chart(): void {
   for (const row of rows) {
     const box = row.querySelector<HTMLInputElement>("input[type=checkbox]");
     if (box) box.checked = selected.includes(row.dataset.id ?? "");
+    row.querySelector(".swatch")?.removeAttribute("style");
   }
   root.querySelector("[data-count]")!.textContent = String(selected.length);
   const runs = selected.map((id) => data[id]);
@@ -160,25 +169,30 @@ function chart(): void {
   const same = fields.filter(([f]) => shared(f, runs) !== undefined);
   const differ = fields.filter(([f]) => shared(f, runs) === undefined);
   list(contract, [
-    `Comparing ${runs.length} run${runs.length > 1 ? "s" : ""}`,
+    `${runs.length} run${runs.length > 1 ? "s" : ""}`,
     ...same.map(([f, name]) => `${name}: ${shared(f, runs)}`),
   ]);
   if (differ.length) {
     list(
       diff,
-      differ.map(([f, name]) => `${name} differs: ${[...new Set(runs.map((r) => r[f] ?? "not recorded"))].join(", ")}`),
+      differ.map(([f, name]) => `${name}: ${[...new Set(runs.map((r) => r[f] ?? "not recorded"))].join(", ")}`),
     );
   } else diff.replaceChildren();
   const specs = runs.map((r) => r.spec);
   const bySpec = specs.every((s) => s) && new Set(specs).size === specs.length;
   const METHODS = ["none", "MTP", "DFlash2", "DSpark"];
   const rank = (r: RunData) => (bySpec ? METHODS.indexOf(r.spec ?? "") + 1 || METHODS.length + 1 : 0);
-  const arms = [...runs]
-    .sort((a, b) => rank(a) - rank(b))
-    .map((r) => ({
-      label: bySpec ? (r.specLabel as string) : `${r.date} ${r.title}`,
-      points: r.points,
-    }));
+  const sorted = selected.map((id) => ({ id, r: data[id] })).sort((a, b) => rank(a.r) - rank(b.r));
+  const arms = sorted.map(({ r }) => ({
+    label: bySpec ? (r.specLabel as string) : `${r.date} ${r.title}`,
+    points: r.points,
+  }));
+  // Each plotted row gets a swatch in its curve's colour (the chart's palette order).
+  for (const row of rows) {
+    const swatch = row.querySelector<HTMLElement>(".swatch");
+    const i = sorted.findIndex((s) => s.id === row.dataset.id);
+    if (swatch && i >= 0) swatch.style.background = `var(--chart-${(i % 6) + 1})`;
+  }
   chartEl.hidden = false;
   messageEl.hidden = true;
   draw(chartEl, { arms, metric: mode, baseline: arms.find((a) => a.label === "None")?.label ?? arms[0].label });

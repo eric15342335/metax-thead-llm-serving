@@ -8,7 +8,13 @@ import { allRuns, runUrl, url } from "../../lib/site.ts";
 import { hasSweep, newestFirst } from "../../lib/views.ts";
 
 const { runs } = await allRuns();
-const ordered = [...runs].sort((a, b) => Number(b.status === "current") - Number(a.status === "current") || newestFirst(a, b));
+// Current runs first; within them, runs that can be plotted before comparisons and diagnoses.
+const ordered = [...runs].sort(
+  (a, b) =>
+    Number(b.status === "current") - Number(a.status === "current") ||
+    Number(hasSweep(b)) - Number(hasSweep(a)) ||
+    newestFirst(a, b),
+);
 const current = runs.filter((r) => r.status === "current").length;
 const withHistory = runs.filter((r) => r.status === "current" || r.status === "historical").length;
 const dates = runs.map((r) => r.date).sort();
@@ -72,6 +78,10 @@ const c = (r: (typeof runs)[number], level: number) => at(mainSeries(r)?.short ?
         </div>
         <input type="search" name="q" placeholder="Filter by title, run, model or engine…" aria-label="Filter runs" />
       </div>
+      <!-- On phones the facets fold into a native disclosure; on wider screens they are always
+           shown (the summary is hidden and ::details-content stays visible). -->
+      <details class="drawer">
+        <summary><span data-filter-summary>Filters: none active</span></summary>
       <div class="row facets">
         {
           facets.map((f) => (
@@ -86,6 +96,7 @@ const c = (r: (typeof runs)[number], level: number) => at(mainSeries(r)?.short ?
         }
         <button type="button" class="link" data-reset hidden>Reset filters</button>
       </div>
+      </details>
     </form>
 
     <section class="workspace panel" aria-label="Comparison">
@@ -98,6 +109,7 @@ const c = (r: (typeof runs)[number], level: number) => at(mainSeries(r)?.short ?
       <div class="strip contract"><div class="seps" data-contract><ul><li>No runs selected</li></ul></div></div>
       <div class="canvas">
         <div class="chart" id="compare-chart"></div>
+        <p class="muted small pareto-note">Dashed vertical lines: TPOT 50 ms and 100 ms.</p>
         <div class="message" data-message hidden></div>
         <noscript><p class="muted">The comparison chart needs JavaScript; every run's numbers are in the table below and on its page.</p></noscript>
       </div>
@@ -114,7 +126,7 @@ const c = (r: (typeof runs)[number], level: number) => at(mainSeries(r)?.short ?
       <table class="data runs-table">
         <thead>
           <tr>
-            <th><span class="visually-hidden">Compare</span></th>
+            <th>Plot</th>
             <th><button type="button" class="sort" data-sort="date">Date ↓</button></th>
             <th>Status</th>
             <th>Run & Configuration</th>
@@ -141,10 +153,15 @@ const c = (r: (typeof runs)[number], level: number) => at(mainSeries(r)?.short ?
                 data-c8={c(r, 8) ?? ""}
                 data-c64={c(r, 64) ?? ""}
                 data-search={`${r.title} ${r.run} ${modelName(r.model)} ${stack(r)} ${gpuName(r.gpu.name)}`.toLowerCase()}
-                class={r.status === "current" ? "" : "dim"}
+                class:list={[{ dim: r.status !== "current" }, { nodata: !hasSweep(r) }]}
               >
-                <td>
-                  {hasSweep(r) && <input type="checkbox" aria-label={`Compare ${r.title}`} title="Add to the comparison chart" />}
+                <td class="plot">
+                  {hasSweep(r) && (
+                    <>
+                      <input type="checkbox" aria-label={`Plot ${r.title}`} title="Add to the comparison chart" />
+                      <span class="swatch" aria-hidden="true"></span>
+                    </>
+                  )}
                 </td>
                 <td class="mono">{r.date}</td>
                 <td><StatusPill status={r.status} /></td>
@@ -154,7 +171,7 @@ const c = (r: (typeof runs)[number], level: number) => at(mainSeries(r)?.short ?
                     <ul>
                       <li>{hardware(r)}</li>
                       <li>{stack(r)}</li>
-                      {speculation(r) && <li>{methodName(speculation(r))}</li>}
+                      {speculation(r) && <li>Speculation: {methodName(speculation(r))}</li>}
                       {r.workload?.name && <li>{label(r.workload.name)}</li>}
                       <li class="kind-inline">{label(r.kind)}</li>
                     </ul>
@@ -213,8 +230,49 @@ const c = (r: (typeof runs)[number], level: number) => at(mainSeries(r)?.short ?
     align-items: center;
     justify-content: space-between;
   }
+  /* Facets in an even grid: equal columns, equal gaps. */
   .filters .facets {
-    justify-content: flex-start;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+    gap: 0.5rem 0.75rem;
+  }
+  .filters .facets select {
+    width: 100%;
+  }
+  .drawer > summary {
+    display: none;
+  }
+  @media (min-width: 768px) {
+    /* Always open on wider screens, whatever the details element's state. */
+    .drawer::details-content {
+      content-visibility: visible;
+    }
+  }
+  @media (max-width: 767px) {
+    .drawer > summary {
+      display: list-item;
+      min-height: 2.75rem;
+      line-height: 2.75rem;
+      cursor: pointer;
+      color: var(--lab-text);
+    }
+    .drawer[open] > summary {
+      margin-bottom: 0.5rem;
+    }
+  }
+  .runs-table td.plot {
+    white-space: nowrap;
+  }
+  .runs-table .swatch {
+    display: none;
+    width: 0.75rem;
+    height: 0.25rem;
+    margin-left: 0.375rem;
+    vertical-align: middle;
+    border-radius: 1px;
+  }
+  .runs-table .swatch[style] {
+    display: inline-block;
   }
   .filters .tabs,
   .controls .tabs {
@@ -260,7 +318,7 @@ const c = (r: (typeof runs)[number], level: number) => at(mainSeries(r)?.short ?
     height: 420px;
   }
   .canvas .chart {
-    height: 100%;
+    height: calc(100% - 1.5rem);
   }
   .message {
     position: absolute;
@@ -346,7 +404,7 @@ const c = (r: (typeof runs)[number], level: number) => at(mainSeries(r)?.short ?
     }
     .runs-table tbody tr:not([hidden]) {
       display: grid;
-      grid-template-columns: 1.5rem repeat(3, minmax(0, 1fr));
+      grid-template-columns: 1.75rem repeat(3, minmax(0, 1fr));
       grid-template-areas: "box title title status" ". sub sub sub" ". date date date" ". c1 c8 c64";
       gap: 0.25rem 0.5rem;
       border: 1px solid var(--lab-border);
@@ -386,8 +444,15 @@ const c = (r: (typeof runs)[number], level: number) => at(mainSeries(r)?.short ?
     .runs-table td:nth-child(8) {
       grid-area: c64;
     }
-    .runs-table td.num {
-      text-align: left;
+    /* Rows that cannot be plotted: no checkbox gutter, no row of dashes (the kind is in
+       the configuration line). */
+    .runs-table tbody tr.nodata:not([hidden]) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-areas: "title title status" "sub sub sub" "date date date";
+    }
+    .runs-table tr.nodata td.plot,
+    .runs-table tr.nodata td.num {
+      display: none;
     }
     .runs-table td.num::before {
       content: attr(data-label);
@@ -400,7 +465,6 @@ const c = (r: (typeof runs)[number], level: number) => at(mainSeries(r)?.short ?
       width: 100%;
     }
     .filters .facets {
-      display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .filters .facets select {
