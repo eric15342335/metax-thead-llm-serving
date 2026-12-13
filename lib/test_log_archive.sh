@@ -102,6 +102,10 @@ echo stay > "$r/outside/x/host_0.log"
 mkdir -p "$r/requests/k"
 ! LOG_ARCHIVE_KEY=0000000000000000000000000000000000000000 a "$r/requests/k" "$r/archive" ||
     fail "started with a key it cannot encrypt to"
+a --self-test || fail "the self-test failed: $(cat "$r/last.log")"
+! LOG_ARCHIVE_KEY=0000000000000000000000000000000000000000 a --self-test || fail "the self-test passed a key it cannot encrypt to"
+! ZSTD=false a --self-test || fail "the self-test passed without a working zstd"
+! a --self-test extra || fail "the self-test accepted an extra argument"
 
 gpgconf --homedir "$keys/secret" --kill gpg-agent 2> /dev/null || true
 gpgconf --homedir "$keys/public" --kill gpg-agent 2> /dev/null || true

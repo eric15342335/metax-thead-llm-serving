@@ -2,6 +2,7 @@
 # Compress and encrypt the files of an SGLang --log-requests-target folder, then delete the plaintext.
 # Runs on the server; dsctl.sh start launches it beside every SGLang server:
 #   bash log-archive.sh [--server-pid PID] DIR ARCHIVE_DIR
+#   bash log-archive.sh --self-test   (gpg, zstd and the key work on a probe file, then it is removed)
 # While PID lives, it archives every INTERVAL seconds the files SGLang has rotated away
 # (<host>_<rank>.log.<time>). Once PID has exited, or without --server-pid, it archives every file
 # left in DIR, the last <host>_<rank>.log too, and exits. A file some process still has open is skipped.
@@ -18,7 +19,7 @@ if [ "${1:-}" = --server-pid ]; then
     pid=${2:?--server-pid needs a PID}
     shift 2
 fi
-[ $# = 2 ] || { sed -n '2,14s/^# \{0,1\}//p' "$0" >&2; exit 2; }
+[ $# = 2 ] && [ "$1" != --self-test ] || [ "$*" = --self-test ] || { sed -n '2,15s/^# \{0,1\}//p' "$0" >&2; exit 2; }
 : "${LOG_ARCHIVE_KEY:?Set LOG_ARCHIVE_KEY, the fingerprint of the key to encrypt to}"
 : "${LOG_ARCHIVE_PUBKEY:?Set LOG_ARCHIVE_PUBKEY, the file holding that public key}"
 : "${LOG_ARCHIVE_GNUPGHOME:?Set LOG_ARCHIVE_GNUPGHOME, a keyring folder for the public key only}"
@@ -50,16 +51,31 @@ encrypt() {
         --recipient "$LOG_ARCHIVE_KEY!" "$@"
 }
 
-mkdir -p "$1" "$2"
-dir=$(inside "$1")
-archive=$(inside "$2")
+if [ "$1" != --self-test ]; then
+    mkdir -p "$1" "$2"
+    dir=$(inside "$1")
+    archive=$(inside "$2")
+fi
 [ -x "$ZSTD" ] || command -v "$ZSTD" > /dev/null || die "zstd not found; install it with server-packages.sh"
+command -v gpg > /dev/null || die "gpg not found; install it with server-packages.sh"
 mkdir -p -m 700 "$LOG_ARCHIVE_GNUPGHOME"
 gpg --homedir "$LOG_ARCHIVE_GNUPGHOME" --batch --quiet --import "$LOG_ARCHIVE_PUBKEY" ||
     die "cannot import $LOG_ARCHIVE_PUBKEY"
 # A sign-only fingerprint imports fine but cannot encrypt: find out now, not on every file.
 echo test | encrypt --encrypt > /dev/null ||
     die "cannot encrypt to $LOG_ARCHIVE_KEY; it must name the encryption subkey in $LOG_ARCHIVE_PUBKEY"
+if [ "$1" = --self-test ]; then
+    probe=$(mktemp -d)
+    echo probe > "$probe/probe.log"
+    if ! "$ZSTD" -q "${ZSTD_ARGS[@]}" -o "$probe/probe.zst" -- "$probe/probe.log" ||
+        ! encrypt --output "$probe/probe.gpg" --encrypt "$probe/probe.zst" || [ ! -s "$probe/probe.gpg" ]; then
+        rm -rf -- "$probe"
+        die "self-test: could not compress and encrypt a probe file"
+    fi
+    rm -rf -- "$probe"
+    log "Self-test passed: zstd, gpg and key $LOG_ARCHIVE_KEY can archive a file"
+    exit 0
+fi
 
 # Archive one closed file; returns non-zero and keeps the plaintext when any step fails.
 archive_one() {
