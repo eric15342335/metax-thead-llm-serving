@@ -37,13 +37,25 @@ for (const key of FACETS) (form.elements.namedItem(key) as HTMLSelectElement).va
 
 const facetValue = (key: string) => (form.elements.namedItem(key) as HTMLSelectElement).value;
 
-function visible(row: HTMLTableRowElement): boolean {
+/** Whether ROW passes the filters, leaving out facet EXCEPT (to see what that facet could show). */
+function visible(row: HTMLTableRowElement, except?: string): boolean {
   const d = row.dataset;
   if (status === "current" && d.status !== "current") return false;
   if (status === "historical" && d.status !== "current" && d.status !== "historical") return false;
   const q = query.value.trim().toLowerCase();
   if (q && !d.search?.includes(q)) return false;
-  return FACETS.every((key) => !facetValue(key) || d[key] === facetValue(key));
+  return FACETS.every((key) => key === except || !facetValue(key) || d[key] === facetValue(key));
+}
+
+/** Hide a facet that would not change the list: one value (or none) among the rows the
+ * other filters leave. An active facet always stays. */
+function facets(): void {
+  for (const key of FACETS) {
+    const select = form.elements.namedItem(key) as HTMLSelectElement;
+    const values = new Set(rows.filter((r) => visible(r, key)).map((r) => r.dataset[key] ?? ""));
+    values.delete("");
+    (select.closest("label") as HTMLElement).hidden = !select.value && values.size <= 1;
+  }
 }
 
 function writeUrl(): void {
@@ -124,7 +136,6 @@ function chart(): void {
   root.querySelector("[data-count]")!.textContent = String(selected.length);
   const runs = selected.map((id) => data[id]);
   const contract = root.querySelector<HTMLElement>("[data-contract]")!;
-  const diff = root.querySelector<HTMLElement>("[data-diff]")!;
   root.querySelector<HTMLElement>("[data-presets]")!.hidden = runs.length > 0;
   const mode: Metric = view ?? (runs.length > 1 ? "pareto" : "output");
   for (const b of root.querySelectorAll("[data-views] button")) {
@@ -144,7 +155,6 @@ function chart(): void {
   };
   if (!runs.length) {
     list(contract, ["No runs selected"]);
-    diff.replaceChildren();
     show("Select 1 to 6 benchmark runs below to plot concurrency curves, or load a preset.");
     return;
   }
@@ -152,7 +162,6 @@ function chart(): void {
   const loads = [...new Set(runs.map((r) => r.workload ?? "not recorded"))];
   if (models.length > 1 || loads.length > 1) {
     list(contract, [`Comparing ${runs.length} runs`]);
-    diff.replaceChildren();
     show(
       `Incompatible comparison: selected runs mix different models or workloads (${models.join(" vs ")}${loads.length > 1 ? `; ${loads.join(" vs ")}` : ""}). Keep runs of one model and one workload to plot them.`,
       true,
@@ -166,18 +175,12 @@ function chart(): void {
     ["workload", "Workload"],
     ["specLabel", "Speculation"],
   ];
+  // The header says what the runs share; the legend says what differs.
   const same = fields.filter(([f]) => shared(f, runs) !== undefined);
-  const differ = fields.filter(([f]) => shared(f, runs) === undefined);
   list(contract, [
     `${runs.length} run${runs.length > 1 ? "s" : ""}`,
     ...same.map(([f, name]) => `${name}: ${shared(f, runs)}`),
   ]);
-  if (differ.length) {
-    list(
-      diff,
-      differ.map(([f, name]) => `${name}: ${[...new Set(runs.map((r) => r[f] ?? "not recorded"))].join(", ")}`),
-    );
-  } else diff.replaceChildren();
   const specs = runs.map((r) => r.spec);
   const bySpec = specs.every((s) => s) && new Set(specs).size === specs.length;
   const METHODS = ["none", "MTP", "DFlash2", "DSpark"];
@@ -200,6 +203,7 @@ function chart(): void {
 
 function update(): void {
   filter();
+  facets();
   order();
   chart();
   writeUrl();

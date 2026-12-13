@@ -33,6 +33,17 @@ const facets = [
   { key: "work", name: "Workload", options: facet(runs.flatMap((r) => r.workload?.name ?? [])).map((v) => [v, label(v)]) },
   { key: "kind", name: "Kind", options: facet(runs.map((r) => r.kind)).map((v) => [v, label(v)]) },
 ];
+// A facet with one value among the default view's rows (current runs) starts hidden, as the
+// script would hide it, so the filter bar does not reflow when the script runs.
+const facetValues: Record<string, (r: (typeof runs)[number]) => string> = {
+  hw: hwKey,
+  model: (r) => r.model,
+  engine: (r) => r.engine.name,
+  spec: (r) => speculation(r) ?? "",
+  work: (r) => r.workload?.name ?? "",
+  kind: (r) => r.kind,
+};
+const quiet = (key: string) => new Set(shownRuns.map(facetValues[key]).filter(Boolean)).size <= 1;
 // What the client needs to chart a selection.
 const chartData = Object.fromEntries(
   runs.filter(hasSweep).map((r) => [
@@ -90,7 +101,7 @@ const c = (r: (typeof runs)[number], level: number) => at(mainSeries(r)?.short ?
       <div class="row facets">
         {
           facets.map((f) => (
-            <label>
+            <label hidden={quiet(f.key)}>
               <span class="visually-hidden">{f.name}</span>
               <select name={f.key}>
                 <option value="">{f.name}: All</option>
@@ -114,11 +125,9 @@ const c = (r: (typeof runs)[number], level: number) => at(mainSeries(r)?.short ?
       <div class="strip contract"><div class="seps" data-contract><ul><li>No runs selected</li></ul></div></div>
       <div class="canvas">
         <div class="chart" id="compare-chart"></div>
-        <p class="muted small pareto-note">Dashed vertical lines: TPOT 50 ms and 100 ms.</p>
         <div class="message" data-message hidden></div>
         <noscript><p class="muted">The comparison chart needs JavaScript; every run's numbers are in the table below and on its page.</p></noscript>
       </div>
-      <div class="strip diff"><div class="seps" data-diff></div></div>
       <div class="presets" data-presets hidden>
         <div class="seps"><ul>
           <li class="lead">Presets:</li>
@@ -132,7 +141,7 @@ const c = (r: (typeof runs)[number], level: number) => at(mainSeries(r)?.short ?
         <thead>
           <tr>
             <th>Plot</th>
-            <th><button type="button" class="sort" data-sort="date">Date ↓</button></th>
+            <th aria-sort="descending"><button type="button" class="sort" data-sort="date">Date</button></th>
             <th>Status</th>
             <th>Run & Configuration</th>
             <th>Kind</th>
@@ -163,8 +172,8 @@ const c = (r: (typeof runs)[number], level: number) => at(mainSeries(r)?.short ?
                 <td class="plot">
                   {hasSweep(r) && (
                     <>
-                      <input type="checkbox" aria-label={`Plot ${r.title}`} title="Add to the comparison chart" />
                       <span class="swatch" aria-hidden="true"></span>
+                      <input type="checkbox" aria-label={`Plot ${r.title}`} title="Add to the comparison chart" />
                     </>
                   )}
                 </td>
@@ -268,16 +277,32 @@ const c = (r: (typeof runs)[number], level: number) => at(mainSeries(r)?.short ?
   .runs-table td.plot {
     white-space: nowrap;
   }
+  /* The curve's colour as a short line (unlike the square checkbox), in a slot every row
+     keeps, so checking a row never moves its text. */
   .runs-table .swatch {
-    display: none;
-    width: 0.75rem;
-    height: 0.25rem;
-    margin-left: 0.375rem;
+    display: inline-block;
+    visibility: hidden;
+    width: 0.875rem;
+    height: 0.1875rem;
+    margin-right: 0.375rem;
     vertical-align: middle;
-    border-radius: 1px;
+    border-radius: 2px;
   }
   .runs-table .swatch[style] {
-    display: inline-block;
+    visibility: visible;
+  }
+  /* Sort cues on every sortable column: a muted arrow pair, the active one in the accent. */
+  .runs-table .sort::after {
+    content: " ↕";
+    color: var(--lab-muted);
+  }
+  .runs-table th[aria-sort="ascending"] .sort::after {
+    content: " ↑";
+    color: var(--lab-accent);
+  }
+  .runs-table th[aria-sort="descending"] .sort::after {
+    content: " ↓";
+    color: var(--lab-accent);
   }
   .filters .tabs,
   .controls .tabs {
@@ -323,7 +348,7 @@ const c = (r: (typeof runs)[number], level: number) => at(mainSeries(r)?.short ?
     height: 420px;
   }
   .canvas .chart {
-    height: calc(100% - 1.5rem);
+    height: 100%;
   }
   .message {
     position: absolute;
@@ -341,12 +366,6 @@ const c = (r: (typeof runs)[number], level: number) => at(mainSeries(r)?.short ?
     background: var(--lab-pill-historical-bg);
     border-radius: 6px;
     padding: 1rem;
-  }
-  .diff {
-    border-top: 1px solid var(--lab-border);
-  }
-  .diff:has([data-diff]:empty) {
-    display: none;
   }
   .presets .lead + li::before {
     visibility: hidden;
@@ -397,8 +416,9 @@ const c = (r: (typeof runs)[number], level: number) => at(mainSeries(r)?.short ?
     clip: rect(0 0 0 0);
   }
   @media (max-width: 767px) {
+    /* Tall enough on a phone for the Pareto chart's top band of reference labels. */
     .canvas {
-      height: 300px;
+      height: 360px;
     }
     .runs-table thead {
       display: none;
@@ -409,8 +429,9 @@ const c = (r: (typeof runs)[number], level: number) => at(mainSeries(r)?.short ?
     }
     .runs-table tbody tr:not([hidden]) {
       display: grid;
-      grid-template-columns: 1.75rem repeat(3, minmax(0, 1fr));
-      grid-template-areas: "box title title status" ". sub sub sub" ". date date date" ". c1 c8 c64";
+      /* The metric tracks size to their content from the left; the last track takes the rest. */
+      grid-template-columns: 2.5rem auto auto auto 1fr;
+      grid-template-areas: "box title title title title" ". sub sub sub sub" ". date date date status" ". c1 c8 c64 .";
       gap: 0.25rem 0.5rem;
       border: 1px solid var(--lab-border);
       border-radius: 6px;
@@ -449,15 +470,13 @@ const c = (r: (typeof runs)[number], level: number) => at(mainSeries(r)?.short ?
     .runs-table td:nth-child(8) {
       grid-area: c64;
     }
-    /* Rows that cannot be plotted: no checkbox gutter, no row of dashes (the kind is in
-       the configuration line). */
-    .runs-table tbody tr.nodata:not([hidden]) {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      grid-template-areas: "title title status" "sub sub sub" "date date date";
-    }
-    .runs-table tr.nodata td.plot,
+    /* Rows that cannot be plotted keep the left column (empty) but print no row of dashes;
+       the kind is in the configuration line. */
     .runs-table tr.nodata td.num {
       display: none;
+    }
+    .runs-table td.num {
+      padding-right: 1rem !important;
     }
     .runs-table td.num::before {
       content: attr(data-label);
