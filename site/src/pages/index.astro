@@ -339,6 +339,13 @@ const archived = runs.length - currentRuns.length;
     .setups .c8 { grid-area: c8; }
     .setups .c64 { grid-area: c64; }
     .setups .links { grid-area: links; }
+    /* WCAG 2.2 target size: these links are at least 24px tall on phones. */
+    .metabar a,
+    .setups .links a {
+      display: inline-block;
+      min-height: 1.5rem;
+      line-height: 1.5rem;
+    }
     .setups .latest { grid-area: latest; }
     .setups td.num {
       text-align: left;
