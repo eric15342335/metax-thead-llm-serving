@@ -1,23 +1,22 @@
 #!/usr/bin/env bash
 # Let the gateway (n100) open its model tunnel to this GPU server, and nothing else. Runs on the server:
-#   bash tunnel-key.sh [--allow-8001] [--remove] SERVER_ENV
+#   bash tunnel-key.sh [--remove] SERVER_ENV
 # Reads TUNNEL_KEY (one public key line, "ssh-ed25519 AAAA... tunnel-only@n100") from SERVER_ENV and
-# writes it to ~/.ssh/authorized_keys, limited to forwarding 127.0.0.1:8000, plus 8001 with
-# --allow-8001: no shell, no other port. The line is matched by the key itself, not its comment, so a
-# rerun replaces it instead of adding a second one; --remove deletes it. Empty TUNNEL_KEY: does nothing.
+# writes it to ~/.ssh/authorized_keys, limited to forwarding to ports on this server (127.0.0.1:*, the
+# gateway picks which): no shell, no other host. The line is matched by the key itself, not its
+# comment, so a rerun replaces it instead of adding a second one; --remove deletes it. Empty
+# TUNNEL_KEY: does nothing.
 # No from= option: the gateway arrives through the cluster's SSH gateway, so the server never sees its
 # address. Refuses on the H3 API host (/root/h3api-tunnel.sh exists), which must not get the key.
 set -euo pipefail
-opts='restrict,port-forwarding,permitopen="127.0.0.1:8000"'
 remove=
 env_file=
 usage() {
-    sed -n '2,9s/^# \{0,1\}//p' "$0"
+    sed -n '2,10s/^# \{0,1\}//p' "$0"
     exit 2
 }
 for a in "$@"; do
     case $a in
-        --allow-8001) opts+=',permitopen="127.0.0.1:8001"' ;;
         --remove) remove=1 ;;
         -*) usage ;;
         *) env_file=$a ;;
@@ -50,8 +49,8 @@ grep -vF -- " $body" "$file" > "$tmp" || [ $? = 1 ]
 if [ -n "$remove" ]; then
     echo "tunnel-key: removed the tunnel key from $file"
 else
-    printf '%s,command="/bin/false" %s\n' "$opts" "$key" >> "$tmp"
-    echo "tunnel-key: tunnel key in $file with $opts"
+    printf 'restrict,port-forwarding,permitopen="127.0.0.1:*",command="/bin/false" %s\n' "$key" >> "$tmp"
+    echo "tunnel-key: tunnel key in $file, forwarding only to 127.0.0.1"
 fi
 chmod 600 "$tmp"
 mv "$tmp" "$file"
