@@ -1,0 +1,14 @@
+schema: 1
+title: "GLM-5.3-Flash speculative decoding on 8x C550, Mamba 132"
+date: 2026-12-01
+gpu:
+  name: c550
+  cards: 8
+model: "glm-5.3-flash"
+engine:
+  name: "sglang"
+  version: "0.5.19"
+kind: benchmark
+status: historical
+source:
+  tool: "see README.md"

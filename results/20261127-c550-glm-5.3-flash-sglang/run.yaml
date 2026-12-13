@@ -1,0 +1,20 @@
+schema: 1
+title: "GLM-5.3-Flash W8A8 on 8x C550, SGLang, no speculation"
+date: 2026-11-27
+gpu:
+  name: c550
+  cards: 8
+model: "glm-5.3-flash"
+engine:
+  name: "sglang"
+  version: "0.5.19"
+kind: benchmark
+status: historical
+source:
+  tool: "lib/bench_matrix.py"
+  arguments: "--output /root/glm-sglang/results/bench-20261127-sglang-tp8 --effort low --short-levels 1,2,4,8,16,32,64,128,256 --context-source /root/glm-sglang/bench/rfc9293.txt --context-targets 4000,16000,64000,131072,250000 --context-levels 1,2,4 --context-max-batch-tokens 600000"
+  tool_commit: "unknown"
+series:
+  - label: "glm-5.3-flash-sglang"
+    format: bench_matrix
+    file: "manifest.json"

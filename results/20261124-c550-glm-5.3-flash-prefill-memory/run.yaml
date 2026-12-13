@@ -1,0 +1,14 @@
+schema: 1
+title: "GLM-5.3-Flash near-limit prefill memory"
+date: 2026-11-24
+gpu:
+  name: c550
+  cards: 8
+model: "glm-5.3-flash"
+engine:
+  name: "vllm"
+  version: "unknown"
+kind: diagnosis
+status: historical
+source:
+  tool: "see README.md"

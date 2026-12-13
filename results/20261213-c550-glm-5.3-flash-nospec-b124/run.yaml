@@ -1,0 +1,20 @@
+schema: 1
+title: "GLM-5.3-Flash, no speculation, batch 1 to 4 repeat"
+date: 2026-12-13
+gpu:
+  name: c550
+  cards: 8
+model: "glm-5.3-flash"
+engine:
+  name: "sglang"
+  version: "0.5.21"
+kind: benchmark
+status: historical
+source:
+  tool: "lib/bench_matrix.py"
+  arguments: "--output /root/deepseek-w8a8/results/20261213-glm53-nospec-b124 --short-levels 1,2,4 --context-source rfc9293.txt --context-targets 32000 --context-levels 1,2,4 --context-requests 4"
+  tool_commit: "unknown"
+series:
+  - label: "glm-5.3-flash-nospec-b124"
+    format: bench_matrix
+    file: "manifest.json"

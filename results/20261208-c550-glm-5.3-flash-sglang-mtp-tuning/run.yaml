@@ -1,0 +1,83 @@
+schema: 1
+title: "Tuning MTP speculative decoding for GLM-5.3-Flash on 8x C550"
+date: 2026-12-08
+gpu:
+  name: c550
+  cards: 8
+model: "glm-5.3-flash"
+engine:
+  name: "sglang"
+  version: "0.5.19"
+kind: benchmark
+status: historical
+source:
+  tool: "lib/bench_matrix.py"
+  arguments: "--output /root/glm-mtp-20261208/acc-fixed3/ctx --short-levels  --context-source rfc9293.txt --context-targets 131072 --context-levels 1 --context-requests 1 --context-max-output 256"
+  tool_commit: "unknown"
+series:
+  - label: "acc-fixed3/ctx"
+    format: bench_matrix
+    file: "acc-fixed3/ctx/manifest.json"
+  - label: "acc-proven/ctx"
+    format: bench_matrix
+    file: "acc-proven/ctx/manifest.json"
+  - label: "bench-adaptive3-c1/run"
+    format: bench_matrix
+    file: "bench-adaptive3-c1/run/manifest.json"
+  - label: "bench-adaptive3-c1/warm"
+    format: bench_matrix
+    file: "bench-adaptive3-c1/warm/manifest.json"
+  - label: "bench-adaptive3/run"
+    format: bench_matrix
+    file: "bench-adaptive3/run/manifest.json"
+  - label: "bench-adaptive3/warm"
+    format: bench_matrix
+    file: "bench-adaptive3/warm/manifest.json"
+  - label: "bench-fixed1/run"
+    format: bench_matrix
+    file: "bench-fixed1/run/manifest.json"
+  - label: "bench-fixed1/warm"
+    format: bench_matrix
+    file: "bench-fixed1/warm/manifest.json"
+  - label: "bench-fixed3-repeat/run"
+    format: bench_matrix
+    file: "bench-fixed3-repeat/run/manifest.json"
+  - label: "bench-fixed3-repeat/warm"
+    format: bench_matrix
+    file: "bench-fixed3-repeat/warm/manifest.json"
+  - label: "bench-fixed3/run"
+    format: bench_matrix
+    file: "bench-fixed3/run/manifest.json"
+  - label: "bench-fixed3/warm"
+    format: bench_matrix
+    file: "bench-fixed3/warm/manifest.json"
+  - label: "bench-fixed5/run"
+    format: bench_matrix
+    file: "bench-fixed5/run/manifest.json"
+  - label: "bench-fixed5/warm"
+    format: bench_matrix
+    file: "bench-fixed5/warm/manifest.json"
+  - label: "bench-nextn2/run"
+    format: bench_matrix
+    file: "bench-nextn2/run/manifest.json"
+  - label: "bench-nextn2/warm"
+    format: bench_matrix
+    file: "bench-nextn2/warm/manifest.json"
+  - label: "bench-patched-ar/run"
+    format: bench_matrix
+    file: "bench-patched-ar/run/manifest.json"
+  - label: "bench-patched-ar/warm"
+    format: bench_matrix
+    file: "bench-patched-ar/warm/manifest.json"
+  - label: "bench-proven-repeat/run"
+    format: bench_matrix
+    file: "bench-proven-repeat/run/manifest.json"
+  - label: "bench-proven-repeat/warm"
+    format: bench_matrix
+    file: "bench-proven-repeat/warm/manifest.json"
+  - label: "bench-specoff/run"
+    format: bench_matrix
+    file: "bench-specoff/run/manifest.json"
+  - label: "bench-specoff/warm"
+    format: bench_matrix
+    file: "bench-specoff/warm/manifest.json"

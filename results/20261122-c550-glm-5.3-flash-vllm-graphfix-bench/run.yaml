@@ -1,0 +1,14 @@
+schema: 1
+title: "GLM-5.3-Flash W8A8 full benchmark with the pinned CUDA graph list"
+date: 2026-11-22
+gpu:
+  name: c550
+  cards: 8
+model: "glm-5.3-flash"
+engine:
+  name: "vllm"
+  version: "0.30.0"
+kind: benchmark
+status: historical
+source:
+  tool: "see README.md"

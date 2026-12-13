@@ -1,0 +1,15 @@
+schema: 1
+title: "GLM-5.3-Flash: four speculative modes under coding traffic"
+date: 2026-12-13
+gpu:
+  name: c550
+  cards: 8
+model: "glm-5.3-flash"
+engine:
+  name: "sglang"
+  version: "0.5.21"
+kind: comparison
+status: current
+source:
+  tool: "unknown"
+constituents: [20261213-c550-glm-5.3-flash-dflash2-coding, 20261213-c550-glm-5.3-flash-dspark-g8-coding, 20261213-c550-glm-5.3-flash-mtp-coding, 20261213-c550-glm-5.3-flash-nospec-coding]

@@ -1,0 +1,23 @@
+schema: 1
+title: "Does the DSA kpool metadata fusion flag speed up GLM-5.3-Flash?"
+date: 2026-12-06
+gpu:
+  name: c550
+  cards: 8
+model: "glm-5.3-flash"
+engine:
+  name: "sglang"
+  version: "0.5.19"
+kind: diagnosis
+status: historical
+source:
+  tool: "lib/bench_matrix.py"
+  arguments: "--output /root/deepseek-w8a8/bench-fusion-off --short-levels 1,2,4,8,16,31"
+  tool_commit: "unknown"
+series:
+  - label: "bench-fusion-off"
+    format: bench_matrix
+    file: "bench-fusion-off/manifest.json"
+  - label: "bench-fusion-on"
+    format: bench_matrix
+    file: "bench-fusion-on/manifest.json"

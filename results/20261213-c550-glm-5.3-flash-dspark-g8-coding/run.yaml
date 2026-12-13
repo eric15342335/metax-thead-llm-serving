@@ -1,0 +1,20 @@
+schema: 1
+title: "GLM-5.3-Flash, DSpark gamma 8, coding traffic"
+date: 2026-12-13
+gpu:
+  name: c550
+  cards: 8
+model: "glm-5.3-flash"
+engine:
+  name: "sglang"
+  version: "0.5.21"
+kind: benchmark
+status: current
+source:
+  tool: "lib/bench_matrix.py"
+  arguments: "--output /root/deepseek-w8a8/results/20261213-glm53-dspark-g8-coding --short-levels 1,2,4,8,16,32,64 --short-profile coding --short-max-output 512"
+  tool_commit: "unknown"
+series:
+  - label: "glm-5.3-flash-dspark-g8-coding"
+    format: bench_matrix
+    file: "manifest.json"

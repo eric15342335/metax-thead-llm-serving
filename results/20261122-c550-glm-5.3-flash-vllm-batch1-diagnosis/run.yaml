@@ -1,0 +1,14 @@
+schema: 1
+title: "Batch-1 slowdown under MAX_NUM_SEQS=384 diagnosed"
+date: 2026-11-22
+gpu:
+  name: c550
+  cards: 8
+model: "glm-5.3-flash"
+engine:
+  name: "vllm"
+  version: "0.30.0"
+kind: diagnosis
+status: historical
+source:
+  tool: "see README.md"

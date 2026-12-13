@@ -1,0 +1,14 @@
+schema: 1
+title: "GLM-5.3-Flash W8A8 with EAGLE on 4x PPU-ZW810"
+date: 2026-11-27
+gpu:
+  name: ppu-zw810
+  cards: 4
+model: "glm-5.3-flash"
+engine:
+  name: "sglang"
+  version: "0.5.21"
+kind: failed-attempt
+status: failed
+source:
+  tool: "see README.md"

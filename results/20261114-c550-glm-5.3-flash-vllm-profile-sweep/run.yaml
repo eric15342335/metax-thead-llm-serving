@@ -1,0 +1,14 @@
+schema: 1
+title: "GLM-5.3-Flash W8A8 profile and sweep, 14 November 2026"
+date: 2026-11-14
+gpu:
+  name: c550
+  cards: 8
+model: "glm-5.3-flash"
+engine:
+  name: "vllm"
+  version: "0.30.0"
+kind: benchmark
+status: superseded
+source:
+  tool: "see README.md"

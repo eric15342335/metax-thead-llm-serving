@@ -1,0 +1,14 @@
+schema: 1
+title: "GLM-5.3-Flash W8A8 on eight ZW810 PPUs, rerun"
+date: 2026-11-22
+gpu:
+  name: ppu-zw810
+  cards: 8
+model: "glm-5.3-flash"
+engine:
+  name: "sglang"
+  version: "unknown"
+kind: benchmark
+status: historical
+source:
+  tool: "see README.md"

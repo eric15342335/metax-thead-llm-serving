@@ -1,0 +1,14 @@
+schema: 1
+title: "GLM-5.3-Flash on 8x C550: expert parallel 8 vs. 1"
+date: 2026-12-05
+gpu:
+  name: c550
+  cards: 8
+model: "glm-5.3-flash"
+engine:
+  name: "sglang"
+  version: "0.5.19"
+kind: comparison
+status: historical
+source:
+  tool: "unknown"

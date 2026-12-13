@@ -1,0 +1,14 @@
+schema: 1
+title: "GLM-5.3-Flash on four PPU-ZW810: TP4 baseline and MTP, 29 October"
+date: 2026-10-29
+gpu:
+  name: ppu-zw810
+  cards: 4
+model: "glm-5.3-flash"
+engine:
+  name: "unknown"
+  version: "unknown"
+kind: benchmark
+status: historical
+source:
+  tool: "unknown"

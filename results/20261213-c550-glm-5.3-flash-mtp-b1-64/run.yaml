@@ -1,0 +1,20 @@
+schema: 1
+title: "GLM-5.3-Flash, MTP adaptive, batch 1 to 64"
+date: 2026-12-13
+gpu:
+  name: c550
+  cards: 8
+model: "glm-5.3-flash"
+engine:
+  name: "sglang"
+  version: "0.5.21"
+kind: benchmark
+status: current
+source:
+  tool: "lib/bench_matrix.py"
+  arguments: "--output /root/deepseek-w8a8/results/20261213-glm53-mtp-b1-64 --short-levels 1,2,4,8,16,32,64 --context-source rfc9293.txt --context-targets 32000 --context-levels 1,2,4 --context-requests 4"
+  tool_commit: "unknown"
+series:
+  - label: "glm-5.3-flash-mtp-b1-64"
+    format: bench_matrix
+    file: "manifest.json"

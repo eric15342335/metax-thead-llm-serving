@@ -1,0 +1,23 @@
+schema: 1
+title: "Orca GLM-5.3-Flash W8A8 on 8 C550s"
+date: 2026-11-23
+gpu:
+  name: c550
+  cards: 8
+model: "glm-5.3-flash"
+engine:
+  name: "vllm"
+  version: "unknown"
+kind: benchmark
+status: historical
+source:
+  tool: "lib/bench_matrix.py"
+  arguments: "--output matrix --short-levels 1,2,4 --short-waves 1 --short-min-requests 8 --short-words 150 --short-max-output 256 --context-source input/rfc9293.txt --context-targets 4000,16000,64000,120000 --context-levels 1,2,4 --context-requests 4 --context-max-output 256"
+  tool_commit: "unknown"
+series:
+  - label: "matrix"
+    format: bench_matrix
+    file: "matrix/manifest.json"
+  - label: "sweep"
+    format: bench_matrix
+    file: "sweep/manifest.json"

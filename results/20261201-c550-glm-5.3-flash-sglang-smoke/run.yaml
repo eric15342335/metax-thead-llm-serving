@@ -1,0 +1,32 @@
+schema: 1
+title: "GLM-5.3-Flash under SGLang through dsctl.sh, smoke test"
+date: 2026-12-01
+gpu:
+  name: c550
+  cards: 8
+model: "glm-5.3-flash"
+engine:
+  name: "sglang"
+  version: "0.5.19"
+kind: diagnosis
+status: historical
+source:
+  tool: "lib/bench_matrix.py"
+  arguments: "--output ../results/20261130-dcp8-diag-128000 --short-levels  --context-source rfc9293.txt --context-targets 128000 --context-levels 1 --context-requests 1"
+  tool_commit: "unknown"
+series:
+  - label: "dcp8-diag-128k"
+    format: bench_matrix
+    file: "dcp8-diag-128k/manifest.json"
+  - label: "fix-128000"
+    format: bench_matrix
+    file: "fix-128000/manifest.json"
+  - label: "fix-256000"
+    format: bench_matrix
+    file: "fix-256000/manifest.json"
+  - label: "fix-c2-64000"
+    format: bench_matrix
+    file: "fix-c2-64000/manifest.json"
+  - label: "nodcp-256k"
+    format: bench_matrix
+    file: "nodcp-256k/manifest.json"
