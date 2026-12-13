@@ -1,0 +1,14 @@
+schema: 1
+title: "MiniMax H3 C550 deployment attempt"
+date: 2026-11-15
+gpu:
+  name: c550
+  cards: 4
+model: "minimax-h3"
+engine:
+  name: "vllm"
+  version: "unknown"
+kind: failed-attempt
+status: failed
+source:
+  tool: "see README.md"
