@@ -50,6 +50,12 @@ __pycache__/
 /projects/**/results/ppu-bench-*/raw/
 /projects/**/results/bench-*/raw/
 /projects/**/results/**/raw-*/
+/projects/qwen38/results/bench-20261201-193540/*/*.log
+/projects/qwen38/results/bench-20261201-193540/*/metrics-*.txt
+/projects/qwen38/results/bench-20261201-193540/*/mx-smi-*.txt
+/projects/qwen38/results/bench-20261201-193540/*/*.json
+/projects/qwen38/results/smoke-20261201-192113/
+/projects/qwen38/results/*/steps.jsonl
 /projects/**/*.pt.trace.json.gz
 /projects/**/ctx*.jsonl
 /projects/**/context-*.jsonl
