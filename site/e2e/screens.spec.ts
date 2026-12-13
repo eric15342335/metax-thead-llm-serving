@@ -230,6 +230,116 @@ function layout(): Layout {
   };
 }
 
+interface Round2 {
+  firstChartLate: string[];
+  weakComponents: string[];
+  numbersNotRight: string[];
+  headersCut: string[];
+  labelsOutsidePlot: string[];
+  labelsOffColour: string[];
+}
+
+// Runs in the page: the review-round-2 defects.
+function round2(): Round2 {
+  const shown = (el: Element) =>
+    el.checkVisibility({ contentVisibilityAuto: true }) && el.getBoundingClientRect().width > 0;
+  const rgb = (colour: string) => {
+    const probe = document.createElement("span");
+    probe.style.color = colour;
+    document.body.append(probe);
+    const out = getComputedStyle(probe).color;
+    probe.remove();
+    return out
+      .match(/[\d.]+/g)!
+      .slice(0, 3)
+      .map(Number);
+  };
+  // WCAG relative luminance and contrast, for non-text UI components (axe checks text only).
+  const lum = ([r, g, b]: number[]) =>
+    [r, g, b]
+      .map((v) => v / 255)
+      .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+      .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const contrast = (a: string, b: string) => {
+    const [hi, lo] = [lum(rgb(a)), lum(rgb(b))].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+  const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const phone = innerWidth < 768;
+  // 1. On a phone, the Results comparison chart starts within the first 844 px.
+  const firstChartLate: string[] = [];
+  const compare = document.getElementById("compare-chart");
+  if (phone && compare && compare.getBoundingClientRect().top + scrollY > 844)
+    firstChartLate.push(`#compare-chart at ${Math.round(compare.getBoundingClientRect().top + scrollY)} px`);
+  // 2. Dark theme: 3:1 for the pressed tab's indicator, checkbox borders and chart gridlines.
+  const weakComponents: string[] = [];
+  if (document.documentElement.dataset.theme === "dark") {
+    const canvas = css("--lab-canvas");
+    for (const b of document.querySelectorAll<HTMLElement>('.tabs button[aria-pressed="true"]')) {
+      if (!shown(b)) continue;
+      const bar = getComputedStyle(b).boxShadow.match(/rgba?\([^)]*\)|#[0-9a-f]+/i)?.[0];
+      const other = b.parentElement?.querySelector<HTMLElement>('button[aria-pressed="false"]');
+      const behind = other ? getComputedStyle(other).backgroundColor : canvas;
+      const ratio = bar ? contrast(bar, behind) : 0;
+      if (ratio < 3) weakComponents.push(`pressed tab "${b.textContent?.trim()}" ${ratio.toFixed(2)}`);
+    }
+    for (const box of document.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')) {
+      if (!shown(box)) continue;
+      const ratio = contrast(getComputedStyle(box).borderTopColor, canvas);
+      if (ratio < 3) weakComponents.push(`checkbox border ${ratio.toFixed(2)}`);
+      break;
+    }
+    if (document.querySelector(".chart")) {
+      const ratio = contrast(css("--lab-grid"), canvas);
+      if (ratio < 3) weakComponents.push(`chart gridlines ${ratio.toFixed(2)}`);
+    }
+  }
+  // 3. Numeric cells right-aligned, desktop tables and phone cards alike.
+  const numbersNotRight = [...document.querySelectorAll("main td.num")]
+    .filter(
+      (td) =>
+        shown(td) &&
+        getComputedStyle(td).textAlign !== "right" &&
+        getComputedStyle(td).justifyContent !== "space-between",
+    )
+    .slice(0, 3)
+    .map((td) => `"${td.textContent?.trim()}"`);
+  // 4. No column header cut part-way by its scroll box.
+  const headersCut: string[] = [];
+  for (const th of document.querySelectorAll("main th")) {
+    if (!shown(th)) continue;
+    const box = th.closest(".scroll")?.getBoundingClientRect();
+    const r = th.getBoundingClientRect();
+    if (box && r.left < box.right - 1 && r.right > box.right + 1) headersCut.push(`"${th.textContent?.trim()}"`);
+  }
+  // 5. Data and reference labels inside the plot area; data labels in their series' colour.
+  const labelsOutsidePlot: string[] = [];
+  const labelsOffColour: string[] = [];
+  const series = [1, 2, 3, 4, 5, 6].map((i) => rgb(css(`--chart-${i}`)).join(","));
+  for (const chart of document.querySelectorAll<HTMLElement>(".chart")) {
+    if (!shown(chart) || !chart.dataset.plot) continue;
+    const plot = JSON.parse(chart.dataset.plot) as { x: number; y: number; width: number; height: number };
+    const box = chart.getBoundingClientRect();
+    for (const t of chart.querySelectorAll("svg text")) {
+      const text = t.textContent ?? "";
+      const data = /^c=\d+$/.test(text);
+      const reference = /^TPOT \d+ ms$|leads from/.test(text);
+      if (!(data || reference) || !shown(t)) continue;
+      const r = t.getBoundingClientRect();
+      if (
+        r.left < box.left + plot.x - 1 ||
+        r.right > box.left + plot.x + plot.width + 1 ||
+        r.top < box.top + plot.y - 1 ||
+        r.bottom > box.top + plot.y + plot.height + 1
+      )
+        labelsOutsidePlot.push(`#${chart.id} "${text}"`);
+      if (data && !series.includes(rgb(getComputedStyle(t).fill).join(",")))
+        labelsOffColour.push(`#${chart.id} "${text}"`);
+    }
+  }
+  return { firstChartLate, weakComponents, numbersNotRight, headersCut, labelsOutsidePlot, labelsOffColour };
+}
+
 async function shift(page: Page): Promise<number> {
   return page.evaluate(
     () =>
@@ -266,6 +376,15 @@ test("screenshots and measurements", async ({ browser, request }) => {
     "| Page | Theme | Viewport | Clipped | Chart labels outside | Chart label overlaps | Edge separators | Axis names missing |",
     "| --- | --- | --- | --- | --- | --- | --- | --- |",
   ];
+  const checks2 = [
+    "",
+    "## Layout checks (review round 2 defects)",
+    "",
+    "First chart late: on phones, the Results comparison chart starts below 844 px. Weak components (dark theme): the pressed tab's indicator against the other tabs, checkbox borders and chart gridlines under 3:1. Numbers not right: numeric cells not right-aligned, desktop or phone card. Headers cut: a column header cut part-way by its scroll box. Labels outside plot: data or reference labels outside the plot area. Labels off colour: data labels not in their series' colour.",
+    "",
+    "| Page | Theme | Viewport | First chart late | Weak components | Numbers not right | Headers cut | Labels outside plot | Labels off colour |",
+    "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+  ];
   const defects: string[] = [];
   for (const [name, path] of PAGES) {
     for (const theme of THEMES) {
@@ -277,14 +396,16 @@ test("screenshots and measurements", async ({ browser, request }) => {
         const cls = await shift(page);
         const m = await page.evaluate(measure);
         const l = await page.evaluate(layout);
+        const r2 = await page.evaluate(round2);
         const cell = (items: string[]) => (items.length ? `${items.length}: ${items.slice(0, 3).join("; ")}` : "0");
         checks.push(
           `| ${name} | ${theme} | ${viewport} | ${cell(l.clippedText)} | ${cell(l.labelsOutside)} | ${cell(l.labelOverlaps)} | ${cell(l.edgeSeparators)} | ${cell(l.axisNamesMissing)} |`,
         );
+        checks2.push(
+          `| ${name} | ${theme} | ${viewport} | ${cell(r2.firstChartLate)} | ${cell(r2.weakComponents)} | ${cell(r2.numbersNotRight)} | ${cell(r2.headersCut)} | ${cell(r2.labelsOutsidePlot)} | ${cell(r2.labelsOffColour)} |`,
+        );
         defects.push(
-          ...Object.values(l)
-            .flat()
-            .map((d) => `${name}-${theme}-${viewport}: ${d}`),
+          ...[...Object.values(l), ...Object.values(r2)].flat().map((d) => `${name}-${theme}-${viewport}: ${d}`),
         );
         // Contrast and the other WCAG checks come from axe-core, not from our own arithmetic.
         const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
@@ -316,7 +437,7 @@ test("screenshots and measurements", async ({ browser, request }) => {
     "",
     `Static HTML of the run page (no JavaScript) holds the c=64 output 968.4 and the metadata, per-concurrency and long-context sections: ${noScript.length ? `missing ${noScript.join(", ")}` : "yes"}.`,
   );
-  writeFileSync(join(out!, "measurements.md"), `${[...lines, ...checks].join("\n")}\n`);
+  writeFileSync(join(out!, "measurements.md"), `${[...lines, ...checks, ...checks2].join("\n")}\n`);
   expect(noScript).toEqual([]);
   expect(defects).toEqual([]);
 });
