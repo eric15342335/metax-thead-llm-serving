@@ -46,7 +46,7 @@ The table is a set of observed expensive rows, not an exhaustive or mutually exc
 
 ## Bandwidth and interpretation
 
-Using the prior model-level assumption of 13 billion activated parameters, 1.046 bytes per parameter and perfect eight-way balance gives approximately 1.699 GB of useful active weights per GPU per token. At 15.556 ms this is **109 GB/s per GPU**, about **9.1–9.5%** of the workspace's 1.146–1.201 TB/s single-device streaming-copy measurements. This is a weight-only useful-byte proxy, not a hardware-counter measurement of HBM utilization. KV reads, scales, replication, actual mixed precision, cache reuse and intermediate traffic are not measured here. The C550 peak HBM bandwidth is not established by a primary vendor source in this workspace, so a percentage of vendor peak cannot be reported. See [utilization analysis](../../projects/deepseek/docs/batch1-utilization.md).
+Using the prior model-level assumption of 13 billion activated parameters, 1.046 bytes per parameter and perfect eight-way balance gives approximately 1.699 GB of useful active weights per GPU per token. At 15.556 ms this is **109 GB/s per GPU**, about **9.1–9.5%** of the workspace's 1.146–1.201 TB/s single-device streaming-copy measurements. This is a weight-only useful-byte proxy, not a hardware-counter measurement of HBM utilization. KV reads, scales, replication, actual mixed precision, cache reuse and intermediate traffic are not measured here. The C550 peak HBM bandwidth is not established by a primary vendor source in this workspace, so a percentage of vendor peak cannot be reported. See [utilization analysis](../../docs/reports/20261114-deepseek-v4-flash-batch1-utilization.md).
 
 ## Priorities and possible gains
 
@@ -58,7 +58,7 @@ The following are hypotheses ranked by the observed rank-3 row totals, not demon
 4. **TP collectives:** 1.12–1.50 ms/step per rank. Align rank timelines to distinguish arrival skew from transfer and determine whether fewer collectives or faster small-message communication would help. Halving the rank-3 duration gives an illustrative 0.66 ms/step.
 5. **Quantization and routing:** the three listed quantization rows total about 0.84 ms/step, and the listed gating row about 0.70 ms/step. Fusion could reduce launches and intermediate traffic.
 
-Speculative decoding may reduce target-model steps per output token, but the previous DSpark attempts failed in this runtime. The [prior research](../../projects/deepseek/docs/batch1-optimization-research-20261113.md) records a vendor PR's 123–148 tokens/s on a different W4A8 TP4 configuration; that is not a prediction for this W8A8 TP8 server. Do not retry the previously failed configurations in [batch1-attempts.md](../20261113-c550-deepseek-v4-flash-0731-throughput-tuning/batch1-attempts.md).
+Speculative decoding may reduce target-model steps per output token, but the previous DSpark attempts failed in this runtime. The [prior research](../../docs/reports/20261113-deepseek-v4-flash-batch1-optimization.md) records a vendor PR's 123–148 tokens/s on a different W4A8 TP4 configuration; that is not a prediction for this W8A8 TP8 server. Do not retry the previously failed configurations in [batch1-attempts.md](../20261113-c550-deepseek-v4-flash-0731-throughput-tuning/batch1-attempts.md).
 
 ## Evidence and reproducibility
 

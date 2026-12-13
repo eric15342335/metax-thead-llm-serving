@@ -25,7 +25,7 @@ toolchain. The instructions below remain the route for a running server.
 
 Run from the directory where the new `nvtop` source directory should be created, such as `/root`. The last command runs the build; it does not install it system-wide. `--no-upgrade` skips explicitly requested installed packages but does not prevent dependency upgrades. `lib/server-packages.sh` installs such upgrades and records the versions before and after.
 
-The [27 October observation](../projects/deepseek/docs/throughput-optimization-2026-10-27.md) records a working 3.3.2 snapshot at `/root/nvtop/build/src/nvtop`, with `/usr/local/bin/nvtop` linked to it. It does not establish that the recipe above was the command used for that build.
+The [27 October observation](reports/20261027-deepseek-v4-flash-throughput-optimization.md) records a working 3.3.2 snapshot at `/root/nvtop/build/src/nvtop`, with `/usr/local/bin/nvtop` linked to it. It does not establish that the recipe above was the command used for that build.
 
 On 29 October 2026, the documented source and build commands succeeded on the DeepSeek preview instance at SSH 31189, using upstream commit `71094a9f7dfbfe7cbe9faebfdf055e580a034283`. The MetaX backend was compiled, and a short terminal capture showed devices 0–7 as MXC550. `/usr/local/bin/nvtop` links to `/root/nvtop/build/src/nvtop` (3.3.2), leaving packaged `/usr/bin/nvtop` intact. The user authorized nine dependency upgrades to install the build prerequisites. The server remained healthy and its arithmetic smoke test passed afterwards.
 

@@ -2,7 +2,7 @@
 
 Four read-only Codex research agents ran from the local computer on 29 October
 2026. The checked, combined result is
-[optimization-research-20261029.md](../../docs/optimization-research-20261029.md).
+[optimization-research-20261029.md](../20261029-glm-5.3-flash-optimization-research.md).
 
 | File | Content |
 | --- | --- |

@@ -89,4 +89,4 @@ gate and RAM guard unit test. They do not certify all vendor code.
 
 Live controller reuse was tested 28 October 2026: validated keeper4273 and retained healthy server53840 on8000. No restart or checkpoint recopy occurred.
 
-Concurrency-one measurement recipe: `bash measure-c1.sh 8000` (512 output tokens, three sequential requests after warmup). Results and allocation breakdown: [speed and memory](../../projects/glm/docs/speed-memory-20261028.md).
+Concurrency-one measurement recipe: `bash measure-c1.sh 8000` (512 output tokens, three sequential requests after warmup). Results and allocation breakdown: [speed and memory](../../docs/reports/20261028-glm-5.3-flash-speed-memory.md).

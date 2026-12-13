@@ -2,29 +2,15 @@
 
 ## Refreshing a vendor image (8 December 2026)
 
-[maca-image/](maca-image/README.md) rebuilds any MetaX MACA image with Ubuntu updates, current
-Python packages, a MetaX-enabled nvtop and optionally an SGLang branch, without replacing a single
-vendor-compiled wheel — the check is what each wheel's binaries link against, not its version
-string. One command writes the upload tarball; it refuses to save if a vendor package moved.
-
-First use: `sglang_0.5.21-maca.ai3.10.1.13-torch2.10-py312-ubuntu22.04-amd64-stage1.tar`
-(git-ignored), MetaX `release/v0.5.21` at `2e9f616a` over the 0.5.19 base, 86 apt and 72 pip
-packages upgraded, 74 pinned, nvtop 3.3.2. `[UNTESTED]` on a GPU: the PC has no MetaX device.
-Do not pip install or upgrade MetaX-built packages in it: PyPI serves CUDA builds that will not
-run on this hardware, and torchao, torchcodec, torch_memory_saver and humming-kernels carry no
-MetaX version marker, yet all link libtorch. Keep numpy at 1.26.4; 2.x breaks compiled extensions.
-Known gap: the branch declares sglang-kernel 0.4.7, while the image has
-0.4.6.post1+maca3.10.1.13.torch2.10.0. No MACA build of the newer kernel exists, so a missing
-symbol will surface on the GPU host, not before.
-MACA images run on MetaX hardware only, not on the T-Head PPU-ZW810 (vllm-sail).
+The 0.5.21 image built on 8 December 2026, its warnings and its build logs: [20261208-c550-sglang-0.5.21-image.md](../../docs/reports/20261208-c550-sglang-0.5.21-image.md).
 
 ## Official MetaX Tarballs & KMD 3.8.30 Gate (27 November 2026)
 
-Two official MetaX container archives are saved locally (git-ignored) and audited read-only in [tarball-audit.md](tarball-audit.md) (`[INSPECTED]` / `[UNTESTED]` on KMD `3.8.30`):
+Two official MetaX container archives are saved locally (git-ignored) and audited read-only in [tarball-audit.md](../../docs/reports/20261127-c550-runtime-tarball-audit.md) (`[INSPECTED]` / `[UNTESTED]` on KMD `3.8.30`):
 - `sglang_0.5.19-maca.ai3.10.1.13-torch2.10-py312-ubuntu24.04-amd64.tar` (SDK `3.10.1.11`, `sglang 0.5.19+512ddff883`) — **upload first** for the KMD `3.8.30` gate; only tarball covering DeepSeek-V4 DSpark, GLM-5.3 NextN/MTP, and MiniMax-H3 diffusion in software.
 - `vllm-metax_0.30.0-maca.ai3.9.0.1010-torch2.10-py312-ubuntu24.04-amd64.tar` (SDK `3.9.0.31`, `vllm_metax 0.30.0+gfa7ea7`) — do not upload unmodified for DSpark (lacks PR #344 & Issue #350), GLM-5.3 MTP (commented out), or MiniMax-H3 (no `vllm_omni`).
 
-See [tarball-audit.md](tarball-audit.md) for exact package pins, the 3-step KMD `3.8.30` fallback hierarchy (including `VLLM_ENABLE_MOE_ALIGN_BLOCK_SIZE_TRITON=1` on `vllm-metax-plugin-03950d1-vllm-5df63a7.tar`), and the matched 8× C550 benchmark standard.
+See [tarball-audit.md](../../docs/reports/20261127-c550-runtime-tarball-audit.md) for exact package pins, the 3-step KMD `3.8.30` fallback hierarchy (including `VLLM_ENABLE_MOE_ALIGN_BLOCK_SIZE_TRITON=1` on `vllm-metax-plugin-03950d1-vllm-5df63a7.tar`), and the matched 8× C550 benchmark standard.
 
 ## H3 Python 3.12 image
 

@@ -19,7 +19,7 @@ To silence this warning, specify --disable-custom-all-reduce explicitly.
 The profiles do not pass `--disable-custom-all-reduce`; `server_args` shows
 `disable_custom_all_reduce: False`. Tensor-parallel collectives therefore run on NCCL
 (`sglang is using nccl==2.30.4`, which is MetaX's MCCL behind the cu-bridge name). The earlier
-reading of this, recorded in [sglang-3.10.1-qwen-minimax-code-check.md](sglang-3.10.1-qwen-minimax-code-check.md)
+reading of this, recorded in [sglang-3.10.1-qwen-minimax-code-check.md](20261201-sglang-maca-3.10.1-qwen-minimax-code-check.md)
 and in `projects/qwen38/research/sglang-launch-options.md`, was that MetaX does not ship the
 custom all-reduce extension at all, so the flag would only silence a warning. **That reading is
 wrong for the SGLang wheel.** The note it came from describes the diffusion stack, which disables
@@ -146,7 +146,7 @@ actually executed; what the execution found is in "What happened when the patch 
 "Blocker 3 solved". The patch never moved to `projects/metax-runtime/patches/`, and after the
 result below it never should.
 
-Saved as [sglang-maca-pymxsml-custom-allreduce.diff](sglang-maca-pymxsml-custom-allreduce.diff),
+Saved as [sglang-maca-pymxsml-custom-allreduce.diff](20261208-sglang-maca-custom-allreduce/sglang-maca-pymxsml-custom-allreduce.diff),
 cut against the installed file and verified to apply with `patch -p1 --fuzz=0` (dry run, against
 a local copy of the wheel's own file), with the patched file passing `py_compile`. It has not
 been applied to any server and has not been run.
@@ -300,7 +300,7 @@ therefore ran on the identical NCCL collective path.
 ## Blocker 3 solved, and the answer is that custom all-reduce is numerically wrong here
 
 The change that got this far is saved as
-[sglang-maca-cudart-custom-allreduce.diff](sglang-maca-cudart-custom-allreduce.diff) — the MACA arm
+[sglang-maca-cudart-custom-allreduce.diff](20261208-sglang-maca-custom-allreduce/sglang-maca-cudart-custom-allreduce.diff) — the MACA arm
 for `CudaRTLibrary` plus the fine-grained meta-buffer allocation, rendered from the exact-anchor
 patcher that applied it. It stays in this research folder and must **not** be moved to
 `projects/metax-runtime/patches/`: `apply.sh` applies any `.diff` there, and this one makes the
@@ -421,7 +421,7 @@ that is about 64 GB/s per port per direction, hence roughly 448 GB/s per card pe
 **896 GB/s bidirectional** — the figure from the original tip, now derivable from vendor-reported
 speed and width rather than quoted. It is still a link-rate derivation, not a measurement.
 Measured all-reduce and peer-copy bandwidth is in
-[projects/server-audit/benchmarks/interconnect.md](../../../results/20261024-c550-host-microbenchmarks/interconnect.md).
+[projects/server-audit/benchmarks/interconnect.md](../../results/20261024-c550-host-microbenchmarks/interconnect.md).
 
 ## Baselines to beat
 
@@ -494,6 +494,6 @@ checked on the instance is recorded under "What is verified" with the file it wa
 Of the figures in those suggestions, 896 GB/s is now derived from `mx-smi mxlk --show -i 0` (see
 "Interconnect figures, from the vendor's own tool"), and the all-reduce latency it was standing in
 for has been measured directly in
-[projects/server-audit/benchmarks/interconnect.md](../../../results/20261024-c550-host-microbenchmarks/interconnect.md).
+[projects/server-audit/benchmarks/interconnect.md](../../results/20261024-c550-host-microbenchmarks/interconnect.md).
 The **90 all-reduces per forward pass** is still unverified: every per-pass figure that uses it
 scales linearly with it, and only a profile or an NVTX trace would settle it.

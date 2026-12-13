@@ -6,7 +6,7 @@ Inference experiments on MetaX C550 and T-Head PPU-ZW810 GPUs: serving recipes, 
 
 | Location | Contents |
 | --- | --- |
-| [DeepSeek](projects/deepseek/README.md) | W8A8/W4A8 server runbook, control script with model profiles, new-server bootstrap, [four-C550 W4A8 report](results/20261115-c550-deepseek-v4-flash-0731-w4a8/README.md), benchmark tools, raw results, deployment history, [throughput tuning and batch-1 research](projects/deepseek/docs/batch1-optimization-research-20261113.md) |
+| [DeepSeek](projects/deepseek/README.md) | W8A8/W4A8 server runbook, control script with model profiles, new-server bootstrap, [four-C550 W4A8 report](results/20261115-c550-deepseek-v4-flash-0731-w4a8/README.md), benchmark tools, raw results, deployment history, [throughput tuning and batch-1 research](docs/reports/20261113-deepseek-v4-flash-batch1-optimization.md) |
 | [GLM](projects/glm/README.md) | One-command RAM-first PPU inference launcher, APT setup, download tools and evidence; GLM-5.3-Flash on 8 C550 GPUs runs through the DeepSeek controller (profile, benchmarks and acceptance linked there) |
 | [Qwen3.8](projects/qwen38/README.md) | Qwen3.8-Flash-Next W8A8 with images and tools on 4 PPUs: launch script, the flags that make images and answers work, smoke test, benchmarks |
 | [MiniMax-H3](projects/minimax-h3/README.md) | Four-C550 deployment in progress: APT pins recorded, isolated Python 3.10 runtime build running |

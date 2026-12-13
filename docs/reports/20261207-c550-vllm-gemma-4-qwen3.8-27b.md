@@ -24,9 +24,9 @@ port 30253 server, and they should not be read as its numbers.
 - Date of the tests: 7 December 2026, between 00:50 and 01:25 China Standard Time.
 - Software: vLLM 0.23.0 (MetaX plugin), transformers 5.8.1, torch 2.10.0+metax3.8.0.10.
 - Each model was read directly from the tenant drive, not copied into RAM first. The model folders are:
-  - `/inspire/store/tenant_predefaa-9a1b-4522-bb10-8850f313be13/global_public/gemma-4-26B-A4B-it`
+  - `<tenant store>/global_public/gemma-4-26B-A4B-it`
     (Gemma 4, 30 layers, 128 experts, bf16 weights, 49 GB).
-  - `/inspire/store/tenant_predefaa-9a1b-4522-bb10-8850f313be13/global_public/Qwen3.8-27B`
+  - `<tenant store>/global_public/Qwen3.8-27B`
     (Qwen 3.8, 64 layers, dense, 52 GB).
 - Each run used one card, `--max-model-len 8192` and `--gpu-memory-utilization 0.92`.
 - Before starting, the run sourced a profile that sets `MACA_MPS_MODE=1` and `HF_HUB_OFFLINE=1`.

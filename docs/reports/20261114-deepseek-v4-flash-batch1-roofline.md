@@ -2,7 +2,7 @@
 
 Date: 14 November 2026. Target: DeepSeek V4 Flash 0731 W8A8, eight MetaX C550, TP8, BF16 KV,
 MetaX vLLM 0.28.0 / `vllm_metax 0.28.0+g666b8f`. Derived from evidence already in this workspace;
-no new remote run. Companion to [batch1-optimization-research-20261113.md](batch1-optimization-research-20261113.md),
+no new remote run. Companion to [batch1-optimization-research-20261113.md](20261113-deepseek-v4-flash-batch1-optimization.md),
 which covers the fixes; this file covers the arithmetic and the measurement plan.
 
 ## Inputs, and where each comes from
@@ -13,7 +13,7 @@ which covers the fixes; this file covers the arithmetic and the measurement plan
 | W8A8 checkpoint bytes | ~297 GB | `../results/20261113-0731-throughput-tuning/` and the TP8 capacity note in the 13 November research |
 | Bytes per parameter | 1.046 | 297 GB / 284B; `expert_dtype: int8`, non-expert tensors heavier |
 | Layers, experts | 43 layers, 256 routed + 1 shared, top-6 | `../deployment/research/0731-compat-2026-10-26/metax--DeepSeek-V4-Flash-0731-W8A8-config.json` |
-| Measured per-card streaming bandwidth | 1.146-1.201 TB/s | [server audit](../../../results/20261024-c550-host-microbenchmarks/benchmarks.md) device copy and fill, 256 MiB buffers |
+| Measured per-card streaming bandwidth | 1.146-1.201 TB/s | [server audit](../../results/20261024-c550-host-microbenchmarks/benchmarks.md) device copy and fill, 256 MiB buffers |
 | Measured per-card BF16 GEMM | 247-255 TFLOP/s | same table |
 | Measured batch-1 decode | 62.6-63.2 tok/s, TPOT p50 15.5 ms | `../results/20261113-0731-throughput-tuning/batch1-attempts.md` |
 
@@ -48,7 +48,7 @@ GFLOP per card, which at the measured 253 BF16 TFLOP/s is **13 microseconds** �
 traffic is also not the constraint: V4 Flash's sparse attention (`index_topk` 512, `sliding_window` 128,
 `compress_ratios` alternating 4/128) keeps per-step KV reads small, and the measurement confirms it —
 TPOT p50 is 15.5 ms at 512 prompt tokens and 17.3 ms at 998,863, a 12% rise over a 2,000x context
-increase ([comprehensive tables](../../../results/20261113-c550-deepseek-v4-flash-0731-comprehensive/tables.md)).
+increase ([comprehensive tables](../../results/20261113-c550-deepseek-v4-flash-0731-comprehensive/tables.md)).
 
 **So: the ceiling is roughly 700 tok/s, we are at 63, and about 91% of the step is spent on something
 that is neither weight reads, KV reads, nor arithmetic.**
@@ -105,7 +105,7 @@ profile of the configuration actually running**. That is the gap.
 
 ### 1. Re-profile the current 0731 graph configuration — `torch.profiler` through vLLM's endpoint
 
-Cheapest, already scripted: [`../deployment/profile_capture_eager_20261027_2048.sh`](../../../results/20261027-c550-deepseek-v4-flash-eager-profile-2048/profile_capture_eager_20261027_2048.sh)
+Cheapest, already scripted: [`../deployment/profile_capture_eager_20261027_2048.sh`](../../results/20261027-c550-deepseek-v4-flash-eager-profile-2048/profile_capture_eager_20261027_2048.sh)
 hits `/start_profile` and `/stop_profile`, so the work is a profile directory at launch and a profile
 name in the model env, not new code. Per AGENTS.md this is a flag on the existing tool, not a new tool.
 
@@ -178,9 +178,9 @@ has moved.
 
 ## Sources
 
-Workspace evidence: [server audit benchmarks](../../../results/20261024-c550-host-microbenchmarks/benchmarks.md),
-[comprehensive tables](../../../results/20261113-c550-deepseek-v4-flash-0731-comprehensive/tables.md),
-[batch-1 attempts](../../../results/20261113-c550-deepseek-v4-flash-0731-throughput-tuning/batch1-attempts.md),
+Workspace evidence: [server audit benchmarks](../../results/20261024-c550-host-microbenchmarks/benchmarks.md),
+[comprehensive tables](../../results/20261113-c550-deepseek-v4-flash-0731-comprehensive/tables.md),
+[batch-1 attempts](../../results/20261113-c550-deepseek-v4-flash-0731-throughput-tuning/batch1-attempts.md),
 `../results/eager-20261027-2048/` (profiler output and all-reduce summary),
 `../deployment/research/0731-compat-2026-10-26/` (model configs).
 

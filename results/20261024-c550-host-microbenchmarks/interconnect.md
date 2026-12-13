@@ -25,7 +25,7 @@ measurement.
 
 Four ranks on GPU 4, 5, 6 and 7 — all on NUMA node 1 — under `torchrun`, 200 timed iterations per
 cell after at least 20 warmups, timed with CUDA events. GPU#3 was unavailable at the time
-(see [the all-reduce research note](../../projects/metax-runtime/research/sglang-custom-allreduce-maca.md)),
+(see [the all-reduce research note](../../docs/reports/20261208-sglang-maca-custom-allreduce.md)),
 which is why this is a 4-rank measurement and not the 8 the server actually runs.
 
 Two timings per cell, because at these sizes the measurement overhead is the same order as the

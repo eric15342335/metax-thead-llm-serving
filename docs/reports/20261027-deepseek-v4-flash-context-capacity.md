@@ -8,7 +8,7 @@ This calculation describes the 8×64 GiB setup at **27 October, 22:13 HKT**. It 
 
 ### Later results, recorded 29 October
 
-- Later 1M runs reserved about **14.45 GiB of KV per card**. See the [serving report](comprehensive-serving-20261027.md) for snapshots.
+- Later 1M runs reserved about **14.45 GiB of KV per card**. See the [serving report](20261027-deepseek-v4-flash-comprehensive-serving.md) for snapshots.
 - The profile now sets a 1M context limit and four sequences. vLLM was last observed stopped on **28 October at 14:53 HKT**.
 - One synthetic ~1M prompt failed to answer correctly. The four-request ~300K validation never ran.
 - Neither the log's equivalent token capacity nor four configured slots guarantees four simultaneous full-length requests.

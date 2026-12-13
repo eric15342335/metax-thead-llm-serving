@@ -254,7 +254,7 @@ returned PASS, and the 131k retrieval prompt came back correct.
   batch grows.
 - **Custom all-reduce was off in every run, and stayed off.** SGLang falls back to NCCL on this
   box, which another session has written up in
-  [projects/metax-runtime/research/sglang-custom-allreduce-maca.md](../../projects/metax-runtime/research/sglang-custom-allreduce-maca.md).
+  [projects/metax-runtime/research/sglang-custom-allreduce-maca.md](../../docs/reports/20261208-sglang-maca-custom-allreduce.md).
   That document's patch was applied after this sweep and did not enable custom all-reduce: it
   cleared the NVML blocker and uncovered two more, the last of which (`libcudart is not loaded`)
   is still open. It is a pre-existing condition, not a confound here: all seven

@@ -58,7 +58,7 @@ Lowering the static fraction by 0.04 lowered the starting memory by about 4 GB b
 
 ### Long-context profile without the guard: 0.79 static passes every step to 1,048,000 tokens
 
-The 95% guard stopped every 256K attempt, although no request failed and the October run completed a 999,392-token request at 97.5–98.1% ([benchmark-20261029.md](../../projects/glm/docs/benchmark-20261029.md)). The 0.79 profile was therefore rerun with `VRAM_LIMIT=off`: memory was still sampled every second, but nothing stopped the server.
+The 95% guard stopped every 256K attempt, although no request failed and the October run completed a 999,392-token request at 97.5–98.1% ([benchmark-20261029.md](../../docs/reports/20261029-glm-5.3-flash-ppu-benchmark.md)). The 0.79 profile was therefore rerun with `VRAM_LIMIT=off`: memory was still sampled every second, but nothing stopped the server.
 
 | Prompt tokens | First text (s) | TPOT p50 (ms) | Output tokens | Records found | Peak per PPU (MiB) |
 | ---: | ---: | ---: | ---: | ---: | ---: |
