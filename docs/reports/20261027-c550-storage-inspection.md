@@ -25,7 +25,7 @@ Before the notice deadline, ask the administrator for storage allocation, the ac
 
 ## Sources and limits
 
-Primary evidence is the running instance mount table, disk usage, login guidance, and installed platform banner source. Docker's official documentation explains that volumes live outside the writable layer, do not increase container size, and mounting over existing files obscures them: https://docs.docker.com/engine/storage/volumes/ . Public search did not establish a Fudan-specific official quota policy or exact image-save limit. Generic community path examples were not treated as proof of this tenant's permissions or actual paths.
+Primary evidence is the running instance mount table, disk usage, login guidance, and installed platform banner source. Docker's official documentation explains that volumes live outside the writable layer, do not increase container size, and mounting over existing files obscures them: https://docs.docker.com/engine/storage/volumes/ . Public search did not establish a Fudan-specific official quota policy or exact image-save limit.
 
 ## Tenant-public layout — 27 October 2026
 Explicit user request authorized read-only top-level inspection of <shared-store>. Directory exists, mode drwxrwxrwx, root:root. Exactly three top-level directories: <colleague> (0755), pip_cache (0755), zhangzerui (0755), all UID/GID 0. No descendants or file contents inspected; ownership of named directories not inferred from Unix UID. Project-public contents not accessed. Two CloudStor_fs mounts confirmed as previously documented. No changes; SSH closed.

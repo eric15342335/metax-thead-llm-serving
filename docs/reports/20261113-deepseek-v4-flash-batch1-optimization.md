@@ -33,7 +33,7 @@ MetaX [PR #344](https://github.com/MetaX-MACA/vLLM-metax/pull/344) ("DSpark: loa
 
 A MetaX maintainer has asked for a rebase to merge it. The author states the exact HEAD patch is unbenchmarked, and the numbers come from an equivalent fix.
 
-This is the same GPU model as ours and roughly a 2.4x single-stream gain, which is far larger than anything flag tuning produced. It is also a different quantization (W4A8), a different TP size, and a third-party image, and it says nothing about `mask_hidden`. What it does establish is that DSpark runs on C550 with a 0.28.0-generation plugin in somebody's working configuration.
+This is the same GPU model as ours and roughly a 2.4x single-stream gain, which is far larger than anything flag tuning produced. It is also a different quantization (W4A8), a different TP size, and a third-party image. It establishes that DSpark runs on C550 with a 0.28.0-generation plugin in somebody's working configuration.
 
 ## What this rules out
 

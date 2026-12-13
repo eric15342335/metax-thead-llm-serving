@@ -229,8 +229,7 @@ file as text; only a GPU run can settle that.
 
 A workspace-wide search for `config.json` found no copy for either the W8A8 export or the Orca
 BF16 checkpoint `[INSPECTED]`. Without that file, the exact `quant_method` string, hidden size,
-and parameter count cannot be verified offline. The checks above describe what the runtime
-accepts, while the contents of that checkpoint file remain unread.
+and parameter count cannot be verified offline.
 
 ### Would BF16 fit in 8 x 64 GiB?
 
@@ -410,7 +409,7 @@ A C550 card has 64 GiB of memory (about 68.7 GB):
   activation memory and a reason to start at the default 896x512 instead of a higher
   resolution.
 
-These numbers come from capacity arithmetic, so they do not replace measurements. A GPU run is
+These numbers come from capacity arithmetic. A GPU run is
 needed to show peak activation memory, fragmentation, and transient buffers for the FP32 VAEs.
 
 ### Is the #34227 fix in this image? Yes.

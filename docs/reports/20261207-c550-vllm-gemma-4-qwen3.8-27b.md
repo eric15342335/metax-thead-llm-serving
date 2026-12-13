@@ -16,8 +16,7 @@ Terms used below:
 - **tok/s** means output tokens per second.
 - **Tensor parallel 1** means each model runs on one card.
 
-Every result in this note comes from that port 30181 machine. These numbers are not results for the
-port 30253 server, and they should not be read as its numbers.
+Every result in this note comes from that port 30181 machine.
 
 ## Test setup
 
@@ -87,8 +86,7 @@ Other checks:
 - Both models gave the same sensible answer on a 1 to 5 rubric test prompt.
 - 64 parallel chat calls with about 130 prompt tokens and 2 output tokens finished in 0.7 s for
   Gemma 4 (eager mode, FLASH_ATTN) and in 5.7 s for Qwen 3.8 (eager mode, default attention backend).
-- The Gemma 4 runs above use eager mode for the KV cache numbers. Eager decoding speed for Gemma 4
-  with long outputs was not measured.
+- The Gemma 4 runs above use eager mode for the KV cache numbers.
 
 ## What was not tested
 

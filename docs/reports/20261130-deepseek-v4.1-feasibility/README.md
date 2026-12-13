@@ -53,8 +53,8 @@ Exact byte counts: [checkpoint-sizes.json](checkpoint-sizes.json).
 - **Our PPU builds:** the SGLang 0.5.21+1ccf267d76 build prints `deepseek-v41` reasoning and tool
   parsers in its usage text. The vllm-sail 0.31.1.dev0+gdb9527a46 runtime accepted
   `--engram-config` when we served Qwen3.8. The PPU base image ships a DeepEP Engram fetch kernel
-  (`deep_ep/include/deep_ep/impls/engram_fetch.cuh`). None of this proves the V4.1 kernels run on
-  PPU. Still unknown: FP4 expert kernels (MXFP4 Marlin) and FP8 dense kernels on PPU.
+  (`deep_ep/include/deep_ep/impls/engram_fetch.cuh`). Still unknown: FP4 expert kernels (MXFP4
+  Marlin) and FP8 dense kernels on PPU.
 - **MetaX C550:** vLLM-MetaX master (`02de88f4`, 29 November) has V4.1 code, including a host
   Engram table, but no KV-cache path that works on our chip: INT8 decode attention is a stub that
   raises an error, the packed layout accepts only FP8, and MetaX issues #357 and #354 report that

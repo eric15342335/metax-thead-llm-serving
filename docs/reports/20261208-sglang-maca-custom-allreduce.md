@@ -118,8 +118,7 @@ pairs not STATUS_OK: none (all 56 ordered pairs OK)
 
 `mx-smi topo -m` agrees at a coarser grain: link type `MX` for every pair, one node affinity.
 So a `full_nvlink = True` answer on this host is a true statement taken from the vendor's own
-API, not a value forced to get past a gate. This is what makes the change below a port rather
-than a bypass.
+API.
 
 ### 7. Upstream does not fix this, and no flag forces it on
 
@@ -380,7 +379,7 @@ GPU#3 was also the first rank to `SIGSEGV` once the GPUs were free. The error wa
 before any interconnect benchmarking ran — the benchmark's very first host-to-device copy failed —
 so the benchmark found it rather than caused it. What remains is circumstantial but pointed: the
 only workload between a healthy server and this state was custom all-reduce writing peer memory
-through IPC handles with the barrier protocol described above. It is not proof, and the error
+through IPC handles with the barrier protocol described above. The error
 counter does not say which transaction raised it.
 
 Consequence for the instance: the GLM profile needs all eight cards (`tp_size 8`, `dcp_size 8`),
