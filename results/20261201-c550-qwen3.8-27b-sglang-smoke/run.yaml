@@ -1,0 +1,14 @@
+schema: 1
+title: "Qwen3.8-27B under SGLang through dsctl.sh, smoke test"
+date: 2026-12-01
+gpu:
+  name: c550
+  cards: 4
+model: "qwen3.8-27b"
+engine:
+  name: "sglang"
+  version: "0.5.19"
+kind: diagnosis
+status: historical
+source:
+  tool: "unknown"

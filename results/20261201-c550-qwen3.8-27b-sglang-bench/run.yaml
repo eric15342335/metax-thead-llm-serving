@@ -1,0 +1,26 @@
+schema: 1
+title: "Qwen3.8-27B BF16 on 4x C550: speculative decoding on vs. off"
+date: 2026-12-01
+gpu:
+  name: c550
+  cards: 4
+model: "qwen3.8-27b"
+engine:
+  name: "sglang"
+  version: "0.5.19"
+kind: comparison
+status: historical
+source:
+  tool: "lib/bench_matrix.py"
+  arguments: "--output /root/deepseek-w8a8/results/qwen3.8-27b-nospec-20261201-204507/matrix --effort low --short-levels 1,2,4,8,16,32,64,128 --context-source rfc9293.txt --context-targets 4000,131072,260000 --context-levels 1,2,4"
+  tool_commit: "unknown"
+series:
+  - label: "nospec/matrix"
+    format: bench_matrix
+    file: "nospec/matrix/manifest.json"
+  - label: "spec/matrix-ctx260k"
+    format: bench_matrix
+    file: "spec/matrix-ctx260k/manifest.json"
+  - label: "spec/matrix"
+    format: bench_matrix
+    file: "spec/matrix/manifest.json"
