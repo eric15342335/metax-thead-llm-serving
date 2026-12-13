@@ -1,5 +1,8 @@
 {
   "recurse": true,
   "verbosity": "error",
+  "concurrency": 20,
+  "retryErrors": true,
+  "retryErrorsCount": 3,
   "skip": ["^https?://(?!(localhost|127\\.0\\.0\\.1|\\[::1\\]))", "^http://127\\.0\\.0\\.1:8000/"]
 }
