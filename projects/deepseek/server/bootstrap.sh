@@ -3,7 +3,7 @@
 # instance's current SSH port (it changes whenever the instance restarts):
 #   PORT=<ssh-port> projects/deepseek/server/bootstrap.sh [--update]
 # Copies these, skipping files already copied (same size and modification time) (lib/ is the workspace's lib/):
-#   dsctl.sh, README.md, models/*.env, runtimes/*.env and the workspace's server.env -> /root/deepseek-w8a8/
+#   dsctl.sh, README.md, models/*.env, models/*.json, runtimes/*.env and the workspace's server.env -> /root/deepseek-w8a8/
 #   lib/{ram_stage.py,server-packages.sh,tunnel-key.sh} -> /root/deepseek-w8a8/scripts/
 #   projects/metax-runtime/install-glm-runtime.sh and, once recorded, glm-runtime/glm-runtime.lock
 #                                        -> /root/deepseek-w8a8/scripts/
@@ -71,7 +71,7 @@ for f in "$rt"/glm-runtime/{glm-runtime.lock,sources/*.tar.gz,vendor-wheels/*.wh
         *) TO+=("/root/glm53-cache/${f#"$rt"/glm-runtime/}") ;;
     esac
 done
-for f in "$here"/models/*.env "$here"/runtimes/*.env; do
+for f in "$here"/models/*.env "$here"/models/*.json "$here"/runtimes/*.env; do
     FROM+=("$f")
     TO+=("$d/${f#"$here"/}")
 done
