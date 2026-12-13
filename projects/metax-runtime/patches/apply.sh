@@ -14,9 +14,11 @@ name=${1:?Pass the name of a .diff in this folder}
 here=$(cd "$(dirname "$0")" && pwd)
 diff=$here/${name##*/}
 [ -f "$diff" ] || { echo "No such patch: $diff" >&2; exit 1; }
-# Both patches are cut against one wheel. A different build needs the hunks replaced by hand, not
-# fuzzed into place, which is why --fuzz=0 is used below.
-want=0.5.19+512ddff883.maca3.10.1.13
+# Every patch is cut against one wheel. A different build needs the hunks replaced by hand, not
+# fuzzed into place, which is why --fuzz=0 is used below. A patch names its wheel in a
+# "sglang-version:" line in its header; the three cut against 0.5.19 predate that line.
+want=$(sed -n '/^--- /q; s/^sglang-version: //p' "$diff")
+want=${want:-0.5.19+512ddff883.maca3.10.1.13}
 python=${PYTHON:-/opt/conda/bin/python}
 have=$("$python" -c 'import sglang; print(sglang.__version__)')
 if [ "$have" != "$want" ]; then

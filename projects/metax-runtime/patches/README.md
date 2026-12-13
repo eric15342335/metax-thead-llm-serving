@@ -9,6 +9,15 @@ Check the version before applying, and re-check it after any runtime upgrade.
 | `sglang-token-ids-logprobs-list.diff` | sglang `0.5.19+512ddff883.maca3.10.1.13` | A request for the logprobs of specific token ids kills every rank with `AttributeError: 'list' object has no attribute 'tolist'`. The field holds lists or tensors by design, as its own type says; the file's header has the trace |
 | `dspark-unquantized-mtp-weights.diff` | vllm-metax-plugin | Unquantized MTP weights in DSpark checkpoints |
 
+Each patch names the wheel it was cut against in a `sglang-version:` line in its own header, and
+`apply.sh` reads that line and refuses any other build. The three patches cut against 0.5.19 predate
+the line, so a patch without one is treated as targeting 0.5.19.
+
+Where the patched file sits depends on the image. The 0.5.19 wheel installs into site-packages. The
+refreshed 0.5.21 image is an editable install, so `apply.sh` lands in the source tree at
+`/root/maca-refresh/sglang-src/python/` instead; that tree is inside the saved image, so a patch
+applied there survives a restart but not a rebuild from the vendor image.
+
 Apply with `apply.sh`, which checks the wheel version, does nothing when the patch is already in
 place, and syntax-checks every file it touched:
 
