@@ -1,0 +1,78 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 3.97kB 0.0s done
+#1 DONE 0.0s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 DONE 2.8s
+
+#3 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#3 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#3 CACHED
+
+#4 [internal] load metadata for docker.io/library/sglang_0.5.19-maca.ai3.10.1.13-torch2.10-py312-ubuntu22.04-amd64:sglang
+#4 DONE 2.6s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 DONE 0.0s
+
+#7 [nvtop-builder 1/2] FROM docker.io/library/sglang_0.5.19-maca.ai3.10.1.13-torch2.10-py312-ubuntu22.04-amd64:sglang@sha256:63a8c3a82534a82fbf8ba61da029bf600df9f51b81dd4c82691e1b66045e6f69
+#7 resolve docker.io/library/sglang_0.5.19-maca.ai3.10.1.13-torch2.10-py312-ubuntu22.04-amd64:sglang@sha256:63a8c3a82534a82fbf8ba61da029bf600df9f51b81dd4c82691e1b66045e6f69 0.0s done
+#7 DONE 0.0s
+
+#8 [runtime 4/9] ADD --keep-git-dir=true https://github.com/MetaX-MACA/sglang.git#release/v0.5.21 /sgl-workspace/sglang-src
+#8 1.050 2e9f616af3808da87efa40d52f1c8e8ece0be2b1	refs/heads/release/v0.5.21
+#8 DONE 1.1s
+
+#6 [internal] load build context
+#6 transferring context: 37B done
+#6 DONE 0.0s
+
+#9 [runtime 4/9] ADD --keep-git-dir=true https://github.com/MetaX-MACA/sglang.git#release/v0.5.21 /sgl-workspace/sglang-src
+#9 CACHED
+
+#10 [runtime 6/9] COPY safe_upgrade.py /sgl-workspace/safe_upgrade.py
+#10 CACHED
+
+#11 [runtime 7/9] RUN set -eux;     /opt/conda/bin/pip list --format=freeze > /sgl-workspace/pip-before.txt;     /opt/conda/bin/python /sgl-workspace/safe_upgrade.py classify > /sgl-workspace/pip-pinned.txt;     /opt/conda/bin/python /sgl-workspace/safe_upgrade.py upgrade         --constraints /sgl-workspace/pip-constraints.txt;     /opt/conda/bin/pip list --format=freeze > /sgl-workspace/pip-after.txt;     diff /sgl-workspace/pip-before.txt /sgl-workspace/pip-after.txt > /sgl-workspace/pip-changed.txt         || true
+#11 CACHED
+
+#12 [nvtop-builder 2/2] RUN set -eux;     apt-get update;     apt-get install -y --no-upgrade --no-remove         git cmake build-essential libncurses-dev libncursesw5-dev         libdrm-dev libsystemd-dev;     git init /nvtop-src;     git -C /nvtop-src remote add origin "https://github.com/Syllo/nvtop.git";     git -C /nvtop-src fetch --depth 1 origin "71094a9f7dfbfe7cbe9faebfdf055e580a034283";     git -C /nvtop-src checkout FETCH_HEAD;     cmake -S /nvtop-src -B /nvtop-build -DMETAX_SUPPORT=ON;     cmake --build /nvtop-build -j"$(nproc)";     /nvtop-build/src/nvtop --version
+#12 CACHED
+
+#13 [runtime 8/9] COPY --from=nvtop-builder /nvtop-build/src/nvtop /usr/local/bin/nvtop
+#13 CACHED
+
+#14 [runtime 2/9] WORKDIR /sgl-workspace
+#14 CACHED
+
+#15 [runtime 3/9] RUN set -eux;     dpkg-query -W -f='${Package}\n' | grep -iE '^(maca|mx)' | sort > /sgl-workspace/maca-held.txt;     xargs -r apt-mark hold < /sgl-workspace/maca-held.txt;     dpkg-query -W -f='${Package} ${Version}\n' | sort > /sgl-workspace/apt-before.txt;     apt-get update;     apt-get upgrade -y --no-remove -o Dpkg::Options::=--force-confold;     dpkg-query -W -f='${Package} ${Version}\n' | sort > /sgl-workspace/apt-after.txt;     diff /sgl-workspace/apt-before.txt /sgl-workspace/apt-after.txt > /sgl-workspace/apt-changed.txt         || true;     apt-get clean;     rm -rf /var/lib/apt/lists/*
+#15 CACHED
+
+#16 [runtime 5/9] RUN /opt/conda/bin/pip install --no-cache-dir --no-build-isolation --no-deps -e /sgl-workspace/sglang-src/python
+#16 CACHED
+
+#17 [runtime 9/9] RUN set -eux;     apt-get update;     apt-get install -y --no-upgrade --no-remove libncursesw6 libdrm2 libsystemd0;     apt-get clean;     rm -rf /var/lib/apt/lists/*;     nvtop --version
+#17 CACHED
+
+#18 exporting to image
+#18 exporting layers 0.0s done
+#18 exporting manifest sha256:ac36f6a6c7265a0b6d79b24e7faaae206411b6ae916dcb0117c5dc047f0dec32 done
+#18 exporting config sha256:30692851a67524c40e176213971766d75742ecc324519c0ed7988c8b0fdfda97 done
+#18 exporting attestation manifest sha256:d074004b35f42c4b6614d11357abc13d8bfbf46e91d9d9adc8bc18fdbb285c12
+#18 exporting attestation manifest sha256:d074004b35f42c4b6614d11357abc13d8bfbf46e91d9d9adc8bc18fdbb285c12 0.0s done
+#18 exporting manifest list sha256:2276cbb32da6735e5ebe7b7d469949715e0561fa80d209f0a015c62518272959 0.0s done
+#18 naming to docker.io/library/sglang_0.5.21-maca.ai3.10.1.13-torch2.10-py312-ubuntu22.04-amd64:sglang done
+#18 unpacking to docker.io/library/sglang_0.5.21-maca.ai3.10.1.13-torch2.10-py312-ubuntu22.04-amd64:sglang 0.0s done
+#18 DONE 0.2s
+
+ 2 warnings found (use docker --debug to expand):
+ - InvalidDefaultArgInFrom: Default value for ARG ${BASE_IMAGE} results in empty or invalid base image name (line 16)
+ - InvalidDefaultArgInFrom: Default value for ARG ${BASE_IMAGE} results in empty or invalid base image name (line 37)
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/llbik2o10fjdqes7nqwbo0g88

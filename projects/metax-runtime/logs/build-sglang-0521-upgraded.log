@@ -1,0 +1,1493 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 2.59kB 0.0s done
+#1 DONE 0.1s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 DONE 3.0s
+
+#3 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#3 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#3 CACHED
+
+#4 [internal] load metadata for docker.io/library/sglang_0.5.19-maca.ai3.10.1.13-torch2.10-py312-ubuntu22.04-amd64:sglang
+#4 DONE 2.7s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.1s
+
+#6 [internal] load build context
+#6 DONE 0.0s
+
+#7 [1/7] FROM docker.io/library/sglang_0.5.19-maca.ai3.10.1.13-torch2.10-py312-ubuntu22.04-amd64:sglang@sha256:63a8c3a82534a82fbf8ba61da029bf600df9f51b81dd4c82691e1b66045e6f69
+#7 resolve docker.io/library/sglang_0.5.19-maca.ai3.10.1.13-torch2.10-py312-ubuntu22.04-amd64:sglang@sha256:63a8c3a82534a82fbf8ba61da029bf600df9f51b81dd4c82691e1b66045e6f69 0.0s done
+#7 DONE 0.0s
+
+#8 [2/7] WORKDIR /sgl-workspace
+#8 CACHED
+
+#9 [3/7] RUN set -eux;     dpkg-query -W -f='${Package}\n' | grep -iE '^(maca|mx)' | sort > /sgl-workspace/maca-held.txt;     xargs -r apt-mark hold < /sgl-workspace/maca-held.txt;     dpkg-query -W -f='${Package} ${Version}\n' | sort > /sgl-workspace/apt-before.txt;     apt-get update;     apt-get upgrade -y --no-remove -o Dpkg::Options::=--force-confold;     dpkg-query -W -f='${Package} ${Version}\n' | sort > /sgl-workspace/apt-after.txt;     diff /sgl-workspace/apt-before.txt /sgl-workspace/apt-after.txt > /sgl-workspace/apt-changed.txt         || true;     apt-get clean;     rm -rf /var/lib/apt/lists/*
+#9 0.686 + dpkg-query -W -f=${Package}\n
+#9 0.693 + grep -iE ^(maca|mx)
+#9 0.695 + sort
+#9 0.708 + xargs -r apt-mark hold
+#9 ...
+
+#10 [4/7] ADD --keep-git-dir=true https://github.com/MetaX-MACA/sglang.git#release/v0.5.21 /sgl-workspace/sglang-src
+#10 1.505 2e9f616af3808da87efa40d52f1c8e8ece0be2b1	refs/heads/release/v0.5.21
+#10 CACHED
+
+#6 [internal] load build context
+#6 transferring context: 11.05kB done
+#6 DONE 0.1s
+
+#9 [3/7] RUN set -eux;     dpkg-query -W -f='${Package}\n' | grep -iE '^(maca|mx)' | sort > /sgl-workspace/maca-held.txt;     xargs -r apt-mark hold < /sgl-workspace/maca-held.txt;     dpkg-query -W -f='${Package} ${Version}\n' | sort > /sgl-workspace/apt-before.txt;     apt-get update;     apt-get upgrade -y --no-remove -o Dpkg::Options::=--force-confold;     dpkg-query -W -f='${Package} ${Version}\n' | sort > /sgl-workspace/apt-after.txt;     diff /sgl-workspace/apt-before.txt /sgl-workspace/apt-after.txt > /sgl-workspace/apt-changed.txt         || true;     apt-get clean;     rm -rf /var/lib/apt/lists/*
+#9 1.682 maca_sdk_pkg_config_3.10.1 set on hold.
+#9 1.682 macainfo_3.10.1 set on hold.
+#9 1.682 mxccl_plugin_3.10.1 set on hold.
+#9 1.682 mxcommlib_tools_3.10.1 set on hold.
+#9 1.682 mxcompute_3.10.1 set on hold.
+#9 1.682 mxdiagease-3.10.1 set on hold.
+#9 1.682 mxexporter-3.10.1 set on hold.
+#9 1.682 mxffmpeg-3.10.1 set on hold.
+#9 1.682 mxffmpeg-dev-3.10.1 set on hold.
+#9 1.682 mxfortran_3.10.1 set on hold.
+#9 1.682 mxgdrcopy-3.10.1 set on hold.
+#9 1.682 mxgpu_llvm_3.10.1 set on hold.
+#9 1.682 mxkw_3.10.1 set on hold.
+#9 1.682 mxmaca-install-3.10.1 set on hold.
+#9 1.682 mxompi-3.10.1 set on hold.
+#9 1.682 mxrdma set on hold.
+#9 1.682 mxreport-3.10.1 set on hold.
+#9 1.682 mxshmem_3.10.1 set on hold.
+#9 1.682 mxsml-devel-3.10.1 set on hold.
+#9 1.682 mxsmt set on hold.
+#9 1.682 mxucx-3.10.1 set on hold.
+#9 1.682 mxvpu_3.10.1 set on hold.
+#9 1.682 mxvs-3.10.1 set on hold.
+#9 1.684 + dpkg-query -W -f=${Package} ${Version}\n
+#9 1.685 + sort
+#9 1.688 + apt-get update
+#9 11.93 Hit:1 http://mirrors.aliyun.com/ubuntu jammy InRelease
+#9 11.95 Get:2 http://mirrors.aliyun.com/ubuntu jammy-updates InRelease [128 kB]
+#9 12.05 Get:3 http://mirrors.aliyun.com/ubuntu jammy-backports InRelease [127 kB]
+#9 12.10 Get:4 http://mirrors.aliyun.com/ubuntu jammy-security InRelease [129 kB]
+#9 12.24 Get:5 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 Packages [4960 kB]
+#9 12.83 Get:6 http://mirrors.aliyun.com/ubuntu jammy-updates/multiverse amd64 Packages [104 kB]
+#9 12.85 Get:7 http://mirrors.aliyun.com/ubuntu jammy-updates/restricted amd64 Packages [8603 kB]
+#9 13.41 Get:8 http://mirrors.aliyun.com/ubuntu jammy-updates/universe amd64 Packages [1651 kB]
+#9 13.46 Get:9 http://mirrors.aliyun.com/ubuntu jammy-security/restricted amd64 Packages [8297 kB]
+#9 13.93 Get:10 http://mirrors.aliyun.com/ubuntu jammy-security/universe amd64 Packages [1354 kB]
+#9 13.99 Get:11 http://mirrors.aliyun.com/ubuntu jammy-security/main amd64 Packages [4643 kB]
+#9 14.21 Get:12 http://mirrors.aliyun.com/ubuntu jammy-security/multiverse amd64 Packages [110 kB]
+#9 14.36 Fetched 30.1 MB in 13s (2394 kB/s)
+#9 14.36 Reading package lists...
+#9 15.16 + apt-get upgrade -y --no-remove -o Dpkg::Options::=--force-confold
+#9 15.18 Reading package lists...
+#9 16.03 Building dependency tree...
+#9 16.24 Reading state information...
+#9 16.28 Calculating upgrade...
+#9 16.68 The following packages will be upgraded:
+#9 16.68   apt base-files bash binutils binutils-common binutils-x86-64-linux-gnu
+#9 16.68   bsdutils ca-certificates coreutils dbus diffutils dpkg e2fsprogs gzip
+#9 16.68   libapt-pkg6.0 libattr1 libaudit-common libaudit1 libbinutils libblkid1
+#9 16.68   libc-bin libc-dev-bin libc-devtools libc6 libc6-dev libcap2 libcom-err2
+#9 16.68   libctf-nobfd0 libctf0 libdbus-1-3 libelf1 libexpat1 libext2fs2 libgcrypt20
+#9 16.68   libgnutls30 libgssapi-krb5-2 libicu70 libk5crypto3 libkrb5-3 libkrb5support0
+#9 16.68   liblzma5 libmount1 libncurses6 libncursesw6 libnghttp2-14 libp11-kit0
+#9 16.68   libpam-modules libpam-modules-bin libpam-runtime libpam0g libpcre2-8-0
+#9 16.68   libperl5.34 libprocps8 libpython3.10-minimal libpython3.10-stdlib libsasl2-2
+#9 16.68   libsasl2-modules libsasl2-modules-db libseccomp2 libsmartcols1 libsqlite3-0
+#9 16.68   libss2 libssh-4 libssl3 libtasn1-6 libtiff5 libtinfo6 libudev1 libuuid1
+#9 16.68   linux-libc-dev login logsave mount ncurses-base ncurses-bin openssl passwd
+#9 16.68   perl perl-base perl-modules-5.34 procps python3.10 python3.10-minimal sed
+#9 16.68   tar util-linux
+#9 26.80 86 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
+#9 26.80 Need to get 56.3 MB of archives.
+#9 26.80 After this operation, 99.3 kB of additional disk space will be used.
+#9 26.80 Get:1 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libc-devtools amd64 2.35-0ubuntu3.18 [29.0 kB]
+#9 26.84 Get:2 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libc6-dev amd64 2.35-0ubuntu3.18 [2100 kB]
+#9 26.97 Get:3 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libc-dev-bin amd64 2.35-0ubuntu3.18 [20.3 kB]
+#9 26.97 Get:4 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 linux-libc-dev amd64 5.15.0-208.218 [1415 kB]
+#9 27.03 Get:5 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libc6 amd64 2.35-0ubuntu3.18 [3236 kB]
+#9 27.14 Get:6 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 base-files amd64 12ubuntu4.7 [61.9 kB]
+#9 27.14 Get:7 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 bash amd64 5.1-6ubuntu1.1 [769 kB]
+#9 27.18 Get:8 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 bsdutils amd64 1:2.37.2-4ubuntu3.6 [81.1 kB]
+#9 27.18 Get:9 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 coreutils amd64 8.32-4.1ubuntu1.4 [1437 kB]
+#9 27.23 Get:10 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 diffutils amd64 1:3.8-0ubuntu2.1 [173 kB]
+#9 27.24 Get:11 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libgcrypt20 amd64 1.9.4-3ubuntu3.3 [521 kB]
+#9 27.26 Get:12 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 liblzma5 amd64 5.2.5-2ubuntu1.2 [99.8 kB]
+#9 27.26 Get:13 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libudev1 amd64 249.11-0ubuntu3.23 [75.7 kB]
+#9 27.26 Get:14 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libapt-pkg6.0 amd64 2.4.15ubuntu0.1 [1068 kB]
+#9 27.29 Get:15 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 tar amd64 1.34+dfsg-1ubuntu0.1.22.04.6 [298 kB]
+#9 27.30 Get:16 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 dpkg amd64 1.21.1ubuntu2.6 [1239 kB]
+#9 27.34 Get:17 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 gzip amd64 1.10-4ubuntu4.2 [96.1 kB]
+#9 27.34 Get:18 http://mirrors.aliyun.com/ubuntu jammy-security/main amd64 login amd64 1:4.8.1-2ubuntu2.3 [188 kB]
+#9 27.35 Get:19 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 ncurses-bin amd64 6.3-2ubuntu0.3 [184 kB]
+#9 27.36 Get:20 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libperl5.34 amd64 5.34.0-3ubuntu1.11 [4827 kB]
+#9 27.59 Get:21 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 perl amd64 5.34.0-3ubuntu1.11 [232 kB]
+#9 27.60 Get:22 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 perl-base amd64 5.34.0-3ubuntu1.11 [1763 kB]
+#9 27.66 Get:23 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 perl-modules-5.34 all 5.34.0-3ubuntu1.11 [2977 kB]
+#9 27.76 Get:24 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 sed amd64 4.8-1ubuntu2.1 [188 kB]
+#9 27.76 Get:25 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 util-linux amd64 2.37.2-4ubuntu3.6 [1067 kB]
+#9 27.80 Get:26 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libc-bin amd64 2.35-0ubuntu3.18 [706 kB]
+#9 27.82 Get:27 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 ncurses-base all 6.3-2ubuntu0.3 [20.1 kB]
+#9 27.82 Get:28 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libp11-kit0 amd64 0.24.0-6ubuntu0.1 [252 kB]
+#9 27.83 Get:29 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libtasn1-6 amd64 4.18.0-4ubuntu0.2 [43.6 kB]
+#9 27.84 Get:30 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libgnutls30 amd64 3.7.3-4ubuntu1.9 [971 kB]
+#9 27.87 Get:31 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libseccomp2 amd64 2.5.3-2ubuntu3~22.04.1 [47.4 kB]
+#9 27.87 Get:32 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 apt amd64 2.4.15ubuntu0.1 [1525 kB]
+#9 27.93 Get:33 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libaudit-common all 1:3.0.7-1ubuntu0.1 [4720 B]
+#9 27.93 Get:34 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libaudit1 amd64 1:3.0.7-1ubuntu0.1 [46.9 kB]
+#9 27.93 Get:35 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libpam0g amd64 1.4.0-11ubuntu2.8 [59.8 kB]
+#9 27.94 Get:36 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libpam-modules-bin amd64 1.4.0-11ubuntu2.8 [37.6 kB]
+#9 27.94 Get:37 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libpam-modules amd64 1.4.0-11ubuntu2.8 [282 kB]
+#9 27.95 Get:38 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 logsave amd64 1.46.5-2ubuntu1.2 [10.1 kB]
+#9 27.95 Get:39 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libext2fs2 amd64 1.46.5-2ubuntu1.2 [208 kB]
+#9 27.97 Get:40 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 e2fsprogs amd64 1.46.5-2ubuntu1.2 [590 kB]
+#9 28.00 Get:41 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 mount amd64 2.37.2-4ubuntu3.6 [114 kB]
+#9 28.01 Get:42 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libssl3 amd64 3.0.2-0ubuntu1.31 [1908 kB]
+#9 28.09 Get:43 http://mirrors.aliyun.com/ubuntu jammy-security/main amd64 python3.10 amd64 3.10.12-1~22.04.19 [508 kB]
+#9 28.11 Get:44 http://mirrors.aliyun.com/ubuntu jammy-security/main amd64 libpython3.10-stdlib amd64 3.10.12-1~22.04.19 [1851 kB]
+#9 28.17 Get:45 http://mirrors.aliyun.com/ubuntu jammy-security/main amd64 python3.10-minimal amd64 3.10.12-1~22.04.19 [2270 kB]
+#9 28.25 Get:46 http://mirrors.aliyun.com/ubuntu jammy-security/main amd64 libpython3.10-minimal amd64 3.10.12-1~22.04.19 [817 kB]
+#9 28.28 Get:47 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libncurses6 amd64 6.3-2ubuntu0.3 [111 kB]
+#9 28.28 Get:48 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libncursesw6 amd64 6.3-2ubuntu0.3 [147 kB]
+#9 28.29 Get:49 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libtinfo6 amd64 6.3-2ubuntu0.3 [105 kB]
+#9 28.29 Get:50 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libsqlite3-0 amd64 3.37.2-2ubuntu0.10 [645 kB]
+#9 28.31 Get:51 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libuuid1 amd64 2.37.2-4ubuntu3.6 [24.0 kB]
+#9 28.31 Get:52 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libexpat1 amd64 2.4.7-1ubuntu0.12 [103 kB]
+#9 28.31 Get:53 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libattr1 amd64 1:2.5.1-1ubuntu0.1 [13.0 kB]
+#9 28.31 Get:54 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libblkid1 amd64 2.37.2-4ubuntu3.6 [103 kB]
+#9 28.32 Get:55 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libcap2 amd64 1:2.44-1ubuntu0.22.04.3 [18.5 kB]
+#9 28.37 Get:56 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libcom-err2 amd64 1.46.5-2ubuntu1.2 [9304 B]
+#9 28.37 Get:57 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libk5crypto3 amd64 1.19.2-2ubuntu0.12 [86.5 kB]
+#9 28.38 Get:58 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libkrb5support0 amd64 1.19.2-2ubuntu0.12 [33.7 kB]
+#9 28.38 Get:59 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libkrb5-3 amd64 1.19.2-2ubuntu0.12 [356 kB]
+#9 28.39 Get:60 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libgssapi-krb5-2 amd64 1.19.2-2ubuntu0.12 [145 kB]
+#9 28.39 Get:61 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libmount1 amd64 2.37.2-4ubuntu3.6 [122 kB]
+#9 28.40 Get:62 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libpam-runtime all 1.4.0-11ubuntu2.8 [40.2 kB]
+#9 28.40 Get:63 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libpcre2-8-0 amd64 10.39-3ubuntu0.2 [222 kB]
+#9 28.41 Get:64 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libsmartcols1 amd64 2.37.2-4ubuntu3.6 [51.0 kB]
+#9 28.42 Get:65 http://mirrors.aliyun.com/ubuntu jammy-security/main amd64 passwd amd64 1:4.8.1-2ubuntu2.3 [768 kB]
+#9 28.44 Get:66 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libprocps8 amd64 2:3.3.17-6ubuntu2.1 [36.2 kB]
+#9 28.44 Get:67 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libss2 amd64 1.46.5-2ubuntu1.2 [12.3 kB]
+#9 28.46 Get:68 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 procps amd64 2:3.3.17-6ubuntu2.1 [378 kB]
+#9 28.49 Get:69 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 openssl amd64 3.0.2-0ubuntu1.31 [1185 kB]
+#9 28.55 Get:70 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 ca-certificates all 20261130ubuntu0.22.04.1 [131 kB]
+#9 28.55 Get:71 http://mirrors.aliyun.com/ubuntu jammy-security/main amd64 dbus amd64 1.12.20-2ubuntu4.2 [158 kB]
+#9 28.56 Get:72 http://mirrors.aliyun.com/ubuntu jammy-security/main amd64 libdbus-1-3 amd64 1.12.20-2ubuntu4.2 [189 kB]
+#9 28.56 Get:73 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libelf1 amd64 0.186-1ubuntu0.2 [51.2 kB]
+#9 28.57 Get:74 http://mirrors.aliyun.com/ubuntu jammy-security/main amd64 libicu70 amd64 70.1-2ubuntu1.2 [10.6 MB]
+#9 29.14 Get:75 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libnghttp2-14 amd64 1.43.0-1ubuntu0.5 [77.0 kB]
+#9 29.14 Get:76 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libctf0 amd64 2.38-4ubuntu2.14 [103 kB]
+#9 29.14 Get:77 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libctf-nobfd0 amd64 2.38-4ubuntu2.14 [109 kB]
+#9 29.14 Get:78 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 binutils-x86-64-linux-gnu amd64 2.38-4ubuntu2.14 [2328 kB]
+#9 29.21 Get:79 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libbinutils amd64 2.38-4ubuntu2.14 [663 kB]
+#9 29.23 Get:80 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 binutils amd64 2.38-4ubuntu2.14 [3192 B]
+#9 29.23 Get:81 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 binutils-common amd64 2.38-4ubuntu2.14 [223 kB]
+#9 29.23 Get:82 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libsasl2-modules-db amd64 2.1.27+dfsg2-3ubuntu1.4 [20.6 kB]
+#9 29.23 Get:83 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libsasl2-2 amd64 2.1.27+dfsg2-3ubuntu1.4 [53.8 kB]
+#9 29.24 Get:84 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libsasl2-modules amd64 2.1.27+dfsg2-3ubuntu1.4 [69.0 kB]
+#9 29.24 Get:85 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libssh-4 amd64 0.9.6-2ubuntu0.22.04.9 [188 kB]
+#9 29.24 Get:86 http://mirrors.aliyun.com/ubuntu jammy-updates/main amd64 libtiff5 amd64 4.3.0-6ubuntu0.15 [186 kB]
+#9 29.46 debconf: delaying package configuration, since apt-utils is not installed
+#9 29.50 Fetched 56.3 MB in 13s (4482 kB/s)
+#9 29.54 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27880 files and directories currently installed.)
+#9 29.64 Preparing to unpack .../libc-devtools_2.35-0ubuntu3.18_amd64.deb ...
+#9 29.67 Unpacking libc-devtools (2.35-0ubuntu3.18) over (2.35-0ubuntu3.15) ...
+#9 29.78 Preparing to unpack .../libc6-dev_2.35-0ubuntu3.18_amd64.deb ...
+#9 29.81 Unpacking libc6-dev:amd64 (2.35-0ubuntu3.18) over (2.35-0ubuntu3.15) ...
+#9 32.56 Preparing to unpack .../libc-dev-bin_2.35-0ubuntu3.18_amd64.deb ...
+#9 32.59 Unpacking libc-dev-bin (2.35-0ubuntu3.18) over (2.35-0ubuntu3.15) ...
+#9 32.68 Preparing to unpack .../linux-libc-dev_5.15.0-208.218_amd64.deb ...
+#9 32.70 Unpacking linux-libc-dev:amd64 (5.15.0-208.218) over (5.15.0-203.213) ...
+#9 37.87 Preparing to unpack .../libc6_2.35-0ubuntu3.18_amd64.deb ...
+#9 38.02 Unpacking libc6:amd64 (2.35-0ubuntu3.18) over (2.35-0ubuntu3.15) ...
+#9 39.66 Setting up libc6:amd64 (2.35-0ubuntu3.18) ...
+#9 40.86 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27880 files and directories currently installed.)
+#9 40.87 Preparing to unpack .../base-files_12ubuntu4.7_amd64.deb ...
+#9 40.91 Unpacking base-files (12ubuntu4.7) over (12ubuntu4.4) ...
+#9 41.15 Setting up base-files (12ubuntu4.7) ...
+#9 41.20 Installing new version of config file /etc/issue ...
+#9 41.21 Installing new version of config file /etc/issue.net ...
+#9 41.23 Installing new version of config file /etc/lsb-release ...
+#9 41.25 Installing new version of config file /etc/update-motd.d/10-help-text ...
+#9 41.45 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27880 files and directories currently installed.)
+#9 41.47 Preparing to unpack .../bash_5.1-6ubuntu1.1_amd64.deb ...
+#9 41.50 Unpacking bash (5.1-6ubuntu1.1) over (5.1-6ubuntu1) ...
+#9 41.62 Setting up bash (5.1-6ubuntu1.1) ...
+#9 41.69 update-alternatives: error: alternative path /usr/share/man/man7/bash-builtins.7.gz doesn't exist
+#9 41.74 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27880 files and directories currently installed.)
+#9 41.75 Preparing to unpack .../bsdutils_1%3a2.37.2-4ubuntu3.6_amd64.deb ...
+#9 41.78 Unpacking bsdutils (1:2.37.2-4ubuntu3.6) over (1:2.37.2-4ubuntu3) ...
+#9 41.93 Setting up bsdutils (1:2.37.2-4ubuntu3.6) ...
+#9 42.00 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27880 files and directories currently installed.)
+#9 42.02 Preparing to unpack .../coreutils_8.32-4.1ubuntu1.4_amd64.deb ...
+#9 42.05 Unpacking coreutils (8.32-4.1ubuntu1.4) over (8.32-4.1ubuntu1) ...
+#9 42.93 Setting up coreutils (8.32-4.1ubuntu1.4) ...
+#9 43.00 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27880 files and directories currently installed.)
+#9 43.01 Preparing to unpack .../diffutils_1%3a3.8-0ubuntu2.1_amd64.deb ...
+#9 43.04 Unpacking diffutils (1:3.8-0ubuntu2.1) over (1:3.8-0ubuntu2) ...
+#9 43.15 Setting up diffutils (1:3.8-0ubuntu2.1) ...
+#9 43.22 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27880 files and directories currently installed.)
+#9 43.23 Preparing to unpack .../libgcrypt20_1.9.4-3ubuntu3.3_amd64.deb ...
+#9 43.26 Unpacking libgcrypt20:amd64 (1.9.4-3ubuntu3.3) over (1.9.4-3ubuntu3) ...
+#9 43.35 Setting up libgcrypt20:amd64 (1.9.4-3ubuntu3.3) ...
+#9 43.42 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27880 files and directories currently installed.)
+#9 43.44 Preparing to unpack .../liblzma5_5.2.5-2ubuntu1.2_amd64.deb ...
+#9 43.47 Unpacking liblzma5:amd64 (5.2.5-2ubuntu1.2) over (5.2.5-2ubuntu1) ...
+#9 43.55 Setting up liblzma5:amd64 (5.2.5-2ubuntu1.2) ...
+#9 43.65 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27880 files and directories currently installed.)
+#9 43.69 Preparing to unpack .../libudev1_249.11-0ubuntu3.23_amd64.deb ...
+#9 43.73 Unpacking libudev1:amd64 (249.11-0ubuntu3.23) over (249.11-0ubuntu3.10) ...
+#9 43.82 Setting up libudev1:amd64 (249.11-0ubuntu3.23) ...
+#9 43.89 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27880 files and directories currently installed.)
+#9 43.90 Preparing to unpack .../libapt-pkg6.0_2.4.15ubuntu0.1_amd64.deb ...
+#9 43.93 Unpacking libapt-pkg6.0:amd64 (2.4.15ubuntu0.1) over (2.4.10) ...
+#9 44.04 Setting up libapt-pkg6.0:amd64 (2.4.15ubuntu0.1) ...
+#9 44.11 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27880 files and directories currently installed.)
+#9 44.12 Preparing to unpack .../tar_1.34+dfsg-1ubuntu0.1.22.04.6_amd64.deb ...
+#9 44.15 Unpacking tar (1.34+dfsg-1ubuntu0.1.22.04.6) over (1.34+dfsg-1ubuntu0.1.22.04.1) ...
+#9 44.26 Setting up tar (1.34+dfsg-1ubuntu0.1.22.04.6) ...
+#9 44.35 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27880 files and directories currently installed.)
+#9 44.37 Preparing to unpack .../dpkg_1.21.1ubuntu2.6_amd64.deb ...
+#9 44.40 Unpacking dpkg (1.21.1ubuntu2.6) over (1.21.1ubuntu2.2) ...
+#9 44.70 Setting up dpkg (1.21.1ubuntu2.6) ...
+#9 44.89 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27880 files and directories currently installed.)
+#9 44.91 Preparing to unpack .../gzip_1.10-4ubuntu4.2_amd64.deb ...
+#9 44.93 Unpacking gzip (1.10-4ubuntu4.2) over (1.10-4ubuntu4.1) ...
+#9 45.09 Setting up gzip (1.10-4ubuntu4.2) ...
+#9 45.17 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27880 files and directories currently installed.)
+#9 45.19 Preparing to unpack .../login_1%3a4.8.1-2ubuntu2.3_amd64.deb ...
+#9 45.23 Unpacking login (1:4.8.1-2ubuntu2.3) over (1:4.8.1-2ubuntu2.1) ...
+#9 45.37 Setting up login (1:4.8.1-2ubuntu2.3) ...
+#9 45.45 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27880 files and directories currently installed.)
+#9 45.47 Preparing to unpack .../ncurses-bin_6.3-2ubuntu0.3_amd64.deb ...
+#9 45.50 Unpacking ncurses-bin (6.3-2ubuntu0.3) over (6.3-2ubuntu0.1) ...
+#9 45.61 Setting up ncurses-bin (6.3-2ubuntu0.3) ...
+#9 45.70 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27880 files and directories currently installed.)
+#9 45.72 Preparing to unpack .../libperl5.34_5.34.0-3ubuntu1.11_amd64.deb ...
+#9 45.74 Unpacking libperl5.34:amd64 (5.34.0-3ubuntu1.11) over (5.34.0-3ubuntu1.10) ...
+#9 48.11 Preparing to unpack .../perl_5.34.0-3ubuntu1.11_amd64.deb ...
+#9 48.15 Unpacking perl (5.34.0-3ubuntu1.11) over (5.34.0-3ubuntu1.10) ...
+#9 48.40 Preparing to unpack .../perl-base_5.34.0-3ubuntu1.11_amd64.deb ...
+#9 48.44 Unpacking perl-base (5.34.0-3ubuntu1.11) over (5.34.0-3ubuntu1.10) ...
+#9 51.77 Setting up perl-base (5.34.0-3ubuntu1.11) ...
+#9 51.85 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27880 files and directories currently installed.)
+#9 51.86 Preparing to unpack .../perl-modules-5.34_5.34.0-3ubuntu1.11_all.deb ...
+#9 51.89 Unpacking perl-modules-5.34 (5.34.0-3ubuntu1.11) over (5.34.0-3ubuntu1.10) ...
+#9 58.38 Preparing to unpack .../sed_4.8-1ubuntu2.1_amd64.deb ...
+#9 58.41 Unpacking sed (4.8-1ubuntu2.1) over (4.8-1ubuntu2) ...
+#9 58.50 Setting up sed (4.8-1ubuntu2.1) ...
+#9 58.59 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27880 files and directories currently installed.)
+#9 58.60 Preparing to unpack .../util-linux_2.37.2-4ubuntu3.6_amd64.deb ...
+#9 58.65 Unpacking util-linux (2.37.2-4ubuntu3.6) over (2.37.2-4ubuntu3) ...
+#9 59.52 Setting up util-linux (2.37.2-4ubuntu3.6) ...
+#9 59.74 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27880 files and directories currently installed.)
+#9 59.75 Preparing to unpack .../libc-bin_2.35-0ubuntu3.18_amd64.deb ...
+#9 59.78 Unpacking libc-bin (2.35-0ubuntu3.18) over (2.35-0ubuntu3.4) ...
+#9 60.02 Setting up libc-bin (2.35-0ubuntu3.18) ...
+#9 60.96 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27880 files and directories currently installed.)
+#9 60.97 Preparing to unpack .../ncurses-base_6.3-2ubuntu0.3_all.deb ...
+#9 60.99 Unpacking ncurses-base (6.3-2ubuntu0.3) over (6.3-2ubuntu0.1) ...
+#9 61.31 Setting up ncurses-base (6.3-2ubuntu0.3) ...
+#9 61.40 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27880 files and directories currently installed.)
+#9 61.42 Preparing to unpack .../libp11-kit0_0.24.0-6ubuntu0.1_amd64.deb ...
+#9 61.45 Unpacking libp11-kit0:amd64 (0.24.0-6ubuntu0.1) over (0.24.0-6build1) ...
+#9 61.54 Setting up libp11-kit0:amd64 (0.24.0-6ubuntu0.1) ...
+#9 61.62 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27880 files and directories currently installed.)
+#9 61.63 Preparing to unpack .../libtasn1-6_4.18.0-4ubuntu0.2_amd64.deb ...
+#9 61.66 Unpacking libtasn1-6:amd64 (4.18.0-4ubuntu0.2) over (4.18.0-4build1) ...
+#9 61.75 Setting up libtasn1-6:amd64 (4.18.0-4ubuntu0.2) ...
+#9 61.83 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27880 files and directories currently installed.)
+#9 61.84 Preparing to unpack .../libgnutls30_3.7.3-4ubuntu1.9_amd64.deb ...
+#9 61.87 Unpacking libgnutls30:amd64 (3.7.3-4ubuntu1.9) over (3.7.3-4ubuntu1.2) ...
+#9 61.97 Setting up libgnutls30:amd64 (3.7.3-4ubuntu1.9) ...
+#9 62.05 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27880 files and directories currently installed.)
+#9 62.06 Preparing to unpack .../libseccomp2_2.5.3-2ubuntu3~22.04.1_amd64.deb ...
+#9 62.09 Unpacking libseccomp2:amd64 (2.5.3-2ubuntu3~22.04.1) over (2.5.3-2ubuntu2) ...
+#9 62.17 Setting up libseccomp2:amd64 (2.5.3-2ubuntu3~22.04.1) ...
+#9 62.27 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27880 files and directories currently installed.)
+#9 62.28 Preparing to unpack .../apt_2.4.15ubuntu0.1_amd64.deb ...
+#9 62.34 Unpacking apt (2.4.15ubuntu0.1) over (2.4.10) ...
+#9 62.68 Setting up apt (2.4.15ubuntu0.1) ...
+#9 62.99 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27878 files and directories currently installed.)
+#9 63.00 Preparing to unpack .../libaudit-common_1%3a3.0.7-1ubuntu0.1_all.deb ...
+#9 63.03 Unpacking libaudit-common (1:3.0.7-1ubuntu0.1) over (1:3.0.7-1build1) ...
+#9 63.11 Setting up libaudit-common (1:3.0.7-1ubuntu0.1) ...
+#9 63.19 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27878 files and directories currently installed.)
+#9 63.20 Preparing to unpack .../libaudit1_1%3a3.0.7-1ubuntu0.1_amd64.deb ...
+#9 63.22 Unpacking libaudit1:amd64 (1:3.0.7-1ubuntu0.1) over (1:3.0.7-1build1) ...
+#9 63.31 Setting up libaudit1:amd64 (1:3.0.7-1ubuntu0.1) ...
+#9 63.39 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27878 files and directories currently installed.)
+#9 63.41 Preparing to unpack .../libpam0g_1.4.0-11ubuntu2.8_amd64.deb ...
+#9 63.43 Unpacking libpam0g:amd64 (1.4.0-11ubuntu2.8) over (1.4.0-11ubuntu2.3) ...
+#9 63.53 Setting up libpam0g:amd64 (1.4.0-11ubuntu2.8) ...
+#9 63.64 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27878 files and directories currently installed.)
+#9 63.65 Preparing to unpack .../libpam-modules-bin_1.4.0-11ubuntu2.8_amd64.deb ...
+#9 63.68 Unpacking libpam-modules-bin (1.4.0-11ubuntu2.8) over (1.4.0-11ubuntu2.3) ...
+#9 63.79 Setting up libpam-modules-bin (1.4.0-11ubuntu2.8) ...
+#9 63.87 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27878 files and directories currently installed.)
+#9 63.89 Preparing to unpack .../libpam-modules_1.4.0-11ubuntu2.8_amd64.deb ...
+#9 63.97 Unpacking libpam-modules:amd64 (1.4.0-11ubuntu2.8) over (1.4.0-11ubuntu2.3) ...
+#9 64.30 Setting up libpam-modules:amd64 (1.4.0-11ubuntu2.8) ...
+#9 64.35 Installing new version of config file /etc/security/namespace.init ...
+#9 64.44 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27878 files and directories currently installed.)
+#9 64.46 Preparing to unpack .../logsave_1.46.5-2ubuntu1.2_amd64.deb ...
+#9 64.48 Unpacking logsave (1.46.5-2ubuntu1.2) over (1.46.5-2ubuntu1.1) ...
+#9 64.57 Preparing to unpack .../libext2fs2_1.46.5-2ubuntu1.2_amd64.deb ...
+#9 64.59 Unpacking libext2fs2:amd64 (1.46.5-2ubuntu1.2) over (1.46.5-2ubuntu1.1) ...
+#9 64.69 Setting up libext2fs2:amd64 (1.46.5-2ubuntu1.2) ...
+#9 64.78 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27878 files and directories currently installed.)
+#9 64.80 Preparing to unpack .../e2fsprogs_1.46.5-2ubuntu1.2_amd64.deb ...
+#9 64.83 Unpacking e2fsprogs (1.46.5-2ubuntu1.2) over (1.46.5-2ubuntu1.1) ...
+#9 65.06 Preparing to unpack .../mount_2.37.2-4ubuntu3.6_amd64.deb ...
+#9 65.08 Unpacking mount (2.37.2-4ubuntu3.6) over (2.37.2-4ubuntu3) ...
+#9 65.24 Preparing to unpack .../libssl3_3.0.2-0ubuntu1.31_amd64.deb ...
+#9 65.27 Unpacking libssl3:amd64 (3.0.2-0ubuntu1.31) over (3.0.2-0ubuntu1.30) ...
+#9 65.42 Setting up libssl3:amd64 (3.0.2-0ubuntu1.31) ...
+#9 65.55 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27878 files and directories currently installed.)
+#9 65.56 Preparing to unpack .../0-python3.10_3.10.12-1~22.04.19_amd64.deb ...
+#9 65.68 Unpacking python3.10 (3.10.12-1~22.04.19) over (3.10.12-1~22.04.18) ...
+#9 65.79 Preparing to unpack .../1-libpython3.10-stdlib_3.10.12-1~22.04.19_amd64.deb ...
+#9 65.85 Unpacking libpython3.10-stdlib:amd64 (3.10.12-1~22.04.19) over (3.10.12-1~22.04.18) ...
+#9 67.56 Preparing to unpack .../2-python3.10-minimal_3.10.12-1~22.04.19_amd64.deb ...
+#9 67.59 Unpacking python3.10-minimal (3.10.12-1~22.04.19) over (3.10.12-1~22.04.18) ...
+#9 67.74 Preparing to unpack .../3-libpython3.10-minimal_3.10.12-1~22.04.19_amd64.deb ...
+#9 67.84 Unpacking libpython3.10-minimal:amd64 (3.10.12-1~22.04.19) over (3.10.12-1~22.04.18) ...
+#9 69.33 Preparing to unpack .../4-libncurses6_6.3-2ubuntu0.3_amd64.deb ...
+#9 69.36 Unpacking libncurses6:amd64 (6.3-2ubuntu0.3) over (6.3-2ubuntu0.1) ...
+#9 69.45 Preparing to unpack .../5-libncursesw6_6.3-2ubuntu0.3_amd64.deb ...
+#9 69.48 Unpacking libncursesw6:amd64 (6.3-2ubuntu0.3) over (6.3-2ubuntu0.1) ...
+#9 69.57 Preparing to unpack .../6-libtinfo6_6.3-2ubuntu0.3_amd64.deb ...
+#9 69.60 Unpacking libtinfo6:amd64 (6.3-2ubuntu0.3) over (6.3-2ubuntu0.1) ...
+#9 69.70 Setting up libtinfo6:amd64 (6.3-2ubuntu0.3) ...
+#9 69.77 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27878 files and directories currently installed.)
+#9 69.79 Preparing to unpack .../libsqlite3-0_3.37.2-2ubuntu0.10_amd64.deb ...
+#9 69.82 Unpacking libsqlite3-0:amd64 (3.37.2-2ubuntu0.10) over (3.37.2-2ubuntu0.8) ...
+#9 69.93 Preparing to unpack .../libuuid1_2.37.2-4ubuntu3.6_amd64.deb ...
+#9 69.95 Unpacking libuuid1:amd64 (2.37.2-4ubuntu3.6) over (2.37.2-4ubuntu3) ...
+#9 70.04 Setting up libuuid1:amd64 (2.37.2-4ubuntu3.6) ...
+#9 70.12 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27878 files and directories currently installed.)
+#9 70.13 Preparing to unpack .../libexpat1_2.4.7-1ubuntu0.12_amd64.deb ...
+#9 70.16 Unpacking libexpat1:amd64 (2.4.7-1ubuntu0.12) over (2.4.7-1ubuntu0.9) ...
+#9 70.26 Preparing to unpack .../libattr1_1%3a2.5.1-1ubuntu0.1_amd64.deb ...
+#9 70.29 Unpacking libattr1:amd64 (1:2.5.1-1ubuntu0.1) over (1:2.5.1-1build1) ...
+#9 70.37 Setting up libattr1:amd64 (1:2.5.1-1ubuntu0.1) ...
+#9 70.46 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27878 files and directories currently installed.)
+#9 70.48 Preparing to unpack .../libblkid1_2.37.2-4ubuntu3.6_amd64.deb ...
+#9 70.51 Unpacking libblkid1:amd64 (2.37.2-4ubuntu3.6) over (2.37.2-4ubuntu3) ...
+#9 70.59 Setting up libblkid1:amd64 (2.37.2-4ubuntu3.6) ...
+#9 70.67 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27878 files and directories currently installed.)
+#9 70.69 Preparing to unpack .../libcap2_1%3a2.44-1ubuntu0.22.04.3_amd64.deb ...
+#9 70.72 Unpacking libcap2:amd64 (1:2.44-1ubuntu0.22.04.3) over (1:2.44-1ubuntu0.22.04.1) ...
+#9 70.82 Setting up libcap2:amd64 (1:2.44-1ubuntu0.22.04.3) ...
+#9 70.90 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27878 files and directories currently installed.)
+#9 70.91 Preparing to unpack .../libcom-err2_1.46.5-2ubuntu1.2_amd64.deb ...
+#9 70.94 Unpacking libcom-err2:amd64 (1.46.5-2ubuntu1.2) over (1.46.5-2ubuntu1.1) ...
+#9 71.02 Setting up libcom-err2:amd64 (1.46.5-2ubuntu1.2) ...
+#9 71.10 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27878 files and directories currently installed.)
+#9 71.11 Preparing to unpack .../libk5crypto3_1.19.2-2ubuntu0.12_amd64.deb ...
+#9 71.14 Unpacking libk5crypto3:amd64 (1.19.2-2ubuntu0.12) over (1.19.2-2ubuntu0.2) ...
+#9 71.22 Setting up libk5crypto3:amd64 (1.19.2-2ubuntu0.12) ...
+#9 71.30 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27878 files and directories currently installed.)
+#9 71.32 Preparing to unpack .../libkrb5support0_1.19.2-2ubuntu0.12_amd64.deb ...
+#9 71.35 Unpacking libkrb5support0:amd64 (1.19.2-2ubuntu0.12) over (1.19.2-2ubuntu0.2) ...
+#9 71.44 Setting up libkrb5support0:amd64 (1.19.2-2ubuntu0.12) ...
+#9 71.51 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27878 files and directories currently installed.)
+#9 71.53 Preparing to unpack .../libkrb5-3_1.19.2-2ubuntu0.12_amd64.deb ...
+#9 71.56 Unpacking libkrb5-3:amd64 (1.19.2-2ubuntu0.12) over (1.19.2-2ubuntu0.2) ...
+#9 71.66 Setting up libkrb5-3:amd64 (1.19.2-2ubuntu0.12) ...
+#9 71.74 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27878 files and directories currently installed.)
+#9 71.76 Preparing to unpack .../libgssapi-krb5-2_1.19.2-2ubuntu0.12_amd64.deb ...
+#9 71.79 Unpacking libgssapi-krb5-2:amd64 (1.19.2-2ubuntu0.12) over (1.19.2-2ubuntu0.2) ...
+#9 71.87 Setting up libgssapi-krb5-2:amd64 (1.19.2-2ubuntu0.12) ...
+#9 71.95 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27878 files and directories currently installed.)
+#9 71.97 Preparing to unpack .../libmount1_2.37.2-4ubuntu3.6_amd64.deb ...
+#9 72.00 Unpacking libmount1:amd64 (2.37.2-4ubuntu3.6) over (2.37.2-4ubuntu3) ...
+#9 72.08 Setting up libmount1:amd64 (2.37.2-4ubuntu3.6) ...
+#9 72.17 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27878 files and directories currently installed.)
+#9 72.19 Preparing to unpack .../libpam-runtime_1.4.0-11ubuntu2.8_all.deb ...
+#9 72.21 Unpacking libpam-runtime (1.4.0-11ubuntu2.8) over (1.4.0-11ubuntu2.3) ...
+#9 72.37 Setting up libpam-runtime (1.4.0-11ubuntu2.8) ...
+#9 72.55 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27878 files and directories currently installed.)
+#9 72.56 Preparing to unpack .../libpcre2-8-0_10.39-3ubuntu0.2_amd64.deb ...
+#9 72.59 Unpacking libpcre2-8-0:amd64 (10.39-3ubuntu0.2) over (10.39-3ubuntu0.1) ...
+#9 72.68 Setting up libpcre2-8-0:amd64 (10.39-3ubuntu0.2) ...
+#9 72.75 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27878 files and directories currently installed.)
+#9 72.77 Preparing to unpack .../libsmartcols1_2.37.2-4ubuntu3.6_amd64.deb ...
+#9 72.79 Unpacking libsmartcols1:amd64 (2.37.2-4ubuntu3.6) over (2.37.2-4ubuntu3) ...
+#9 72.88 Setting up libsmartcols1:amd64 (2.37.2-4ubuntu3.6) ...
+#9 72.97 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27878 files and directories currently installed.)
+#9 72.98 Preparing to unpack .../passwd_1%3a4.8.1-2ubuntu2.3_amd64.deb ...
+#9 73.04 Unpacking passwd (1:4.8.1-2ubuntu2.3) over (1:4.8.1-2ubuntu2.1) ...
+#9 73.30 Setting up passwd (1:4.8.1-2ubuntu2.3) ...
+#9 73.45 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 27878 files and directories currently installed.)
+#9 73.46 Preparing to unpack .../00-libprocps8_2%3a3.3.17-6ubuntu2.1_amd64.deb ...
+#9 73.49 Unpacking libprocps8:amd64 (2:3.3.17-6ubuntu2.1) over (2:3.3.17-6ubuntu2) ...
+#9 73.56 Preparing to unpack .../01-libss2_1.46.5-2ubuntu1.2_amd64.deb ...
+#9 73.58 Unpacking libss2:amd64 (1.46.5-2ubuntu1.2) over (1.46.5-2ubuntu1.1) ...
+#9 73.66 Preparing to unpack .../02-procps_2%3a3.3.17-6ubuntu2.1_amd64.deb ...
+#9 73.72 Unpacking procps (2:3.3.17-6ubuntu2.1) over (2:3.3.17-6ubuntu2) ...
+#9 73.93 Preparing to unpack .../03-openssl_3.0.2-0ubuntu1.31_amd64.deb ...
+#9 73.96 Unpacking openssl (3.0.2-0ubuntu1.31) over (3.0.2-0ubuntu1.30) ...
+#9 74.09 Preparing to unpack .../04-ca-certificates_20261130ubuntu0.22.04.1_all.deb ...
+#9 74.12 Unpacking ca-certificates (20261130ubuntu0.22.04.1) over (20260816ubuntu0.22.04.2) ...
+#9 74.63 Preparing to unpack .../05-dbus_1.12.20-2ubuntu4.2_amd64.deb ...
+#9 74.68 Unpacking dbus (1.12.20-2ubuntu4.2) over (1.12.20-2ubuntu4.1) ...
+#9 74.83 Preparing to unpack .../06-libdbus-1-3_1.12.20-2ubuntu4.2_amd64.deb ...
+#9 74.85 Unpacking libdbus-1-3:amd64 (1.12.20-2ubuntu4.2) over (1.12.20-2ubuntu4.1) ...
+#9 74.92 Preparing to unpack .../07-libelf1_0.186-1ubuntu0.2_amd64.deb ...
+#9 74.94 Unpacking libelf1:amd64 (0.186-1ubuntu0.2) over (0.186-1ubuntu0.1) ...
+#9 75.07 Preparing to unpack .../08-libicu70_70.1-2ubuntu1.2_amd64.deb ...
+#9 75.09 Unpacking libicu70:amd64 (70.1-2ubuntu1.2) over (70.1-2) ...
+#9 75.41 Preparing to unpack .../09-libnghttp2-14_1.43.0-1ubuntu0.5_amd64.deb ...
+#9 75.43 Unpacking libnghttp2-14:amd64 (1.43.0-1ubuntu0.5) over (1.43.0-1ubuntu0.4) ...
+#9 75.50 Preparing to unpack .../10-libctf0_2.38-4ubuntu2.14_amd64.deb ...
+#9 75.52 Unpacking libctf0:amd64 (2.38-4ubuntu2.14) over (2.38-4ubuntu2.12) ...
+#9 75.58 Preparing to unpack .../11-libctf-nobfd0_2.38-4ubuntu2.14_amd64.deb ...
+#9 75.60 Unpacking libctf-nobfd0:amd64 (2.38-4ubuntu2.14) over (2.38-4ubuntu2.12) ...
+#9 75.67 Preparing to unpack .../12-binutils-x86-64-linux-gnu_2.38-4ubuntu2.14_amd64.deb ...
+#9 75.69 Unpacking binutils-x86-64-linux-gnu (2.38-4ubuntu2.14) over (2.38-4ubuntu2.12) ...
+#9 76.65 Preparing to unpack .../13-libbinutils_2.38-4ubuntu2.14_amd64.deb ...
+#9 76.67 Unpacking libbinutils:amd64 (2.38-4ubuntu2.14) over (2.38-4ubuntu2.12) ...
+#9 76.77 Preparing to unpack .../14-binutils_2.38-4ubuntu2.14_amd64.deb ...
+#9 76.79 Unpacking binutils (2.38-4ubuntu2.14) over (2.38-4ubuntu2.12) ...
+#9 76.87 Preparing to unpack .../15-binutils-common_2.38-4ubuntu2.14_amd64.deb ...
+#9 76.89 Unpacking binutils-common:amd64 (2.38-4ubuntu2.14) over (2.38-4ubuntu2.12) ...
+#9 76.96 Preparing to unpack .../16-libsasl2-modules-db_2.1.27+dfsg2-3ubuntu1.4_amd64.deb ...
+#9 76.99 Unpacking libsasl2-modules-db:amd64 (2.1.27+dfsg2-3ubuntu1.4) over (2.1.27+dfsg2-3ubuntu1.2) ...
+#9 77.07 Preparing to unpack .../17-libsasl2-2_2.1.27+dfsg2-3ubuntu1.4_amd64.deb ...
+#9 77.09 Unpacking libsasl2-2:amd64 (2.1.27+dfsg2-3ubuntu1.4) over (2.1.27+dfsg2-3ubuntu1.2) ...
+#9 77.17 Preparing to unpack .../18-libsasl2-modules_2.1.27+dfsg2-3ubuntu1.4_amd64.deb ...
+#9 77.19 Unpacking libsasl2-modules:amd64 (2.1.27+dfsg2-3ubuntu1.4) over (2.1.27+dfsg2-3ubuntu1.2) ...
+#9 77.31 Preparing to unpack .../19-libssh-4_0.9.6-2ubuntu0.22.04.9_amd64.deb ...
+#9 77.33 Unpacking libssh-4:amd64 (0.9.6-2ubuntu0.22.04.9) over (0.9.6-2ubuntu0.22.04.8) ...
+#9 77.43 Preparing to unpack .../20-libtiff5_4.3.0-6ubuntu0.15_amd64.deb ...
+#9 77.45 Unpacking libtiff5:amd64 (4.3.0-6ubuntu0.15) over (4.3.0-6ubuntu0.13) ...
+#9 77.54 Setting up libexpat1:amd64 (2.4.7-1ubuntu0.12) ...
+#9 77.56 Setting up libsqlite3-0:amd64 (3.37.2-2ubuntu0.10) ...
+#9 77.59 Setting up libsasl2-modules:amd64 (2.1.27+dfsg2-3ubuntu1.4) ...
+#9 77.62 Setting up binutils-common:amd64 (2.38-4ubuntu2.14) ...
+#9 77.65 Setting up libnghttp2-14:amd64 (1.43.0-1ubuntu0.5) ...
+#9 77.68 Setting up linux-libc-dev:amd64 (5.15.0-208.218) ...
+#9 77.70 Setting up libctf-nobfd0:amd64 (2.38-4ubuntu2.14) ...
+#9 77.73 Setting up perl-modules-5.34 (5.34.0-3ubuntu1.11) ...
+#9 77.76 Setting up libsasl2-modules-db:amd64 (2.1.27+dfsg2-3ubuntu1.4) ...
+#9 77.79 Setting up libncurses6:amd64 (6.3-2ubuntu0.3) ...
+#9 77.81 Setting up libdbus-1-3:amd64 (1.12.20-2ubuntu4.2) ...
+#9 77.84 Setting up dbus (1.12.20-2ubuntu4.2) ...
+#9 77.93 Setting up libss2:amd64 (1.46.5-2ubuntu1.2) ...
+#9 77.96 Setting up libpython3.10-minimal:amd64 (3.10.12-1~22.04.19) ...
+#9 77.99 Setting up libncursesw6:amd64 (6.3-2ubuntu0.3) ...
+#9 78.02 Setting up logsave (1.46.5-2ubuntu1.2) ...
+#9 78.04 Setting up libsasl2-2:amd64 (2.1.27+dfsg2-3ubuntu1.4) ...
+#9 78.07 Setting up libssh-4:amd64 (0.9.6-2ubuntu0.22.04.9) ...
+#9 78.09 Setting up mount (2.37.2-4ubuntu3.6) ...
+#9 78.12 Setting up libtiff5:amd64 (4.3.0-6ubuntu0.15) ...
+#9 78.14 Setting up libbinutils:amd64 (2.38-4ubuntu2.14) ...
+#9 78.17 Setting up libc-dev-bin (2.35-0ubuntu3.18) ...
+#9 78.19 Setting up openssl (3.0.2-0ubuntu1.31) ...
+#9 78.23 Setting up libelf1:amd64 (0.186-1ubuntu0.2) ...
+#9 78.26 Setting up libprocps8:amd64 (2:3.3.17-6ubuntu2.1) ...
+#9 78.28 Setting up libc-devtools (2.35-0ubuntu3.18) ...
+#9 78.31 Setting up libicu70:amd64 (70.1-2ubuntu1.2) ...
+#9 78.33 Setting up libctf0:amd64 (2.38-4ubuntu2.14) ...
+#9 78.36 Setting up libperl5.34:amd64 (5.34.0-3ubuntu1.11) ...
+#9 78.38 Setting up e2fsprogs (1.46.5-2ubuntu1.2) ...
+#9 78.57 Setting up python3.10-minimal (3.10.12-1~22.04.19) ...
+#9 78.97 Setting up libpython3.10-stdlib:amd64 (3.10.12-1~22.04.19) ...
+#9 79.00 Setting up ca-certificates (20261130ubuntu0.22.04.1) ...
+#9 80.27 Setting up perl (5.34.0-3ubuntu1.11) ...
+#9 80.32 Setting up procps (2:3.3.17-6ubuntu2.1) ...
+#9 80.46 Setting up libc6-dev:amd64 (2.35-0ubuntu3.18) ...
+#9 80.48 Setting up binutils-x86-64-linux-gnu (2.38-4ubuntu2.14) ...
+#9 80.51 Setting up python3.10 (3.10.12-1~22.04.19) ...
+#9 80.90 Setting up binutils (2.38-4ubuntu2.14) ...
+#9 80.93 Processing triggers for libc-bin (2.35-0ubuntu3.18) ...
+#9 80.97 Processing triggers for ca-certificates (20261130ubuntu0.22.04.1) ...
+#9 80.98 Updating certificates in /etc/ssl/certs...
+#9 81.83 rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+#9 81.83 0 added, 8 removed; done.
+#9 81.83 Running hooks in /etc/ca-certificates/update.d...
+#9 81.84 done.
+#9 81.90 + dpkg-query -W -f=${Package} ${Version}\n
+#9 81.90 + sort
+#9 81.90 + diff /sgl-workspace/apt-before.txt /sgl-workspace/apt-after.txt
+#9 81.91 + true
+#9 81.91 + apt-get clean
+#9 81.91 + rm -rf /var/lib/apt/lists/auxfiles /var/lib/apt/lists/lock /var/lib/apt/lists/mirrors.aliyun.com_ubuntu_dists_jammy-backports_InRelease /var/lib/apt/lists/mirrors.aliyun.com_ubuntu_dists_jammy-backports_main_binary-amd64_Packages.lz4 /var/lib/apt/lists/mirrors.aliyun.com_ubuntu_dists_jammy-backports_universe_binary-amd64_Packages.lz4 /var/lib/apt/lists/mirrors.aliyun.com_ubuntu_dists_jammy-security_InRelease /var/lib/apt/lists/mirrors.aliyun.com_ubuntu_dists_jammy-security_main_binary-amd64_Packages.lz4 /var/lib/apt/lists/mirrors.aliyun.com_ubuntu_dists_jammy-security_multiverse_binary-amd64_Packages.lz4 /var/lib/apt/lists/mirrors.aliyun.com_ubuntu_dists_jammy-security_restricted_binary-amd64_Packages.lz4 /var/lib/apt/lists/mirrors.aliyun.com_ubuntu_dists_jammy-security_universe_binary-amd64_Packages.lz4 /var/lib/apt/lists/mirrors.aliyun.com_ubuntu_dists_jammy-updates_InRelease /var/lib/apt/lists/mirrors.aliyun.com_ubuntu_dists_jammy-updates_main_binary-amd64_Packages.lz4 /var/lib/apt/lists/mirrors.aliyun.com_ubuntu_dists_jammy-updates_multiverse_binary-amd64_Packages.lz4 /var/lib/apt/lists/mirrors.aliyun.com_ubuntu_dists_jammy-updates_restricted_binary-amd64_Packages.lz4 /var/lib/apt/lists/mirrors.aliyun.com_ubuntu_dists_jammy-updates_universe_binary-amd64_Packages.lz4 /var/lib/apt/lists/mirrors.aliyun.com_ubuntu_dists_jammy_InRelease /var/lib/apt/lists/mirrors.aliyun.com_ubuntu_dists_jammy_main_binary-amd64_Packages.lz4 /var/lib/apt/lists/mirrors.aliyun.com_ubuntu_dists_jammy_multiverse_binary-amd64_Packages.lz4 /var/lib/apt/lists/mirrors.aliyun.com_ubuntu_dists_jammy_restricted_binary-amd64_Packages.lz4 /var/lib/apt/lists/mirrors.aliyun.com_ubuntu_dists_jammy_universe_binary-amd64_Packages.lz4 /var/lib/apt/lists/partial
+#9 DONE 82.0s
+
+#11 [4/7] ADD --keep-git-dir=true https://github.com/MetaX-MACA/sglang.git#release/v0.5.21 /sgl-workspace/sglang-src
+#11 DONE 5.1s
+
+#12 [5/7] RUN /opt/conda/bin/pip install --no-cache-dir --no-build-isolation --no-deps -e /sgl-workspace/sglang-src/python
+#12 1.199 Looking in indexes: http://mirrors.aliyun.com/pypi/simple
+#12 1.199 Obtaining file:///sgl-workspace/sglang-src/python
+#12 1.202   Checking if build backend supports build_editable: started
+#12 1.391   Checking if build backend supports build_editable: finished with status 'done'
+#12 1.393   Preparing editable metadata (pyproject.toml): started
+#12 67.19   Preparing editable metadata (pyproject.toml): still running...
+#12 67.94   Preparing editable metadata (pyproject.toml): finished with status 'done'
+#12 67.95 Building wheels for collected packages: sglang
+#12 67.95   Building editable for sglang (pyproject.toml): started
+#12 68.97   Building editable for sglang (pyproject.toml): finished with status 'done'
+#12 68.98   Created wheel for sglang: filename=sglang-0.0.0.dev0-0.editable-py3-none-any.whl size=7725 sha256=6433d2735bbdb42f8ac4a1971b6ab1cecbaee56e20c7854da503aaed0924a1d3
+#12 68.98   Stored in directory: /tmp/pip-ephem-wheel-cache-5mgjk7p5/wheels/f2/5b/7b/1278e976ab8debc2efa3d83b9127e33dfc28ff6d7c987511f4
+#12 68.98 Successfully built sglang
+#12 68.98 Installing collected packages: sglang
+#12 68.98   Attempting uninstall: sglang
+#12 68.98     Found existing installation: sglang 0.5.19+512ddff883.maca3.10.1.13
+#12 69.53     Uninstalling sglang-0.5.19+512ddff883.maca3.10.1.13:
+#12 74.10       Successfully uninstalled sglang-0.5.19+512ddff883.maca3.10.1.13
+#12 74.32 Successfully installed sglang-0.0.0.dev0
+#12 74.32 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable.It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#12 DONE 74.5s
+
+#13 [6/7] COPY safe_upgrade.py /sgl-workspace/safe_upgrade.py
+#13 DONE 0.1s
+
+#14 [7/7] RUN set -eux;     /opt/conda/bin/pip list --format=freeze > /sgl-workspace/pip-before.txt;     /opt/conda/bin/python /sgl-workspace/safe_upgrade.py classify > /sgl-workspace/pip-pinned.txt;     /opt/conda/bin/python /sgl-workspace/safe_upgrade.py upgrade         --constraints /sgl-workspace/pip-constraints.txt;     /opt/conda/bin/pip list --format=freeze > /sgl-workspace/pip-after.txt;     diff /sgl-workspace/pip-before.txt /sgl-workspace/pip-after.txt > /sgl-workspace/pip-changed.txt         || true
+#14 0.297 + /opt/conda/bin/pip list --format=freeze
+#14 0.709 + /opt/conda/bin/python /sgl-workspace/safe_upgrade.py classify
+#14 71.62 + /opt/conda/bin/python /sgl-workspace/safe_upgrade.py upgrade --constraints /sgl-workspace/pip-constraints.txt
+#14 131.5 pinned 74 of 300; 229 targets
+#14 131.5 + /opt/conda/bin/python -m pip install --upgrade --upgrade-strategy eager --no-cache-dir --constraint /sgl-workspace/pip-constraints.txt addict aiohttp anthropic>=0.20.0 arctic-inference==0.1.1 blobfile==3.0.0 build cache-dit==1.5.1 cloudpickle compressed-tensors==0.15.0.1 datasets==5.1.0 diffusers[torch]==0.41.0 dill==0.4.1 distro easydict einops fastapi gguf imageio[ffmpeg] interegular IPython jsonschema kernels<0.15 kernels-data<0.15 llguidance<2.0.0,>=1.7.6 mistral_common>=1.11.5 modelscope msgspec multiprocess==0.70.19 ninja numba==0.65.1 openai==2.6.1 openai-harmony==0.0.4 orjson packaging partial_json_parser pillow prometheus-client>=0.20.0 protobuf psutil py-spy pyarrow==25.0.1 pybase64 pydantic python-multipart pyzmq>=25.1.2 quack-kernels==0.6.4 regex remote-pdb requests scipy sentencepiece==0.2.1 setproctitle soundfile==0.13.1 tiktoken timm==1.0.16 tokenizers<0.24,>=0.23.1 tqdm transformers==5.16.1 uvicorn uvloop watchfiles xgrammar==0.2.7 xxhash yunchang zstandard accelerate aiofile aiofiles aiohappyeyeballs aiosignal annotated-doc annotated-types anyio arctic_inference asttokens attrs awscrt backports.cached-property blake3 blessings Brotli cache_dit cachebox cachetools caio certifi cffi charset-normalizer click codecov colorama coloredlogs colour-runner coverage cryptography decord deepdiff distlib docstring_parser exceptiongroup executing fastrlock filelock frozendict frozenlist fsspec google-api-core google-auth google-cloud-bigtable google-cloud-core google-cloud-monitoring google-crc32c googleapis-common-protos grpc-google-iam-v1 grpcio grpcio-status h11 h2 hf-xet hpack httpcore httpcore2 httptools httpx httpx2 huggingface_hub humanfriendly hyperframe idna imageio-ffmpeg importlib_metadata iniconfig ipython_pygments_lexers jedi Jinja2 jiter jsonpatch jsonpointer jsonschema-specifications llvmlite loguru lxml markdown-it-py MarkupSafe matplotlib-inline mdurl ml_dtypes modelscope-hub mpmath msgpack multidict networkx opentelemetry-api opentelemetry-exporter-otlp opentelemetry-exporter-otlp-proto-common opentelemetry-exporter-otlp-proto-grpc opentelemetry-exporter-otlp-proto-http opentelemetry-exporter-prometheus opentelemetry-proto opentelemetry-sdk opentelemetry-semantic-conventions orderly-set pandas parso partial-json-parser pexpect pip platformdirs pluggy prometheus_client prompt_toolkit propcache proto-plus ptyprocess pure_eval py-cpuinfo pyasn1 pyasn1_modules pybind11 pycountry pycparser pycryptodomex pydantic-extra-types pydantic_core Pygments pymxsml pyproject-api pyproject_hooks PySocks pytest python-dateutil python-discovery PyYAML redis referencing rich rootpath rpds-py safetensors setuptools setuptools-scm sglang-router shellingham six sniffio sortedcontainers stack-data starlette sympy tabulate termcolor tomli tomli_w tomlkit tox traitlets truststore typer typing-inspection typing_extensions tzdata urllib3 vcs-versioning virtualenv wcwidth wheel yarl z3-solver zipp
+#14 131.9 Looking in indexes: http://mirrors.aliyun.com/pypi/simple
+#14 131.9 Requirement already satisfied: addict in /opt/conda/lib/python3.12/site-packages (2.4.0)
+#14 132.1 Requirement already satisfied: aiohttp in /opt/conda/lib/python3.12/site-packages (3.14.5)
+#14 132.6 Requirement already satisfied: anthropic>=0.20.0 in /opt/conda/lib/python3.12/site-packages (2.9.0)
+#14 132.7 Collecting anthropic>=0.20.0
+#14 132.7   Downloading http://mirrors.aliyun.com/pypi/packages/5e/c0/760c78d1d3cc1f083468aaeeed5bb69475bab7a331ec04201617842c3e7f/anthropic-2.17.0-py3-none-any.whl (2.9 MB)
+#14 132.8      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.9/2.9 MB 25.6 MB/s eta 0:00:00
+#14 132.8 Requirement already satisfied: arctic-inference==0.1.1 in /opt/conda/lib/python3.12/site-packages (0.1.1)
+#14 133.0 Requirement already satisfied: blobfile==3.0.0 in /opt/conda/lib/python3.12/site-packages (3.0.0)
+#14 133.0 Requirement already satisfied: build in /opt/conda/lib/python3.12/site-packages (1.6.1)
+#14 133.1 Collecting cache-dit==1.5.1
+#14 133.2   Downloading http://mirrors.aliyun.com/pypi/packages/25/fc/95d3345d493086a7b079e23d83aa8c5cc0837c597a4fd2e760f18d0dd94f/cache_dit-1.5.1-py3-none-any.whl (552 kB)
+#14 133.2      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 552.9/552.9 kB 14.5 MB/s eta 0:00:00
+#14 133.2 Requirement already satisfied: cloudpickle in /opt/conda/lib/python3.12/site-packages (3.1.2)
+#14 133.3 Collecting cloudpickle
+#14 133.3   Downloading http://mirrors.aliyun.com/pypi/packages/a4/42/3b121b42b114919ffc6195a81c1c7065a465f62f46477fbdb87a07699e51/cloudpickle-3.1.3-py3-none-any.whl (22 kB)
+#14 133.3 Requirement already satisfied: compressed-tensors==0.15.0.1 in /opt/conda/lib/python3.12/site-packages (0.15.0.1)
+#14 133.4 Requirement already satisfied: datasets==5.1.0 in /opt/conda/lib/python3.12/site-packages (5.1.0)
+#14 133.5 Collecting diffusers==0.41.0 (from diffusers[torch]==0.41.0)
+#14 133.5   Downloading http://mirrors.aliyun.com/pypi/packages/fe/c4/5bf8afd1ff3a8d99da7a18b1067ae0b4e2a037c38f3851890a989c511fd3/diffusers-0.41.0-py3-none-any.whl (6.1 MB)
+#14 133.7      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.1/6.1 MB 30.5 MB/s eta 0:00:00
+#14 133.7 Requirement already satisfied: dill==0.4.1 in /opt/conda/lib/python3.12/site-packages (0.4.1)
+#14 133.7 Requirement already satisfied: distro in /opt/conda/lib/python3.12/site-packages (1.9.0)
+#14 133.8 Requirement already satisfied: easydict in /opt/conda/lib/python3.12/site-packages (1.14)
+#14 133.8 Collecting easydict
+#14 133.9   Downloading http://mirrors.aliyun.com/pypi/packages/92/ec/53067c002693468c8563c530cf88ed02994ec4702a56f97fc3886f475cf3/easydict-1.15-py3-none-any.whl (7.0 kB)
+#14 133.9 Requirement already satisfied: einops in /opt/conda/lib/python3.12/site-packages (0.8.1)
+#14 133.9 Collecting einops
+#14 133.9   Downloading http://mirrors.aliyun.com/pypi/packages/2a/09/f8d8f8f31e4483c10a906437b4ce31bdf3d6d417b73fe33f1a8b59e34228/einops-0.8.2-py3-none-any.whl (65 kB)
+#14 133.9 Requirement already satisfied: fastapi in /opt/conda/lib/python3.12/site-packages (0.141.1)
+#14 134.0 Collecting fastapi
+#14 134.0   Downloading http://mirrors.aliyun.com/pypi/packages/47/8b/384714796410f3b953ecd5487ba70d0df8ee5dd9021dd9165e598f962e16/fastapi-0.165.2-py3-none-any.whl (160 kB)
+#14 134.1 Requirement already satisfied: gguf in /opt/conda/lib/python3.12/site-packages (0.19.0)
+#14 134.1 Requirement already satisfied: interegular in /opt/conda/lib/python3.12/site-packages (0.3.3)
+#14 134.1 Requirement already satisfied: IPython in /opt/conda/lib/python3.12/site-packages (9.18.1)
+#14 134.2 Collecting IPython
+#14 134.2   Downloading http://mirrors.aliyun.com/pypi/packages/06/1f/e56e6060d8607af0ef806d026914dd8e9ba77c8abd633eef94ce6d9eb529/ipython-9.19.1-py3-none-any.whl (649 kB)
+#14 134.3      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 649.9/649.9 kB 22.1 MB/s eta 0:00:00
+#14 134.3 Requirement already satisfied: jsonschema in /opt/conda/lib/python3.12/site-packages (4.26.0)
+#14 134.3 Requirement already satisfied: kernels<0.15 in /opt/conda/lib/python3.12/site-packages (0.14.1)
+#14 134.4 Requirement already satisfied: kernels-data<0.15 in /opt/conda/lib/python3.12/site-packages (0.14.1)
+#14 134.4 Requirement already satisfied: llguidance<2.0.0,>=1.7.6 in /opt/conda/lib/python3.12/site-packages (1.9.1)
+#14 134.5 Requirement already satisfied: mistral_common>=1.11.5 in /opt/conda/lib/python3.12/site-packages (1.13.1)
+#14 134.6 Requirement already satisfied: modelscope in /opt/conda/lib/python3.12/site-packages (1.40.3)
+#14 134.6 Requirement already satisfied: msgspec in /opt/conda/lib/python3.12/site-packages (0.22.0)
+#14 134.7 Collecting msgspec
+#14 134.7   Downloading http://mirrors.aliyun.com/pypi/packages/59/7a/910a8ff19a5e759f6775eb9efc3b27c509d8c3705f142ab18b9ef3ae0c48/msgspec-0.23.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (236 kB)
+#14 134.7 Requirement already satisfied: multiprocess==0.70.19 in /opt/conda/lib/python3.12/site-packages (0.70.19)
+#14 134.8 Requirement already satisfied: ninja in /opt/conda/lib/python3.12/site-packages (1.11.1.4)
+#14 134.8 Collecting ninja
+#14 134.8   Downloading http://mirrors.aliyun.com/pypi/packages/6e/53/ebfed7b689c338dd8ebeec9c0730c8d56821292f14e2536e5f3ef1a05744/ninja-1.13.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (183 kB)
+#14 134.9 Requirement already satisfied: numba==0.65.1 in /opt/conda/lib/python3.12/site-packages (0.65.1)
+#14 135.0 Requirement already satisfied: openai==2.6.1 in /opt/conda/lib/python3.12/site-packages (2.6.1)
+#14 135.1 Requirement already satisfied: openai-harmony==0.0.4 in /opt/conda/lib/python3.12/site-packages (0.0.4)
+#14 135.1 Requirement already satisfied: orjson in /opt/conda/lib/python3.12/site-packages (3.13.0)
+#14 135.4 Requirement already satisfied: packaging in /opt/conda/lib/python3.12/site-packages (26.3)
+#14 135.4 Collecting packaging
+#14 135.4   Downloading http://mirrors.aliyun.com/pypi/packages/ba/7b/5504f91c9c2733f693d7759e50ede5d27119d4da7e5836c46d3b5ff81d56/packaging-26.4-py3-none-any.whl (140 kB)
+#14 135.4 Requirement already satisfied: partial_json_parser in /opt/conda/lib/python3.12/site-packages (0.2.1.1.post7)
+#14 135.5 Requirement already satisfied: pillow in /opt/conda/lib/python3.12/site-packages (11.2.1)
+#14 135.6 Collecting pillow
+#14 135.7   Downloading http://mirrors.aliyun.com/pypi/packages/e6/99/fdf65cc539e266ab93546c261bdf98411fe165c6e4e13f9dbf597097192b/pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+#14 135.9      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 32.2 MB/s eta 0:00:00
+#14 135.9 Requirement already satisfied: prometheus-client>=0.20.0 in /opt/conda/lib/python3.12/site-packages (0.24.1)
+#14 135.9 Collecting prometheus-client>=0.20.0
+#14 136.0   Downloading http://mirrors.aliyun.com/pypi/packages/eb/a3/b69efbf4143b5b9859b977770bbbabcc2796b702fa69dc40271e45cd5a56/prometheus_client-0.26.0-py3-none-any.whl (64 kB)
+#14 136.0 Requirement already satisfied: protobuf in /opt/conda/lib/python3.12/site-packages (6.33.6)
+#14 136.2 Collecting protobuf
+#14 136.2   Downloading http://mirrors.aliyun.com/pypi/packages/db/f3/3996583dd2906297a637af12114deddf7658af6e683fedb83be061983fb5/protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl (343 kB)
+#14 136.2 Requirement already satisfied: psutil in /opt/conda/lib/python3.12/site-packages (7.2.2)
+#14 136.3 Requirement already satisfied: py-spy in /opt/conda/lib/python3.12/site-packages (0.4.3)
+#14 136.4 Collecting py-spy
+#14 136.4   Downloading http://mirrors.aliyun.com/pypi/packages/67/48/7e1e82c5e8f8d8c26c1c0be4e4ea47e546ea473ac56c7b69cf61b0495bd8/py_spy-0.4.4-py2.py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl (3.0 MB)
+#14 136.5      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.0/3.0 MB 30.6 MB/s eta 0:00:00
+#14 136.5 Requirement already satisfied: pyarrow==25.0.1 in /opt/conda/lib/python3.12/site-packages (25.0.1)
+#14 136.6 Requirement already satisfied: pybase64 in /opt/conda/lib/python3.12/site-packages (1.5.2)
+#14 136.8 Requirement already satisfied: pydantic in /opt/conda/lib/python3.12/site-packages (2.14.3)
+#14 136.9 Collecting pydantic
+#14 136.9   Downloading http://mirrors.aliyun.com/pypi/packages/8a/8c/824a686c4ba815ddb0722f9e66272088bccd4e1ae1d2f7015375e4a4fc7f/pydantic-2.14.4-py3-none-any.whl (494 kB)
+#14 136.9 Requirement already satisfied: python-multipart in /opt/conda/lib/python3.12/site-packages (0.0.33)
+#14 137.0 Collecting python-multipart
+#14 137.0   Downloading http://mirrors.aliyun.com/pypi/packages/f5/0e/090c52b122d8ec5fa37942c1410fea9cf04ce98bca0c84dde7f0aa11594d/python_multipart-0.0.34-py3-none-any.whl (32 kB)
+#14 137.0 Requirement already satisfied: pyzmq>=25.1.2 in /opt/conda/lib/python3.12/site-packages (27.3.0)
+#14 137.3 Requirement already satisfied: quack-kernels==0.6.4 in /opt/conda/lib/python3.12/site-packages (0.6.4)
+#14 137.3 Requirement already satisfied: regex in /opt/conda/lib/python3.12/site-packages (2026.11.9)
+#14 137.7 Collecting regex
+#14 137.7   Downloading http://mirrors.aliyun.com/pypi/packages/77/c5/0becdbd65e1b1963acb3194df828b7121920fee6f2d0c3ec1f041c74fa21/regex-2026.12.6-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (822 kB)
+#14 137.8      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 822.7/822.7 kB 49.7 MB/s eta 0:00:00
+#14 137.8 Requirement already satisfied: remote-pdb in /opt/conda/lib/python3.12/site-packages (2.1.0)
+#14 137.8 Requirement already satisfied: requests in /opt/conda/lib/python3.12/site-packages (2.34.2)
+#14 137.8 Requirement already satisfied: scipy in /opt/conda/lib/python3.12/site-packages (1.16.0)
+#14 138.0 Collecting scipy
+#14 138.0   Downloading http://mirrors.aliyun.com/pypi/packages/df/64/ff35eb9e54894cf471ff4716abd3c81eb0a0626869217ce3e6ba4ccf17d7/scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.3 MB)
+#14 139.2      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.3/35.3 MB 29.7 MB/s eta 0:00:00
+#14 139.4 Collecting sentencepiece==0.2.1
+#14 139.4   Downloading http://mirrors.aliyun.com/pypi/packages/04/88/14f2f4a2b922d8b39be45bf63d79e6cd3a9b2f248b2fcb98a69b12af12f5/sentencepiece-0.2.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (1.4 MB)
+#14 139.5      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.4/1.4 MB 19.7 MB/s eta 0:00:00
+#14 139.5 Requirement already satisfied: setproctitle in /opt/conda/lib/python3.12/site-packages (1.3.8)
+#14 139.6 Requirement already satisfied: soundfile==0.13.1 in /opt/conda/lib/python3.12/site-packages (0.13.1)
+#14 139.6 Requirement already satisfied: tiktoken in /opt/conda/lib/python3.12/site-packages (0.14.0)
+#14 139.7 Requirement already satisfied: timm==1.0.16 in /opt/conda/lib/python3.12/site-packages (1.0.16)
+#14 139.7 Requirement already satisfied: tokenizers<0.24,>=0.23.1 in /opt/conda/lib/python3.12/site-packages (0.23.3)
+#14 139.8 Requirement already satisfied: tqdm in /opt/conda/lib/python3.12/site-packages (4.67.1)
+#14 139.9 Collecting tqdm
+#14 139.9   Downloading http://mirrors.aliyun.com/pypi/packages/a7/03/921a3d3c75785aca9ebfbfcabfbc3a1be12e2ab5265deb026d55a5a3f83e/tqdm-4.70.1-py3-none-any.whl (80 kB)
+#14 139.9 Requirement already satisfied: transformers==5.16.1 in /opt/conda/lib/python3.12/site-packages (5.16.1)
+#14 140.0 Requirement already satisfied: uvicorn in /opt/conda/lib/python3.12/site-packages (0.54.0)
+#14 140.0 Collecting uvicorn
+#14 140.1   Downloading http://mirrors.aliyun.com/pypi/packages/d2/05/3f8e143f2180eb21ed5e28b3c319143960c797c68852744c4d9116480928/uvicorn-0.55.0-py3-none-any.whl (87 kB)
+#14 140.1 Requirement already satisfied: uvloop in /opt/conda/lib/python3.12/site-packages (0.23.0)
+#14 140.1 Requirement already satisfied: watchfiles in /opt/conda/lib/python3.12/site-packages (1.3.0)
+#14 140.3 Collecting xgrammar==0.2.7
+#14 140.3   Downloading http://mirrors.aliyun.com/pypi/packages/9d/f2/cb90cfbcca316b3fa98b0928ec989f3fb75f6439bc5269c5c2121d361301/xgrammar-0.2.7-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (1.3 MB)
+#14 140.4      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 18.9 MB/s eta 0:00:00
+#14 140.4 Requirement already satisfied: xxhash in /opt/conda/lib/python3.12/site-packages (4.1.0)
+#14 140.6 Requirement already satisfied: yunchang in /opt/conda/lib/python3.12/site-packages (0.6.4)
+#14 140.7 Requirement already satisfied: zstandard in /opt/conda/lib/python3.12/site-packages (0.23.0)
+#14 140.8 Collecting zstandard
+#14 140.9   Downloading http://mirrors.aliyun.com/pypi/packages/53/6e/4cc1b4236b8bd6c73b0145541459bce47dffe090ef71050bf26e07dab298/zstandard-0.26.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (5.6 MB)
+#14 141.0      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.6/5.6 MB 30.9 MB/s eta 0:00:00
+#14 141.0 Requirement already satisfied: accelerate in /opt/conda/lib/python3.12/site-packages (1.16.0)
+#14 141.1 Requirement already satisfied: aiofile in /opt/conda/lib/python3.12/site-packages (3.12.3)
+#14 141.1 Requirement already satisfied: aiofiles in /opt/conda/lib/python3.12/site-packages (25.1.0)
+#14 141.2 Requirement already satisfied: aiohappyeyeballs in /opt/conda/lib/python3.12/site-packages (2.7.1)
+#14 141.2 Requirement already satisfied: aiosignal in /opt/conda/lib/python3.12/site-packages (1.4.0)
+#14 141.2 Requirement already satisfied: annotated-doc in /opt/conda/lib/python3.12/site-packages (0.0.6)
+#14 141.3 Collecting annotated-doc
+#14 141.3   Downloading http://mirrors.aliyun.com/pypi/packages/5e/b1/9530d6bee606979d54501adcc767d958a38929827f11a524b0d93429d2ad/annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+#14 141.3 Requirement already satisfied: annotated-types in /opt/conda/lib/python3.12/site-packages (0.8.0)
+#14 141.3 Requirement already satisfied: anyio in /opt/conda/lib/python3.12/site-packages (4.16.0)
+#14 141.4 Requirement already satisfied: asttokens in /opt/conda/lib/python3.12/site-packages (3.0.2)
+#14 141.4 Requirement already satisfied: attrs in /opt/conda/lib/python3.12/site-packages (26.1.0)
+#14 141.5 Requirement already satisfied: awscrt in /opt/conda/lib/python3.12/site-packages (0.38.1)
+#14 141.9 Collecting awscrt
+#14 142.0   Downloading http://mirrors.aliyun.com/pypi/packages/9b/58/e393723cccaee9722824dbe505a4b1c762549c93ba05559c68c7d32fa7db/awscrt-0.38.2-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.4 MB)
+#14 142.1      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.4/4.4 MB 33.2 MB/s eta 0:00:00
+#14 142.1 Requirement already satisfied: backports.cached-property in /opt/conda/lib/python3.12/site-packages (1.0.2)
+#14 142.1 Requirement already satisfied: blake3 in /opt/conda/lib/python3.12/site-packages (1.0.11)
+#14 142.2 Collecting blake3
+#14 142.3   Downloading http://mirrors.aliyun.com/pypi/packages/db/81/69b8ef1d2766b2658657ebc2708a0b4de771b63cd6ac1ef263d6092ed910/blake3-1.0.12-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (381 kB)
+#14 142.3 Requirement already satisfied: blessings in /opt/conda/lib/python3.12/site-packages (1.7)
+#14 142.3 Requirement already satisfied: Brotli in /opt/conda/lib/python3.12/site-packages (1.1.0)
+#14 142.4 Collecting Brotli
+#14 142.4   Downloading http://mirrors.aliyun.com/pypi/packages/b6/cc/b0b5b6b1ff4544bec3a702d5ad2e0badf22db296d16277a6ee59dabaffdc/brotli-1.2.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.4 MB)
+#14 142.5      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.4/1.4 MB 30.1 MB/s eta 0:00:00
+#14 142.5 Requirement already satisfied: cachebox in /opt/conda/lib/python3.12/site-packages (5.2.3)
+#14 142.7 Collecting cachebox
+#14 142.8   Downloading http://mirrors.aliyun.com/pypi/packages/8e/96/a2b4e56feaab90b991d6bc82e7ec618422f932d20e8a222404225fcdbed2/cachebox-6.2.11-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (514 kB)
+#14 142.8 Requirement already satisfied: cachetools in /opt/conda/lib/python3.12/site-packages (8.0.0)
+#14 142.9 Collecting cachetools
+#14 142.9   Downloading http://mirrors.aliyun.com/pypi/packages/57/5b/ccd719f903d8b6afef153162b51d90fb39fd3fa839203f717b61b6bf1594/cachetools-8.0.5-py3-none-any.whl (19 kB)
+#14 142.9 Requirement already satisfied: caio in /opt/conda/lib/python3.12/site-packages (0.12.10)
+#14 143.0 Requirement already satisfied: certifi in /opt/conda/lib/python3.12/site-packages (2026.10.23)
+#14 143.0 Collecting certifi
+#14 143.1   Downloading http://mirrors.aliyun.com/pypi/packages/6d/39/5eec3296860b94ac20bb8ed807725b88f6adfab3f343df592afd975f5f86/certifi-2026.11.20-py3-none-any.whl (127 kB)
+#14 143.1 Requirement already satisfied: cffi in /opt/conda/lib/python3.12/site-packages (2.1.1)
+#14 143.2 Requirement already satisfied: charset-normalizer in /opt/conda/lib/python3.12/site-packages (3.4.1)
+#14 143.3 Collecting charset-normalizer
+#14 143.3   Downloading http://mirrors.aliyun.com/pypi/packages/67/92/6db11254f4009dd980e17473a0ee4a4b54945df4d8346af4bef8999ab85a/charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (257 kB)
+#14 143.3 Requirement already satisfied: click in /opt/conda/lib/python3.12/site-packages (8.5.1)
+#14 143.4 Requirement already satisfied: codecov in /opt/conda/lib/python3.12/site-packages (2.1.13)
+#14 143.4 Requirement already satisfied: colorama in /opt/conda/lib/python3.12/site-packages (0.4.6)
+#14 143.4 Requirement already satisfied: coloredlogs in /opt/conda/lib/python3.12/site-packages (15.0.1)
+#14 143.5 Requirement already satisfied: colour-runner in /opt/conda/lib/python3.12/site-packages (0.1.1)
+#14 143.5 Requirement already satisfied: coverage in /opt/conda/lib/python3.12/site-packages (7.17.3)
+#14 144.2 Collecting coverage
+#14 144.2   Downloading http://mirrors.aliyun.com/pypi/packages/38/06/14603f50a8424cbb276163059b1de82159e50843f487ce322fc65b2ceed9/coverage-7.18.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (266 kB)
+#14 144.2 Requirement already satisfied: cryptography in /opt/conda/lib/python3.12/site-packages (50.0.2)
+#14 144.4 Collecting cryptography
+#14 144.5   Downloading http://mirrors.aliyun.com/pypi/packages/fa/c2/26ca25185c0c1c42b6fbb1ec514c6fdf139be1d791c9071fd36d88987503/cryptography-51.0.1-cp311-abi3-manylinux_2_34_x86_64.whl (4.9 MB)
+#14 144.6      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.9/4.9 MB 28.8 MB/s eta 0:00:00
+#14 144.6 Requirement already satisfied: decord in /opt/conda/lib/python3.12/site-packages (0.6.0)
+#14 144.7 Requirement already satisfied: deepdiff in /opt/conda/lib/python3.12/site-packages (9.1.0)
+#14 144.7 Collecting deepdiff
+#14 144.8   Downloading http://mirrors.aliyun.com/pypi/packages/d6/44/baa39e4928d5e16c925d1c4c33f0e9c86462c24869afa27000b8b6d49176/deepdiff-9.2.1-py3-none-any.whl (201 kB)
+#14 144.8 Requirement already satisfied: distlib in /opt/conda/lib/python3.12/site-packages (0.4.4)
+#14 144.9 Requirement already satisfied: docstring_parser in /opt/conda/lib/python3.12/site-packages (0.18.0)
+#14 144.9 Requirement already satisfied: exceptiongroup in /opt/conda/lib/python3.12/site-packages (1.3.0)
+#14 145.0 Collecting exceptiongroup
+#14 145.0   Downloading http://mirrors.aliyun.com/pypi/packages/a0/7d/0fb19ccdf794c448141461180d5992c50402f69f8515a801bfac7ad65f45/exceptiongroup-1.3.2-py3-none-any.whl (16 kB)
+#14 145.0 Requirement already satisfied: executing in /opt/conda/lib/python3.12/site-packages (2.3.0)
+#14 145.0 Requirement already satisfied: fastrlock in /opt/conda/lib/python3.12/site-packages (0.8.4)
+#14 145.1 Requirement already satisfied: filelock in /opt/conda/lib/python3.12/site-packages (4.2.10)
+#14 145.1 Collecting filelock
+#14 145.2   Downloading http://mirrors.aliyun.com/pypi/packages/89/27/26e0ff3ad56081f0b33527ca308ff7ca75bbb6783013f63ba4f1f6cfa894/filelock-4.3.3-py3-none-any.whl (245 kB)
+#14 145.3 Requirement already satisfied: frozendict in /opt/conda/lib/python3.12/site-packages (2.4.6)
+#14 145.3 Collecting frozendict
+#14 145.4   Downloading http://mirrors.aliyun.com/pypi/packages/60/98/0902e074fb777b4064594a3a18773a50d661dbb8d73b7487fdf63ba088cc/frozendict-2.5.1-py3-none-any.whl (18 kB)
+#14 145.4 Requirement already satisfied: frozenlist in /opt/conda/lib/python3.12/site-packages (1.8.0)
+#14 145.4 Requirement already satisfied: fsspec in /opt/conda/lib/python3.12/site-packages (2025.5.1)
+#14 145.5 Collecting fsspec
+#14 145.5   Downloading http://mirrors.aliyun.com/pypi/packages/6c/c0/a98505f18594f1bce828bb159cec0fcf9860562f1a2c85913409fc8f3d9e/fsspec-2026.9.0-py3-none-any.whl (221 kB)
+#14 145.5 Requirement already satisfied: google-api-core in /opt/conda/lib/python3.12/site-packages (2.34.0)
+#14 145.6 Collecting google-api-core
+#14 145.6   Downloading http://mirrors.aliyun.com/pypi/packages/17/20/fe58b0aa1fbf79b9f667e4eeb504ae0350e011f20fe07d27933a7137dbfd/google_api_core-2.45.0-py3-none-any.whl (235 kB)
+#14 145.7 Requirement already satisfied: google-auth in /opt/conda/lib/python3.12/site-packages (2.62.2)
+#14 145.8 Collecting google-auth
+#14 145.8   Downloading http://mirrors.aliyun.com/pypi/packages/42/53/2ad8c8c238cd77808b34f49041d96d2ea7f29286eed98e8ddfb98fc9e61f/google_auth-2.63.3-py3-none-any.whl (275 kB)
+#14 145.9 Requirement already satisfied: google-cloud-bigtable in /opt/conda/lib/python3.12/site-packages (2.50.2)
+#14 145.9 Collecting google-cloud-bigtable
+#14 146.0   Downloading http://mirrors.aliyun.com/pypi/packages/56/8b/1eeb6945d8869b7fbbb55b04678ae6c6fdd55881e92db7c74a0fb3d73811/google_cloud_bigtable-2.51.1-py3-none-any.whl (582 kB)
+#14 146.0      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 582.9/582.9 kB 21.9 MB/s eta 0:00:00
+#14 146.0 Requirement already satisfied: google-cloud-core in /opt/conda/lib/python3.12/site-packages (2.8.0)
+#14 146.0 Requirement already satisfied: google-cloud-monitoring in /opt/conda/lib/python3.12/site-packages (2.32.0)
+#14 146.1 Requirement already satisfied: google-crc32c in /opt/conda/lib/python3.12/site-packages (1.9.0)
+#14 146.2 Collecting google-crc32c
+#14 146.2   Downloading http://mirrors.aliyun.com/pypi/packages/4d/35/0e41f0f35471ac3cedbc40e18963df05cdd46f8c2fb5939b500c3c0b123b/google_crc32c-1.9.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (38 kB)
+#14 146.2 Requirement already satisfied: googleapis-common-protos in /opt/conda/lib/python3.12/site-packages (1.76.0)
+#14 146.2 Requirement already satisfied: grpc-google-iam-v1 in /opt/conda/lib/python3.12/site-packages (0.14.6)
+#14 146.3 Requirement already satisfied: grpcio in /opt/conda/lib/python3.12/site-packages (1.85.1)
+#14 146.9 Collecting grpcio
+#14 147.0   Downloading http://mirrors.aliyun.com/pypi/packages/6b/c1/042dcf2faeaf9f70b1e0b6a5aaf98e91b3da3399791bec09ddfff3567036/grpcio-1.86.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (7.4 MB)
+#14 147.2      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.4/7.4 MB 27.4 MB/s eta 0:00:00
+#14 147.2 Requirement already satisfied: grpcio-status in /opt/conda/lib/python3.12/site-packages (1.85.1)
+#14 147.3 Collecting grpcio-status
+#14 147.3   Downloading http://mirrors.aliyun.com/pypi/packages/0f/1b/5423b0ce40dc361c68401332755ddbc1e13bf67d8a6ec2a9a65b59a7041c/grpcio_status-1.86.0-py3-none-any.whl (15 kB)
+#14 147.3 Requirement already satisfied: h11 in /opt/conda/lib/python3.12/site-packages (0.16.0)
+#14 147.4 Requirement already satisfied: h2 in /opt/conda/lib/python3.12/site-packages (4.1.0)
+#14 147.4 Collecting h2
+#14 147.5   Downloading http://mirrors.aliyun.com/pypi/packages/7e/22/e85faf23bd72a92d1921e37d674ca56eb298a3c8be31fdecef0ff2b3aaac/h2-4.4.1-py3-none-any.whl (62 kB)
+#14 147.5 Requirement already satisfied: hf-xet in /opt/conda/lib/python3.12/site-packages (1.8.0)
+#14 147.5 Requirement already satisfied: hpack in /opt/conda/lib/python3.12/site-packages (4.0.0)
+#14 147.6 Collecting hpack
+#14 147.6   Downloading http://mirrors.aliyun.com/pypi/packages/71/b4/4a9fcfb2aef6ba44d9073ecd301443aa00b3dac95de5619f2a7de7ec8a91/hpack-4.2.0-py3-none-any.whl (34 kB)
+#14 147.6 Requirement already satisfied: httpcore in /opt/conda/lib/python3.12/site-packages (1.0.9)
+#14 147.7 Requirement already satisfied: httpcore2 in /opt/conda/lib/python3.12/site-packages (2.16.0)
+#14 147.7 Requirement already satisfied: httptools in /opt/conda/lib/python3.12/site-packages (0.9.0)
+#14 147.8 Requirement already satisfied: httpx in /opt/conda/lib/python3.12/site-packages (0.28.1)
+#14 147.8 Collecting httpx
+#14 147.8   Downloading http://mirrors.aliyun.com/pypi/packages/82/c6/dddba524648da23345e446e6413530474e19e44122dba752d34ae7c4ae57/httpx-0.29.0-py3-none-any.whl (73 kB)
+#14 147.8 Requirement already satisfied: httpx2 in /opt/conda/lib/python3.12/site-packages (2.16.0)
+#14 147.9 Collecting httpx2
+#14 147.9   Downloading http://mirrors.aliyun.com/pypi/packages/ec/bc/be583006efe6a5bd50d64d3bbbea90d2bd42a5541868eda4d13359e17d18/httpx2-2.18.1-py3-none-any.whl (99 kB)
+#14 147.9 Requirement already satisfied: huggingface_hub in /opt/conda/lib/python3.12/site-packages (1.33.0)
+#14 148.0 Collecting huggingface_hub
+#14 148.0   Downloading http://mirrors.aliyun.com/pypi/packages/c1/ef/3987f7d9ac4af5b5c2b357af7b3a8c3fb5e54a06f41969faf2270737c992/huggingface_hub-2.6.0-py3-none-any.whl (867 kB)
+#14 148.0      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 867.1/867.1 kB 35.4 MB/s eta 0:00:00
+#14 148.1 Requirement already satisfied: humanfriendly in /opt/conda/lib/python3.12/site-packages (10.0)
+#14 148.1 Collecting humanfriendly
+#14 148.1   Downloading http://mirrors.aliyun.com/pypi/packages/23/2a/7db7d97bcb0e3ba7846805b745aa1eb3acbce80f0028c9828056e09b6273/humanfriendly-10.1-py2.py3-none-any.whl (86 kB)
+#14 148.1 Requirement already satisfied: hyperframe in /opt/conda/lib/python3.12/site-packages (6.0.1)
+#14 148.2 Collecting hyperframe
+#14 148.2   Downloading http://mirrors.aliyun.com/pypi/packages/48/30/47d0bf6072f7252e6521f3447ccfa40b421b6824517f82854703d0f5a98b/hyperframe-6.1.0-py3-none-any.whl (13 kB)
+#14 148.2 Requirement already satisfied: idna in /opt/conda/lib/python3.12/site-packages (3.20)
+#14 148.2 Collecting idna
+#14 148.3   Downloading http://mirrors.aliyun.com/pypi/packages/1a/b2/3b613e8a32f9de30d202ae40031f4946248eb716797a3ecb4fc9d9610ef5/idna-3.21-py3-none-any.whl (69 kB)
+#14 148.3 Requirement already satisfied: imageio-ffmpeg in /opt/conda/lib/python3.12/site-packages (0.8.1)
+#14 148.3 Collecting imageio-ffmpeg
+#14 148.4   Downloading http://mirrors.aliyun.com/pypi/packages/5d/14/3b70aad546d18016d41ab45f41046ea0ab857a9b353fdf12f3f07a7a6f15/imageio_ffmpeg-0.8.2-py3-none-manylinux_2_28_x86_64.whl (68.0 MB)
+#14 150.6      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 68.0/68.0 MB 30.6 MB/s eta 0:00:00
+#14 150.6 Requirement already satisfied: importlib_metadata in /opt/conda/lib/python3.12/site-packages (8.7.1)
+#14 150.7 Collecting importlib_metadata
+#14 150.7   Downloading http://mirrors.aliyun.com/pypi/packages/7f/61/0c0fae37eb561d8fddb788cbae0f227051628d70d67498a8a116c1f547d7/importlib_metadata-10.2.0-py3-none-any.whl (34 kB)
+#14 150.7 Requirement already satisfied: iniconfig in /opt/conda/lib/python3.12/site-packages (2.1.0)
+#14 150.7 Collecting iniconfig
+#14 150.8   Downloading http://mirrors.aliyun.com/pypi/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+#14 150.8 Requirement already satisfied: ipython_pygments_lexers in /opt/conda/lib/python3.12/site-packages (1.1.1)
+#14 150.8 Collecting ipython_pygments_lexers
+#14 150.9   Downloading http://mirrors.aliyun.com/pypi/packages/af/01/dcd28874ec2754588980cba7d957322b08e1ce916373353fa9a41433a979/ipython_pygments_lexers-1.2.0-py3-none-any.whl (8.7 kB)
+#14 150.9 Requirement already satisfied: jedi in /opt/conda/lib/python3.12/site-packages (0.20.1)
+#14 150.9 Requirement already satisfied: Jinja2 in /opt/conda/lib/python3.12/site-packages (3.1.6)
+#14 150.9 Requirement already satisfied: jiter in /opt/conda/lib/python3.12/site-packages (0.19.0)
+#14 151.0 Requirement already satisfied: jsonpatch in /opt/conda/lib/python3.12/site-packages (1.33)
+#14 151.1 Collecting jsonpatch
+#14 151.1   Downloading http://mirrors.aliyun.com/pypi/packages/76/79/524d5f481ffd5095dd8fdf273bc410214d1a2bb19e6c9a3f379071f1cfc4/jsonpatch-1.48-py3-none-any.whl (27 kB)
+#14 151.1 Requirement already satisfied: jsonpointer in /opt/conda/lib/python3.12/site-packages (3.0.0)
+#14 151.2 Collecting jsonpointer
+#14 151.2   Downloading http://mirrors.aliyun.com/pypi/packages/72/07/3c953fceee478798f6bdf7b39e0da0793f437e8b5f9e9e1360fba32fb25c/jsonpointer-3.12-py3-none-any.whl (10 kB)
+#14 151.2 Requirement already satisfied: jsonschema-specifications in /opt/conda/lib/python3.12/site-packages (2025.9.1)
+#14 151.2 Requirement already satisfied: llvmlite in /opt/conda/lib/python3.12/site-packages (0.47.0)
+#14 151.3 Collecting llvmlite
+#14 151.3   Downloading http://mirrors.aliyun.com/pypi/packages/4c/72/22b6449e15bec4cc86c62b659e6c625ab777d01e87aaec717ecef440f87a/llvmlite-0.50.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (59.7 MB)
+#14 153.4      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 59.7/59.7 MB 29.8 MB/s eta 0:00:00
+#14 153.4 Requirement already satisfied: loguru in /opt/conda/lib/python3.12/site-packages (0.8.0)
+#14 153.4 Requirement already satisfied: lxml in /opt/conda/lib/python3.12/site-packages (6.1.3)
+#14 153.6 Collecting lxml
+#14 153.7   Downloading http://mirrors.aliyun.com/pypi/packages/34/63/2a5d801dd93a07a04e68fa90dd6ea666c4137607600bc2f4cd341f6be1d0/lxml-6.2.1-cp312-cp312-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl (5.3 MB)
+#14 153.8      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.3/5.3 MB 38.2 MB/s eta 0:00:00
+#14 153.8 Requirement already satisfied: markdown-it-py in /opt/conda/lib/python3.12/site-packages (4.3.0)
+#14 153.9 Requirement already satisfied: MarkupSafe in /opt/conda/lib/python3.12/site-packages (3.0.2)
+#14 153.9 Collecting MarkupSafe
+#14 154.0   Downloading http://mirrors.aliyun.com/pypi/packages/4f/a7/aeedb5140afa41fc74c225e9184ab96723a6e873b6ee1c9fede7283456d8/markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+#14 154.0 Requirement already satisfied: matplotlib-inline in /opt/conda/lib/python3.12/site-packages (0.2.2)
+#14 154.0 Requirement already satisfied: mdurl in /opt/conda/lib/python3.12/site-packages (0.1.2)
+#14 154.0 Requirement already satisfied: ml_dtypes in /opt/conda/lib/python3.12/site-packages (0.5.4)
+#14 154.1 Collecting ml_dtypes
+#14 154.1   Downloading http://mirrors.aliyun.com/pypi/packages/98/cc/d6949ae90ff708e8b9f1889f4e6bdb74c31b2603fa29936a97b52dd784fa/ml_dtypes-0.7.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (463 kB)
+#14 154.1 Requirement already satisfied: modelscope-hub in /opt/conda/lib/python3.12/site-packages (0.7.1)
+#14 154.2 Collecting modelscope-hub
+#14 154.2   Downloading http://mirrors.aliyun.com/pypi/packages/f1/c2/588a4368241f1fbcd8ae3fc16f02b8602de22a76ca00953e651ff1250f95/modelscope_hub-0.7.3-py3-none-any.whl (315 kB)
+#14 154.2 Requirement already satisfied: mpmath in /opt/conda/lib/python3.12/site-packages (1.3.0)
+#14 154.3 Collecting mpmath
+#14 154.3   Downloading http://mirrors.aliyun.com/pypi/packages/13/f2/abeec3db71d221ccd3cd89d206be1fabf5a3ee7178862f5fba23a59607e0/mpmath-1.4.1-py3-none-any.whl (567 kB)
+#14 154.3      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 567.8/567.8 kB 25.9 MB/s eta 0:00:00
+#14 154.3 Requirement already satisfied: msgpack in /opt/conda/lib/python3.12/site-packages (1.2.4)
+#14 154.4 Requirement already satisfied: multidict in /opt/conda/lib/python3.12/site-packages (7.2.1)
+#14 154.7 Requirement already satisfied: networkx in /opt/conda/lib/python3.12/site-packages (3.5)
+#14 154.7 Collecting networkx
+#14 154.8   Downloading http://mirrors.aliyun.com/pypi/packages/7e/cd/fe58041e9011f307c490e3e17dd48cc516448f7c698a3f2d9d9d65d7e6a8/networkx-3.7-py3-none-any.whl (2.1 MB)
+#14 154.8      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.1/2.1 MB 32.1 MB/s eta 0:00:00
+#14 154.8 Requirement already satisfied: opentelemetry-api in /opt/conda/lib/python3.12/site-packages (1.40.0)
+#14 154.9 Requirement already satisfied: opentelemetry-exporter-otlp in /opt/conda/lib/python3.12/site-packages (1.40.0)
+#14 154.9 Collecting opentelemetry-exporter-otlp
+#14 155.0   Downloading http://mirrors.aliyun.com/pypi/packages/86/00/468396a5288ae0aacbf11040c44498f517ec933b96fc2cfb92f5c3dbf2eb/opentelemetry_exporter_otlp-1.46.1-py3-none-any.whl (6.7 kB)
+#14 155.0 Requirement already satisfied: opentelemetry-exporter-otlp-proto-common in /opt/conda/lib/python3.12/site-packages (1.40.0)
+#14 155.0 Requirement already satisfied: opentelemetry-exporter-otlp-proto-grpc in /opt/conda/lib/python3.12/site-packages (1.40.0)
+#14 155.1 Requirement already satisfied: opentelemetry-exporter-otlp-proto-http in /opt/conda/lib/python3.12/site-packages (1.40.0)
+#14 155.1 Requirement already satisfied: opentelemetry-exporter-prometheus in /opt/conda/lib/python3.12/site-packages (0.61b0)
+#14 155.2 Collecting opentelemetry-exporter-prometheus
+#14 155.2   Downloading http://mirrors.aliyun.com/pypi/packages/4c/fe/510f4639d68140c0d14739ec55d95c5994a59da8f7844d9937f820b8ddf4/opentelemetry_exporter_prometheus-0.67b1-py3-none-any.whl (13 kB)
+#14 155.2 Requirement already satisfied: opentelemetry-proto in /opt/conda/lib/python3.12/site-packages (1.40.0)
+#14 155.2 Requirement already satisfied: opentelemetry-sdk in /opt/conda/lib/python3.12/site-packages (1.40.0)
+#14 155.3 Collecting opentelemetry-sdk
+#14 155.3   Downloading http://mirrors.aliyun.com/pypi/packages/13/2b/8d7b9f35dfa54e9c25949596468e03aa717dda2784ecd77cb15b4f9be1e4/opentelemetry_sdk-1.46.1-py3-none-any.whl (143 kB)
+#14 155.3 Requirement already satisfied: opentelemetry-semantic-conventions in /opt/conda/lib/python3.12/site-packages (0.61b0)
+#14 155.4 Requirement already satisfied: orderly-set in /opt/conda/lib/python3.12/site-packages (5.5.0)
+#14 155.4 Requirement already satisfied: pandas in /opt/conda/lib/python3.12/site-packages (3.0.6)
+#14 155.5 Collecting pandas
+#14 155.6   Downloading http://mirrors.aliyun.com/pypi/packages/b3/23/bbcf4ce35c6d19c4b124a988bb7826ce524725468c714e2c25509809cecc/pandas-3.1.2-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (12.0 MB)
+#14 156.0      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.0/12.0 MB 29.8 MB/s eta 0:00:00
+#14 156.0 Requirement already satisfied: parso in /opt/conda/lib/python3.12/site-packages (0.8.7)
+#14 156.0 Requirement already satisfied: pexpect in /opt/conda/lib/python3.12/site-packages (4.9.0)
+#14 156.1 Requirement already satisfied: pip in /opt/conda/lib/python3.12/site-packages (24.3.1)
+#14 156.1 Collecting pip
+#14 156.1   Downloading http://mirrors.aliyun.com/pypi/packages/07/25/ee8c38ae72d66b844ce8eb9711ba905dba21ca1a8a0c960057c41cd23337/pip-26.3-py3-none-any.whl (2.0 MB)
+#14 156.2      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 32.4 MB/s eta 0:00:00
+#14 156.2 Requirement already satisfied: platformdirs in /opt/conda/lib/python3.12/site-packages (4.14.5)
+#14 156.2 Collecting platformdirs
+#14 156.3   Downloading http://mirrors.aliyun.com/pypi/packages/3b/e7/fc53dfd2f9469cce9be9c58385bdcdb5087e790c135c9dadd4cc8401bb3d/platformdirs-4.14.9-py3-none-any.whl (94 kB)
+#14 156.3 Requirement already satisfied: pluggy in /opt/conda/lib/python3.12/site-packages (1.7.0)
+#14 156.3 Requirement already satisfied: prompt_toolkit in /opt/conda/lib/python3.12/site-packages (3.0.53)
+#14 156.4 Requirement already satisfied: propcache in /opt/conda/lib/python3.12/site-packages (0.5.4)
+#14 156.4 Requirement already satisfied: proto-plus in /opt/conda/lib/python3.12/site-packages (1.29.0)
+#14 156.5 Requirement already satisfied: ptyprocess in /opt/conda/lib/python3.12/site-packages (0.7.0)
+#14 156.5 Requirement already satisfied: pure_eval in /opt/conda/lib/python3.12/site-packages (0.2.4)
+#14 156.5 Requirement already satisfied: py-cpuinfo in /opt/conda/lib/python3.12/site-packages (9.0.0)
+#14 156.6 Requirement already satisfied: pyasn1 in /opt/conda/lib/python3.12/site-packages (0.6.5)
+#14 156.6 Requirement already satisfied: pyasn1_modules in /opt/conda/lib/python3.12/site-packages (0.4.2)
+#14 156.7 Requirement already satisfied: pybind11 in /opt/conda/lib/python3.12/site-packages (3.1.0)
+#14 156.7 Requirement already satisfied: pycountry in /opt/conda/lib/python3.12/site-packages (26.2.16)
+#14 156.7 Requirement already satisfied: pycparser in /opt/conda/lib/python3.12/site-packages (2.22)
+#14 156.8 Collecting pycparser
+#14 156.8   Downloading http://mirrors.aliyun.com/pypi/packages/b6/ae/315bbeee126a769cbde43cf4908acb4b40408d8bf8bbf334dd7368d8dadf/pycparser-3.12-py3-none-any.whl (62 kB)
+#14 156.8 Requirement already satisfied: pycryptodomex in /opt/conda/lib/python3.12/site-packages (3.24.2)
+#14 156.9 Requirement already satisfied: pydantic-extra-types in /opt/conda/lib/python3.12/site-packages (2.11.1)
+#14 156.9 Requirement already satisfied: pydantic_core in /opt/conda/lib/python3.12/site-packages (2.50.4)
+#14 157.8 Requirement already satisfied: Pygments in /opt/conda/lib/python3.12/site-packages (2.19.2)
+#14 157.8 Collecting Pygments
+#14 157.8   Downloading http://mirrors.aliyun.com/pypi/packages/71/46/17f022dd3e953bf20a04a028a21ec746d942f8d2af30fa0f124fa0e6a684/pygments-2.21.0-py3-none-any.whl (1.3 MB)
+#14 157.9      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 25.5 MB/s eta 0:00:00
+#14 157.9 Requirement already satisfied: pymxsml in /opt/conda/lib/python3.12/site-packages (2.3.4)
+#14 158.0 Requirement already satisfied: pyproject-api in /opt/conda/lib/python3.12/site-packages (1.12.5)
+#14 158.0 Collecting pyproject-api
+#14 158.1   Downloading http://mirrors.aliyun.com/pypi/packages/c6/94/e49630be673f6963b62f3228e71ba008ae3151779ca9b49deca457c8884e/pyproject_api-1.12.7-py3-none-any.whl (67 kB)
+#14 158.1 Requirement already satisfied: pyproject_hooks in /opt/conda/lib/python3.12/site-packages (1.3.3)
+#14 158.1 Requirement already satisfied: PySocks in /opt/conda/lib/python3.12/site-packages (1.7.1)
+#14 158.2 Requirement already satisfied: pytest in /opt/conda/lib/python3.12/site-packages (8.4.1)
+#14 158.2 Collecting pytest
+#14 158.2   Downloading http://mirrors.aliyun.com/pypi/packages/51/39/1f5d8c8877a0fa327db959c19341d4be61660de1ab6b7391f9eb805bcd67/pytest-9.2.0-py3-none-any.whl (411 kB)
+#14 158.3 Requirement already satisfied: python-dateutil in /opt/conda/lib/python3.12/site-packages (4.0.0)
+#14 158.3 Requirement already satisfied: python-discovery in /opt/conda/lib/python3.12/site-packages (1.9.5)
+#14 158.4 Collecting python-discovery
+#14 158.4   Downloading http://mirrors.aliyun.com/pypi/packages/e7/2d/2ad82a254f697b28910aa18f461ad417c900e49d66c057b8cc8fcc72746c/python_discovery-1.9.10-py3-none-any.whl (100 kB)
+#14 158.4 Requirement already satisfied: PyYAML in /opt/conda/lib/python3.12/site-packages (6.0.3)
+#14 158.5 Collecting PyYAML
+#14 158.5   Downloading http://mirrors.aliyun.com/pypi/packages/94/80/1d27f7084b983b7cfd1fb35e65a38276d9eddfdcdabc0922bb26cf9521bc/pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (849 kB)
+#14 158.5      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 849.2/849.2 kB 29.6 MB/s eta 0:00:00
+#14 158.5 Requirement already satisfied: redis in /opt/conda/lib/python3.12/site-packages (8.1.0)
+#14 158.6 Collecting redis
+#14 158.6   Downloading http://mirrors.aliyun.com/pypi/packages/ea/8f/98458650cca985032598a59caca0641e7889cf4d536dc12dc032bef7df47/redis-8.2.0-py3-none-any.whl (732 kB)
+#14 158.6      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 732.9/732.9 kB 19.8 MB/s eta 0:00:00
+#14 158.6 Requirement already satisfied: referencing in /opt/conda/lib/python3.12/site-packages (0.37.0)
+#14 158.7 Requirement already satisfied: rich in /opt/conda/lib/python3.12/site-packages (15.0.0)
+#14 158.7 Requirement already satisfied: rootpath in /opt/conda/lib/python3.12/site-packages (0.1.1)
+#14 158.8 Requirement already satisfied: rpds-py in /opt/conda/lib/python3.12/site-packages (2026.9.1)
+#14 159.0 Requirement already satisfied: safetensors in /opt/conda/lib/python3.12/site-packages (0.8.0)
+#14 159.1 Requirement already satisfied: setuptools in /opt/conda/lib/python3.12/site-packages (80.10.2)
+#14 159.2 Collecting setuptools
+#14 159.3   Downloading http://mirrors.aliyun.com/pypi/packages/ef/55/6dc6d6bb953bdfc52519a0059592c52b6e3b8ad51cf8256dffceb55b0610/setuptools-84.2.1-py3-none-any.whl (876 kB)
+#14 159.3      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 876.3/876.3 kB 36.3 MB/s eta 0:00:00
+#14 159.3 Requirement already satisfied: setuptools-scm in /opt/conda/lib/python3.12/site-packages (10.3.4)
+#14 159.4 Requirement already satisfied: sglang-router in /opt/conda/lib/python3.12/site-packages (0.3.2)
+#14 159.5 Requirement already satisfied: shellingham in /opt/conda/lib/python3.12/site-packages (1.5.4)
+#14 159.5 Requirement already satisfied: six in /opt/conda/lib/python3.12/site-packages (1.17.0)
+#14 159.6 Requirement already satisfied: sniffio in /opt/conda/lib/python3.12/site-packages (1.3.1)
+#14 159.6 Requirement already satisfied: sortedcontainers in /opt/conda/lib/python3.12/site-packages (2.4.0)
+#14 159.6 Requirement already satisfied: stack-data in /opt/conda/lib/python3.12/site-packages (0.6.3)
+#14 159.7 Requirement already satisfied: starlette in /opt/conda/lib/python3.12/site-packages (1.10.0)
+#14 159.7 Requirement already satisfied: sympy in /opt/conda/lib/python3.12/site-packages (1.14.0)
+#14 159.7 Requirement already satisfied: tabulate in /opt/conda/lib/python3.12/site-packages (0.10.0)
+#14 159.8 Requirement already satisfied: termcolor in /opt/conda/lib/python3.12/site-packages (3.3.0)
+#14 159.8 Collecting termcolor
+#14 159.8   Downloading http://mirrors.aliyun.com/pypi/packages/af/8c/27924909b4745a90d931978b76d182b9fb3372e5b88dea6f0221e647ab7b/termcolor-3.4.0-py3-none-any.whl (11 kB)
+#14 159.8 Requirement already satisfied: tomli in /opt/conda/lib/python3.12/site-packages (2.2.1)
+#14 159.9 Collecting tomli
+#14 159.9   Downloading http://mirrors.aliyun.com/pypi/packages/43/90/6090e706ff27a6f89f4a40578e3324b95c3cd8c4150868aabf33a8f414c3/tomli-2.5.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (286 kB)
+#14 160.0 Requirement already satisfied: tomli_w in /opt/conda/lib/python3.12/site-packages (1.2.0)
+#14 160.0 Requirement already satisfied: tomlkit in /opt/conda/lib/python3.12/site-packages (0.15.2)
+#14 160.0 Collecting tomlkit
+#14 160.1   Downloading http://mirrors.aliyun.com/pypi/packages/c3/49/6b0a22e69c844c0b18cb66c206bdd791693d0cf845badc5f84e6448f2192/tomlkit-0.15.3-py3-none-any.whl (55 kB)
+#14 160.1 Requirement already satisfied: tox in /opt/conda/lib/python3.12/site-packages (4.67.13)
+#14 160.2 Collecting tox
+#14 160.2   Downloading http://mirrors.aliyun.com/pypi/packages/34/32/946c743dd0c451a533173dbb5f6bb9fbeaf4945ff0576ad081e18c6df00d/tox-4.67.21-py3-none-any.whl (397 kB)
+#14 160.2 Requirement already satisfied: traitlets in /opt/conda/lib/python3.12/site-packages (5.16.1)
+#14 160.3 Requirement already satisfied: truststore in /opt/conda/lib/python3.12/site-packages (0.10.0)
+#14 160.3 Collecting truststore
+#14 160.3   Downloading http://mirrors.aliyun.com/pypi/packages/51/e9/3a7820be2bb0fe53b6bc9c3be26d3d1158004e4c3ab953aa6840b955b1e9/truststore-0.10.5-py3-none-any.whl (19 kB)
+#14 160.3 Requirement already satisfied: typer in /opt/conda/lib/python3.12/site-packages (0.29.1)
+#14 160.4 Collecting typer
+#14 160.4   Downloading http://mirrors.aliyun.com/pypi/packages/d9/43/a3e7ce867dc4fa852f4223ada99d29bc9ba5faf32496b63ec587cd10a0d7/typer-0.29.3-py3-none-any.whl (121 kB)
+#14 160.4 Requirement already satisfied: typing-inspection in /opt/conda/lib/python3.12/site-packages (0.4.5)
+#14 160.5 Requirement already satisfied: typing_extensions in /opt/conda/lib/python3.12/site-packages (4.16.0)
+#14 160.5 Requirement already satisfied: tzdata in /opt/conda/lib/python3.12/site-packages (2026.6)
+#14 160.5 Requirement already satisfied: urllib3 in /opt/conda/lib/python3.12/site-packages (2.3.0)
+#14 160.6 Collecting urllib3
+#14 160.6   Downloading http://mirrors.aliyun.com/pypi/packages/92/9d/c4e665119135114480843e7ab388fa94d8480650450e6f8e26b70d323a4c/urllib3-2.8.0-py3-none-any.whl (135 kB)
+#14 160.6 Requirement already satisfied: vcs-versioning in /opt/conda/lib/python3.12/site-packages (2.6.0)
+#14 160.7 Requirement already satisfied: virtualenv in /opt/conda/lib/python3.12/site-packages (21.15.6)
+#14 160.7 Collecting virtualenv
+#14 160.8   Downloading http://mirrors.aliyun.com/pypi/packages/54/9e/8fdc6e0fcd22b79a51f527651db33235c377fb0e56f7f0c465da57aca472/virtualenv-21.16.0-py3-none-any.whl (3.0 MB)
+#14 160.9      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.0/3.0 MB 37.4 MB/s eta 0:00:00
+#14 160.9 Requirement already satisfied: wcwidth in /opt/conda/lib/python3.12/site-packages (0.9.4)
+#14 160.9 Collecting wcwidth
+#14 160.9   Downloading http://mirrors.aliyun.com/pypi/packages/b8/5e/bdc1d849bea14c735c8a9f467c7b807e6618b63a7dba2e90bee43a122492/wcwidth-0.9.6-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (827 kB)
+#14 161.0      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 827.3/827.3 kB 23.9 MB/s eta 0:00:00
+#14 161.0 Requirement already satisfied: wheel in /opt/conda/lib/python3.12/site-packages (0.45.1)
+#14 161.0 Collecting wheel
+#14 161.1   Downloading http://mirrors.aliyun.com/pypi/packages/2e/29/69cfbb602cd91690c55d38ba9fe53e6a7e76a6fa647bf38f19c138d25449/wheel-0.48.0-py3-none-any.whl (33 kB)
+#14 161.1 Requirement already satisfied: yarl in /opt/conda/lib/python3.12/site-packages (1.25.1)
+#14 161.3 Requirement already satisfied: z3-solver in /opt/conda/lib/python3.12/site-packages (4.15.4.0)
+#14 161.3 Collecting z3-solver
+#14 161.4   Downloading http://mirrors.aliyun.com/pypi/packages/7e/46/fae38234604627a175c91baa0a02bcb4c42786e33102a0f83cd3604e5965/z3_solver-5.5.0.0-py3-none-manylinux_2_27_x86_64.whl (40.3 MB)
+#14 162.9      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 40.3/40.3 MB 26.9 MB/s eta 0:00:00
+#14 162.9 Requirement already satisfied: zipp in /opt/conda/lib/python3.12/site-packages (4.1.2)
+#14 163.0 Requirement already satisfied: imageio[ffmpeg] in /opt/conda/lib/python3.12/site-packages (2.38.2)
+#14 163.0 Requirement already satisfied: torch>=2.7.1 in /opt/conda/lib/python3.12/site-packages (from cache-dit==1.5.1) (2.10.0+metax3.10.1.3)
+#14 163.1 Requirement already satisfied: numpy>=1.17 in /opt/conda/lib/python3.12/site-packages (from datasets==5.1.0) (1.26.4)
+#14 163.7 Collecting fsspec
+#14 163.8   Downloading http://mirrors.aliyun.com/pypi/packages/fd/3c/6a2bf344106328fd04963664a60b9bb6496fc25df8e962fcdc1367285fb9/fsspec-2026.7.0-py3-none-any.whl (206 kB)
+#14 163.9 Requirement already satisfied: nvidia-cutlass-dsl==4.6.2 in /opt/conda/lib/python3.12/site-packages (from quack-kernels==0.6.4) (4.6.2)
+#14 163.9 Requirement already satisfied: apache-tvm-ffi<0.2,>=0.1.6 in /opt/conda/lib/python3.12/site-packages (from quack-kernels==0.6.4) (0.1.11+maca)
+#14 164.1 Requirement already satisfied: torch-c-dlpack-ext in /opt/conda/lib/python3.12/site-packages (from quack-kernels==0.6.4) (0.1.5)
+#14 164.2 Requirement already satisfied: torchvision in /opt/conda/lib/python3.12/site-packages (from timm==1.0.16) (0.25.0+metax3.10.1.3torch2.10)
+#14 164.3 Requirement already satisfied: triton in /opt/conda/lib/python3.12/site-packages (from xgrammar==0.2.7) (3.6.0+metax3.10.1.3torch2.10)
+#14 164.4 Requirement already satisfied: nvidia-cutlass-dsl-libs-base==4.6.2 in /opt/conda/lib/python3.12/site-packages (from nvidia-cutlass-dsl==4.6.2->quack-kernels==0.6.4) (4.6.2)
+#14 164.4 Requirement already satisfied: nvidia-cutlass-dsl-libs-cu12==4.6.2 in /opt/conda/lib/python3.12/site-packages (from nvidia-cutlass-dsl==4.6.2->quack-kernels==0.6.4) (4.6.2)
+#14 164.5 Requirement already satisfied: cuda-python>=12.8 in /opt/conda/lib/python3.12/site-packages (from nvidia-cutlass-dsl-libs-base==4.6.2->nvidia-cutlass-dsl==4.6.2->quack-kernels==0.6.4) (13.5.0)
+#14 164.6 Requirement already satisfied: nvidia-cuda-nvdisasm<14,>=13.3 in /opt/conda/lib/python3.12/site-packages (from nvidia-cutlass-dsl-libs-base==4.6.2->nvidia-cutlass-dsl==4.6.2->quack-kernels==0.6.4) (13.5.37)
+#14 164.7 Requirement already satisfied: nvidia-cutlass-dsl-libs-core==4.6.2 in /opt/conda/lib/python3.12/site-packages (from nvidia-cutlass-dsl-libs-base==4.6.2->nvidia-cutlass-dsl==4.6.2->quack-kernels==0.6.4) (4.6.2)
+#14 164.8 INFO: pip is looking at multiple versions of fastapi to determine which version is compatible with other requirements. This could take a while.
+#14 164.8 Collecting fastapi
+#14 164.8   Downloading http://mirrors.aliyun.com/pypi/packages/5f/f7/7b5ee0a6b83e48196f2b7c7f407c917dbaa5996f37e91aa29e4c0f258fe7/fastapi-0.165.1-py3-none-any.whl (159 kB)
+#14 164.8   Downloading http://mirrors.aliyun.com/pypi/packages/c4/c1/3b74c030262a1b38b1fee180f80b4007bbc11c9ac12028cb18c7bcecaec9/fastapi-0.165.0-py3-none-any.whl (159 kB)
+#14 164.9   Downloading http://mirrors.aliyun.com/pypi/packages/b5/56/d1ddbd742cd6c5d309651d3906ef7c246f170b73246db9b63d8a2fd5b3b3/fastapi-0.164.0-py3-none-any.whl (157 kB)
+#14 164.9   Downloading http://mirrors.aliyun.com/pypi/packages/58/ef/bf79bc47e914dfabc56657bb6a2d33340b1faa5a514b0b92e842aa088d1e/fastapi-0.163.2-py3-none-any.whl (154 kB)
+#14 165.0   Downloading http://mirrors.aliyun.com/pypi/packages/20/b6/2424da1e40825d3fc54539621811f34e21472499677c9490e4967270e38e/fastapi-0.163.1-py3-none-any.whl (154 kB)
+#14 165.0   Downloading http://mirrors.aliyun.com/pypi/packages/de/b0/2d68e967b2fc6012ef1e7e91253c8222a2a895a45dee3677562deb93987e/fastapi-0.163.0-py3-none-any.whl (154 kB)
+#14 165.1   Downloading http://mirrors.aliyun.com/pypi/packages/a0/49/2d76050f652082f1435f34a8ac9af6207b9aed8b81cde42e0bb121fa7c5a/fastapi-0.162.7-py3-none-any.whl (152 kB)
+#14 165.1 INFO: pip is still looking at multiple versions of fastapi to determine which version is compatible with other requirements. This could take a while.
+#14 165.1   Downloading http://mirrors.aliyun.com/pypi/packages/b6/41/caeb021c22a8df1ef5bf8844fc81aa4a43d5a41b7a02a556b13801870c82/fastapi-0.162.6-py3-none-any.whl (151 kB)
+#14 165.2   Downloading http://mirrors.aliyun.com/pypi/packages/10/19/5b9abfa67a29b862e509911eef40f4901f78aa48de32ad1f939b5c2b165e/fastapi-0.162.5-py3-none-any.whl (151 kB)
+#14 165.3   Downloading http://mirrors.aliyun.com/pypi/packages/3f/6b/0537ac682ac728dbe91f75c16683a985d11812f9930f21a35b756d6df629/fastapi-0.162.4-py3-none-any.whl (151 kB)
+#14 165.3   Downloading http://mirrors.aliyun.com/pypi/packages/28/91/1ae3bee36a81a8e13303e205551e1131976d2b7110e284110e5e62880423/fastapi-0.162.3-py3-none-any.whl (151 kB)
+#14 165.4   Downloading http://mirrors.aliyun.com/pypi/packages/d6/fb/0dc0f819163bc6b7f9e6802d7d0b1ac180fbbe4e75dbd10655c6a4d77796/fastapi-0.162.2-py3-none-any.whl (151 kB)
+#14 165.4 INFO: This is taking longer than usual. You might need to provide the dependency resolver with stricter constraints to reduce runtime. See https://pip.pypa.io/warnings/backtracking for guidance. If you want to abort this run, press Ctrl + C.
+#14 165.4   Downloading http://mirrors.aliyun.com/pypi/packages/5c/06/83c13e92ae48a2cb0e8adfa939a93f5c7165e64f5bff916a3fbf5c59f7fb/fastapi-0.162.1-py3-none-any.whl (150 kB)
+#14 165.5   Downloading http://mirrors.aliyun.com/pypi/packages/b4/4f/3f2c25c9b43970b5e9a08beb5e04776247edea684ddc0930f4f02f0bb6cb/fastapi-0.162.0-py3-none-any.whl (148 kB)
+#14 165.6   Downloading http://mirrors.aliyun.com/pypi/packages/45/2a/101012d82931d9de3855384e1667e49c0e07a0048e3868f9fec1697293a9/fastapi-0.161.1-py3-none-any.whl (149 kB)
+#14 165.7   Downloading http://mirrors.aliyun.com/pypi/packages/f3/48/3cd6f8f30857fef456c03ae1ef89c1a82aba8a3a229896c28967b49849e1/fastapi-0.161.0-py3-none-any.whl (149 kB)
+#14 165.8   Downloading http://mirrors.aliyun.com/pypi/packages/3d/0e/6004aff840e2084b2732397f7d05bc4951488a8aa432dd7cbb89b40d3215/fastapi-0.160.0-py3-none-any.whl (149 kB)
+#14 165.9   Downloading http://mirrors.aliyun.com/pypi/packages/8d/35/b03b5df04a1a8ee400c9df4b1795af84370b2bb6f1cc4be57c0b79688d00/fastapi-0.159.1-py3-none-any.whl (149 kB)
+#14 166.0   Downloading http://mirrors.aliyun.com/pypi/packages/49/16/fbd75307818d4dbe48d70cba22fb920049708e3fabc2d8a600bc60da33b3/fastapi-0.159.0-py3-none-any.whl (149 kB)
+#14 166.0   Downloading http://mirrors.aliyun.com/pypi/packages/50/67/1e5ec1d8bd2c497dffbec7e2ef49abe19f24414e471a349e48fba710cea8/fastapi-0.158.2-py3-none-any.whl (149 kB)
+#14 166.1   Downloading http://mirrors.aliyun.com/pypi/packages/4a/08/928ad3d4c2f1ffc81b246a949664b94227fbdd1a7c9f84f0a231cf89b4b5/fastapi-0.158.1-py3-none-any.whl (148 kB)
+#14 166.4   Downloading http://mirrors.aliyun.com/pypi/packages/ea/df/f273d102d6ee50c5de3e56023a3e69bad30c209f8002e8d2efeecbeb114c/fastapi-0.158.0-py3-none-any.whl (148 kB)
+#14 166.5   Downloading http://mirrors.aliyun.com/pypi/packages/50/c3/759716158338892ed8e483077241cdf80e1fd727f56baf750c75bfea58de/fastapi-0.157.0-py3-none-any.whl (147 kB)
+#14 166.5   Downloading http://mirrors.aliyun.com/pypi/packages/21/93/b87423a73fad5b3b1de4f14a680a2d2344c442d5a1f297a0eb413b7572a3/fastapi-0.156.8-py3-none-any.whl (147 kB)
+#14 166.6   Downloading http://mirrors.aliyun.com/pypi/packages/db/9c/cad5136a3f1eedb8935a31529f47d4cade9b5fad4edc8fc0ae2447799f6a/fastapi-0.156.7-py3-none-any.whl (147 kB)
+#14 166.6   Downloading http://mirrors.aliyun.com/pypi/packages/db/9d/244119e721410c127675c7646cb62d0b2dadfd0c0c52036151d97ccf5f2d/fastapi-0.156.6-py3-none-any.whl (147 kB)
+#14 166.7   Downloading http://mirrors.aliyun.com/pypi/packages/67/d2/9632d849f0df3d51c267ac3fb08df5e2284e0a0b6d76e3cf52390ddf7611/fastapi-0.156.5-py3-none-any.whl (147 kB)
+#14 166.8   Downloading http://mirrors.aliyun.com/pypi/packages/4a/58/eea5c844003eec82d2423c5393495808291e5c1ddfee266f169375c588a5/fastapi-0.156.4-py3-none-any.whl (147 kB)
+#14 166.9   Downloading http://mirrors.aliyun.com/pypi/packages/3b/c7/fb3b280264d53128fdd7f3dc499bcb47740e6edc7233e265e30fbec06d5b/fastapi-0.156.3-py3-none-any.whl (147 kB)
+#14 167.0   Downloading http://mirrors.aliyun.com/pypi/packages/88/9d/fdd72314f3b6c52d1da8a75caa90719464d8997501b367edacbef1ee6f08/fastapi-0.156.2-py3-none-any.whl (146 kB)
+#14 167.1   Downloading http://mirrors.aliyun.com/pypi/packages/aa/c2/8e4cb1429b2d7196659e048d6a55f53b687663a704943459af33dca92142/fastapi-0.156.1-py3-none-any.whl (146 kB)
+#14 167.2   Downloading http://mirrors.aliyun.com/pypi/packages/3e/e4/b54f176c7baa88329be30c50cc2a118491168d6692a53fe3a588315b144b/fastapi-0.156.0-py3-none-any.whl (146 kB)
+#14 167.3   Downloading http://mirrors.aliyun.com/pypi/packages/34/79/09cf6021296c4bad6541ff951cfefe8de9682c6c2025efa5adbb2d596d94/fastapi-0.155.0-py3-none-any.whl (146 kB)
+#14 167.3   Downloading http://mirrors.aliyun.com/pypi/packages/eb/0f/6d0d53d043e532d1c39369bc8a2d1e6d80a9648483b4e6d605885a15fe98/fastapi-0.154.0-py3-none-any.whl (146 kB)
+#14 167.4   Downloading http://mirrors.aliyun.com/pypi/packages/93/41/c2c2c10be9068304a522dd64893916b5b21549af084ea942c26388aaa5b0/fastapi-0.153.0-py3-none-any.whl (146 kB)
+#14 167.5   Downloading http://mirrors.aliyun.com/pypi/packages/b1/94/67981dee51cf0ba40ec9974f58162b90abbf8b210441d339e3a4415fc7dc/fastapi-0.152.0-py3-none-any.whl (145 kB)
+#14 167.5   Downloading http://mirrors.aliyun.com/pypi/packages/dc/a0/1407b17d9a4c04915d2ece8256b373a039d0000d731111d7eb9e05ba77e6/fastapi-0.151.0-py3-none-any.whl (145 kB)
+#14 167.6   Downloading http://mirrors.aliyun.com/pypi/packages/14/41/7c472e281c147dae4f1dd4a85d9a1b7f6ce8b919e4053f14c83abb1488c7/fastapi-0.150.0-py3-none-any.whl (145 kB)
+#14 167.7   Downloading http://mirrors.aliyun.com/pypi/packages/20/6c/78c324bd6725f69ebbac46e0d6a9a59744e108cececac4c1c8500c567512/fastapi-0.149.0-py3-none-any.whl (145 kB)
+#14 167.9   Downloading http://mirrors.aliyun.com/pypi/packages/11/8e/7d284c1f06093a5e96e1704369a4053b93a9cf4d41b5b40f5dbf94bde819/fastapi-0.148.0-py3-none-any.whl (145 kB)
+#14 167.9   Downloading http://mirrors.aliyun.com/pypi/packages/5c/1e/c62fb06c38330bf324527afee58757d576ce7f576a5bca147daaa1a055f0/fastapi-0.147.0-py3-none-any.whl (145 kB)
+#14 168.0   Downloading http://mirrors.aliyun.com/pypi/packages/eb/7d/f96d4bd930d52f299583ea55266990480ec0db46d2c498df716a98474e87/fastapi-0.146.0-py3-none-any.whl (144 kB)
+#14 168.1   Downloading http://mirrors.aliyun.com/pypi/packages/c3/ee/efa866aa258a9590dd8417b85a89c6370a8515a9155a82e2bbe59483322c/fastapi-0.145.0-py3-none-any.whl (144 kB)
+#14 168.2   Downloading http://mirrors.aliyun.com/pypi/packages/60/38/7435e963d3966b21e5113ce5ee2b0a0e64837e177f9f64fb86d23aeb0b7d/fastapi-0.144.0-py3-none-any.whl (144 kB)
+#14 168.3   Downloading http://mirrors.aliyun.com/pypi/packages/eb/4e/5f7d1268900eb14a6697a42d94c8f7e3b8450d27301761f231672f928419/fastapi-0.143.5-py3-none-any.whl (144 kB)
+#14 168.4   Downloading http://mirrors.aliyun.com/pypi/packages/26/34/08d233e702dc52ead5b8de8608536948b409a2d227aadb98159eaaca30c2/fastapi-0.143.4-py3-none-any.whl (144 kB)
+#14 168.4   Downloading http://mirrors.aliyun.com/pypi/packages/2c/1a/03d246befcf307219bb2161c97d8c5d314f84125bf7dd245730a28589828/fastapi-0.143.3-py3-none-any.whl (144 kB)
+#14 168.5   Downloading http://mirrors.aliyun.com/pypi/packages/d5/5a/9a5fd06659a63e13e876dd660347c044b3954ede3db928c69df879fac02c/fastapi-0.143.2-py3-none-any.whl (144 kB)
+#14 168.6   Downloading http://mirrors.aliyun.com/pypi/packages/ca/73/30ee3dd8f26fd385e451bbded9e1b54766a277db588e70154dd894f4b698/fastapi-0.143.1-py3-none-any.whl (144 kB)
+#14 168.6   Downloading http://mirrors.aliyun.com/pypi/packages/bd/f4/27e386913417ad32aae42bba48b0c0cce40e9ff2fba1a871ca2702c37324/fastapi-0.143.0-py3-none-any.whl (144 kB)
+#14 168.7   Downloading http://mirrors.aliyun.com/pypi/packages/75/6a/c3e85c05b2ec12e9d352b6f1700e29e0fb3f0fff2511b9c44cdf8837577d/fastapi-0.142.4-py3-none-any.whl (144 kB)
+#14 168.8   Downloading http://mirrors.aliyun.com/pypi/packages/1e/7f/fd2990ceb05c3950f1c4778f5fa8f52c2b505b897d5fcbd3d51fa57eea76/fastapi-0.142.3-py3-none-any.whl (144 kB)
+#14 168.8   Downloading http://mirrors.aliyun.com/pypi/packages/a0/b6/78aaf9141fb46742928c113f3cf6ef2259d538cb02b604b7656c1dc9883c/fastapi-0.142.2-py3-none-any.whl (144 kB)
+#14 169.0   Downloading http://mirrors.aliyun.com/pypi/packages/4d/17/bb503d4b3bea614eae48ffecafe192b097082e8afcf3f2dbde3d78438cc4/fastapi-0.142.1-py3-none-any.whl (144 kB)
+#14 169.1   Downloading http://mirrors.aliyun.com/pypi/packages/7c/d6/c5bc445b65d62ee277fe1d7db068f248d4c0430791d00e095cffc7ac9245/fastapi-0.142.0-py3-none-any.whl (144 kB)
+#14 169.3 INFO: pip is looking at multiple versions of pydantic to determine which version is compatible with other requirements. This could take a while.
+#14 169.3 INFO: pip is looking at multiple versions of scipy to determine which version is compatible with other requirements. This could take a while.
+#14 169.3 Collecting scipy
+#14 169.4   Downloading http://mirrors.aliyun.com/pypi/packages/dd/aa/1b939f6c67ed68635bb538e6752d3dacc02f66535182e939a89581a44e9c/scipy-1.18.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.3 MB)
+#14 170.7      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.3/35.3 MB 26.9 MB/s eta 0:00:00
+#14 170.7   Downloading http://mirrors.aliyun.com/pypi/packages/01/8e/1e35281b8ab6d5d72ebe9911edcdffa3f36b04ed9d51dec6dd140396e220/scipy-1.17.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.2 MB)
+#14 172.1      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.2/35.2 MB 26.4 MB/s eta 0:00:00
+#14 172.2 INFO: pip is looking at multiple versions of google-api-core to determine which version is compatible with other requirements. This could take a while.
+#14 172.2 Collecting google-api-core
+#14 172.3   Downloading http://mirrors.aliyun.com/pypi/packages/c9/73/4068d4b123d206f42e44d476b6ed4de773d81efc4e88101ff82e318b9a7a/google_api_core-2.44.0-py3-none-any.whl (225 kB)
+#14 172.3   Downloading http://mirrors.aliyun.com/pypi/packages/b0/1d/a0120c7d937597293fce74510c80fe0cec8e45b1d702a816b567b6754c25/google_api_core-2.43.2-py3-none-any.whl (224 kB)
+#14 172.4   Downloading http://mirrors.aliyun.com/pypi/packages/74/3b/3e381ef839f6dbfc61e490c680b60861be775b675989e30183595fc57ed2/google_api_core-2.43.1-py3-none-any.whl (223 kB)
+#14 172.5   Downloading http://mirrors.aliyun.com/pypi/packages/63/5e/ea85dbdb29e05a1dab94be7e4c07e5099b7048074f9ededf7d39636a878a/google_api_core-2.43.0-py3-none-any.whl (223 kB)
+#14 172.5   Downloading http://mirrors.aliyun.com/pypi/packages/28/ca/fb2a5b38366bcb12990c80384b920f04b968fd834cf98be67d306c374612/google_api_core-2.42.0-py3-none-any.whl (221 kB)
+#14 172.6   Downloading http://mirrors.aliyun.com/pypi/packages/18/93/98877c3d38474e3c4a8f9149e4b63c31f9e474abf09def1cada7489bfeaa/google_api_core-2.41.0-py3-none-any.whl (215 kB)
+#14 172.7   Downloading http://mirrors.aliyun.com/pypi/packages/44/e4/35f849ef989a801fa4f32ada19cef898fc32913c6b93bc2a6a4f95d2df9d/google_api_core-2.40.0-py3-none-any.whl (214 kB)
+#14 172.7 INFO: pip is still looking at multiple versions of google-api-core to determine which version is compatible with other requirements. This could take a while.
+#14 172.7   Downloading http://mirrors.aliyun.com/pypi/packages/ff/78/41b3cd83d472b63c694a01e876d3aaa7c2b2f61f29ec8a9275f47b057349/google_api_core-2.39.0-py3-none-any.whl (214 kB)
+#14 172.8   Downloading http://mirrors.aliyun.com/pypi/packages/18/55/e545e4b0040cb812f65d2abc545c6420f57b687d2af130a447c86d14d00b/google_api_core-2.38.0-py3-none-any.whl (187 kB)
+#14 172.8   Downloading http://mirrors.aliyun.com/pypi/packages/3a/35/6db89f5aeac2f38815105e5dab66f48a0ff035aed6e4a86c81ab0ff483bc/google_api_core-2.37.0-py3-none-any.whl (186 kB)
+#14 172.9   Downloading http://mirrors.aliyun.com/pypi/packages/44/56/30c91c61b8f70d4c09285a005b94798729aeaf4ec8b90c1c360da8207728/google_api_core-2.36.0-py3-none-any.whl (184 kB)
+#14 173.0 INFO: pip is looking at multiple versions of httpx2 to determine which version is compatible with other requirements. This could take a while.
+#14 173.0 Collecting httpx2
+#14 173.0   Downloading http://mirrors.aliyun.com/pypi/packages/a8/a5/fe74fb4529649e553510ab82feb8108e2994935b52ff7e6afe7188d895ed/httpx2-2.18.0-py3-none-any.whl (99 kB)
+#14 173.1   Downloading http://mirrors.aliyun.com/pypi/packages/55/01/3625aed2ccb5ae3bfc5e1c1d2d9c15f63a5abf5b2e4217d31874886df1a0/httpx2-2.17.2-py3-none-any.whl (99 kB)
+#14 173.2   Downloading http://mirrors.aliyun.com/pypi/packages/06/8f/c27911a14599cf1193f7a23bae6cf8c0cbed6526dc2919a44c5fbf355237/httpx2-2.17.1-py3-none-any.whl (99 kB)
+#14 173.2   Downloading http://mirrors.aliyun.com/pypi/packages/a6/3c/6112b7c372a84a332db85f208ba31fccf9287d6ca67d6107c454e00ba4f3/httpx2-2.17.0-py3-none-any.whl (100 kB)
+#14 173.2   Downloading http://mirrors.aliyun.com/pypi/packages/77/de/8c4306a3d6aa2495111986addf33a9e561eff4c47552e4c4b9251160d0ad/httpx2-2.16.2-py3-none-any.whl (97 kB)
+#14 173.3   Downloading http://mirrors.aliyun.com/pypi/packages/4c/03/f98fa91b1c47dd265e94fe80ca1074cd739f81b97f4d6c532b2d6f05ebf8/httpx2-2.16.1-py3-none-any.whl (98 kB)
+#14 173.4 Collecting lazy-importer>=0.1 (from importlib_metadata)
+#14 173.4   Downloading http://mirrors.aliyun.com/pypi/packages/0a/28/7ded071d0975dcc6d5d106ffbf7b3ca420f7caa3b8a235fa604b6e37032a/lazy_importer-0.1.0-py3-none-any.whl (12 kB)
+#14 173.5 INFO: pip is looking at multiple versions of ml-dtypes to determine which version is compatible with other requirements. This could take a while.
+#14 173.5 Collecting ml_dtypes
+#14 173.5   Downloading http://mirrors.aliyun.com/pypi/packages/c7/f9/7d76c1eae866f5d4636401b31b6d6dd90e4b4ced1fa7cfdfcca9c60e4bd3/ml_dtypes-0.6.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (409 kB)
+#14 173.6 INFO: pip is looking at multiple versions of opentelemetry-exporter-otlp to determine which version is compatible with other requirements. This could take a while.
+#14 173.6 Collecting opentelemetry-exporter-otlp
+#14 173.7   Downloading http://mirrors.aliyun.com/pypi/packages/ac/4b/129c746658f5b8c522a8ab0db24edd08a23dd8bc363ffb64102be74aed02/opentelemetry_exporter_otlp-1.46.0-py3-none-any.whl (6.7 kB)
+#14 173.7   Downloading http://mirrors.aliyun.com/pypi/packages/9c/f8/ab09a1104e4b7c6afa7ed8f8b2ed890cce4a850731889871a0f8a9152797/opentelemetry_exporter_otlp-1.45.3-py3-none-any.whl (6.7 kB)
+#14 173.7   Downloading http://mirrors.aliyun.com/pypi/packages/19/27/fcc3b725ddbfa274fbf6098c9583032557671d35aa8d5e08d7e7277fb126/opentelemetry_exporter_otlp-1.45.2-py3-none-any.whl (6.7 kB)
+#14 173.8   Downloading http://mirrors.aliyun.com/pypi/packages/36/e1/68c28d7da4482ce882a640b2c61405a78284c0a3a17a4db125647189b0b7/opentelemetry_exporter_otlp-1.45.1-py3-none-any.whl (6.7 kB)
+#14 173.8   Downloading http://mirrors.aliyun.com/pypi/packages/89/fb/b3c4750238c1c9686de37d3912357c9b94286b64fe594404a39908064f78/opentelemetry_exporter_otlp-1.45.0-py3-none-any.whl (6.7 kB)
+#14 173.9   Downloading http://mirrors.aliyun.com/pypi/packages/18/c3/7b466a9463944e70b37b744072a0c1b88a425dade3fff0631adec66c9bcc/opentelemetry_exporter_otlp-1.44.0-py3-none-any.whl (6.7 kB)
+#14 173.9   Downloading http://mirrors.aliyun.com/pypi/packages/d9/26/d28cc854d2eb779f91351216c51ed0d54886f89f2dd56db9d493ba9fd429/opentelemetry_exporter_otlp-1.43.0-py3-none-any.whl (6.7 kB)
+#14 173.9 INFO: pip is still looking at multiple versions of opentelemetry-exporter-otlp to determine which version is compatible with other requirements. This could take a while.
+#14 174.0   Downloading http://mirrors.aliyun.com/pypi/packages/6c/4d/c26080295a36fd22e201fefd7cb9c22cd203189b1af8cd73b158382b7ad8/opentelemetry_exporter_otlp-1.42.1-py3-none-any.whl (6.7 kB)
+#14 174.0   Downloading http://mirrors.aliyun.com/pypi/packages/17/23/bdb43e546ce6c00ba5d855babaed56c1ebfef6fc9fb5c27003160f0cbf33/opentelemetry_exporter_otlp-1.42.0-py3-none-any.whl (6.7 kB)
+#14 174.1   Downloading http://mirrors.aliyun.com/pypi/packages/6d/d5/ea4aa7dfc458fd537bd9519ea0e7226eef2a6212dfe952694984167daaba/opentelemetry_exporter_otlp-1.41.1-py3-none-any.whl (7.0 kB)
+#14 174.1   Downloading http://mirrors.aliyun.com/pypi/packages/e0/f2/f1076fff152858773f22cda146713f9ae3661795af6bacd411a76f2151ac/opentelemetry_exporter_otlp-1.41.0-py3-none-any.whl (7.0 kB)
+#14 174.2 INFO: pip is looking at multiple versions of opentelemetry-exporter-prometheus to determine which version is compatible with other requirements. This could take a while.
+#14 174.2 Collecting opentelemetry-exporter-prometheus
+#14 174.2   Downloading http://mirrors.aliyun.com/pypi/packages/6d/ca/2ee7d0383f7ebc0842d238ead3a122a9a6c2242d578b91c30ea0a88b4a10/opentelemetry_exporter_prometheus-0.67b0-py3-none-any.whl (13 kB)
+#14 174.3   Downloading http://mirrors.aliyun.com/pypi/packages/31/df/a942e0b11e5e490d2a779c4a21b0cb3258d18027bc61fbd9dd55ab13ee3f/opentelemetry_exporter_prometheus-0.66b3-py3-none-any.whl (13 kB)
+#14 174.3   Downloading http://mirrors.aliyun.com/pypi/packages/b3/ec/91617f3e9bbe50487fd899a9efee4d111eabc3c61b66c2ef3ecf0aaba68e/opentelemetry_exporter_prometheus-0.66b2-py3-none-any.whl (13 kB)
+#14 174.3   Downloading http://mirrors.aliyun.com/pypi/packages/4d/8a/5e7262d970586a8d69dd159bebc68fbee7457088883b179599a562881a6f/opentelemetry_exporter_prometheus-0.66b1-py3-none-any.whl (13 kB)
+#14 174.4   Downloading http://mirrors.aliyun.com/pypi/packages/fc/6f/677afe0bc7af0f913c42c93fad2dad7b3c223735a3d0bbd4ec1bfa74a43e/opentelemetry_exporter_prometheus-0.66b0-py3-none-any.whl (13 kB)
+#14 174.4   Downloading http://mirrors.aliyun.com/pypi/packages/82/0d/d7cdc030edeed0fea03448446b88f1a1f8c4a565bad30dac0f5477ebe290/opentelemetry_exporter_prometheus-0.65b0-py3-none-any.whl (13 kB)
+#14 174.5   Downloading http://mirrors.aliyun.com/pypi/packages/fe/dd/d95db7ac5bec037b3dcc8ea6fe64cd5dc4bc87017d2e06e7410318e85dc0/opentelemetry_exporter_prometheus-0.64b0-py3-none-any.whl (13 kB)
+#14 174.5 INFO: pip is still looking at multiple versions of opentelemetry-exporter-prometheus to determine which version is compatible with other requirements. This could take a while.
+#14 174.5   Downloading http://mirrors.aliyun.com/pypi/packages/2f/ec/d7c7435e9000fb69837cf7753b7cbbbdeb5d0585203daf1b6ebf8fa93e02/opentelemetry_exporter_prometheus-0.63b1-py3-none-any.whl (12 kB)
+#14 174.6   Downloading http://mirrors.aliyun.com/pypi/packages/2b/48/18e2b0eec9242beb168b1100ed6c602c2a378d0ccb779d1c0a1b85b9ba89/opentelemetry_exporter_prometheus-0.63b0-py3-none-any.whl (12 kB)
+#14 174.6   Downloading http://mirrors.aliyun.com/pypi/packages/c8/d2/ee4002b88e20c59fae52bed008a63c6f7eff7d498f302032f6b0434a6de7/opentelemetry_exporter_prometheus-0.62b1-py3-none-any.whl (13 kB)
+#14 174.7   Downloading http://mirrors.aliyun.com/pypi/packages/d1/1e/43645fadd561471af2aec95906a3dd54af1a8e7782322310e802a810ad3a/opentelemetry_exporter_prometheus-0.62b0-py3-none-any.whl (13 kB)
+#14 174.7 INFO: pip is looking at multiple versions of pandas to determine which version is compatible with other requirements. This could take a while.
+#14 174.7 Collecting pandas
+#14 174.8   Downloading http://mirrors.aliyun.com/pypi/packages/0b/b6/f9c0c52f7a2fcd828e336dd143001b0bcbc1276c90187dfa104458528e2e/pandas-3.1.1-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (12.0 MB)
+#14 175.2      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.0/12.0 MB 27.4 MB/s eta 0:00:00
+#14 175.3   Downloading http://mirrors.aliyun.com/pypi/packages/c5/a6/dc89cdd95e12093bc813e9b814a09f1a056be3e1304edaef9bf9dbee108a/pandas-3.1.0-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (12.0 MB)
+#14 175.8      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.0/12.0 MB 25.5 MB/s eta 0:00:00
+#14 176.1 INFO: pip is looking at multiple versions of google-api-core[grpc] to determine which version is compatible with other requirements. This could take a while.
+#14 176.1 INFO: pip is still looking at multiple versions of google-api-core[grpc] to determine which version is compatible with other requirements. This could take a while.
+#14 176.1 Requirement already satisfied: cuda-bindings~=13.5.0 in /opt/conda/lib/python3.12/site-packages (from cuda-python>=12.8->nvidia-cutlass-dsl-libs-base==4.6.2->nvidia-cutlass-dsl==4.6.2->quack-kernels==0.6.4) (13.5.0)
+#14 176.2 Requirement already satisfied: cuda-core~=1.2.0 in /opt/conda/lib/python3.12/site-packages (from cuda-python>=12.8->nvidia-cutlass-dsl-libs-base==4.6.2->nvidia-cutlass-dsl==4.6.2->quack-kernels==0.6.4) (1.2.2)
+#14 176.3 Requirement already satisfied: cuda-pathfinder~=1.1 in /opt/conda/lib/python3.12/site-packages (from cuda-python>=12.8->nvidia-cutlass-dsl-libs-base==4.6.2->nvidia-cutlass-dsl==4.6.2->quack-kernels==0.6.4) (1.9.0)
+#14 176.6 Installing collected packages: z3-solver, py-spy, easydict, Brotli, zstandard, wcwidth, uvicorn, urllib3, truststore, tqdm, tomlkit, tomli, termcolor, setuptools, sentencepiece, scipy, regex, redis, PyYAML, python-multipart, Pygments, pycparser, prometheus-client, platformdirs, pip, pillow, packaging, ninja, networkx, msgspec, MarkupSafe, lxml, jsonpointer, iniconfig, imageio-ffmpeg, idna, hyperframe, humanfriendly, hpack, grpcio, google-crc32c, fsspec, frozendict, filelock, exceptiongroup, einops, coverage, cloudpickle, charset-normalizer, certifi, cachetools, cachebox, blake3, awscrt, annotated-doc, wheel, python-discovery, pytest, pyproject-api, jsonpatch, ipython_pygments_lexers, h2, grpcio-status, deepdiff, virtualenv, typer, IPython, httpx, cryptography, tox, modelscope-hub, google-auth, anthropic, diffusers, xgrammar, cache-dit, google-cloud-bigtable
+#14 176.6   Attempting uninstall: z3-solver
+#14 176.6     Found existing installation: z3-solver 4.15.4.0
+#14 176.6     Uninstalling z3-solver-4.15.4.0:
+#14 177.0       Successfully uninstalled z3-solver-4.15.4.0
+#14 177.9   Attempting uninstall: py-spy
+#14 177.9     Found existing installation: py-spy 0.4.3
+#14 177.9     Uninstalling py-spy-0.4.3:
+#14 178.0       Successfully uninstalled py-spy-0.4.3
+#14 178.1   Attempting uninstall: easydict
+#14 178.1     Found existing installation: easydict 1.14
+#14 178.1     Uninstalling easydict-1.14:
+#14 178.1       Successfully uninstalled easydict-1.14
+#14 178.1   Attempting uninstall: Brotli
+#14 178.1     Found existing installation: Brotli 1.1.0
+#14 178.1     Uninstalling Brotli-1.1.0:
+#14 179.4       Successfully uninstalled Brotli-1.1.0
+#14 179.4   Attempting uninstall: zstandard
+#14 179.4     Found existing installation: zstandard 0.23.0
+#14 179.4     Uninstalling zstandard-0.23.0:
+#14 179.7       Successfully uninstalled zstandard-0.23.0
+#14 179.8   Attempting uninstall: wcwidth
+#14 179.8     Found existing installation: wcwidth 0.9.4
+#14 179.8     Uninstalling wcwidth-0.9.4:
+#14 179.9       Successfully uninstalled wcwidth-0.9.4
+#14 180.0   Attempting uninstall: uvicorn
+#14 180.0     Found existing installation: uvicorn 0.54.0
+#14 180.0     Uninstalling uvicorn-0.54.0:
+#14 180.1       Successfully uninstalled uvicorn-0.54.0
+#14 180.1   Attempting uninstall: urllib3
+#14 180.1     Found existing installation: urllib3 2.3.0
+#14 180.1     Uninstalling urllib3-2.3.0:
+#14 180.2       Successfully uninstalled urllib3-2.3.0
+#14 180.3   Attempting uninstall: truststore
+#14 180.3     Found existing installation: truststore 0.10.0
+#14 180.3     Uninstalling truststore-0.10.0:
+#14 180.3       Successfully uninstalled truststore-0.10.0
+#14 180.3   Attempting uninstall: tqdm
+#14 180.3     Found existing installation: tqdm 4.67.1
+#14 180.3     Uninstalling tqdm-4.67.1:
+#14 180.3       Successfully uninstalled tqdm-4.67.1
+#14 180.4   Attempting uninstall: tomlkit
+#14 180.4     Found existing installation: tomlkit 0.15.2
+#14 180.4     Uninstalling tomlkit-0.15.2:
+#14 180.4       Successfully uninstalled tomlkit-0.15.2
+#14 180.4   Attempting uninstall: tomli
+#14 180.5     Found existing installation: tomli 2.2.1
+#14 180.5     Uninstalling tomli-2.2.1:
+#14 180.8       Successfully uninstalled tomli-2.2.1
+#14 180.8   Attempting uninstall: termcolor
+#14 180.8     Found existing installation: termcolor 3.3.0
+#14 180.8     Uninstalling termcolor-3.3.0:
+#14 180.8       Successfully uninstalled termcolor-3.3.0
+#14 180.8   Attempting uninstall: setuptools
+#14 180.8     Found existing installation: setuptools 80.10.2
+#14 180.8     Uninstalling setuptools-80.10.2:
+#14 181.7       Successfully uninstalled setuptools-80.10.2
+#14 182.1   Attempting uninstall: sentencepiece
+#14 182.1     Found existing installation: sentencepiece 0.2.3
+#14 182.1     Uninstalling sentencepiece-0.2.3:
+#14 182.2       Successfully uninstalled sentencepiece-0.2.3
+#14 182.2   Attempting uninstall: scipy
+#14 182.2     Found existing installation: scipy 1.16.0
+#14 182.3     Uninstalling scipy-1.16.0:
+#14 184.5       Successfully uninstalled scipy-1.16.0
+#14 187.6   Attempting uninstall: regex
+#14 187.6     Found existing installation: regex 2026.11.9
+#14 187.6     Uninstalling regex-2026.11.9:
+#14 187.7       Successfully uninstalled regex-2026.11.9
+#14 187.7   Attempting uninstall: redis
+#14 187.7     Found existing installation: redis 8.1.0
+#14 187.8     Uninstalling redis-8.1.0:
+#14 187.9       Successfully uninstalled redis-8.1.0
+#14 188.2   Attempting uninstall: PyYAML
+#14 188.2     Found existing installation: PyYAML 6.0.3
+#14 188.2     Uninstalling PyYAML-6.0.3:
+#14 188.2       Successfully uninstalled PyYAML-6.0.3
+#14 188.3   Attempting uninstall: python-multipart
+#14 188.3     Found existing installation: python-multipart 0.0.33
+#14 188.3     Uninstalling python-multipart-0.0.33:
+#14 188.3       Successfully uninstalled python-multipart-0.0.33
+#14 188.3   Attempting uninstall: Pygments
+#14 188.3     Found existing installation: Pygments 2.19.2
+#14 188.3     Uninstalling Pygments-2.19.2:
+#14 188.6       Successfully uninstalled Pygments-2.19.2
+#14 189.1   Attempting uninstall: pycparser
+#14 189.1     Found existing installation: pycparser 2.22
+#14 189.1     Uninstalling pycparser-2.22:
+#14 189.2       Successfully uninstalled pycparser-2.22
+#14 189.2   Attempting uninstall: prometheus-client
+#14 189.2     Found existing installation: prometheus_client 0.24.1
+#14 189.2     Uninstalling prometheus_client-0.24.1:
+#14 189.2       Successfully uninstalled prometheus_client-0.24.1
+#14 189.3   Attempting uninstall: platformdirs
+#14 189.3     Found existing installation: platformdirs 4.14.5
+#14 189.3     Uninstalling platformdirs-4.14.5:
+#14 189.3       Successfully uninstalled platformdirs-4.14.5
+#14 189.3   Attempting uninstall: pip
+#14 189.3     Found existing installation: pip 24.3.1
+#14 189.4     Uninstalling pip-24.3.1:
+#14 189.8       Successfully uninstalled pip-24.3.1
+#14 190.4   Attempting uninstall: pillow
+#14 190.4     Found existing installation: pillow 11.2.1
+#14 190.4     Uninstalling pillow-11.2.1:
+#14 190.5       Successfully uninstalled pillow-11.2.1
+#14 190.8   Attempting uninstall: packaging
+#14 190.8     Found existing installation: packaging 26.3
+#14 190.8     Uninstalling packaging-26.3:
+#14 190.8       Successfully uninstalled packaging-26.3
+#14 190.9   Attempting uninstall: ninja
+#14 190.9     Found existing installation: ninja 1.11.1.4
+#14 190.9     Uninstalling ninja-1.11.1.4:
+#14 190.9       Successfully uninstalled ninja-1.11.1.4
+#14 190.9   Attempting uninstall: networkx
+#14 190.9     Found existing installation: networkx 3.5
+#14 190.9     Uninstalling networkx-3.5:
+#14 191.5       Successfully uninstalled networkx-3.5
+#14 192.4   Attempting uninstall: msgspec
+#14 192.4     Found existing installation: msgspec 0.22.0
+#14 192.4     Uninstalling msgspec-0.22.0:
+#14 192.4       Successfully uninstalled msgspec-0.22.0
+#14 192.4   Attempting uninstall: MarkupSafe
+#14 192.4     Found existing installation: MarkupSafe 3.0.2
+#14 192.4     Uninstalling MarkupSafe-3.0.2:
+#14 192.4       Successfully uninstalled MarkupSafe-3.0.2
+#14 192.5   Attempting uninstall: lxml
+#14 192.5     Found existing installation: lxml 6.1.3
+#14 192.5     Uninstalling lxml-6.1.3:
+#14 192.6       Successfully uninstalled lxml-6.1.3
+#14 192.7   Attempting uninstall: jsonpointer
+#14 192.7     Found existing installation: jsonpointer 3.0.0
+#14 192.7     Uninstalling jsonpointer-3.0.0:
+#14 193.0       Successfully uninstalled jsonpointer-3.0.0
+#14 193.0   Attempting uninstall: iniconfig
+#14 193.0     Found existing installation: iniconfig 2.1.0
+#14 193.0     Uninstalling iniconfig-2.1.0:
+#14 193.0       Successfully uninstalled iniconfig-2.1.0
+#14 193.0   Attempting uninstall: imageio-ffmpeg
+#14 193.1     Found existing installation: imageio-ffmpeg 0.8.1
+#14 193.1     Uninstalling imageio-ffmpeg-0.8.1:
+#14 194.6       Successfully uninstalled imageio-ffmpeg-0.8.1
+#14 195.8   Attempting uninstall: idna
+#14 195.8     Found existing installation: idna 3.20
+#14 195.8     Uninstalling idna-3.20:
+#14 195.8       Successfully uninstalled idna-3.20
+#14 195.9   Attempting uninstall: hyperframe
+#14 195.9     Found existing installation: hyperframe 6.0.1
+#14 195.9     Uninstalling hyperframe-6.0.1:
+#14 195.9       Successfully uninstalled hyperframe-6.0.1
+#14 195.9   Attempting uninstall: humanfriendly
+#14 195.9     Found existing installation: humanfriendly 10.0
+#14 195.9     Uninstalling humanfriendly-10.0:
+#14 195.9       Successfully uninstalled humanfriendly-10.0
+#14 196.0   Attempting uninstall: hpack
+#14 196.0     Found existing installation: hpack 4.0.0
+#14 196.0     Uninstalling hpack-4.0.0:
+#14 196.0       Successfully uninstalled hpack-4.0.0
+#14 196.0   Attempting uninstall: grpcio
+#14 196.0     Found existing installation: grpcio 1.85.1
+#14 196.0     Uninstalling grpcio-1.85.1:
+#14 196.1       Successfully uninstalled grpcio-1.85.1
+#14 196.3   Attempting uninstall: google-crc32c
+#14 196.3     Found existing installation: google-crc32c 1.9.0
+#14 196.3     Uninstalling google-crc32c-1.9.0:
+#14 196.3       Successfully uninstalled google-crc32c-1.9.0
+#14 196.3   Attempting uninstall: fsspec
+#14 196.3     Found existing installation: fsspec 2025.5.1
+#14 196.3     Uninstalling fsspec-2025.5.1:
+#14 196.4       Successfully uninstalled fsspec-2025.5.1
+#14 196.5   Attempting uninstall: frozendict
+#14 196.5     Found existing installation: frozendict 2.4.6
+#14 196.5     Uninstalling frozendict-2.4.6:
+#14 196.5       Successfully uninstalled frozendict-2.4.6
+#14 196.5   Attempting uninstall: filelock
+#14 196.5     Found existing installation: filelock 4.2.10
+#14 196.5     Uninstalling filelock-4.2.10:
+#14 196.6       Successfully uninstalled filelock-4.2.10
+#14 196.7   Attempting uninstall: exceptiongroup
+#14 196.7     Found existing installation: exceptiongroup 1.3.0
+#14 196.7     Uninstalling exceptiongroup-1.3.0:
+#14 196.7       Successfully uninstalled exceptiongroup-1.3.0
+#14 196.7   Attempting uninstall: einops
+#14 196.7     Found existing installation: einops 0.8.1
+#14 196.7     Uninstalling einops-0.8.1:
+#14 196.7       Successfully uninstalled einops-0.8.1
+#14 196.8   Attempting uninstall: coverage
+#14 196.8     Found existing installation: coverage 7.17.3
+#14 196.8     Uninstalling coverage-7.17.3:
+#14 197.2       Successfully uninstalled coverage-7.17.3
+#14 197.2   Attempting uninstall: cloudpickle
+#14 197.2     Found existing installation: cloudpickle 3.1.2
+#14 197.2     Uninstalling cloudpickle-3.1.2:
+#14 197.3       Successfully uninstalled cloudpickle-3.1.2
+#14 197.3   Attempting uninstall: charset-normalizer
+#14 197.3     Found existing installation: charset-normalizer 3.4.1
+#14 197.3     Uninstalling charset-normalizer-3.4.1:
+#14 197.3       Successfully uninstalled charset-normalizer-3.4.1
+#14 197.3   Attempting uninstall: certifi
+#14 197.3     Found existing installation: certifi 2026.10.23
+#14 197.3     Uninstalling certifi-2026.10.23:
+#14 197.4       Successfully uninstalled certifi-2026.10.23
+#14 197.4   Attempting uninstall: cachetools
+#14 197.4     Found existing installation: cachetools 8.0.0
+#14 197.4     Uninstalling cachetools-8.0.0:
+#14 197.4       Successfully uninstalled cachetools-8.0.0
+#14 197.4   Attempting uninstall: cachebox
+#14 197.4     Found existing installation: cachebox 5.2.3
+#14 197.4     Uninstalling cachebox-5.2.3:
+#14 197.4       Successfully uninstalled cachebox-5.2.3
+#14 197.5   Attempting uninstall: blake3
+#14 197.5     Found existing installation: blake3 1.0.11
+#14 197.5     Uninstalling blake3-1.0.11:
+#14 197.5       Successfully uninstalled blake3-1.0.11
+#14 197.5   Attempting uninstall: awscrt
+#14 197.5     Found existing installation: awscrt 0.38.1
+#14 197.5     Uninstalling awscrt-0.38.1:
+#14 197.8       Successfully uninstalled awscrt-0.38.1
+#14 197.9   Attempting uninstall: annotated-doc
+#14 197.9     Found existing installation: annotated-doc 0.0.6
+#14 197.9     Uninstalling annotated-doc-0.0.6:
+#14 197.9       Successfully uninstalled annotated-doc-0.0.6
+#14 198.0   Attempting uninstall: wheel
+#14 198.0     Found existing installation: wheel 0.45.1
+#14 198.0     Uninstalling wheel-0.45.1:
+#14 198.0       Successfully uninstalled wheel-0.45.1
+#14 198.0   Attempting uninstall: python-discovery
+#14 198.0     Found existing installation: python-discovery 1.9.5
+#14 198.0     Uninstalling python-discovery-1.9.5:
+#14 198.1       Successfully uninstalled python-discovery-1.9.5
+#14 198.1   Attempting uninstall: pytest
+#14 198.1     Found existing installation: pytest 8.4.1
+#14 198.1     Uninstalling pytest-8.4.1:
+#14 198.5       Successfully uninstalled pytest-8.4.1
+#14 198.6   Attempting uninstall: pyproject-api
+#14 198.6     Found existing installation: pyproject-api 1.12.5
+#14 198.6     Uninstalling pyproject-api-1.12.5:
+#14 198.6       Successfully uninstalled pyproject-api-1.12.5
+#14 198.7   Attempting uninstall: jsonpatch
+#14 198.7     Found existing installation: jsonpatch 1.33
+#14 198.7     Uninstalling jsonpatch-1.33:
+#14 199.0       Successfully uninstalled jsonpatch-1.33
+#14 199.0   Attempting uninstall: ipython_pygments_lexers
+#14 199.0     Found existing installation: ipython_pygments_lexers 1.1.1
+#14 199.0     Uninstalling ipython_pygments_lexers-1.1.1:
+#14 199.3       Successfully uninstalled ipython_pygments_lexers-1.1.1
+#14 199.3   Attempting uninstall: h2
+#14 199.3     Found existing installation: h2 4.1.0
+#14 199.3     Uninstalling h2-4.1.0:
+#14 199.3       Successfully uninstalled h2-4.1.0
+#14 199.4   Attempting uninstall: grpcio-status
+#14 199.4     Found existing installation: grpcio-status 1.85.1
+#14 199.4     Uninstalling grpcio-status-1.85.1:
+#14 199.4       Successfully uninstalled grpcio-status-1.85.1
+#14 199.4   Attempting uninstall: deepdiff
+#14 199.4     Found existing installation: deepdiff 9.1.0
+#14 199.4     Uninstalling deepdiff-9.1.0:
+#14 199.4       Successfully uninstalled deepdiff-9.1.0
+#14 199.5   Attempting uninstall: virtualenv
+#14 199.5     Found existing installation: virtualenv 21.15.6
+#14 199.5     Uninstalling virtualenv-21.15.6:
+#14 199.7       Successfully uninstalled virtualenv-21.15.6
+#14 199.8   Attempting uninstall: typer
+#14 199.8     Found existing installation: typer 0.29.1
+#14 199.8     Uninstalling typer-0.29.1:
+#14 199.9       Successfully uninstalled typer-0.29.1
+#14 199.9   Attempting uninstall: IPython
+#14 199.9     Found existing installation: ipython 9.18.1
+#14 199.9     Uninstalling ipython-9.18.1:
+#14 200.1       Successfully uninstalled ipython-9.18.1
+#14 200.4   Attempting uninstall: httpx
+#14 200.4     Found existing installation: httpx 0.28.1
+#14 200.4     Uninstalling httpx-0.28.1:
+#14 200.4       Successfully uninstalled httpx-0.28.1
+#14 200.5   Attempting uninstall: cryptography
+#14 200.5     Found existing installation: cryptography 50.0.2
+#14 200.5     Uninstalling cryptography-50.0.2:
+#14 200.6       Successfully uninstalled cryptography-50.0.2
+#14 200.7   Attempting uninstall: tox
+#14 200.7     Found existing installation: tox 4.67.13
+#14 200.7     Uninstalling tox-4.67.13:
+#14 200.9       Successfully uninstalled tox-4.67.13
+#14 201.1   Attempting uninstall: modelscope-hub
+#14 201.1     Found existing installation: modelscope-hub 0.7.1
+#14 201.1     Uninstalling modelscope-hub-0.7.1:
+#14 201.2       Successfully uninstalled modelscope-hub-0.7.1
+#14 201.3   Attempting uninstall: google-auth
+#14 201.3     Found existing installation: google-auth 2.62.2
+#14 201.3     Uninstalling google-auth-2.62.2:
+#14 201.4       Successfully uninstalled google-auth-2.62.2
+#14 201.4   Attempting uninstall: anthropic
+#14 201.5     Found existing installation: anthropic 2.9.0
+#14 201.6     Uninstalling anthropic-2.9.0:
+#14 204.3       Successfully uninstalled anthropic-2.9.0
+#14 206.1   Attempting uninstall: diffusers
+#14 206.1     Found existing installation: diffusers 0.35.2
+#14 206.1     Uninstalling diffusers-0.35.2:
+#14 207.1       Successfully uninstalled diffusers-0.35.2
+#14 209.7   Attempting uninstall: xgrammar
+#14 209.7     Found existing installation: xgrammar 0.1.32
+#14 209.7     Uninstalling xgrammar-0.1.32:
+#14 210.5       Successfully uninstalled xgrammar-0.1.32
+#14 210.6   Attempting uninstall: cache-dit
+#14 210.6     Found existing installation: cache_dit 1.1.9
+#14 210.7     Uninstalling cache_dit-1.1.9:
+#14 210.9       Successfully uninstalled cache_dit-1.1.9
+#14 211.1   Attempting uninstall: google-cloud-bigtable
+#14 211.1     Found existing installation: google-cloud-bigtable 2.50.2
+#14 211.1     Uninstalling google-cloud-bigtable-2.50.2:
+#14 211.3       Successfully uninstalled google-cloud-bigtable-2.50.2
+#14 211.6 ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+#14 211.6 sglang 0.0.0.dev0 requires sglang-kernel==0.4.7, but you have sglang-kernel 0.4.6.post1+maca3.10.1.13.torch2.10.0 which is incompatible.
+#14 211.6 lmcache 0.5.4+maca3.10.1.0 requires prometheus_client<=0.24.1,>=0.18.0, but you have prometheus-client 0.26.0 which is incompatible.
+#14 211.6 lmcache 0.5.4+maca3.10.1.0 requires setuptools<81.0.0,>=77.0.3, but you have setuptools 84.2.1 which is incompatible.
+#14 211.6 tilelang 0.1.13+maca requires z3-solver<4.15.5,>=4.13.0, but you have z3-solver 5.5.0.0 which is incompatible.
+#14 211.6 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable.It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#14 211.6 Successfully installed Brotli-1.2.1 IPython-9.19.1 MarkupSafe-3.0.4 PyYAML-6.0.4 Pygments-2.21.0 annotated-doc-0.0.7 anthropic-2.17.0 awscrt-0.38.2 blake3-1.0.12 cache-dit-1.5.1 cachebox-6.2.11 cachetools-8.0.5 certifi-2026.11.20 charset-normalizer-3.5.3 cloudpickle-3.1.3 coverage-7.18.0 cryptography-51.0.1 deepdiff-9.2.1 diffusers-0.41.0 easydict-1.15 einops-0.8.2 exceptiongroup-1.3.2 filelock-4.3.3 frozendict-2.5.1 fsspec-2026.7.0 google-auth-2.63.3 google-cloud-bigtable-2.51.1 google-crc32c-1.9.1 grpcio-1.86.0 grpcio-status-1.86.0 h2-4.4.1 hpack-4.2.0 httpx-0.29.0 humanfriendly-10.1 hyperframe-6.1.0 idna-3.21 imageio-ffmpeg-0.8.2 iniconfig-2.3.1 ipython_pygments_lexers-1.2.0 jsonpatch-1.48 jsonpointer-3.12 lxml-6.2.1 modelscope-hub-0.7.3 msgspec-0.23.0 networkx-3.7 ninja-1.13.2 packaging-26.4 pillow-13.0.0 pip-26.3 platformdirs-4.14.9 prometheus-client-0.26.0 py-spy-0.4.4 pycparser-3.12 pyproject-api-1.12.7 pytest-9.2.0 python-discovery-1.9.10 python-multipart-0.0.34 redis-8.2.0 regex-2026.12.6 scipy-1.17.1 sentencepiece-0.2.1 setuptools-84.2.1 termcolor-3.4.0 tomli-2.5.0 tomlkit-0.15.3 tox-4.67.21 tqdm-4.70.1 truststore-0.10.5 typer-0.29.3 urllib3-2.8.0 uvicorn-0.55.0 virtualenv-21.16.0 wcwidth-0.9.6 wheel-0.48.0 xgrammar-0.2.7 z3-solver-5.5.0.0 zstandard-0.26.0
+#14 215.0 + /opt/conda/bin/python -m pip check
+#14 215.4 sglang 0.0.0.dev0 has requirement sglang-kernel==0.4.7, but you have sglang-kernel 0.4.6.post1+maca3.10.1.13.torch2.10.0.
+#14 215.4 lmcache 0.5.4+maca3.10.1.0 has requirement prometheus_client<=0.24.1,>=0.18.0, but you have prometheus-client 0.26.0.
+#14 215.4 lmcache 0.5.4+maca3.10.1.0 has requirement setuptools<81.0.0,>=77.0.3, but you have setuptools 84.2.1.
+#14 215.4 tilelang 0.1.13+maca has requirement z3-solver<4.15.5,>=4.13.0, but you have z3-solver 5.5.0.0.
+#14 215.4 decord 0.6.0 is not supported on this platform
+#14 ERROR: process "/bin/sh -c set -eux;     /opt/conda/bin/pip list --format=freeze > /sgl-workspace/pip-before.txt;     /opt/conda/bin/python /sgl-workspace/safe_upgrade.py classify > /sgl-workspace/pip-pinned.txt;     /opt/conda/bin/python /sgl-workspace/safe_upgrade.py upgrade         --constraints /sgl-workspace/pip-constraints.txt;     /opt/conda/bin/pip list --format=freeze > /sgl-workspace/pip-after.txt;     diff /sgl-workspace/pip-before.txt /sgl-workspace/pip-after.txt > /sgl-workspace/pip-changed.txt         || true" did not complete successfully: exit code: 1
+------
+ > [7/7] RUN set -eux;     /opt/conda/bin/pip list --format=freeze > /sgl-workspace/pip-before.txt;     /opt/conda/bin/python /sgl-workspace/safe_upgrade.py classify > /sgl-workspace/pip-pinned.txt;     /opt/conda/bin/python /sgl-workspace/safe_upgrade.py upgrade         --constraints /sgl-workspace/pip-constraints.txt;     /opt/conda/bin/pip list --format=freeze > /sgl-workspace/pip-after.txt;     diff /sgl-workspace/pip-before.txt /sgl-workspace/pip-after.txt > /sgl-workspace/pip-changed.txt         || true:
+211.6 lmcache 0.5.4+maca3.10.1.0 requires setuptools<81.0.0,>=77.0.3, but you have setuptools 84.2.1 which is incompatible.
+211.6 tilelang 0.1.13+maca requires z3-solver<4.15.5,>=4.13.0, but you have z3-solver 5.5.0.0 which is incompatible.
+211.6 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable.It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+211.6 Successfully installed Brotli-1.2.1 IPython-9.19.1 MarkupSafe-3.0.4 PyYAML-6.0.4 Pygments-2.21.0 annotated-doc-0.0.7 anthropic-2.17.0 awscrt-0.38.2 blake3-1.0.12 cache-dit-1.5.1 cachebox-6.2.11 cachetools-8.0.5 certifi-2026.11.20 charset-normalizer-3.5.3 cloudpickle-3.1.3 coverage-7.18.0 cryptography-51.0.1 deepdiff-9.2.1 diffusers-0.41.0 easydict-1.15 einops-0.8.2 exceptiongroup-1.3.2 filelock-4.3.3 frozendict-2.5.1 fsspec-2026.7.0 google-auth-2.63.3 google-cloud-bigtable-2.51.1 google-crc32c-1.9.1 grpcio-1.86.0 grpcio-status-1.86.0 h2-4.4.1 hpack-4.2.0 httpx-0.29.0 humanfriendly-10.1 hyperframe-6.1.0 idna-3.21 imageio-ffmpeg-0.8.2 iniconfig-2.3.1 ipython_pygments_lexers-1.2.0 jsonpatch-1.48 jsonpointer-3.12 lxml-6.2.1 modelscope-hub-0.7.3 msgspec-0.23.0 networkx-3.7 ninja-1.13.2 packaging-26.4 pillow-13.0.0 pip-26.3 platformdirs-4.14.9 prometheus-client-0.26.0 py-spy-0.4.4 pycparser-3.12 pyproject-api-1.12.7 pytest-9.2.0 python-discovery-1.9.10 python-multipart-0.0.34 redis-8.2.0 regex-2026.12.6 scipy-1.17.1 sentencepiece-0.2.1 setuptools-84.2.1 termcolor-3.4.0 tomli-2.5.0 tomlkit-0.15.3 tox-4.67.21 tqdm-4.70.1 truststore-0.10.5 typer-0.29.3 urllib3-2.8.0 uvicorn-0.55.0 virtualenv-21.16.0 wcwidth-0.9.6 wheel-0.48.0 xgrammar-0.2.7 z3-solver-5.5.0.0 zstandard-0.26.0
+215.0 + /opt/conda/bin/python -m pip check
+215.4 sglang 0.0.0.dev0 has requirement sglang-kernel==0.4.7, but you have sglang-kernel 0.4.6.post1+maca3.10.1.13.torch2.10.0.
+215.4 lmcache 0.5.4+maca3.10.1.0 has requirement prometheus_client<=0.24.1,>=0.18.0, but you have prometheus-client 0.26.0.
+215.4 lmcache 0.5.4+maca3.10.1.0 has requirement setuptools<81.0.0,>=77.0.3, but you have setuptools 84.2.1.
+215.4 tilelang 0.1.13+maca has requirement z3-solver<4.15.5,>=4.13.0, but you have z3-solver 5.5.0.0.
+215.4 decord 0.6.0 is not supported on this platform
+------
+Dockerfile:45
+--------------------
+  44 |     
+  45 | >>> RUN set -eux; \
+  46 | >>>     /opt/conda/bin/pip list --format=freeze > /sgl-workspace/pip-before.txt; \
+  47 | >>>     /opt/conda/bin/python /sgl-workspace/safe_upgrade.py classify > /sgl-workspace/pip-pinned.txt; \
+  48 | >>>     /opt/conda/bin/python /sgl-workspace/safe_upgrade.py upgrade \
+  49 | >>>         --constraints /sgl-workspace/pip-constraints.txt; \
+  50 | >>>     /opt/conda/bin/pip list --format=freeze > /sgl-workspace/pip-after.txt; \
+  51 | >>>     diff /sgl-workspace/pip-before.txt /sgl-workspace/pip-after.txt > /sgl-workspace/pip-changed.txt \
+  52 | >>>         || true
+  53 |     
+--------------------
+ERROR: failed to build: failed to solve: process "/bin/sh -c set -eux;     /opt/conda/bin/pip list --format=freeze > /sgl-workspace/pip-before.txt;     /opt/conda/bin/python /sgl-workspace/safe_upgrade.py classify > /sgl-workspace/pip-pinned.txt;     /opt/conda/bin/python /sgl-workspace/safe_upgrade.py upgrade         --constraints /sgl-workspace/pip-constraints.txt;     /opt/conda/bin/pip list --format=freeze > /sgl-workspace/pip-after.txt;     diff /sgl-workspace/pip-before.txt /sgl-workspace/pip-after.txt > /sgl-workspace/pip-changed.txt         || true" did not complete successfully: exit code: 1
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/pfzfm74by4v9sdsmzeuead1sb
+exit=1

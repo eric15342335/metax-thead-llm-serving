@@ -1,0 +1,72 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 659B done
+#1 DONE 0.0s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 DONE 2.9s
+
+#3 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#3 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#3 CACHED
+
+#4 [internal] load metadata for docker.io/library/sglang_0.5.19-maca.ai3.10.1.13-torch2.10-py312-ubuntu22.04-amd64:sglang
+#4 DONE 2.7s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.0s
+
+#6 [1/4] FROM docker.io/library/sglang_0.5.19-maca.ai3.10.1.13-torch2.10-py312-ubuntu22.04-amd64:sglang@sha256:63a8c3a82534a82fbf8ba61da029bf600df9f51b81dd4c82691e1b66045e6f69
+#6 resolve docker.io/library/sglang_0.5.19-maca.ai3.10.1.13-torch2.10-py312-ubuntu22.04-amd64:sglang@sha256:63a8c3a82534a82fbf8ba61da029bf600df9f51b81dd4c82691e1b66045e6f69 0.0s done
+#6 DONE 0.0s
+
+#7 [3/4] ADD --keep-git-dir=true https://github.com/MetaX-MACA/sglang.git#release/v0.5.21 /sgl-workspace/sglang-0521
+#7 1.083 2e9f616af3808da87efa40d52f1c8e8ece0be2b1	refs/heads/release/v0.5.21
+#7 DONE 1.1s
+
+#8 [2/4] WORKDIR /sgl-workspace
+#8 CACHED
+
+#9 [3/4] ADD --keep-git-dir=true https://github.com/MetaX-MACA/sglang.git#release/v0.5.21 /sgl-workspace/sglang-0521
+#9 CACHED
+
+#10 [4/4] RUN /opt/conda/bin/pip install --no-cache-dir --no-build-isolation --no-deps -e /sgl-workspace/sglang-0521/python
+#10 0.904 Looking in indexes: http://mirrors.aliyun.com/pypi/simple
+#10 0.904 Obtaining file:///sgl-workspace/sglang-0521/python
+#10 0.907   Checking if build backend supports build_editable: started
+#10 1.042   Checking if build backend supports build_editable: finished with status 'done'
+#10 1.045   Preparing editable metadata (pyproject.toml): started
+#10 69.38   Preparing editable metadata (pyproject.toml): still running...
+#10 70.14   Preparing editable metadata (pyproject.toml): finished with status 'done'
+#10 70.15 Building wheels for collected packages: sglang
+#10 70.15   Building editable for sglang (pyproject.toml): started
+#10 71.18   Building editable for sglang (pyproject.toml): finished with status 'done'
+#10 71.18   Created wheel for sglang: filename=sglang-0.0.0.dev0-0.editable-py3-none-any.whl size=7729 sha256=dbe07686d60d8030933de4fa1b42dfd2dbac772210ce2ce9b40395c74488cb13
+#10 71.18   Stored in directory: /tmp/pip-ephem-wheel-cache-7abxi1a2/wheels/81/dd/60/490b85e5b4952a843beecc8d797924eff95ed859fbc58690f0
+#10 71.19 Successfully built sglang
+#10 71.19 Installing collected packages: sglang
+#10 71.19   Attempting uninstall: sglang
+#10 71.19     Found existing installation: sglang 0.5.19+512ddff883.maca3.10.1.13
+#10 71.47     Uninstalling sglang-0.5.19+512ddff883.maca3.10.1.13:
+#10 76.22       Successfully uninstalled sglang-0.5.19+512ddff883.maca3.10.1.13
+#10 76.43 Successfully installed sglang-0.0.0.dev0
+#10 76.43 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable.It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#10 DONE 76.7s
+
+#11 exporting to image
+#11 exporting layers
+#11 exporting layers 6.2s done
+#11 exporting manifest sha256:539cbd49a0bac4fedc867f2526b2880e9ad754c2049b92d6ab9d2642d3010e31 0.0s done
+#11 exporting config sha256:22db150c8a6db816ecc10a8633b57a3b1da456f7db8256001ec99a8d44f16d91 0.0s done
+#11 exporting attestation manifest sha256:8c295c56cac12d9c47eceb5879f90a42a30c4432976b7ca3529ed34ff3b64993 0.0s done
+#11 exporting manifest list sha256:ad1aaa706e8ba0667c7aef5e251cfe73a181da70685f326a7077a15c35572d07
+#11 exporting manifest list sha256:ad1aaa706e8ba0667c7aef5e251cfe73a181da70685f326a7077a15c35572d07 0.0s done
+#11 naming to docker.io/library/sglang_0.5.21-maca-stage1:sglang done
+#11 unpacking to docker.io/library/sglang_0.5.21-maca-stage1:sglang
+#11 unpacking to docker.io/library/sglang_0.5.21-maca-stage1:sglang 3.1s done
+#11 DONE 9.6s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/zyj33o42ykybiyjlsgspp1odr
+exit=0
