@@ -135,7 +135,7 @@ function layout(): Layout {
     .filter((el) => {
       const style = getComputedStyle(el);
       if (style.overflowX === "visible") return false;
-      return parseFloat(style.getPropertyValue("--fade")) <= 0;
+      return !(parseFloat(style.getPropertyValue("--fade")) > 0);
     })
     .map((el) => `${name(el)} (${el.scrollWidth - el.clientWidth}px)`);
   // 2 and 3. Chart text inside its chart's box, and no two labels drawn over each other.
