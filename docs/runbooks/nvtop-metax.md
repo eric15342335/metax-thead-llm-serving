@@ -19,7 +19,7 @@ cmake --build nvtop/build -j"$(nproc)"
 ```
 
 This recipe is also built into container images by
-[projects/metax-runtime/maca-image/](c550-image.md), at the pinned
+[the C550 image runbook](c550-image.md), at the pinned
 commit below and in a build stage that is discarded, so the image gains the binary without a
 toolchain. The instructions below remain the route for a running server.
 

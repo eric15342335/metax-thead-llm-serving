@@ -10,7 +10,7 @@ vendor image rather than copied and edited.
     -BaseImage sglang_0.5.19-maca.ai3.10.1.13-torch2.10-py312-ubuntu22.04-amd64:sglang `
     -Tag sglang_0.5.21-maca.ai3.10.1.13-torch2.10-py312-ubuntu22.04-amd64:sglang `
     -SglangBranch release/v0.5.21 `
-    -OutputTar projects/metax-runtime/sglang-0.5.21.tar
+    -OutputTar serve/c550/runtimes/images/sglang-0.5.21.tar
 ```
 
 For an image that is not SGLang, pass `-SglangBranch ''`; the updates, the pip
