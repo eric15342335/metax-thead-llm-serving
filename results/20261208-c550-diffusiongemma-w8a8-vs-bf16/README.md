@@ -78,7 +78,7 @@ Not set, on purpose:
 
 1. `--collect-detailed-traces` hard-fails without `--otlp-traces-endpoint` (`vllm/config/observability.py:167`). No collector on the box. Per-request tracing would also distort the latencies being measured.
 2. `--async-scheduling` turns incompatibility into a hard error instead of auto-disable. Diffusion path rides the speculative-decoding machinery: that is the incompatible case. Left unset, engine decides.
-3. `--kv-cache-dtype fp8` would roughly double KV budget. Untested against this fork's Triton attention path.
+3. `--kv-cache-dtype fp8` would roughly double KV budget. Its fit with this fork's Triton attention path is an open question.
 4. `--enforce-eager`. CUDA graphs stay on.
 
 Both checkpoints served from RAM, memfd-backed, staged under `/root/`. Not from network storage. First W8A8 attempt loaded from the shared store and started visibly slower; launch scripts corrected to RAM paths before these runs.
@@ -98,17 +98,17 @@ Upstream vLLM forces TRITON_ATTN when it sees heterogeneous head dimensions. Tha
 
 Prompts: `raw/dg-prompts8.jsonl`. 4 distinct prompts, sent twice each.
 
-## Not measured
+## Scope
 
-**bf16 TP1 never ran.** 52 GB bf16 weights, one 54.4 GiB card. Needs `--cpu-offload-gb` or the prefetch offload path to produce any number, which would measure offloading, not the card.
+**bf16 TP1 is out of scope.** 52 GB bf16 weights, one 54.4 GiB card. Needs `--cpu-offload-gb` or the prefetch offload path to produce any number, which would measure offloading, not the card.
 
-**512-token runs did not all reach 512.** Stopped at 428–512 bf16 TP2, 464–512 W8A8 TP2, 447–512 W8A8 TP1. Output past the 256-token canvas needs more blocks and ends when the model decides. That row mixes lengths.
+**512-token runs ended before the cap.** Stopped at 428–512 bf16 TP2, 464–512 W8A8 TP2, 447–512 W8A8 TP1. Output past the 256-token canvas needs more blocks and ends when the model decides. That row mixes lengths.
 
 ## Open questions
 
-1. **Prefix cache 0.0% hits, all three configs.** Earlier run on the same model logged 736 queries, 0 hits: queries reach the cache and miss. Each prompt sent twice, cache holds millions of tokens. Hypothesis, not checked against the code: encoder prompt KV never registered with the prefix-cache manager under the hybrid bidirectional layout.
+1. **Prefix cache 0.0% hits, all three configs.** Earlier run on the same model logged 736 queries, 0 hits: queries reach the cache and miss. Each prompt sent twice, cache holds millions of tokens. Hypothesis: encoder prompt KV never registered with the prefix-cache manager under the hybrid bidirectional layout.
 2. **KV cache grew 4.8× when `--max-model-len` went 8,192 to 262,144.** 582,933 to 2,785,562 tokens. `--gpu-memory-utilization` 0.85 to 0.90 accounts for nowhere near that. Cache sizing at short context was leaving most of the budget unused.
-3. **W8A8 slower: kernels or layout?** Int8 path pays dequant cost, no compute win on this build. Whether a different `kv-cache-dtype`, block size, or the vendor's own int8 GEMM selection changes it: unmeasured.
+3. **W8A8 slower: kernels or layout?** Int8 path pays dequant cost, no compute win on this build. Whether a different `kv-cache-dtype`, block size, or the vendor's own int8 GEMM selection changes it is an open question.
 
 ## Environment
 

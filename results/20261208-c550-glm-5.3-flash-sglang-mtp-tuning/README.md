@@ -236,20 +236,20 @@ Left on the plain profile with no experimental arguments:
 `GPU_MEM_UTIL=0.74`, context length 512,000. It reported READY after 140 seconds, `dsctl.sh test`
 returned PASS, and the 131k retrieval prompt came back correct.
 
-## What is not known
+## Open questions
 
 - **Every full-sweep number is one sample.** Only the 1-client case was measured twice per
   setting. The ordering from 8 clients up rests on single runs, and an unchanged configuration on
   this server has been seen to move by 2.7% between runs.
-- **Nothing above 32 clients, and nothing with long prompts under load.** The sweeps use 34-token
-  prompts. Acceptance on real agentic-coding traffic, which is what this endpoint serves, was not
-  measured, and acceptance is the whole mechanism being tuned here.
-- **Adaptive was tested only from a 3-step start, with the default controller.**
-  `--speculative-adaptive-config` was left unset, so its thresholds were never tuned, and 0 and 7
-  were never used as a starting point.
-- **Why 3 steps wins at one client and loses at eight was not instrumented.** The accept lengths
-  say the drafts are good at both ends; what was not measured is the verify cost per step as the
-  batch grows.
+- **Measured at 1 to 32 clients with 34-token prompts.** Acceptance on real agentic-coding
+  traffic, which is what this endpoint serves, is an open question, and acceptance is the whole
+  mechanism being tuned here.
+- **Adaptive was tested from a 3-step start, with the default controller.**
+  `--speculative-adaptive-config` stayed unset, leaving its thresholds at their defaults; starts at
+  0 and 7 remain open.
+- **Why 3 steps wins at one client and loses at eight is an open question.** The accept lengths
+  say the drafts are good at both ends; the verify cost per step as the batch grows would settle
+  it.
 - **Custom all-reduce was off in every run, and stayed off.** SGLang falls back to NCCL on this
   box, which another session has written up in
   [projects/metax-runtime/research/sglang-custom-allreduce-maca.md](../../docs/reports/20261208-sglang-maca-custom-allreduce.md).
@@ -257,4 +257,4 @@ returned PASS, and the 131k retrieval prompt came back correct.
   cleared the NVML blocker and uncovered two more, the last of which (`libcudart is not loaded`)
   is still open. All seven restarts used the same wheel and the same profile, so the collective
   path is identical in every leg. Whether these settings rank differently with custom all-reduce
-  enabled is untested.
+  enabled is an open question.

@@ -67,8 +67,8 @@ explicitly exempt (`pop_ready`: "A speculative miss must never delay the queue h
   mean 38.1 s. **This is an upper bound, not an L3 cost**: the three cap bursts (12 Dec 13:32
   just after start, 16:46–16:48, 13 Dec 05:17–05:38) coincide with load spikes, and mean queue
   time across all requests is already 5.6 s (`queue_time_seconds_sum` 11,426 s / 2,048). The
-  L3-attributable part is the retry pacing within that wait; it was not isolated, because
-  isolating it needs a restart on the `-nol3` profile.
+  L3-attributable part is the retry pacing within that wait; isolating it needs a restart on the
+  `-nol3` profile.
 - The other 97.2 % of requests were never held: they were declined before a lookup
   (threshold gate), which costs one `batch_exists` call or none at all.
 

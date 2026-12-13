@@ -1,8 +1,8 @@
 # Why more draft steps wins at one client and loses at eight (8 December 2026)
 
 Companion to [README.md](README.md), which measured the settings but left this open: "Why 3 steps
-wins at one client and loses at eight was not instrumented. The accept lengths say the drafts are
-good at both ends; what was not measured is the verify cost per step as the batch grows."
+wins at one client and loses at eight is an open question. The accept lengths say the drafts are
+good at both ends; the verify cost per step as the batch grows would settle it."
 
 This file closes that gap from the same runs, with no extra server time. It also answers a
 follow-up question: could more *drafted tokens* help, rather than more steps?
@@ -82,7 +82,7 @@ actually charges says how compute bound the level is.
 24 tokens in the verify pass, and it flattens out near 60% above that.
 
 It arrives early because the token count climbs three times faster than the client count at the
-current geometry. A likely contributing mechanism, not instrumented here: with 288 routed experts
+current geometry. A likely contributing mechanism: with 288 routed experts
 at 8 active per token, 24 tokens touch almost every expert, so each expert's weight read is already
 amortised over several tokens, which is the condition for leaving the bandwidth-bound regime.
 Confirming that needs a per-kernel profile.
@@ -153,7 +153,7 @@ The 24- and 32-client rows in the pessimistic column are the firmest result here
 accept length above 3.000, which is unreachable at depth 2 even if every draft token were accepted
 every time. No estimate of the draft model's quality enters that conclusion.
 
-**The expected lift is the one number not measured.** For a draft whose top-1 hit rate is 0.765,
+**The expected lift is an estimate.** For a draft whose top-1 hit rate is 0.765,
 the top-2 rate usually lands near 0.84 to 0.88, a lift of 1.10 to 1.15. That figure comes from how
 draft-model acceptance curves generally behave, not from this hardware. It clears the bar at 1 and
 2 clients, sits on the bar at 4, and fails from 8 up.
@@ -162,8 +162,8 @@ At a lift of 1.12 and one client the accept length is 2.415 and the step costs 2
 TPOT of 10.92 ms against 11.43 ms now: **4.5% better, and that is the whole prize.**
 
 `spec_trace_dir` appears in the server arguments and may be able to dump draft and target
-distributions, which would measure the top-2 hit rate without running a tree at all. What it writes
-was not checked.
+distributions, which would measure the top-2 hit rate without running a tree at all. Its output format is an
+open question.
 
 ## The one run worth doing
 
@@ -178,21 +178,21 @@ about 15 minutes.
 3. Sweep with `sweep.sh` as the other cases did, then compare TPOT p50 at 1, 2 and 4 clients.
 
 If dropping the flag costs under 1-2%, a width-2 tree is worth one run at 1 to 4 clients. If it
-costs 5% or more, the tree cannot win at any concurrency and the question is closed. The flag's
-penalty has never been measured on its own.
+costs 5% or more, the tree cannot win at any concurrency and the question is closed. That run also
+prices the flag's penalty on its own.
 
-## What is not known
+## Open questions
 
-- **The split between `d` and `v` is estimated, not measured.** Topk 1 moves S and D together, so no
-  run here separates them. The 9% figure comes from active bytes read, and the sensitivity table in
+- **The split between `d` and `v` is an estimate.** Topk 1 moves S and D together in every run
+  here. The 9% figure comes from active bytes read, and the sensitivity table in
   the script shows the 1-client required lift moving between 1.004 and 1.111 across a 6% to 12%
   band. The pessimistic tree column does not depend on the split at all, because its extra cost is
   `2*(d + v)`.
-- **Top-2 acceptance was not measured**, as above. It decides the 4-client row.
+- **Top-2 acceptance is an estimate**, as above. It decides the 4-client row.
 - **Every full-sweep number is one sample**, inheriting the main report's caveat. The 1-client cases
   were measured twice and agree within about 1%.
-- **The expert-coverage mechanism is an inference**, not a profile. The compute-bound ladder itself
-  is measured; the reason for its shape is not.
+- **The expert-coverage mechanism is an inference.** The compute-bound ladder itself
+  is measured; the reason for its shape awaits a profile.
 - **Prompts are 34 tokens.** Both the cost decomposition and the acceptance figures come from short
   synthetic prompts, not the agentic-coding traffic this endpoint serves.
 

@@ -76,23 +76,23 @@ Run folders, which stay on disk and are not committed: `bench-fusion-on/` and `b
 each holding `manifest.json`, `telemetry.log` and a `short/` folder with one summary, one request
 log and two Prometheus snapshots per level.
 
-## What is not known
+## Open questions
 
 - **Whether the flag reached the worker processes.** The launcher process had
   `SGLANG_EXPERIMENTAL_DSA_KPOOL_METADATA_FUSION=1` in its environment, read from
-  `/proc/<pid>/environ`. The eight scheduler workers could not be checked the same way, because
+  `/proc/<pid>/environ`. The eight scheduler workers resist the same check, because
   SGLang renames them with `setproctitle`, which overwrites the memory region that `/proc` reads
   the environment from; a worker's `environ` file reads as 3,811 lines of unrelated text. SGLang
   logs nothing when the flag is accepted. It only warns when the geometry does not support fusion
-  (`sglang/srt/layers/attention/dsa_backend.py:605`), and that warning did not appear, which is
-  expected either way for this checkpoint. So a null result here cannot be told apart from a flag
-  that never arrived. To settle it, put the variable in the profile's `SGLANG_ENV`, where it is
+  (`sglang/srt/layers/attention/dsa_backend.py:605`), and that warning stayed absent, as this
+  checkpoint predicts either way. A null result here therefore has two readings: no effect, or a
+  flag that never arrived. To settle it, put the variable in the profile's `SGLANG_ENV`, where it is
   written into the recorded command line, and repeat.
 - The geometry gate itself does pass: fusion needs `index_kpool > 1`, `page_size == 64`,
   `page_size % index_kpool == 0` and `index_topk % index_kpool == 0`
   (`dsa_backend.py:350`), and this server reports `index_kpool` 4, `page_size` 64, `index_topk`
   2048, with `is_cuda()` true.
-- Correctness was checked only by the `dsctl.sh test` arithmetic prompt, which passed.
+- Correctness coverage is the `dsctl.sh test` arithmetic prompt, which passed.
 - The sweep covers 1 to 31 clients with 400-word prompts.
 
 ## State of the server

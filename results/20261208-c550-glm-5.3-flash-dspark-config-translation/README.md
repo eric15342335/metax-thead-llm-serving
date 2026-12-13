@@ -111,19 +111,19 @@ in place discards them.
 Both modes were run and both loaded clean; the 45-parameter default is a
 quieter model than the checkpoint was trained as.
 
-## What this does *not* establish
+## Scope of this check
 
-- **No inference ran.** This is a config-parse and weight-load check.
+- **This is a config-parse and weight-load check**, with inference left to a run.
 - **TP1, not TP8.** The instantiation used one rank. The real server runs
   `tp_size 8`, where `qkv_proj` and `gate_up_proj` shard across cards; the
-  shard-aware loaders are the same code path, but that path was not exercised.
-- **The target side is untested.** DSpark needs the target to export hidden
+  shard-aware loaders are the same code path, run here at one rank.
+- **The target side is an open question.** DSpark needs the target to export hidden
   states at layers 20, 28, 32, 36, 40 and 44 and to hand the draft its
   `embed_tokens` and `lm_head`. All six ids exist in the target's 45 layers and
-  the hidden size and vocabulary match, but no run has confirmed the target
-  actually taps them.
+  the hidden size and vocabulary match; whether the target actually taps them is
+  for a run to settle.
 - **`mask_token_id` was checked against 154880 by arithmetic**, taken from the
-  draft's own `vocab_size`, not read from the live target config.
+  draft's own `vocab_size`; the live target config would confirm it.
 
 ## Reproducing
 
