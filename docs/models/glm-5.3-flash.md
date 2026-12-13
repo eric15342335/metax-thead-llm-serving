@@ -77,3 +77,41 @@ files under `/root/pc`; installed vendor libraries remain unchanged.
 [Exact TP8 cache arithmetic and limits](../reports/20261028-glm-5.3-flash-memory-arithmetic.md): C1/1M tensor payloads.
 
 28 October 2026 shutdown: server and RAM keeper stopped at user request. A later launch must stage a new RAM checkpoint. Persistent checkpoint and local evidence retained.
+
+## GLM-5.3-Flash runtime (vLLM 0.30, Foretoken patches)
+
+The `glm-5.3-flash-w8a8` profile needs its own vLLM: Foretoken's patched vLLM 0.30 / vLLM-MetaX pair in `/root/glm53-runtime`, apart from `/opt/conda`, which DeepSeek keeps using. It runs on the stock C550 image only: Ubuntu 22.04, MACA 3.8.2.6, kernel driver 3.8.30, torch `2.10.0+metax3.8.2.2` in `/opt/conda` (Python 3.10). The installer checks this and stops otherwise.
+
+1. On the PC, run the bootstrap above. It also copies `install-glm-runtime.sh`, the three pinned source archives (52 MB) and four MetaX wheels (323 MB) from `serve/c550/runtimes/glm-runtime/` (git-ignored; fetch them again with the pins in the installer if missing). The instance cannot download these itself: `repos.metax-tech.com` and `codeload.github.com` refuse connections from it. At about 70 KB/s this upload takes about 90 minutes.
+2. On the server:
+
+   ```bash
+   bash /root/deepseek-w8a8/scripts/install-glm-runtime.sh
+   ```
+
+   About 6 minutes after the uploads (335 s on 13 November, 224 CPUs). Log: `/root/glm53-cache/logs/install-<time>.log`. It ends with `VALIDATED`. Running it again checks and reuses a validated runtime without rebuilding.
+3. `MODEL=glm-5.3-flash-w8a8 ./dsctl.sh stage` (about 3 minutes into RAM), `MODEL=glm-5.3-flash-w8a8 ./dsctl.sh start` (about 2 to 5 minutes), then `MODEL=glm-5.3-flash-w8a8 ./dsctl.sh test`.
+
+The profile runs TP8 with vLLM's default torch.compile and CUDA graphs, 131,072-token context and 4 sequences. On 13 November (port <n>) it decoded at 27 ms per token for one request and 107 output tok/s with four, and found three planted records exactly in a 119,600-token prompt (32.6 s to the first token). Do not set `MACA_DIRECT_DISPATCH=1` for this model, although Foretoken's image does: with CUDA graphs it crashes the warmup with an illegal memory access. `MACA_GRAPH_LAUNCH_MODE=5` is also left out, because it changed a temperature-0 answer.
+
+The installer builds the two wheels, repacks the stock image's exact-version MetaX packages (torch, triton, flash-attn, mcoplib 0.4.13 and others) from `/opt/conda` into wheels, takes the rest from PyPI through the image's Aliyun mirror, and pins mcoplib to `0.4.13+gcdc10b7.maca3.8.2.6.torch2.10`. `/root/glm53-runtime/VALIDATED.json` records the environment, source revisions, and wheel sizes; `requirements.lock` and `requirements-hashes.lock` list every package. An unvalidated `/root/glm53-runtime` is renamed to `glm53-runtime.failed-<time>` on the next run, never deleted.
+
+## GLM-5.3-Flash under SGLang
+
+The `glm-5.3-flash-w8a8-int8-v2-sglang` profile serves the same checkpoint as `glm-5.3-flash-w8a8-int8-v2`, but with SGLang 0.5.19 instead of vLLM. It needs a C550 image that has SGLang 0.5.19 and MACA 3.10.1 in `/opt/conda`; the stock image does not. With the `-nodcp` settings below, a run on 1 December 2026 served 1 to 128 concurrent requests without preemptions and reached 1,891 output tokens/s ([evidence](../../results/20261201-c550-glm-5.3-flash-sglang-spec-mamba132/README.md)). That run used its own launch script. On 30 November 2026 (server time), `dsctl.sh` started those settings from a live RAM copy in 240 s, `test` passed, and `stop` freed all eight GPUs ([smoke test](../../results/20261201-c550-glm-5.3-flash-sglang-smoke/README.md)).
+
+```bash
+MODEL=glm-5.3-flash-w8a8-int8-v2-sglang ./dsctl.sh start
+MODEL=glm-5.3-flash-w8a8-int8-v2-sglang ./dsctl.sh test
+```
+
+| Profile | What it runs |
+| --- | --- |
+| `glm-5.3-flash-w8a8-int8-v2-sglang` | DCP over the 8 GPUs, `GPU_MEM_UTIL=0.74` and speculative decoding; prompts up to 576,000 tokens. Needs the DCP patch below |
+| `glm-5.3-flash-w8a8-int8-v2-sglang-spec-off` | The same without speculative decoding: slower up to 32 concurrent clients, faster from 48 |
+| `glm-5.3-flash-w8a8-int8-v2-sglang-nodcp-hicache` | No DCP and no patch: `GPU_MEM_UTIL=0.78`, prompts up to 262,144 tokens, and the host (CPU RAM) prefix cache on at `HICACHE_RATIO=11` (8 cycles pass; 12 and 16 fail at startup) |
+
+All three serve the model name `glm-5.3-flash-w8a8-int8-v2`, the same as the vLLM profile of that name.
+
+DCP (`DCP_SIZE=8`, on in the first two profiles) spreads the attention cache across the 8 GPUs, which raises the cache from 482,432 to 2,040,320 tokens. It needs a patch to the installed SGLang ([`sglang-dcp-norope-kv.diff`](../../serve/c550/patches/README.md)): without it, an SGLang kernel writes the MLA cache without DCP's slot division, so it writes past the per-GPU cache of 255,040 slots and every prompt longer than about 250,000 tokens hangs after exactly 249,833 tokens of prefill, with SGLang's 300 s watchdog shutting the server down ([diagnosis](../../results/20261201-c550-glm-5.3-flash-sglang-smoke/README.md#cause)). Under concurrent load the same bug crashes the server within minutes, even with short prompts: every GPU reports `Xnack Error/ATU Fault` in `set_mla_kv_buffer_kernel_norope` once the running requests together reach the per-GPU slot count (2 December 2026, twice in production). The patch edits site-packages, so rebuilding the instance drops it. `bootstrap.sh` copies it to `/root/deepseek-w8a8/patches/`, and `dsctl.sh start` refuses a `DCP_SIZE` profile until `bash patches/apply.sh sglang-dcp-norope-kv.diff` has run. With the patch, `GPU_MEM_UTIL=0.74` gives a 1,131,520-token cache. Prompts up to 576,000 tokens then answer correctly, at about 5,300 input tokens/s whatever the length, and 635,000 runs out of memory in the DSA indexer, so `--context-length 576000` is the tested setting ([measurements](../../results/20261201-c550-glm-5.3-flash-sglang-dcp-hicache/README.md)). `RADIX=1` adds the GPU prefix cache, which makes a repeat read of a 128k prompt cost 0.75 s instead of 20.69 s and costs no cache capacity, but each request then holds about 3 Mamba state slots instead of 1, so the scheduler admits only 26 of 128 requests until `MAX_MAMBA` is raised, and every slot costs 3,931 cache tokens. `HICACHE_RATIO` adds a host-RAM tier below it and crashes under `DCP_SIZE`. Without `DCP_SIZE`, the cache holds 482,432 tokens in total, shared by every request running at once: about 3,770 each at 128 requests, or room for about 14 requests of 32,000 tokens. The profile file explains each SGLang flag in a comment.
+

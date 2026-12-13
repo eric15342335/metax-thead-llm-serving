@@ -440,3 +440,45 @@ git clone https://www.modelscope.cn/hygon/DeepSeek-V4-Flash-0731-Channel-INT8-w8
 ```
 
 <p style="color: lightgrey;">如果您是本模型的贡献者，我们邀请您根据<a href="https://modelscope.cn/docs/ModelScope%E6%A8%A1%E5%9E%8B%E6%8E%A5%E5%85%A5%E6%B5%81%E7%A8%8B%E6%A6%82%E8%A7%88" style="color: lightgrey; text-decoration: underline;">模型贡献文档</a>，及时完善模型卡片内容。</p>
+
+## Deployment notes
+
+Dated records of earlier deployments. The ports, process IDs and RAM copies they name were current on those dates only.
+
+### PPU W8A8 deployment, 15 November 2026
+
+SSH port <n> has four PPU-ZW810 devices and uses installed SGLang, FP8 KV and a 224-request cap. The service remains live after 68 audited benchmark cases, including a full warmed concurrency repeat and focused context repeats. The C550 controller commands above apply to MetaX hosts; the [PPU report](../../results/20261115-ppu-zw810-deepseek-v4-flash-0731-vllm/README.md) contains the tested PPU command, RAM recovery procedure, updated plots and benchmark evidence.
+
+### W4A8 deployment — 15 November 2026
+
+SSH port <n> has four C550 64 GiB GPUs, stock MetaX vLLM 0.28, and a live READY RAM stage for `deepseek-v4-flash-0731-w4a8`. Arithmetic acceptance passed and the complete performance matrix reached 3,160 generated tok/s and 1M context without preemptions. All 80 uncapped general-prompt responses finished. Dedicated single-client 32K retrieval scored 0/4; the user stopped further tests after diagnosis and an uncapped request. The API remains healthy. See the [W4A8 report](../../results/20261115-c550-deepseek-v4-flash-0731-w4a8/README.md) for exact outcomes and remaining coverage.
+
+```bash
+cd /root/deepseek-w8a8
+MODEL=deepseek-v4-flash-0731-w4a8 bash dsctl.sh status
+MODEL=deepseek-v4-flash-0731-w4a8 bash dsctl.sh start
+MODEL=deepseek-v4-flash-0731-w4a8 bash dsctl.sh test
+nvtop
+```
+
+The W4A8 profile selects TP4, BF16 KV, a 1,048,576-token limit, 256 running sequences, 4,096 batched tokens, 0.85 GPU memory utilization, async scheduling and decode graphs. At 384 clients, its sequence cap causes long queues; 256 clients gave similar aggregate output with much lower p95 TTFT. DSpark is disabled. The user-authorized full Ubuntu upgrade completed without removals; MACA 3.8.2.6 and KMD 3.8.30 remain unchanged. C550-enabled nvtop 3.3.2 is installed.
+
+### W8A8 deployment — 13 November 2026
+
+The 0731 W8A8 profile is running on SSH port <n>, from the RAM copy `model-ram-deepseek-v4-flash-0731-w8a8-20261113-130830` (keeper PID 1297424; the GLM RAM copy, keeper 21545, is also kept). On the server, use:
+
+```bash
+cd /root/deepseek-w8a8
+MODEL=deepseek-v4-flash-0731-w8a8 ./dsctl.sh status
+MODEL=deepseek-v4-flash-0731-w8a8 ./dsctl.sh start
+MODEL=deepseek-v4-flash-0731-w8a8 ./dsctl.sh test
+```
+
+The profile is tuned for throughput: context 1,048,576, `MAX_NUM_SEQS=384`, `GPU_MEM_UTIL=0.90`, `--async-scheduling`, graph decode. It reached 3,753 output tok/s with 384 concurrent short requests, against 2,948 for the earlier 504-sequence, 0.85 profile ([results](../../results/20261113-c550-deepseek-v4-flash-0731-throughput-tuning/README.md)). To connect from the PC, forward port 8000 with `ssh -L 8000:127.0.0.1:8000 -p <n> root@<ssh-host>`; use model `deepseek-v4-flash-0731-w8a8` at `http://127.0.0.1:8000/v1`.
+
+The older `deepseek-v4-flash-w8a8` profile is the preview checkpoint.
+
+- Verified 28 October 2026 on the server: `start` was ready in 110 seconds from the RAM copy, `test` answered 258, and `stop` finished in 12 seconds.
+- The 510 GB DeepSeek V4.1 checkpoint was fetched on 28–29 October with the workspace's own downloader, which `ms-hub` replaced on 29 October. The copy helper ran inside the GLM bootstrap on 28 October.
+- Verified 29 October on real servers: `bootstrap.sh` and `--update` on the DeepSeek instance; a copy-helper round trip of 39 files on the GLM MetaX instance; an `ms-hub` download on the CPU-only downloader that resumed after its process was killed and passed SHA-256; the apt package step on all four instances (9 to 61 seconds each).
+- Not working since 29 October on the instance named `ds-v41-flash-inference-metax`: vLLM exits at startup because its `vllm_metax 0.32.0+maca3.9.1.6` plugin imports `vllm.models.qwen4_exp.config`, which that image's `vllm 0.32.0+empty` does not have. Unresolved.

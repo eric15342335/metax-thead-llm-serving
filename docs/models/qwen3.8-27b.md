@@ -7,3 +7,15 @@ Qwen3.8-27B in BF16, served by SGLang 0.5.19 (MACA 3.10.1) on four MetaX C550 ca
 - [20261207 vLLM report](../reports/20261207-c550-vllm-gemma-4-qwen3.8-27b.md): Gemma 4 and Qwen3.8-27B under vLLM on the C550.
 
 The profile's `test` request uses `low` reasoning effort: with thinking off the model guessed the arithmetic answer wrong (10 of 10 answered 248 at temperature 0), while `low` effort answered 258 every time.
+
+## Qwen3.8-27B under SGLang
+
+The `qwen3.8-27b` profile serves the BF16 checkpoint on four C550 with SGLang 0.5.19, with images and speculative decoding from the checkpoint's own draft layer. It needs the same image as the GLM SGLang profiles. It is `experimental` until a start and test on the hardware have passed.
+
+```bash
+./dsctl.sh start qwen3.8-27b
+./dsctl.sh test qwen3.8-27b
+```
+
+`SPEC=0` turns speculative decoding off. `MAX_MAMBA` sets the number of recurrent state slots (default five per request in `MAX_NUM_SEQS`).
+

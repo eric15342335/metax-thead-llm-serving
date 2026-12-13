@@ -1,6 +1,6 @@
 # C550 model server runbook
 
-How to run models on MetaX C550 GPUs at Fudan with `dsctl.sh`: DeepSeek V4 Flash, GLM-5.3-Flash and MiniMax H3, under vLLM or SGLang. Most profiles use eight GPUs; the 0731 W4A8 and MiniMax H3 profiles use four. Dated notes on past deployments are at the end. The control script is `/root/deepseek-w8a8/dsctl.sh` on the server. This file is next to it as `README.md`. Local copies are in `serve/c550/` of the workspace; the RAM copier and the copy helper are shared tools in `lib/`. Downloads use the official ModelScope CLI, `ms-hub`. The GLM-5.3-Flash profiles live here, but their benchmark and diagnostic evidence lives under `projects/glm/evidence/`, and the GLM helper scripts under `projects/glm/scripts/`; look there before measuring a GLM-5.3-Flash configuration again.
+How to run models on MetaX C550 GPUs at Fudan with `dsctl.sh`: DeepSeek V4 Flash, GLM-5.3-Flash and MiniMax H3, under vLLM or SGLang. Most profiles use eight GPUs; the 0731 W4A8 and MiniMax H3 profiles use four. To set up the standard GLM-5.3-Flash server in one command, follow [docs/runbooks/deploy-glm.md](../../docs/runbooks/deploy-glm.md). The control script is `/root/deepseek-w8a8/dsctl.sh` on the server. This file is next to it as `README.md`. Local copies are in `serve/c550/` of the workspace; the RAM copier and the copy helper are shared tools in `lib/`. Downloads use the official ModelScope CLI, `ms-hub`. The GLM-5.3-Flash profiles live here, but their benchmark and diagnostic evidence lives under `projects/glm/evidence/`, and the GLM helper scripts under `projects/glm/scripts/`; look there before measuring a GLM-5.3-Flash configuration again.
 
 **The SSH port changes whenever the instance is stopped and started.** Every command below writes it as `<ssh-port>`. Use the port the platform shows for the running instance now.
 
@@ -46,6 +46,38 @@ Name the profile after the command, as in `./dsctl.sh start deepseek-v4-flash-07
 | `./dsctl.sh test <profile>` | One short chat request; expects 258 | a few seconds |
 | `./dsctl.sh stop` | Graceful stop of every vLLM process; keeps the RAM copy | about 15 s |
 | `./dsctl.sh logs` | Follow the newest vLLM log. Ctrl-C stops watching, not the server. | |
+
+## Profiles
+
+Every profile in `models/` (`./dsctl.sh list` shows each one's STATUS and engine):
+
+| Profile | What it is |
+| --- | --- |
+| `deepseek-v4-flash-0731-w4a8` | DeepSeek V4 Flash 0731, MetaX W4A8. Read by dsctl.sh; the file name is the served model name. |
+| `deepseek-v4-flash-0731-w8a8-sglang-dspark` | DeepSeek V4 Flash 0731 W8A8 under SGLang 0.5.19 (MACA 3.10.1) on 8x MetaX C550, with DSpark speculative decoding. DSpark is a draft head bundled in the same checkpoint: the draft model path is the RAM copy's folder (@MODEL_DIR@), so the draft never reads from shared storage. |
+| `deepseek-v4-flash-0731-w8a8-sglang` | DeepSeek V4 Flash 0731 W8A8 under SGLang 0.5.19 (MACA 3.10.1) on 8x MetaX C550. Same checkpoint as deepseek-v4-flash-0731-w8a8.env, which serves it with vLLM instead. |
+| `deepseek-v4-flash-0731-w8a8` | DeepSeek V4 Flash 0731, MetaX W8A8. Read by dsctl.sh; the file name is the served model name. |
+| `deepseek-v4-flash-w8a8` | DeepSeek V4 Flash W8A8 (MetaX preview). Read by dsctl.sh; the file name is the served model name. |
+| `gemma-4-31b-it` | Download profile; serving compatibility has not been validated. |
+| `glm-5.3-flash-adaptive-spec` | Adaptive speculative-decoding plan (JSON) that the v3 SGLang profiles pass as `--speculative-adaptive-config`. |
+| `glm-5.3-flash-dflash2` | Download/stage profile; serving compatibility has not been validated. |
+| `glm-5.3-flash-speculator-dspark` | Download profile; serving compatibility has not been validated. |
+| `glm-5.3-flash-w8a8-int8-v2-sglang-dspark-offload` | Variant of glm-5.3-flash-w8a8-int8-v2-sglang.env for 4 GPUs instead of 8: the DSpark draft on, INT8 KV, and the routed experts offloaded to host RAM so the whole 45-layer target fits. |
+| `glm-5.3-flash-w8a8-int8-v2-sglang-nodcp-hicache` | Variant of glm-5.3-flash-w8a8-int8-v2-sglang.env without DCP, with the host (CPU RAM) prefix cache on: the KV cache is 489,664 tokens shared by all running requests, the host tier holds eleven times that (11 is the largest ratio that passed 8 cycles, 66.19 GB per rank; ratio 2 measured 979,392 tokens and 12.03 GB per rank; 12 and 16 failed at startup with the pinned-allocation error; production ran 10 via HICACHE_RATIO=10), prompts go up to 262,144 tokens, and GPU_MEM_UTIL is 0.78. It does not need the DCP patch. Set HICACHE_RATIO= (empty) to run without the host tier. |
+| `glm-5.3-flash-w8a8-int8-v2-sglang-spec-off` | Variant of glm-5.3-flash-w8a8-int8-v2-sglang.env: the same long-context DCP setup with speculative decoding off. Use it from about 48 concurrent clients; the measured figures are in that profile. |
+| `glm-5.3-flash-w8a8-int8-v2-sglang` | GLM-5.3-Flash W8A8 under SGLang 0.5.19 (MACA 3.10.1) on 8x MetaX C550. Same checkpoint as glm-5.3-flash-w8a8-int8-v2.env, which serves it with vLLM instead. |
+| `glm-5.3-flash-w8a8-int8-v2` | Converted W8A8 checkpoint; dsctl uses this filename as the served model name. |
+| `glm-5.3-flash-w8a8-int8-v3-sglang-dflash2` | GLM-5.3-Flash W8A8 INT8 under SGLang 0.5.21 on 8x MetaX C550 with the official DFlash2 block-diffusion draft (incoai/GLM-5.3-Flash-DFlash2, downloaded by glm-5.3-flash-dflash2.env), tuned for batch 1/2/4 rather than throughput. Reuses glm-5.3-flash-w8a8-int8-v3-sglang.env with both of its speculative paths off, then adds DFLASH's own flags. |
+| `glm-5.3-flash-w8a8-int8-v3-sglang-nol3` | GLM-5.3-Flash v3 W8A8 INT8 under SGLang 0.5.21 on 8x MetaX C550 (TP8, DCP off, INT8 KV, HiCache 7, DSpark=6 draft, L3 storage backend off). Same as glm-5.3-flash-w8a8-int8-v3-sglang.env but without --hicache-storage-backend, to isolate the SharedRAMHiCache hang found on 12 December 2026 (server/README.md "GLM-5.3-Flash under SGLang"): all 8 TP schedulers spun at 99% CPU with 0% GPU util and the detokenizer never responded, right after that profile switched its L3 backend from file to shared_ram_hicache.SharedRAMHiCache. |
+| `glm-5.3-flash-w8a8-int8-v3-sglang` | GLM-5.3-Flash v3 W8A8 INT8 under SGLang 0.5.21 on 8x MetaX C550 (TP8, DCP off, INT8 KV, HiCache 7, DSpark=6 draft). Reuses glm-5.3-flash-w8a8-int8-v2-sglang.env with DCP off. |
+| `glm-5.3-flash-w8a8-int8-v3` | Download profile; serving has not been tried, so no engine arguments are recorded yet. |
+| `glm-5.3-flash-w8a8` | GLM-5.3-Flash, T-Head W8A8 (INT8 per-channel weights, dynamic INT8 per-token activations). |
+| `magistral-small-2509` | Download profile; includes consolidated and sharded weight formats. |
+| `minimax-h3-fl2va` | MiniMax H3 Base FL2VA (text/first-last-frame to audio-video), BF16. Read by dsctl.sh. |
+| `orca-glm-5.3-flash-fp8` | Download profile for `eric310/GLM-5.3-Flash-FP8`. |
+| `orca-qwen3.8-flash-next` | Download profile for `eric310/Qwen3.8-Flash-Next`. |
+| `qwen3.8-27b` | Qwen3.8-27B BF16 under SGLang 0.5.19 (MACA 3.10.1) on 4x MetaX C550, tensor parallel 4, with images and MTP speculative decoding. The flags were chosen from the image's own code and the SGLang cookbook. |
+| `qwen3.8-flash-next-w8a8` | Download profile; C550 inference has not been validated. |
 
 ## Settings
 
@@ -109,53 +141,9 @@ What it does:
 
 After you change a file locally, run the same command with `--update` at the end. Server files that differ are renamed to `NAME.old-STAMP`, then replaced. Nothing is deleted.
 
-## GLM-5.3-Flash runtime (vLLM 0.30, Foretoken patches)
+## GLM-5.3-Flash and Qwen3.8-27B
 
-The `glm-5.3-flash-w8a8` profile needs its own vLLM: Foretoken's patched vLLM 0.30 / vLLM-MetaX pair in `/root/glm53-runtime`, apart from `/opt/conda`, which DeepSeek keeps using. It runs on the stock C550 image only: Ubuntu 22.04, MACA 3.8.2.6, kernel driver 3.8.30, torch `2.10.0+metax3.8.2.2` in `/opt/conda` (Python 3.10). The installer checks this and stops otherwise.
-
-1. On the PC, run the bootstrap above. It also copies `install-glm-runtime.sh`, the three pinned source archives (52 MB) and four MetaX wheels (323 MB) from `serve/c550/runtimes/glm-runtime/` (git-ignored; fetch them again with the pins in the installer if missing). The instance cannot download these itself: `repos.metax-tech.com` and `codeload.github.com` refuse connections from it. At about 70 KB/s this upload takes about 90 minutes.
-2. On the server:
-
-   ```bash
-   bash /root/deepseek-w8a8/scripts/install-glm-runtime.sh
-   ```
-
-   About 6 minutes after the uploads (335 s on 13 November, 224 CPUs). Log: `/root/glm53-cache/logs/install-<time>.log`. It ends with `VALIDATED`. Running it again checks and reuses a validated runtime without rebuilding.
-3. `MODEL=glm-5.3-flash-w8a8 ./dsctl.sh stage` (about 3 minutes into RAM), `MODEL=glm-5.3-flash-w8a8 ./dsctl.sh start` (about 2 to 5 minutes), then `MODEL=glm-5.3-flash-w8a8 ./dsctl.sh test`.
-
-The profile runs TP8 with vLLM's default torch.compile and CUDA graphs, 131,072-token context and 4 sequences. On 13 November (port 31468) it decoded at 27 ms per token for one request and 107 output tok/s with four, and found three planted records exactly in a 119,600-token prompt (32.6 s to the first token). Do not set `MACA_DIRECT_DISPATCH=1` for this model, although Foretoken's image does: with CUDA graphs it crashes the warmup with an illegal memory access. `MACA_GRAPH_LAUNCH_MODE=5` is also left out, because it changed a temperature-0 answer.
-
-The installer builds the two wheels, repacks the stock image's exact-version MetaX packages (torch, triton, flash-attn, mcoplib 0.4.13 and others) from `/opt/conda` into wheels, takes the rest from PyPI through the image's Aliyun mirror, and pins mcoplib to `0.4.13+gcdc10b7.maca3.8.2.6.torch2.10`. `/root/glm53-runtime/VALIDATED.json` records the environment, source revisions, and wheel sizes; `requirements.lock` and `requirements-hashes.lock` list every package. An unvalidated `/root/glm53-runtime` is renamed to `glm53-runtime.failed-<time>` on the next run, never deleted.
-
-## GLM-5.3-Flash under SGLang
-
-The `glm-5.3-flash-w8a8-int8-v2-sglang` profile serves the same checkpoint as `glm-5.3-flash-w8a8-int8-v2`, but with SGLang 0.5.19 instead of vLLM. It needs a C550 image that has SGLang 0.5.19 and MACA 3.10.1 in `/opt/conda`; the stock image does not. With the `-nodcp` settings below, a run on 1 December 2026 served 1 to 128 concurrent requests without preemptions and reached 1,891 output tokens/s ([evidence](../../results/20261201-c550-glm-5.3-flash-sglang-spec-mamba132/README.md)). That run used its own launch script. On 30 November 2026 (server time), `dsctl.sh` started those settings from a live RAM copy in 240 s, `test` passed, and `stop` freed all eight GPUs ([smoke test](../../results/20261201-c550-glm-5.3-flash-sglang-smoke/README.md)).
-
-```bash
-MODEL=glm-5.3-flash-w8a8-int8-v2-sglang ./dsctl.sh start
-MODEL=glm-5.3-flash-w8a8-int8-v2-sglang ./dsctl.sh test
-```
-
-| Profile | What it runs |
-| --- | --- |
-| `glm-5.3-flash-w8a8-int8-v2-sglang` | DCP over the 8 GPUs, `GPU_MEM_UTIL=0.74` and speculative decoding; prompts up to 576,000 tokens. Needs the DCP patch below |
-| `glm-5.3-flash-w8a8-int8-v2-sglang-spec-off` | The same without speculative decoding: slower up to 32 concurrent clients, faster from 48 |
-| `glm-5.3-flash-w8a8-int8-v2-sglang-nodcp-hicache` | No DCP and no patch: `GPU_MEM_UTIL=0.78`, prompts up to 262,144 tokens, and the host (CPU RAM) prefix cache on at `HICACHE_RATIO=11` (8 cycles pass; 12 and 16 fail at startup) |
-
-All three serve the model name `glm-5.3-flash-w8a8-int8-v2`, the same as the vLLM profile of that name.
-
-DCP (`DCP_SIZE=8`, on in the first two profiles) spreads the attention cache across the 8 GPUs, which raises the cache from 482,432 to 2,040,320 tokens. It needs a patch to the installed SGLang ([`sglang-dcp-norope-kv.diff`](patches/README.md)): without it, an SGLang kernel writes the MLA cache without DCP's slot division, so it writes past the per-GPU cache of 255,040 slots and every prompt longer than about 250,000 tokens hangs after exactly 249,833 tokens of prefill, with SGLang's 300 s watchdog shutting the server down ([diagnosis](../../results/20261201-c550-glm-5.3-flash-sglang-smoke/README.md#cause)). Under concurrent load the same bug crashes the server within minutes, even with short prompts: every GPU reports `Xnack Error/ATU Fault` in `set_mla_kv_buffer_kernel_norope` once the running requests together reach the per-GPU slot count (2 December 2026, twice in production). The patch edits site-packages, so rebuilding the instance drops it. `bootstrap.sh` copies it to `/root/deepseek-w8a8/patches/`, and `dsctl.sh start` refuses a `DCP_SIZE` profile until `bash patches/apply.sh sglang-dcp-norope-kv.diff` has run. With the patch, `GPU_MEM_UTIL=0.74` gives a 1,131,520-token cache. Prompts up to 576,000 tokens then answer correctly, at about 5,300 input tokens/s whatever the length, and 635,000 runs out of memory in the DSA indexer, so `--context-length 576000` is the tested setting ([measurements](../../results/20261201-c550-glm-5.3-flash-sglang-dcp-hicache/README.md)). `RADIX=1` adds the GPU prefix cache, which makes a repeat read of a 128k prompt cost 0.75 s instead of 20.69 s and costs no cache capacity, but each request then holds about 3 Mamba state slots instead of 1, so the scheduler admits only 26 of 128 requests until `MAX_MAMBA` is raised, and every slot costs 3,931 cache tokens. `HICACHE_RATIO` adds a host-RAM tier below it and crashes under `DCP_SIZE`. Without `DCP_SIZE`, the cache holds 482,432 tokens in total, shared by every request running at once: about 3,770 each at 128 requests, or room for about 14 requests of 32,000 tokens. The profile file explains each SGLang flag in a comment.
-
-## Qwen3.8-27B under SGLang
-
-The `qwen3.8-27b` profile serves the BF16 checkpoint on four C550 with SGLang 0.5.19, with images and speculative decoding from the checkpoint's own draft layer. It needs the same image as the GLM SGLang profiles. It is `experimental` until a start and test on the hardware have passed.
-
-```bash
-./dsctl.sh start qwen3.8-27b
-./dsctl.sh test qwen3.8-27b
-```
-
-`SPEC=0` turns speculative decoding off. `MAX_MAMBA` sets the number of recurrent state slots (default five per request in `MAX_NUM_SEQS`).
+Model notes for these profiles are on the model pages: [GLM-5.3-Flash](../../docs/models/glm-5.3-flash.md) and [Qwen3.8-27B](../../docs/models/qwen3.8-27b.md).
 
 ## Copy files between the PC and the server
 
@@ -311,42 +299,4 @@ On the PC: `dsctl.sh`, `models/`, `runtimes/`, this runbook and `bootstrap.sh` i
 
 ## Deployment notes
 
-Dated records of earlier deployments. The ports, process IDs and RAM copies they name were current on those dates only.
-
-### PPU W8A8 deployment, 15 November 2026
-
-SSH port 31949 has four PPU-ZW810 devices and uses installed SGLang, FP8 KV and a 224-request cap. The service remains live after 68 audited benchmark cases, including a full warmed concurrency repeat and focused context repeats. The C550 controller commands above apply to MetaX hosts; the [PPU report](../../results/20261115-ppu-zw810-deepseek-v4-flash-0731-vllm/README.md) contains the tested PPU command, RAM recovery procedure, updated plots and benchmark evidence.
-
-### W4A8 deployment — 15 November 2026
-
-SSH port 30831 has four C550 64 GiB GPUs, stock MetaX vLLM 0.28, and a live READY RAM stage for `deepseek-v4-flash-0731-w4a8`. Arithmetic acceptance passed and the complete performance matrix reached 3,160 generated tok/s and 1M context without preemptions. All 80 uncapped general-prompt responses finished. Dedicated single-client 32K retrieval scored 0/4; the user stopped further tests after diagnosis and an uncapped request. The API remains healthy. See the [W4A8 report](../../results/20261115-c550-deepseek-v4-flash-0731-w4a8/README.md) for exact outcomes and remaining coverage.
-
-```bash
-cd /root/deepseek-w8a8
-MODEL=deepseek-v4-flash-0731-w4a8 bash dsctl.sh status
-MODEL=deepseek-v4-flash-0731-w4a8 bash dsctl.sh start
-MODEL=deepseek-v4-flash-0731-w4a8 bash dsctl.sh test
-nvtop
-```
-
-The W4A8 profile selects TP4, BF16 KV, a 1,048,576-token limit, 256 running sequences, 4,096 batched tokens, 0.85 GPU memory utilization, async scheduling and decode graphs. At 384 clients, its sequence cap causes long queues; 256 clients gave similar aggregate output with much lower p95 TTFT. DSpark is disabled. The user-authorized full Ubuntu upgrade completed without removals; MACA 3.8.2.6 and KMD 3.8.30 remain unchanged. C550-enabled nvtop 3.3.2 is installed.
-
-### W8A8 deployment — 13 November 2026
-
-The 0731 W8A8 profile is running on SSH port 31468, from the RAM copy `model-ram-deepseek-v4-flash-0731-w8a8-20261113-130830` (keeper PID 1297424; the GLM RAM copy, keeper 21545, is also kept). On the server, use:
-
-```bash
-cd /root/deepseek-w8a8
-MODEL=deepseek-v4-flash-0731-w8a8 ./dsctl.sh status
-MODEL=deepseek-v4-flash-0731-w8a8 ./dsctl.sh start
-MODEL=deepseek-v4-flash-0731-w8a8 ./dsctl.sh test
-```
-
-The profile is tuned for throughput: context 1,048,576, `MAX_NUM_SEQS=384`, `GPU_MEM_UTIL=0.90`, `--async-scheduling`, graph decode. It reached 3,753 output tok/s with 384 concurrent short requests, against 2,948 for the earlier 504-sequence, 0.85 profile ([results](../../results/20261113-c550-deepseek-v4-flash-0731-throughput-tuning/README.md)). To connect from the PC, forward port 8000 with `ssh -L 8000:127.0.0.1:8000 -p 31468 root@<ssh-host>`; use model `deepseek-v4-flash-0731-w8a8` at `http://127.0.0.1:8000/v1`.
-
-The older `deepseek-v4-flash-w8a8` profile is the preview checkpoint.
-
-- Verified 28 October 2026 on the server: `start` was ready in 110 seconds from the RAM copy, `test` answered 258, and `stop` finished in 12 seconds.
-- The 510 GB DeepSeek V4.1 checkpoint was fetched on 28–29 October with the workspace's own downloader, which `ms-hub` replaced on 29 October. The copy helper ran inside the GLM bootstrap on 28 October.
-- Verified 29 October on real servers: `bootstrap.sh` and `--update` on the DeepSeek instance; a copy-helper round trip of 39 files on the GLM MetaX instance; an `ms-hub` download on the CPU-only downloader that resumed after its process was killed and passed SHA-256; the apt package step on all four instances (9 to 61 seconds each).
-- Not working since 29 October on the instance named `ds-v41-flash-inference-metax`: vLLM exits at startup because its `vllm_metax 0.32.0+maca3.9.1.6` plugin imports `vllm.models.qwen4_exp.config`, which that image's `vllm 0.32.0+empty` does not have. Unresolved.
+The dated deployment notes of November 2026 are in [docs/history/deepseek-v4-flash.md](../../docs/history/deepseek-v4-flash.md).
