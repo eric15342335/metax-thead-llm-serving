@@ -74,7 +74,7 @@ Times are server clock (UTC+8).
 7. **Config A server:** `./dsctl.sh stop`, then `MODEL=glm-5.3-flash-w8a8 MAX_NUM_SEQS=384 ./dsctl.sh start` was READY after 280 s, and the test passed. Then `bash bench/tput/sweep.sh glm53-a-20261122 1 2 4 8 16 32 64 128 256 384`, 06:33–06:46. Server log: [logs/vllm-20261122-062742.log](logs/vllm-20261122-062742.log).
 
 Tool SHA-256:
-- `glm-bench.sh` (run from [../glm53-flash-tp8-20261113/glm-bench.sh](../glm53-flash-tp8-20261113/glm-bench.sh)): `1ad5e7eba1c44c6302a06b7f52f99596ac583dc847b11e5b2b5b163e46d2eb6f`
+- `glm-bench.sh` (run from [../glm53-flash-tp8-20261113/glm-bench.sh](https://github.com/eric15342335/metax-thead-llm-serving/blob/123f5b7096f126271d7955f92fb338673468bf77/projects/glm/evidence/glm53-flash-tp8-20261113/glm-bench.sh)): `1ad5e7eba1c44c6302a06b7f52f99596ac583dc847b11e5b2b5b163e46d2eb6f`
 - `serving_sweep.py`: `349583266d746a8a8b61575f818d0a36530ba76afeaaaf42df5c750ddf96b78b`
 - `sweep.sh` ([../../../deepseek/results/20261113-0731-throughput-tuning/runs/sweep.sh](../../../deepseek/results/20261113-0731-throughput-tuning/runs/sweep.sh)): `1bcda6bc6567c0ed29c06548db9ca86dac6b956ea81d5b8f49bdd6401ca0e107`
 - `tput-512.jsonl`: `91aa08d4c28b808cb62eb82cd769410ce0ac8be9bf054f297deb940cec05b9ed`
