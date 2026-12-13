@@ -1,0 +1,47 @@
+// Astro content loader for results/*/run.yaml: validates each against
+// tools/quality/run.schema.json, reads its bench_matrix data and renders its README with
+// repository links rewritten. An invalid run.yaml fails the build, as index.py fails.
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import type { Loader } from "astro/loaders";
+import { fileContext } from "../integrations/sync-docs.ts";
+import { rewrite } from "./links.ts";
+import { loadRun, readmeBody } from "./runs.ts";
+
+export function runsLoader(): Loader {
+  return {
+    name: "runs",
+    load: async ({ store, config, renderMarkdown, generateDigest, logger }) => {
+      const root = join(fileURLToPath(config.root), "..");
+      const results = join(root, "results");
+      const schema = JSON.parse(readFileSync(join(root, "tools/quality/run.schema.json"), "utf8"));
+      const ctx = fileContext(root, config.base);
+      const problems: string[] = [];
+      store.clear();
+      const folders = readdirSync(results, { withFileTypes: true })
+        .filter((d) => d.isDirectory() && existsSync(join(results, d.name, "run.yaml")))
+        .map((d) => d.name)
+        .sort();
+      for (const name of folders) {
+        const folder = join(results, name);
+        const loaded = loadRun(folder, name, schema);
+        if ("problems" in loaded) {
+          problems.push(...loaded.problems);
+          continue;
+        }
+        const { run } = loaded;
+        const body = readmeBody(folder);
+        const readme = body === null ? undefined : rewrite(body, `results/${name}/README.md`, ctx).text;
+        store.set({
+          id: name,
+          data: run,
+          ...(readme ? { body: readme, rendered: await renderMarkdown(readme) } : {}),
+          digest: generateDigest({ run, readme: readme ?? "" }),
+        });
+      }
+      if (problems.length) throw new Error(`invalid run.yaml:\n${problems.join("\n")}`);
+      logger.info(`loaded ${folders.length} runs`);
+    },
+  };
+}
