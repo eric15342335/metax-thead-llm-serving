@@ -41,11 +41,14 @@ def remap(topk: torch.Tensor, prefix: list[int], extend: list[int]) -> torch.Ten
     return torch.where(valid, out, -1).to(topk.dtype)
 
 
-def layouts(prefix: list[int], extend: list[int]) -> tuple[list[tuple], list[tuple]]:
+Label = tuple[str, int, int]
+
+
+def layouts(prefix: list[int], extend: list[int]) -> tuple[list[Label], list[Label]]:
     """The RAGGED order and the all-gathered order, as token labels."""
-    ragged: list[tuple] = []
-    gathered: list[tuple] = []
-    for request, (in_prefix, in_extend) in enumerate(zip(prefix, extend)):
+    ragged: list[Label] = []
+    gathered: list[Label] = []
+    for request, (in_prefix, in_extend) in enumerate(zip(prefix, extend, strict=True)):
         ragged += [("p", request, token) for token in range(in_prefix)]
         ragged += [("e", request, token) for token in range(in_extend)]
     for request, in_prefix in enumerate(prefix):
@@ -66,10 +69,7 @@ def main() -> None:
         position = {label: index for index, label in enumerate(gathered)}
         topk = torch.tensor(
             [
-                [
-                    random.choice([-1, random.randrange(len(ragged))])
-                    for _ in range(7)
-                ]
+                [random.choice([-1, random.randrange(len(ragged))]) for _ in range(7)]
                 for _ in range(4)
             ],
             dtype=torch.int32,
