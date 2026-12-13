@@ -25,6 +25,8 @@ const SYMBOLS = ["circle", "rect", "triangle", "diamond", "emptyCircle", "emptyR
 const SIZES = [6, 6, 7, 7, 6, 6];
 const MAX_LINES = 6;
 
+type Plain = Exclude<Metric, "pareto" | "change">;
+
 interface Def {
   axis: string;
   value: (p: ChartPoint) => number | null;
@@ -33,18 +35,13 @@ interface Def {
 }
 
 const one = (v: number) => v.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const msText = (v: number) => (v < 10 ? one(v) : Math.round(v).toLocaleString("en-US"));
-const DEFS: Record<Exclude<Metric, "pareto">, Def> = {
+const msText = (v: number) => Math.round(v).toLocaleString("en-US");
+const DEFS: Record<Plain, Def> = {
   output: { axis: "Output tok/s, higher is better", value: (p) => p.output, text: one, lower: false },
   input: { axis: "Input tok/s, higher is better", value: (p) => p.input, text: one, lower: false },
   ttft: { axis: "TTFT ms, lower is better", value: (p) => p.ttft50, text: msText, lower: true },
-  tpot: { axis: "TPOT p50 ms, lower is better", value: (p) => p.tpot, text: msText, lower: true },
-  latency: {
-    axis: "Request latency p50 s, lower is better",
-    value: (p) => p.latency,
-    text: (v) => v.toFixed(2),
-    lower: true,
-  },
+  tpot: { axis: "TPOT p50 ms, lower is better", value: (p) => p.tpot, text: one, lower: true },
+  latency: { axis: "Request latency p50 ms, lower is better", value: (p) => p.latency, text: msText, lower: true },
 };
 
 const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -58,6 +55,7 @@ function colours() {
     secondary: css("--lab-secondary"),
     muted: css("--lab-muted"),
     border: css("--lab-border"),
+    grid: css("--lab-grid"),
     surface: css("--lab-surface"),
     sans: css("--sl-font"),
     mono: css("--sl-font-mono"),
@@ -75,7 +73,7 @@ function delta(value: number, base: number | null | undefined, lower: boolean): 
   return ` <span style="color:${css(better ? "--lab-good" : "--lab-bad")}">${change > 0 ? "+" : "−"}${one(Math.abs(change))}%</span>`;
 }
 
-function lineTooltip(spec: ChartSpec, metric: Exclude<Metric, "pareto">, level: number): string {
+function lineTooltip(spec: ChartSpec, metric: Plain, level: number): string {
   const def = DEFS[metric];
   const title = `<b>${escape(spec.levelName ?? "c=")}${level.toLocaleString("en-US")}</b>`;
   if (spec.arms.length === 1) {
@@ -83,18 +81,14 @@ function lineTooltip(spec: ChartSpec, metric: Exclude<Metric, "pareto">, level: 
     if (!p) return title;
     const row = (name: string, v: number | null, text: (v: number) => string) =>
       `<tr><td>${name}</td><td style="text-align:right;padding-left:12px">${v === null ? "—" : text(v)}</td></tr>`;
-    return `${title}<table>${row("Output tok/s", p.output, one)}${row("Input tok/s", p.input, one)}${row("TTFT p50 ms", p.ttft50, msText)}${row("TTFT p95 ms", p.ttft95, msText)}${row("TPOT p50 ms", p.tpot, msText)}${row("Latency p50 s", p.latency, (v) => v.toFixed(2))}</table>`;
+    return `${title}<table>${row("Output tok/s", p.output, one)}${row("Input tok/s", p.input, one)}${row("TTFT p50 ms", p.ttft50, msText)}${row("TTFT p95 ms", p.ttft95, msText)}${row("TPOT p50 ms", p.tpot, one)}${row("Latency p50 ms", p.latency, msText)}</table>`;
   }
   const base = spec.arms.find((a) => a.label === spec.baseline)?.points.find((p) => p.c === level);
   const rows = spec.arms
-    .map((arm, i) => ({
-      arm,
-      i,
-      v: (() => {
-        const p = arm.points.find((q) => q.c === level);
-        return p ? def.value(p) : null;
-      })(),
-    }))
+    .map((arm, i) => {
+      const p = arm.points.find((q) => q.c === level);
+      return { arm, i, v: p ? def.value(p) : null };
+    })
     .filter((r): r is { arm: ChartArm; i: number; v: number } => r.v !== null)
     .sort((a, b) => (def.lower ? a.v - b.v : b.v - a.v));
   const swatch = (i: number) =>
@@ -107,9 +101,10 @@ function lineTooltip(spec: ChartSpec, metric: Exclude<Metric, "pareto">, level: 
     .join("")}</table>`;
 }
 
-function option(spec: ChartSpec, metric: Metric) {
+function option(spec: ChartSpec, metric: Metric, width: number) {
   const c = colours();
   const axisText = { color: c.secondary, fontFamily: c.mono, fontSize: 12 };
+  const legendShown = spec.arms.length > 1 || metric === "ttft";
   const common = {
     animation: false,
     // ECharts writes a text description of the series into the container's aria-label.
@@ -120,17 +115,19 @@ function option(spec: ChartSpec, metric: Metric) {
       type: "scroll" as const,
       top: 0,
       left: 0,
+      // Long swatches tell solid from dashed; on a phone they shrink so four arms fit one row.
+      itemWidth: width < 560 ? 22 : 32,
+      itemGap: width < 560 ? 8 : 10,
       textStyle: { color: c.text, fontSize: 12 },
       pageTextStyle: { color: c.secondary },
       selected: Object.fromEntries(spec.arms.map((a, i) => [a.label, i < MAX_LINES])),
-      show: spec.arms.length > 1 || metric === "ttft",
+      show: legendShown,
     },
-    // ECharts 6 keeps tick labels and axis names inside the box (outerBoundsContain: all);
-    // the top leaves room for the legend and for a marked level's label.
+    // ECharts 6 keeps tick labels and axis names inside the box (outerBoundsContain: all).
     grid: {
       left: 4,
       right: 12,
-      top: (spec.arms.length > 1 || metric === "ttft" ? 36 : 12) + (spec.mark && metric === "output" ? 20 : 0),
+      top: legendShown ? 36 : 12,
       bottom: 4,
       outerBoundsMode: "same" as const,
       outerBoundsContain: "all" as const,
@@ -142,12 +139,23 @@ function option(spec: ChartSpec, metric: Metric) {
       confine: true,
     },
   };
-  const splitLine = { lineStyle: { color: c.border, type: "dashed" as const, opacity: 0.5 } };
+  const splitLine = { lineStyle: { color: c.grid, type: "dashed" as const } };
   const style = (i: number) => ({
     color: c.series[i % 6],
     symbol: SYMBOLS[i % 6],
     symbolSize: SIZES[i % 6],
     lineStyle: { width: 2, type: STROKES[i % 6] },
+  });
+  const yAxis = (name: string, min?: number) => ({
+    type: "value" as const,
+    name,
+    nameLocation: "middle" as const,
+    nameRotate: 90,
+    nameGap: 44,
+    nameTextStyle: axisText,
+    axisLabel: axisText,
+    splitLine,
+    ...(min === undefined ? {} : { min }),
   });
   if (metric === "pareto") {
     return {
@@ -156,11 +164,16 @@ function option(spec: ChartSpec, metric: Metric) {
         ...common.tooltip,
         trigger: "item" as const,
         formatter: (p: { seriesName: string; data: number[] }) =>
-          `<b>${escape(p.seriesName)}</b> · c=${p.data[2]}<br>Output ${one(p.data[1])} tok/s<br>TPOT p50 ${msText(p.data[0])} ms`,
+          `<b>${escape(p.seriesName)}</b> · c=${p.data[2]}<br>Output ${one(p.data[1])} tok/s<br>TPOT p50 ${one(p.data[0])} ms`,
       },
       xAxis: {
-        type: "value" as const,
-        name: "TPOT p50 ms, lower is better",
+        // A log axis gives the crowded low-TPOT points (single digits to 30 ms) room.
+        type: "log" as const,
+        logBase: 2,
+        // A phone-width chart gets the short name, which still fits under the plot.
+        name: width < 560 ? "TPOT ms (log), lower is better" : "TPOT p50 ms, log scale, lower is better",
+        // Headroom so the last point's label stays inside the plot.
+        max: (v: { max: number }) => v.max * 1.3,
         nameLocation: "middle" as const,
         nameGap: 26,
         nameTextStyle: axisText,
@@ -169,30 +182,26 @@ function option(spec: ChartSpec, metric: Metric) {
         axisLine: { lineStyle: { color: c.border } },
       },
       yAxis: {
-        type: "value" as const,
-        name: "Output tok/s, higher is better",
-        nameLocation: "middle" as const,
-        nameRotate: 90,
-        nameGap: 44,
-        nameTextStyle: axisText,
-        axisLabel: axisText,
-        splitLine,
-        min: 0,
+        ...yAxis("Output tok/s, higher is better", 0),
+        max: (v: { max: number }) => Math.ceil((v.max * 1.15) / 100) * 100,
       },
       series: spec.arms.map((arm, i) => ({
         name: arm.label,
         type: "line" as const,
         ...style(i),
         data: arm.points.filter((p) => p.tpot !== null && p.output !== null).map((p) => [p.tpot, p.output, p.c]),
+        // Every point is labelled in its series' colour; ECharts drops a label that would
+        // cover another one.
         label: {
           show: true,
           position: "top" as const,
-          color: c.muted,
+          color: "inherit",
           fontSize: 11,
           fontFamily: c.mono,
-          formatter: (p: { data: number[] }) => ([1, 8, 64].includes(p.data[2]) ? `c=${p.data[2]}` : ""),
+          formatter: (p: { data: number[] }) => `c=${p.data[2]}`,
+          // A little padding makes ECharts treat labels that nearly touch as overlapping.
+          padding: [1, 2],
         },
-        // ECharts hides a point label that would cover another rather than printing both.
         labelLayout: { hideOverlap: true },
         markLine:
           i === 0
@@ -200,56 +209,58 @@ function option(spec: ChartSpec, metric: Metric) {
                 silent: true,
                 symbol: "none",
                 lineStyle: { color: c.muted, type: "dashed" as const },
-                // Along the line near the x axis, clear of the point labels at the top.
-                label: { color: c.muted, formatter: "{c} ms", position: "insideStartTop" as const, fontSize: 11 },
+                // Unlabelled: a note under the chart says what the dashed lines are, since a
+                // label on the line collides with the point labels around it.
+                label: { show: false },
                 data: [{ xAxis: 50 }, { xAxis: 100 }],
               }
             : undefined,
       })),
     };
   }
-  const def = DEFS[metric];
   const levels = levelsOf(spec.arms);
+  const def = DEFS[metric === "change" ? "output" : metric];
+  const base = spec.arms.find((a) => a.label === spec.baseline);
   const series = spec.arms.flatMap((arm, i) => {
     const values = (get: (p: ChartPoint) => number | null) =>
       levels.map((level) => {
         const p = arm.points.find((q) => q.c === level);
         return p ? get(p) : null;
       });
+    // The change view: each arm's output against the baseline's at the same level, in %.
+    const change = (p: ChartPoint) => {
+      const b = base?.points.find((q) => q.c === p.c)?.output;
+      return p.output === null || !b ? null : ((p.output - b) / b) * 100;
+    };
     const main = {
       name: arm.label,
       type: "line" as const,
       ...style(i),
       connectNulls: false,
-      data: values(def.value),
+      data: values(metric === "change" ? change : def.value),
       markLine:
-        i === 0 && spec.mark && metric === "output"
+        i === 0 && spec.mark && (metric === "output" || metric === "change")
           ? {
               silent: true,
               symbol: "none",
               lineStyle: { color: c.muted, type: "dashed" as const },
-              // Above the plot, ending (or starting) at the line so it stays inside the chart.
-              label: {
-                color: c.secondary,
-                formatter: spec.mark.text,
-                position: "end" as const,
-                align: levels.indexOf(spec.mark.level) > levels.length / 2 ? ("right" as const) : ("left" as const),
-                fontSize: 11,
-              },
+              // Along the line, inside the plot.
+              label: { color: c.secondary, formatter: spec.mark.text, position: "insideEndTop" as const, fontSize: 11 },
               data: [{ xAxis: String(spec.mark.level) }],
             }
           : undefined,
     };
     if (metric !== "ttft") return [main];
     return [
-      // One arm: the legend names only the percentile, which is what solid and dashed mean.
+      // One arm: the legend names only the percentile; p95 gets a hollow marker and dashes.
       { ...main, name: spec.arms.length > 1 ? `${arm.label} p50` : "TTFT p50" },
       {
         ...main,
         name: spec.arms.length > 1 ? `${arm.label} p95` : "TTFT p95",
         ...style(i),
         lineStyle: { width: 2, type: "dashed" as const },
-        symbol: "none",
+        symbol: "emptyTriangle",
+        symbolSize: 8,
         data: values((p) => p.ttft95),
         markLine: undefined,
       },
@@ -260,7 +271,8 @@ function option(spec: ChartSpec, metric: Metric) {
     tooltip: {
       ...common.tooltip,
       trigger: "axis" as const,
-      formatter: (params: { dataIndex: number }[]) => lineTooltip(spec, metric, levels[params[0]?.dataIndex ?? 0]),
+      formatter: (params: { dataIndex: number }[]) =>
+        lineTooltip(spec, metric === "change" ? "output" : metric, levels[params[0]?.dataIndex ?? 0]),
     },
     xAxis: {
       type: "category" as const,
@@ -274,32 +286,32 @@ function option(spec: ChartSpec, metric: Metric) {
       axisTick: { show: false },
       axisLine: { lineStyle: { color: c.border } },
     },
-    yAxis: {
-      type: "value" as const,
-      name: def.axis,
-      nameLocation: "middle" as const,
-      nameRotate: 90,
-      nameGap: 44,
-      nameTextStyle: axisText,
-      axisLabel: axisText,
-      splitLine,
-      min: 0,
-    },
+    yAxis:
+      metric === "change"
+        ? { ...yAxis("Output tok/s vs no speculation, %"), axisLabel: { ...axisText, formatter: "{value}%" } }
+        : yAxis(def.axis, 0),
     series,
   };
 }
 
 const charts = new Map<HTMLElement, { chart: echarts.ECharts; spec: ChartSpec; metric: Metric }>();
 
+interface WithModel {
+  getModel(): { getComponent(type: string): { coordinateSystem?: { getRect(): object } } | undefined };
+}
+
 /** Draw SPEC into EL (again, when called twice), showing METRIC. */
 export function draw(el: HTMLElement, spec: ChartSpec, metric: Metric = spec.metric): void {
   const entry = charts.get(el);
   const chart = entry?.chart ?? echarts.init(el, undefined, { renderer: "svg" });
   charts.set(el, { chart, spec, metric });
-  const opt = option(spec, metric);
+  const opt = option(spec, metric, el.clientWidth);
   chart.setOption(opt as echarts.EChartsCoreOption, true);
-  // The axis names, for the screenshot check that every chart shows both.
+  // For the screenshot checks: the axis names, and the plot rectangle that labels must stay in.
   el.dataset.axisNames = JSON.stringify([opt.xAxis.name, opt.yAxis.name]);
+  el.dataset.metric = metric;
+  const rect = (chart as unknown as WithModel).getModel().getComponent("grid")?.coordinateSystem?.getRect();
+  if (rect) el.dataset.plot = JSON.stringify(rect);
 }
 
 function init(): void {

@@ -17,7 +17,7 @@ export interface ChartArm {
   points: ChartPoint[];
 }
 
-export type Metric = "pareto" | "output" | "ttft" | "tpot" | "latency" | "input";
+export type Metric = "pareto" | "change" | "output" | "ttft" | "tpot" | "latency" | "input";
 
 export interface ChartSpec {
   arms: ChartArm[];
@@ -30,6 +30,7 @@ export interface ChartSpec {
 
 export const METRIC_LABELS: Record<Metric, string> = {
   pareto: "Pareto (Output tok/s vs TPOT)",
+  change: "Change vs None (%)",
   output: "Output tok/s",
   ttft: "TTFT (p50 & p95)",
   tpot: "TPOT (p50)",
@@ -47,6 +48,6 @@ export function chartPoints(points: Point[]): ChartPoint[] {
       ttft50: p.ttft_p50_s === null ? null : p.ttft_p50_s * 1000,
       ttft95: p.ttft_p95_s === null ? null : p.ttft_p95_s * 1000,
       tpot: p.tpot_p50_s === null ? null : p.tpot_p50_s * 1000,
-      latency: p.latency_p50_s,
+      latency: p.latency_p50_s === null ? null : p.latency_p50_s * 1000,
     }));
 }
