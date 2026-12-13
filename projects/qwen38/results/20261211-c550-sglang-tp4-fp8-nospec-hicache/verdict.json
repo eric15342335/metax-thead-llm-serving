@@ -1,0 +1,9 @@
+{
+  "cold_seconds": 65.47852906957269,
+  "warm_device_seconds": 2.582919815555215,
+  "after_eviction_seconds": 58.49251366965473,
+  "host_used_tokens_peak": 1006848.0,
+  "host_tier_used": true,
+  "after_eviction_faster_than_cold": false,
+  "recorded_at": "2026-12-11T00:10:13+0000"
+}
