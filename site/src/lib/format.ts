@@ -41,10 +41,10 @@ export function tokens(value: number | null | undefined): string {
   return value === null || value === undefined ? DASH : NUMBER.format(value);
 }
 
-export function ms(seconds: number | null | undefined): string {
+/** Seconds as whole milliseconds, or with TENTHS one decimal place: one rule per column. */
+export function ms(seconds: number | null | undefined, tenths = false): string {
   if (seconds === null || seconds === undefined) return DASH;
-  const value = seconds * 1000;
-  return value < 10 ? NUMBER.format(value) : WHOLE.format(value);
+  return (tenths ? NUMBER : WHOLE).format(seconds * 1000);
 }
 
 export const count = (value: number): string => WHOLE.format(value);
