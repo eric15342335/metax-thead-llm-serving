@@ -31,6 +31,14 @@ if ($runBenchmarkTests) {
 # Every call also checks the whole workspace for copied code; see duplicates.py.
 & "$toolPath/python.exe" -B (Join-Path $PSScriptRoot 'duplicates.py')
 if ($LASTEXITCODE -ne 0) { throw 'Duplicate check failed' }
+# Layout and link checks, in report-only mode until the reorganization's last phase.
+$allowPath = Join-Path $PSScriptRoot 'layout-allowlist.txt'
+& "$toolPath/python.exe" -B (Join-Path $PSScriptRoot 'layout.py') $workspacePath --allowlist $allowPath --report
+if ($LASTEXITCODE -ne 0) { throw 'Layout check failed' }
+Push-Location $workspacePath
+try { & "$toolPath/python.exe" -B (Join-Path $PSScriptRoot 'linkcheck.py') --allowlist $allowPath --report }
+finally { Pop-Location }
+if ($LASTEXITCODE -ne 0) { throw 'Link check failed' }
 
 
 
