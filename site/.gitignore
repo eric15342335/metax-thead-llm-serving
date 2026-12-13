@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+# Written by the sync-docs integration on every build; the sources are the repository's own pages.
+src/content/docs/
+public/attachments/
+test-results/
+playwright-report/
