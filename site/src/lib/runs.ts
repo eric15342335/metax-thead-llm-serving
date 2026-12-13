@@ -186,7 +186,10 @@ export function settingsList(text: string): string {
   return text.replace(
     /^Server settings \(from `server-info\.json`\): (.+?)\.?[ \t]*$/gm,
     (line: string, body: string) => {
-      const items = [...body.matchAll(/`([^`]+)` ([^,]+)(?:, |$)/g)].map(([, k, v]) => `- \`${k}\`: ${v.trim()}`);
+      // Settings the run page's metadata grid already shows are left out here.
+      const items = [...body.matchAll(/`([^`]+)` ([^,]+)(?:, |$)/g)]
+        .filter(([, k]) => !SERVER_KEYS.includes(k))
+        .map(([, k, v]) => `- \`${k}\`: ${v.trim()}`);
       return items.length ? `Server settings (from \`server-info.json\`):\n\n${items.join("\n")}` : line;
     },
   );
@@ -205,7 +208,12 @@ export function runLinkTitles(text: string, titles: Map<string, string>): string
 export function readmeBody(folder: string): string | null {
   const file = join(folder, "README.md");
   if (!existsSync(file)) return null;
-  return settingsList(commandBlocks(readFileSync(file, "utf8").replace(/^\s*#\s[^\n]*\n+/, "")));
+  // The H1 (the page title) and a generated "date, cards x GPU, engine." line (the metadata
+  // grid) are left out.
+  const body = readFileSync(file, "utf8")
+    .replace(/^\s*#\s[^\n]*\n+/, "")
+    .replace(/^\d{4}-\d{2}-\d{2}, \d+ x [^\n]+\.\n+/, "");
+  return settingsList(commandBlocks(body));
 }
 
 /** The series whose short-prompt sweep is longest: the run's main numbers. */

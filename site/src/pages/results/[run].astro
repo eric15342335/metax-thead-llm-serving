@@ -113,7 +113,11 @@ const missing = fields.filter(([, v]) => v === undefined || v === "unknown").map
 const allSiblings = siblings(run, all).filter(hasSweep);
 // The run's own batch (same day) in full; without one, the five newest.
 const sameDay = allSiblings.filter((r) => r.date === run.date);
-const related = sameDay.length ? sameDay : allSiblings.slice(0, 5);
+// Same-workload siblings first; they are the closest comparison.
+const sameWorkload = (r: Run) => Boolean(run.workload?.name) && r.workload?.name === run.workload?.name;
+const related = (sameDay.length ? sameDay : allSiblings.slice(0, 5)).sort(
+  (a, b) => Number(sameWorkload(b)) - Number(sameWorkload(a)),
+);
 const siblingsUrl = url(`/results/?status=all&hw=${encodeURIComponent(`${run.gpu.name}|${run.gpu.cards}`)}&model=${encodeURIComponent(run.model)}`);
 const crumbs: [string, string][] = [
   ["Overview", url("/")],
@@ -236,7 +240,7 @@ const out = (r: Run, c: number) => at(mainSeries(r)?.short ?? [], c)?.output_tok
             </div>
           </div>
           {arm.run !== run && <p class="small muted">From <a href={runUrl(arm.run.run)}>{arm.run.title}</a>.</p>}
-          <LevelTable points={arm.points} baseline={multi ? undefined : baseShort} caption={arm === lines[0]} />
+          <LevelTable points={arm.points} baseline={multi ? undefined : baseShort} />
           {!multi && base && <p class="muted small">Change against <a href={runUrl(base.run)}>{base.title}</a>.</p>}
         </section>
       ))
@@ -250,7 +254,7 @@ const out = (r: Run, c: number) => at(mainSeries(r)?.short ?? [], c)?.output_tok
             <ChartTabs chart="context-chart" metrics={contextTabs} active="ttft" />
           </div>
           <Chart id="context-chart" spec={contextSpec} height={300} mobileHeight={260} />
-          <LevelTable points={context} prompts caption={lines.length === 0} />
+          <LevelTable points={context} />
         </section>
       )
     }
@@ -274,7 +278,9 @@ const out = (r: Run, c: number) => at(mainSeries(r)?.short ?? [], c)?.output_tok
               <a href={runUrl(r.run)}>{r.title}</a>
               <div class="seps mono muted small">
                 <ul>
-                  <li>{speculation(r) ? `Speculation: ${methodName(speculation(r))}` : stack(r)}</li>
+                  {sameWorkload(r) && <li>Same workload</li>}
+                  <li>{stack(r)}</li>
+                  <li>Speculation: {speculation(r) ? methodName(speculation(r)) : "not recorded"}</li>
                   <li>c=1 {tokens(out(r, 1))} tok/s</li>
                   {out(r, 64) !== undefined && <li>c=64 {tokens(out(r, 64))} tok/s</li>}
                 </ul>
@@ -381,7 +387,7 @@ const out = (r: Run, c: number) => at(mainSeries(r)?.short ?? [], c)?.output_tok
     padding-top: 1rem;
     border-top: 1px solid var(--lab-border);
     display: grid;
-    grid-template-columns: 3fr 2fr;
+    grid-template-columns: 1fr;
     gap: 2rem;
   }
   .related h2 {

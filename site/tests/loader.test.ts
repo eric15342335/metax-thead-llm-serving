@@ -121,8 +121,8 @@ describe("views", () => {
   });
 
   test("README settings become a list and run links read as titles", () => {
-    expect(settingsList("Server settings (from `server-info.json`): `tp_size` 8, `ep_size` 1.\n")).toBe(
-      "Server settings (from `server-info.json`):\n\n- `tp_size`: 8\n- `ep_size`: 1\n",
+    expect(settingsList("Server settings (from `server-info.json`): `tp_size` 8, `context_length` 4096.\n")).toBe(
+      "Server settings (from `server-info.json`):\n\n- `context_length`: 4096\n",
     );
     const titles = new Map([["20261213-x", "Run X"]]);
     expect(runLinkTitles("see [20261213-x](/results/20261213-x/).", titles)).toBe("see [Run X](/results/20261213-x/).");
