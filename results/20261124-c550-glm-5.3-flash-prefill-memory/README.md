@@ -2,7 +2,7 @@
 
 24 November 2026. Orca GLM-5.3-Flash W8A8 v2, eight C550 GPUs, TP8, BF16 KV, 384 sequence limit, 4,096 batched tokens, `gpu_memory_utilization=0.85`, 262,144-token context limit. The existing READY RAM checkpoint was reused.
 
-One cold-prefix request used 259,691 prompt tokens and 34 output tokens. It returned all three planted records correctly in 84.62 seconds, with first generated text at 83.73 seconds. The before/after metrics showed no preemptions; the server remained healthy. This is a single-request test, not a concurrent-load or full-limit test.
+One cold-prefix request used 259,691 prompt tokens and 34 output tokens. It returned all three planted records correctly in 84.62 seconds, with first generated text at 83.73 seconds. The before/after metrics showed no preemptions; the server remained healthy. One request was measured.
 
 The existing `serving_sweep.py` sampled `mx-smi` approximately every 10 seconds. Across nine samples and eight GPUs, the maximum observed was **63,346 / 65,536 MiB per GPU** (96.66%), leaving 2,190 MiB (2.14 GiB). Sampling can miss shorter peaks. The first sample was 58,472 MiB. Keep the memory fraction at 0.85: a 0.05 increase corresponds to roughly 3.2 GiB per 64 GiB GPU before accounting for other changes, exceeding the sampled free margin.
 

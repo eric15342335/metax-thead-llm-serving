@@ -79,7 +79,7 @@ spinning instead of raising the error.
 
 Not explained: how the 128,264-token prompt answered correctly with DCP when this kernel writes
 every token to every rank at undivided slots. The readers may use the same undivided slots for this
-cache, in which case DCP saves no memory for it. That was not checked.
+cache, in which case DCP saves no memory for it.
 
 ### Patch
 

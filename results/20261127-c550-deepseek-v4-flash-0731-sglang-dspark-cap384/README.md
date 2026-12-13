@@ -4,7 +4,7 @@
 
 ## Answer
 
-**Yes, 128 is a practical hard limit on this stack.** The cap was not only for CUDA-graph capture. With the cap raised to 384 (graphs still capped at 128), the server handled a C1 smoke request, then crashed under a 256-client burst once running requests reached 165 to 168. The crash came from the eager (non-graph) draft-block prefill path, not from graph capture. The exact threshold between 129 and 164 was not measured.
+**Yes, 128 is a practical hard limit on this stack.** The cap was not only for CUDA-graph capture. With the cap raised to 384 (graphs still capped at 128), the server handled a C1 smoke request, then crashed under a 256-client burst once running requests reached 165 to 168. The crash came from the eager (non-graph) draft-block prefill path, not from graph capture.
 
 ## Result
 

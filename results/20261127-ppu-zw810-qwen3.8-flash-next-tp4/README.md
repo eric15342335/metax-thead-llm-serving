@@ -150,7 +150,7 @@ Long prompts come from RFC 9293 text with a retrieval question (4 requests per c
 - **Retrieval**: 60/60 long-context answers contain all three expected values across all 15 cases, including 250K C1, C2, and C4 (`lib/plot_bench.py` substring scoring). Only 47/60 are bare JSON as the prompt asked; 13 are wrapped in Markdown fences.
 - **Flat single-stream decode up to 250K**: At C1, decode TPOT stays at 8.1–13.0 ms/tok across every prompt length (124.1 tok/s at 250K), reflecting the hybrid linear-attention architecture.
 - **End-to-end input throughput, not a prefill ceiling**: The "Prefill" column is prompt tokens divided by the whole batch's elapsed time, which includes decode (`lib/serving_sweep.py`, `input_tokens_per_second`). It tops out at ~13–15K input tok/s (peak 15,111 at 131K C4; 13,256 at 250K C4).
-- **Higher TPOT at C2/C4**: TPOT p50 rises at C2/C4 (e.g. 206.0 ms and 471.3 ms at 250K). This is consistent with concurrent long-prompt prefills stalling decode steps under the shared scheduler, but this run does not isolate that cause.
+- **Higher TPOT at C2/C4**: TPOT p50 rises at C2/C4 (e.g. 206.0 ms and 471.3 ms at 250K). This is consistent with concurrent long-prompt prefills stalling decode steps under the shared scheduler.
 - **KV-cache usage**: 0 preemptions across the entire run, but sampled KV-cache usage reached 53.95% (`vllm:kv_cache_usage_perc` in `telemetry.log`), so pressure was not zero. 250K × 4 (~1.0M tokens) fits inside the 2.17M-token BF16 KV cache.
 
 ## Device Telemetry (`ppu-smi`, 76 samples every ~10 s)

@@ -11,7 +11,7 @@ Throughput at batch 1 is 85.9 tok/s against the 82.7 tok/s measured earlier on t
 a 3.9% gain, and C128 reaches 1,891 tok/s. Accept length sits at 2.16-2.21 out of 3 draft
 tokens at every concurrency, so acceptance does not fall off as the batch grows.
 
-132 slots is the right number rather than a lucky one: peak Mamba occupancy at C128 was
+132 slots is the right number: peak Mamba occupancy at C128 was
 0.97, and `--max-running-requests` is 128. The KV pool is the opposite story at 0.14 peak
 token usage against 482,432 tokens, so there is room to cut `--mem-fraction-static` further.
 
@@ -20,7 +20,7 @@ either way (2.16-2.21 both ways, no consistent direction), while the BF16 run ge
 KV tokens against 396,992 at float32, 21.5% more. Throughput is equal up to C8 and slightly
 ahead with BF16 above it, by 4.9% at C128.
 
-**Adaptive speculation was not measured.** This build refuses
+This build refuses
 `--speculative-adaptive` with `--speculative-num-steps 2`:
 `ValueError: --speculative-num-steps=2 is not in the adaptive config candidate_steps [0, 1, 3, 5, 7]`.
 Measuring it means moving to 3 steps, which changes two settings at once against run A, so

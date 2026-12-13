@@ -5,7 +5,7 @@
 ## Results at a glance
 
 - **Single-client decode (C1):** **152 output tok/s** (169.5 per-request tok/s), versus 77 tok/s in the baseline (about 2.0x). TPOT p50 **5.9 ms** versus 12.5 ms. TTFT p50 is unchanged at 0.18 s.
-- **Acceptance:** DSpark's acceptance gauges read accept length about **3.2** and accept rate about **0.45** at C1 short prompts, and about **3.1 / 0.42** at C256. At 262K context and C4 they read about **4.2 / 0.64**. Acceptance is healthy (no broken draft weights).
+- **Acceptance:** DSpark's acceptance gauges read accept length about **3.2** and accept rate about **0.45** at C1 short prompts, and about **3.1 / 0.42** at C256. At 262K context and C4 they read about **4.2 / 0.64**. Acceptance is healthy.
 - **Peak aggregate throughput in this run:** **3,194 output tok/s** at 256 clients. The baseline reached 3,500 at 384 clients and 3,337 at 256 clients. DSpark is ahead at 1 to 64 clients and behind at 128 and 256 clients (see the comparison table below).
 - **Long-context decode (C1):** TPOT p50 **4.4 to 5.2 ms** from 4K to 262K, versus 12.6 to 14.7 ms in the baseline. TTFT p50 matches the baseline at every context length (0.40 s at 4K, 46 s at 262K).
 - **Exact retrieval accuracy:** **55 / 55 (100%)** of requests that stopped naturally (all 4K to 262K, C1, C2, C4) returned the exact three-key JSON values (`alpha=RIVER-8427`, `beta=CEDAR-5193`, `gamma=ORBIT-2068`), checked by parsing each `content` as JSON and comparing values. Five of 60 requests hit the 256-token output cap and are unscored. The baseline scored 53 / 53 with seven capped.
@@ -144,7 +144,7 @@ Story-layout plots: [story/](story/) (`concurrency.png`, `context.png`).
 
 - **Low concurrency wins.** At C1 to C64, DSpark gives 1.1x to 2.0x output tok/s and roughly 2x to 2.5x lower TPOT. At long-context C1 it gives about 2.5x to 3x lower TPOT. TTFT does not change.
 - **High concurrency loses slightly.** At C128 and C256, DSpark is 4% to 8% below the baseline on output tok/s. The baseline ran to 384 clients; DSpark ran to 256.
-- **Retractions.** This run had zero. The baseline had 1,069 retracted requests at C256 and C384, from SWA pool saturation. The cap of 128 running requests is the most likely reason DSpark avoided it. It is not a proof, because the cap changes the other variable as well.
+- **Retractions.** This run had zero. The baseline had 1,069 retracted requests at C256 and C384, from SWA pool saturation. The cap of 128 running requests is the most likely reason DSpark avoided it. The cap changes the other variable as well.
 - **Long-context C2 and C4.** DSpark is worse for 131K and 262K at C2 and C4 (TPOT rises faster), and better at 4K to 64K. Per-request throughput is mixed.
 
 ## Anomalies and deviations

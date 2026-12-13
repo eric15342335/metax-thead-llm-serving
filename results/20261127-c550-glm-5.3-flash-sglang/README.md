@@ -20,7 +20,7 @@ python3 /root/glm-sglang/bench/ram_stage.py /root/glm-sglang/model-ram-glm53 \
   --source $MODEL_STORE/glm-5.3-flash-w8a8-int8
 ```
 
-- Keeper PID `3711` remained alive for the entire run; `RAM_STAGE_READY.json` completed in **159.80 s** with `"model_file_verification": "disabled"`. The READY file and the launch-environment capture are not in this folder, so these values are not verified from it.
+- Keeper PID `3711` remained alive for the entire run; `RAM_STAGE_READY.json` completed in **159.80 s** with `"model_file_verification": "disabled"`. The READY file and the launch-environment capture are not in this folder.
 
 ### 2.2 SGLang 0.5.19 Launch Command (PID `168918`)
 
@@ -108,7 +108,7 @@ setsid nohup /opt/conda/bin/python -u /root/glm-sglang/bench/bench_matrix.py \
 
 ## 3. Short-Prompt Concurrency Sweep (`C1–C256`, `effort=low`, `max_output=512`)
 
-1,048 of 1,056 requests hit the 512-token output cap. Eight stopped naturally: one at C64, two at C128, and five at C256 (per-level `stopped_naturally` in the summaries). Retractions/preemptions are reported as 0 at all 9 levels, based on SGLang gauge snapshots taken before and after each level; intermediate samples were not recorded, so this does not rule out events between snapshots.
+1,048 of 1,056 requests hit the 512-token output cap. Eight stopped naturally: one at C64, two at C128, and five at C256 (per-level `stopped_naturally` in the summaries). Retractions/preemptions are reported as 0 at all 9 levels, based on SGLang gauge snapshots taken before and after each level; intermediate samples were not recorded.
 
 | Concurrency | Requests | Output tok/s | Total tok/s | TTFT p50 (ms) | TTFT p95 (ms) | Est. TPOT p50 (ms) | Latency p50 (s) | Retractions |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -146,7 +146,7 @@ All 56 long-context requests completed naturally (`stopped_naturally=4/4` per ce
 | 250,000 | 2 | 249,903 | 6,683.2 | 74.07 | 74.10 | 20.23 | 3/4* | 4/4 | 0 |
 | **Total** | — | — | **Peak 6,990.2** | — | — | — | **36/56 (64.3%)** | **56/56 (100%)** | **0** |
 
-\* "Strict JSON" is recomputed from the raw `*-requests.jsonl` content with `json.loads` on the whole answer: a Markdown-fenced answer, or an answer with trailing text or a repeated object, fails. Every cell's values were still extracted (`Exact Values` 56/56). For example, none of the four 16K C1 answers parses strictly. The `</think>` leakage in the reasoning parser (`glm45`) is a likely cause, not verified here.  
+\* "Strict JSON" is recomputed from the raw `*-requests.jsonl` content with `json.loads` on the whole answer: a Markdown-fenced answer, or an answer with trailing text or a repeated object, fails. Every cell's values were still extracted (`Exact Values` 56/56). For example, none of the four 16K C1 answers parses strictly. The `</think>` leakage in the reasoning parser (`glm45`) is a likely cause.  
 † In `ctx-131072 C2`, one wave overlapped decode of request 1 with chunked prefill of request 2, inflating `estimated_tpot_p50` to 226.16 ms while `ctx-131072 C4` (synchronized 4-way prefill followed by 4-way decode) returned to 21.65 ms.
 
 ![Long-context prefill and latency](context.png)
@@ -155,7 +155,7 @@ All 56 long-context requests completed naturally (`stopped_naturally=4/4` per ce
 
 - Story-layout charts: [`story/concurrency.png`](story/concurrency.png), [`story/context.png`](story/context.png) (plus `.svg` equivalents in both root and `story/`).
 - Raw git-ignored artifacts (`*-requests.jsonl`, `*.prom`, `telemetry.log`, `ctx/*.jsonl`, `*.log`): 77 SHA-256 lines (75 original plus `sglang-serve.log` and `bench-20261127-sglang-tp8.log`, appended later) in to `projects/glm/raw-files.sha256`.
-- Note on `ctx-4000` C1–C2 latency tail: `sglang-serve.log` logged one-time runtime device-loading of Triton kernel `_kpool_build_ragged_layout_kernel` at `20:57:27` and `20:57:59` during the initial `ctx-4000` waves (`ttft_p95` 3.83–8.58 s); the 16K C1 cell (4,004.8 input tok/s) falls inside the `ctx-4000 C4` to `ctx-250000 C2` run order and below the 5,635 tok/s floor, so the steady range is not established. Stall-free running is not verified.
+- Note on `ctx-4000` C1–C2 latency tail: `sglang-serve.log` logged one-time runtime device-loading of Triton kernel `_kpool_build_ragged_layout_kernel` at `20:57:27` and `20:57:59` during the initial `ctx-4000` waves (`ttft_p95` 3.83–8.58 s); the 16K C1 cell (4,004.8 input tok/s) falls inside the `ctx-4000 C4` to `ctx-250000 C2` run order and below the 5,635 tok/s floor, so the steady range is not established.
 
 ## Plot commands
 

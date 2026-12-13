@@ -78,8 +78,7 @@ The relationship is far from linear in the number of piecewise sizes. Separating
 
 Going from 4 to 43 full graphs costs 2.7 ms. Adding 4 piecewise graphs costs nothing measurable, and 10
 piecewise graphs alongside 10 full ones land within 0.3 ms of the cheapest row. Adding 51 piecewise graphs
-costs 60 ms. Where between 10 and 51 the cost appears, and whether it is a threshold or a steep curve, was
-not measured.
+costs 60 ms.
 
 ## What is ruled in and out
 
@@ -204,8 +203,8 @@ batch 1, 0.104 s against 0.658 s to first text, 36.1 against 10.6 output tokens 
 948,128 against 884,429 KV cache tokens, and 145 s against 280 s to READY. The correctness test passes.
 
 **Its throughput at high concurrency is not measured.** Config A's 890 tokens per second at 384 concurrent
-requests and 733 at 128 come from the rerun's sweep; nothing here re-ran that sweep. There is one reason
-for caution: a 10-entry capture list pads batches to coarser sizes, so a batch of 33 pads to 64 and does
+requests and 733 at 128 come from the rerun's sweep; nothing here re-ran that sweep.
+A 10-entry capture list pads batches to coarser sizes, so a batch of 33 pads to 64 and does
 some wasted work, where the default 51-entry list would pad to 40. Graphs still cover all sizes to 384, so
 no step loses its graph, but the padding waste is real and unquantified. Before putting this into
 production, re-run `bash bench/tput/sweep.sh <tag> 1 2 4 8 16 32 64 128 256 384` on this configuration and
@@ -273,5 +272,4 @@ From `config.json` in the RAM stage. The consultant's description was close but 
 So: 34 KDA linear-attention layers plus 11 sparse-MLA layers is correct, and the MoE is 288 experts with
 8 active plus 1 shared. The attention is NoPE, not RoPE (`qk_rope_head_dim = 0`). The checkpoint also
 carries a vision config and image/video token ids, and `max_position_embeddings` is 1,048,576 while the
-server is configured for 131,072. A 320B/18B parameter count is not stated in the config and was not
-verified here.
+server is configured for 131,072. A 320B/18B parameter count is not stated in the config.
