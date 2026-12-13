@@ -1,6 +1,6 @@
 # Local V4.1 build history — 27 October 2026
 
-Dated history, oldest first. The build finished later that day (see COMPLETE near the end); current state is in [README.md](README.md). Log files named below now live in `logs/`.
+Dated history, oldest first. The build finished later that day (see COMPLETE near the end); current state is in [README.md](../../docs/hardware/c550.md). Log files named below now live in `logs/`.
 
 At the time of the first entry: the inference image was not complete. No GPU execution had been validated.
 

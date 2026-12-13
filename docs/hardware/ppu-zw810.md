@@ -1,3 +1,10 @@
+# PPU-ZW810
+
+T-Head PPU-ZW810 cards (96 GB each). The serving runbook is [serve/ppu-zw810/README.md](../../serve/ppu-zw810/README.md).
+
+## Appendix: topology and ICN commands
+
+```text
 [root:~]$ # Clean topology matrix without NIC columns
 ppu-smi topo -m -po
 
@@ -181,3 +188,4 @@ Legend:
   NS   = Not supported
   U    = Unknown
 [root:~]$
+```
