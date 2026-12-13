@@ -1,0 +1,5 @@
+{
+  "recurse": true,
+  "verbosity": "error",
+  "skip": ["^https?://(?!(localhost|127\\.0\\.0\\.1|\\[::1\\]))", "^http://127\\.0\\.0\\.1:8000/"]
+}
