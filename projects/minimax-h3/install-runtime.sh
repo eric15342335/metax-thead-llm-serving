@@ -2,7 +2,7 @@
 # Isolated H3 build; reuse the existing SDK repacker and retain all artifacts.
 set -Eeuo pipefail
 h3_here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-source "$h3_here/../metax-runtime/install-glm-runtime.sh"
+source "$h3_here/../../serve/c550/runtimes/glm-runtime/install-glm-runtime.sh"
 PREFIX=${H3_ROOT:-/root/minimax-h3}
 UV=$PREFIX/tools/bin/uv
 export UV_CACHE_DIR=$PREFIX/cache/uv

@@ -2,7 +2,7 @@
 
 ## Run the server
 
-Follow **[server/README.md](server/README.md)**. It covers SSH, `./dsctl.sh start`, `test` and `stop`, the RAM copy, settings and troubleshooting, plus setting up a new server, copying files, downloading a model and adding another model. No AI agent needed. The SSH port changes whenever the instance restarts.
+Follow **[server/README.md](../../serve/c550/README.md)**. It covers SSH, `./dsctl.sh start`, `test` and `stop`, the RAM copy, settings and troubleshooting, plus setting up a new server, copying files, downloading a model and adding another model. No AI agent needed. The SSH port changes whenever the instance restarts.
 
 ## PPU W8A8 deployment, 15 November 2026
 
@@ -41,7 +41,7 @@ The full performance suite completed through 384 clients and 1M context: peak 3,
 
 | Folder | Contents |
 | --- | --- |
-| [server/](server/) | Current tools: `dsctl.sh` and its `models/*.env` profiles, the runbook, and `bootstrap.sh` (new server), with offline tests. The RAM copier and copy helper they use are in the shared [lib/](../../lib/README.md); downloads use the official `ms-hub` CLI |
+| [server/](../../serve/c550/) | Current tools: `dsctl.sh` and its `models/*.env` profiles, the runbook, and `bootstrap.sh` (new server), with offline tests. The RAM copier and copy helper they use are in the shared [lib/](../../lib/README.md); downloads use the official `ms-hub` CLI |
 | [benchmarks/](benchmarks/) | Benchmark tools and their tests: `benchmark_suite_20261027.py`, `validate_four_long.py` (uses the shared collector and context preparer in [lib/](../../lib/README.md)), the suite controller and queue scripts, the query set and `calculate_context_capacity.ps1` |
 | [docs/](docs/) | Reports: [GLM-5.3-Flash v3 SGLang serving summary](docs/glm-5.3-flash-v3-sglang-serving-20261209.md), the serving report, the [optimization ledger](docs/throughput-optimization-2026-10-27.md) (historical), [context capacity](docs/context-capacity-20261027.md), the [batch-1 roofline and profiling plan](docs/batch1-roofline-and-profiling-20261114.md), the C550 reduced-model investigation, the initial research report and dated [storage observations](docs/storage-inspection-2026-10-27.md) |
 | [results/](results/) | Raw evidence. `comprehensive-20261027/`: the 27–28 October serving suite. `remote-logs-20261028/`: copy of the server's `logs/` folder. `2026-10-27/`: the first official benchmark (9 cases, 52 requests, one request at a time). Other files: graph, RAM and batching experiments of 27 October |

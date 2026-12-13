@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # Put the server tools on a new or rebuilt server, then set them up. Run in Git Bash with the
 # instance's current SSH port (it changes whenever the instance restarts):
-#   PORT=<ssh-port> projects/deepseek/server/bootstrap.sh [--update]
+#   PORT=<ssh-port> serve/c550/bootstrap.sh [--update]
 # Copies these, skipping files already copied (same size and modification time) (lib/ is the workspace's lib/):
 #   dsctl.sh, README.md, models/*.env, models/*.json, runtimes/*.env and the workspace's server.env -> /root/deepseek-w8a8/
 #   lib/{ram_stage.py,server-packages.sh,tunnel-key.sh,log-archive.sh} -> /root/deepseek-w8a8/scripts/
 #   the workspace's log-archive.pub.asc, if present (the key LOG_ARCHIVE_KEY names) -> /root/deepseek-w8a8/
-#   projects/metax-runtime/install-glm-runtime.sh and, once recorded, glm-runtime/glm-runtime.lock
+#   serve/c550/runtimes/glm-runtime/install-glm-runtime.sh and, once recorded, glm-runtime/glm-runtime.lock
 #                                        -> /root/deepseek-w8a8/scripts/
-#   projects/metax-runtime/patches/{apply.sh,*.diff} -> /root/deepseek-w8a8/patches/
+#   serve/c550/patches/{apply.sh,*.diff} -> /root/deepseek-w8a8/patches/
 #     (copied, not applied; dsctl.sh refuses a DCP start until it is)
-#   projects/metax-runtime/glm-runtime/{sources/*.tar.gz,vendor-wheels/*.whl} -> /root/glm53-cache/
+#   serve/c550/runtimes/glm-runtime/{sources/*.tar.gz,vendor-wheels/*.whl} -> /root/glm53-cache/
 #     (pinned archives and MetaX wheels the instance cannot download; about 90 min at 0.5 Mbit/s)
 #   anything added to FROM and TO by bootstrap.local.sh (git-ignored, at the workspace root); it
 #   may also set LOCAL_SETUP with commands that run on the server after the setup below
@@ -22,8 +22,8 @@
 # About 4 SSH connections, through Windows OpenSSH (see xfer.sh).
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-ws=$(cd "$here/../../.." && pwd)
-# shellcheck source=../../../lib/xfer.sh
+ws=$(cd "$here/../.." && pwd)
+# shellcheck source=../../lib/xfer.sh
 . "$ws/lib/xfer.sh"
 
 # Runs on the server; $1 stands in for /root in tests. Changes only what is missing.
@@ -61,19 +61,19 @@ if [ -r "$ws/log-archive.pub.asc" ]; then
     FROM+=("$ws/log-archive.pub.asc")
     TO+=("$d/log-archive.pub.asc")
 fi
-rt=$ws/projects/metax-runtime
+rt=$here/runtimes/glm-runtime
 FROM+=("$rt/install-glm-runtime.sh")
 TO+=("$d/scripts/install-glm-runtime.sh")
-for f in "$rt"/patches/apply.sh "$rt"/patches/*.diff; do
+for f in "$here"/patches/apply.sh "$here"/patches/*.diff; do
     FROM+=("$f")
     TO+=("$d/patches/${f##*/}")
 done
-for f in "$rt"/glm-runtime/{glm-runtime.lock,sources/*.tar.gz,vendor-wheels/*.whl}; do
+for f in "$rt"/{glm-runtime.lock,sources/*.tar.gz,vendor-wheels/*.whl}; do
     [ -e "$f" ] || continue
     FROM+=("$f")
     case $f in
         *.lock) TO+=("$d/scripts/${f##*/}") ;;
-        *) TO+=("/root/glm53-cache/${f#"$rt"/glm-runtime/}") ;;
+        *) TO+=("/root/glm53-cache/${f#"$rt"/}") ;;
     esac
 done
 for f in "$here"/models/*.env "$here"/models/*.json "$here"/runtimes/*.env; do

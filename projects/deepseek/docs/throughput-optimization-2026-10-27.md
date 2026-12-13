@@ -1,6 +1,6 @@
 # Throughput optimization ledger (historical)
 
-Closed 28 October 2026. Current state and known problems: [DeepSeek README](../README.md). How to run the server: [server runbook](../server/README.md). Final suite results: [comprehensive serving report](comprehensive-serving-20261027.md). The sections below are dated observations, not current instructions.
+Closed 28 October 2026. Current state and known problems: [DeepSeek README](../README.md). How to run the server: [server runbook](../../../serve/c550/README.md). Final suite results: [comprehensive serving report](comprehensive-serving-20261027.md). The sections below are dated observations, not current instructions.
 
 ## Status — 27 October 2026, 22:56 HKT
 

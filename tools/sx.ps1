@@ -5,7 +5,7 @@ Short wrapper for SSH, dsctl, and Git Bash commands using server.env.
 .EXAMPLE
 .\tools\sx.ps1 -p <ssh-port> "hostname; free -h"
 .\tools\sx.ps1 -p <ssh-port> -d "status"
-.\tools\sx.ps1 -b "projects/deepseek/server/bootstrap.sh"
+.\tools\sx.ps1 -b "serve/c550/bootstrap.sh"
 #>
 [CmdletBinding(DefaultParameterSetName = 'Ssh')]
 param(

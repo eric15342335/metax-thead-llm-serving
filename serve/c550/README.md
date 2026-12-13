@@ -1,6 +1,6 @@
 # C550 model server runbook
 
-How to run models on MetaX C550 GPUs at Fudan with `dsctl.sh`: DeepSeek V4 Flash, GLM-5.3-Flash and MiniMax H3, under vLLM or SGLang. Most profiles use eight GPUs; the 0731 W4A8 and MiniMax H3 profiles use four. Dated notes on past deployments are at the end. The control script is `/root/deepseek-w8a8/dsctl.sh` on the server. This file is next to it as `README.md`. Local copies are in `projects/deepseek/server/` of the workspace; the RAM copier and the copy helper are shared tools in `lib/`. Downloads use the official ModelScope CLI, `ms-hub`. The GLM-5.3-Flash profiles live here, but their benchmark and diagnostic evidence lives under `projects/glm/evidence/`, and the GLM helper scripts under `projects/glm/scripts/`; look there before measuring a GLM-5.3-Flash configuration again.
+How to run models on MetaX C550 GPUs at Fudan with `dsctl.sh`: DeepSeek V4 Flash, GLM-5.3-Flash and MiniMax H3, under vLLM or SGLang. Most profiles use eight GPUs; the 0731 W4A8 and MiniMax H3 profiles use four. Dated notes on past deployments are at the end. The control script is `/root/deepseek-w8a8/dsctl.sh` on the server. This file is next to it as `README.md`. Local copies are in `serve/c550/` of the workspace; the RAM copier and the copy helper are shared tools in `lib/`. Downloads use the official ModelScope CLI, `ms-hub`. The GLM-5.3-Flash profiles live here, but their benchmark and diagnostic evidence lives under `projects/glm/evidence/`, and the GLM helper scripts under `projects/glm/scripts/`; look there before measuring a GLM-5.3-Flash configuration again.
 
 **The SSH port changes whenever the instance is stopped and started.** Every command below writes it as `<ssh-port>`. Use the port the platform shows for the running instance now.
 
@@ -94,7 +94,7 @@ About 5 minutes, then the first `start` (about 12 minutes). Use this when `/root
 
    ```powershell
    $env:PORT = '<ssh-port>'
-   & 'C:\Program Files\Git\bin\bash.exe' projects/deepseek/server/bootstrap.sh
+   & 'C:\Program Files\Git\bin\bash.exe' serve/c550/bootstrap.sh
    ```
 
    Type your key passphrase at each prompt, about 4 times. Use the full path to Git's `bash.exe`: plain `bash` in PowerShell can start WSL instead.
@@ -113,7 +113,7 @@ After you change a file locally, run the same command with `--update` at the end
 
 The `glm-5.3-flash-w8a8` profile needs its own vLLM: Foretoken's patched vLLM 0.30 / vLLM-MetaX pair in `/root/glm53-runtime`, apart from `/opt/conda`, which DeepSeek keeps using. It runs on the stock C550 image only: Ubuntu 22.04, MACA 3.8.2.6, kernel driver 3.8.30, torch `2.10.0+metax3.8.2.2` in `/opt/conda` (Python 3.10). The installer checks this and stops otherwise.
 
-1. On the PC, run the bootstrap above. It also copies `install-glm-runtime.sh`, the three pinned source archives (52 MB) and four MetaX wheels (323 MB) from `projects/metax-runtime/glm-runtime/` (git-ignored; fetch them again with the pins in the installer if missing). The instance cannot download these itself: `repos.metax-tech.com` and `codeload.github.com` refuse connections from it. At about 70 KB/s this upload takes about 90 minutes.
+1. On the PC, run the bootstrap above. It also copies `install-glm-runtime.sh`, the three pinned source archives (52 MB) and four MetaX wheels (323 MB) from `serve/c550/runtimes/glm-runtime/` (git-ignored; fetch them again with the pins in the installer if missing). The instance cannot download these itself: `repos.metax-tech.com` and `codeload.github.com` refuse connections from it. At about 70 KB/s this upload takes about 90 minutes.
 2. On the server:
 
    ```bash
@@ -129,7 +129,7 @@ The installer builds the two wheels, repacks the stock image's exact-version Met
 
 ## GLM-5.3-Flash under SGLang
 
-The `glm-5.3-flash-w8a8-int8-v2-sglang` profile serves the same checkpoint as `glm-5.3-flash-w8a8-int8-v2`, but with SGLang 0.5.19 instead of vLLM. It needs a C550 image that has SGLang 0.5.19 and MACA 3.10.1 in `/opt/conda`; the stock image does not. With the `-nodcp` settings below, a run on 1 December 2026 served 1 to 128 concurrent requests without preemptions and reached 1,891 output tokens/s ([evidence](../../glm/evidence/20261201-glm53-c550-sglang-spec-mamba132/README.md)). That run used its own launch script. On 30 November 2026 (server time), `dsctl.sh` started those settings from a live RAM copy in 240 s, `test` passed, and `stop` freed all eight GPUs ([smoke test](../results/20261201-glm53-sglang-dsctl-smoke/README.md)).
+The `glm-5.3-flash-w8a8-int8-v2-sglang` profile serves the same checkpoint as `glm-5.3-flash-w8a8-int8-v2`, but with SGLang 0.5.19 instead of vLLM. It needs a C550 image that has SGLang 0.5.19 and MACA 3.10.1 in `/opt/conda`; the stock image does not. With the `-nodcp` settings below, a run on 1 December 2026 served 1 to 128 concurrent requests without preemptions and reached 1,891 output tokens/s ([evidence](../../projects/glm/evidence/20261201-glm53-c550-sglang-spec-mamba132/README.md)). That run used its own launch script. On 30 November 2026 (server time), `dsctl.sh` started those settings from a live RAM copy in 240 s, `test` passed, and `stop` freed all eight GPUs ([smoke test](../../projects/deepseek/results/20261201-glm53-sglang-dsctl-smoke/README.md)).
 
 ```bash
 MODEL=glm-5.3-flash-w8a8-int8-v2-sglang ./dsctl.sh start
@@ -144,7 +144,7 @@ MODEL=glm-5.3-flash-w8a8-int8-v2-sglang ./dsctl.sh test
 
 All three serve the model name `glm-5.3-flash-w8a8-int8-v2`, the same as the vLLM profile of that name.
 
-DCP (`DCP_SIZE=8`, on in the first two profiles) spreads the attention cache across the 8 GPUs, which raises the cache from 482,432 to 2,040,320 tokens. It needs a patch to the installed SGLang ([`sglang-dcp-norope-kv.diff`](../../metax-runtime/patches/README.md)): without it, an SGLang kernel writes the MLA cache without DCP's slot division, so it writes past the per-GPU cache of 255,040 slots and every prompt longer than about 250,000 tokens hangs after exactly 249,833 tokens of prefill, with SGLang's 300 s watchdog shutting the server down ([diagnosis](../results/20261201-glm53-sglang-dsctl-smoke/README.md#cause)). Under concurrent load the same bug crashes the server within minutes, even with short prompts: every GPU reports `Xnack Error/ATU Fault` in `set_mla_kv_buffer_kernel_norope` once the running requests together reach the per-GPU slot count (2 December 2026, twice in production). The patch edits site-packages, so rebuilding the instance drops it. `bootstrap.sh` copies it to `/root/deepseek-w8a8/patches/`, and `dsctl.sh start` refuses a `DCP_SIZE` profile until `bash patches/apply.sh sglang-dcp-norope-kv.diff` has run. With the patch, `GPU_MEM_UTIL=0.74` gives a 1,131,520-token cache. Prompts up to 576,000 tokens then answer correctly, at about 5,300 input tokens/s whatever the length, and 635,000 runs out of memory in the DSA indexer, so `--context-length 576000` is the tested setting ([measurements](../../glm/evidence/20261201-glm53-c550-sglang-dcp-hicache/README.md)). `RADIX=1` adds the GPU prefix cache, which makes a repeat read of a 128k prompt cost 0.75 s instead of 20.69 s and costs no cache capacity, but each request then holds about 3 Mamba state slots instead of 1, so the scheduler admits only 26 of 128 requests until `MAX_MAMBA` is raised, and every slot costs 3,931 cache tokens. `HICACHE_RATIO` adds a host-RAM tier below it and crashes under `DCP_SIZE`. Without `DCP_SIZE`, the cache holds 482,432 tokens in total, shared by every request running at once: about 3,770 each at 128 requests, or room for about 14 requests of 32,000 tokens. The profile file explains each SGLang flag in a comment.
+DCP (`DCP_SIZE=8`, on in the first two profiles) spreads the attention cache across the 8 GPUs, which raises the cache from 482,432 to 2,040,320 tokens. It needs a patch to the installed SGLang ([`sglang-dcp-norope-kv.diff`](patches/README.md)): without it, an SGLang kernel writes the MLA cache without DCP's slot division, so it writes past the per-GPU cache of 255,040 slots and every prompt longer than about 250,000 tokens hangs after exactly 249,833 tokens of prefill, with SGLang's 300 s watchdog shutting the server down ([diagnosis](../../projects/deepseek/results/20261201-glm53-sglang-dsctl-smoke/README.md#cause)). Under concurrent load the same bug crashes the server within minutes, even with short prompts: every GPU reports `Xnack Error/ATU Fault` in `set_mla_kv_buffer_kernel_norope` once the running requests together reach the per-GPU slot count (2 December 2026, twice in production). The patch edits site-packages, so rebuilding the instance drops it. `bootstrap.sh` copies it to `/root/deepseek-w8a8/patches/`, and `dsctl.sh start` refuses a `DCP_SIZE` profile until `bash patches/apply.sh sglang-dcp-norope-kv.diff` has run. With the patch, `GPU_MEM_UTIL=0.74` gives a 1,131,520-token cache. Prompts up to 576,000 tokens then answer correctly, at about 5,300 input tokens/s whatever the length, and 635,000 runs out of memory in the DSA indexer, so `--context-length 576000` is the tested setting ([measurements](../../projects/glm/evidence/20261201-glm53-c550-sglang-dcp-hicache/README.md)). `RADIX=1` adds the GPU prefix cache, which makes a repeat read of a 128k prompt cost 0.75 s instead of 20.69 s and costs no cache capacity, but each request then holds about 3 Mamba state slots instead of 1, so the scheduler admits only 26 of 128 requests until `MAX_MAMBA` is raised, and every slot costs 3,931 cache tokens. `HICACHE_RATIO` adds a host-RAM tier below it and crashes under `DCP_SIZE`. Without `DCP_SIZE`, the cache holds 482,432 tokens in total, shared by every request running at once: about 3,770 each at 128 requests, or room for about 14 requests of 32,000 tokens. The profile file explains each SGLang flag in a comment.
 
 ## Qwen3.8-27B under SGLang
 
@@ -164,7 +164,7 @@ The `qwen3.8-27b` profile serves the BF16 checkpoint on four C550 with SGLang 0.
 ```powershell
 $env:PORT = '<ssh-port>'
 & 'C:\Program Files\Git\bin\bash.exe' lib/xfer.sh pull /root/deepseek-w8a8/logs projects/deepseek/results/server-logs-20261029
-& 'C:\Program Files\Git\bin\bash.exe' lib/xfer.sh push projects/deepseek/server/models /root/deepseek-w8a8/models
+& 'C:\Program Files\Git\bin\bash.exe' lib/xfer.sh push serve/c550/models /root/deepseek-w8a8/models
 ```
 
 - `push LOCAL REMOTE` copies PC to server; `pull REMOTE LOCAL` copies server to PC.
@@ -215,7 +215,7 @@ Each model has a profile `models/<name>.env`. The file name is the profile name:
 
 Settings that belong to an image rather than a model live once in `runtimes/<name>.env`. `runtimes/sglang-maca-3.10.1.env` sets `PYTHON` and the MACA paths for SGLang 0.5.19 on MACA 3.10.1 in `/opt/conda`. A profile for that image sources it before its own settings and then adds to `SGLANG_ENV` with `+=`, as `models/glm-5.3-flash-w8a8-int8-v2-sglang.env` does.
 
-1. On the PC, copy `projects/deepseek/server/models/deepseek-v4-flash-w8a8.env` to `models/<name>.env`.
+1. On the PC, copy `serve/c550/models/deepseek-v4-flash-w8a8.env` to `models/<name>.env`.
 2. Set `REPO` and `REVISION`, and set `SRC` to a new folder under the tenant folder `$MODEL_STORE/`. Replace `VLLM_ENV`, `VLLM_ARGS` and `TEST_KWARGS` with that model's own settings; the DeepSeek ones only fit DeepSeek V4. Set `STATUS=experimental`, or `download-only` while it has no serving settings.
 3. Copy it to the server with the bootstrap command (add `--update` if other files changed too).
 4. On the server: `MODEL=<name> ./dsctl.sh download`. Wait for `Download complete`.
@@ -303,10 +303,10 @@ On the server, in `/root/deepseek-w8a8/`:
 - `control.json`: inference on/off switch.
 - Older `scripts/serve_*.sh` launchers point to old paths or settings. Use `dsctl.sh` instead. Other folders hold evidence from the 27–28 October experiments.
 
-On the PC: `dsctl.sh`, `models/`, `runtimes/`, this runbook and `bootstrap.sh` in `projects/deepseek/server/`; `ram_stage.py`, `server-packages.sh` and `xfer.sh` in the shared `lib/` (see [lib/README.md](../../../lib/README.md)). Offline checks, run from the workspace folder in Git Bash; they write only under `.cache/quality/`:
+On the PC: `dsctl.sh`, `models/`, `runtimes/`, this runbook and `bootstrap.sh` in `serve/c550/`; `ram_stage.py`, `server-packages.sh` and `xfer.sh` in the shared `lib/` (see [lib/README.md](../../lib/README.md)). Offline checks, run from the workspace folder in Git Bash; they write only under `.cache/quality/`:
 
-- `bash projects/deepseek/server/test_dsctl.sh`
-- `bash projects/deepseek/server/test_bootstrap.sh` (the setup step on a fake `/root`)
+- `bash serve/c550/test_dsctl.sh`
+- `bash serve/c550/test_bootstrap.sh` (the setup step on a fake `/root`)
 - `bash lib/test_xfer.sh` (also real `sftp` against a local sftp-server), and the `lib/` unit tests listed in its README
 
 ## Deployment notes
@@ -315,11 +315,11 @@ Dated records of earlier deployments. The ports, process IDs and RAM copies they
 
 ### PPU W8A8 deployment, 15 November 2026
 
-SSH port 31949 has four PPU-ZW810 devices and uses installed SGLang, FP8 KV and a 224-request cap. The service remains live after 68 audited benchmark cases, including a full warmed concurrency repeat and focused context repeats. The C550 controller commands above apply to MetaX hosts; the [PPU report](../results/20261115-0731-ppu/README.md) contains the tested PPU command, RAM recovery procedure, updated plots and benchmark evidence.
+SSH port 31949 has four PPU-ZW810 devices and uses installed SGLang, FP8 KV and a 224-request cap. The service remains live after 68 audited benchmark cases, including a full warmed concurrency repeat and focused context repeats. The C550 controller commands above apply to MetaX hosts; the [PPU report](../../projects/deepseek/results/20261115-0731-ppu/README.md) contains the tested PPU command, RAM recovery procedure, updated plots and benchmark evidence.
 
 ### W4A8 deployment — 15 November 2026
 
-SSH port 30831 has four C550 64 GiB GPUs, stock MetaX vLLM 0.28, and a live READY RAM stage for `deepseek-v4-flash-0731-w4a8`. Arithmetic acceptance passed and the complete performance matrix reached 3,160 generated tok/s and 1M context without preemptions. All 80 uncapped general-prompt responses finished. Dedicated single-client 32K retrieval scored 0/4; the user stopped further tests after diagnosis and an uncapped request. The API remains healthy. See the [W4A8 report](../results/20261115-0731-w4a8/README.md) for exact outcomes and remaining coverage.
+SSH port 30831 has four C550 64 GiB GPUs, stock MetaX vLLM 0.28, and a live READY RAM stage for `deepseek-v4-flash-0731-w4a8`. Arithmetic acceptance passed and the complete performance matrix reached 3,160 generated tok/s and 1M context without preemptions. All 80 uncapped general-prompt responses finished. Dedicated single-client 32K retrieval scored 0/4; the user stopped further tests after diagnosis and an uncapped request. The API remains healthy. See the [W4A8 report](../../projects/deepseek/results/20261115-0731-w4a8/README.md) for exact outcomes and remaining coverage.
 
 ```bash
 cd /root/deepseek-w8a8
@@ -342,7 +342,7 @@ MODEL=deepseek-v4-flash-0731-w8a8 ./dsctl.sh start
 MODEL=deepseek-v4-flash-0731-w8a8 ./dsctl.sh test
 ```
 
-The profile is tuned for throughput: context 1,048,576, `MAX_NUM_SEQS=384`, `GPU_MEM_UTIL=0.90`, `--async-scheduling`, graph decode. It reached 3,753 output tok/s with 384 concurrent short requests, against 2,948 for the earlier 504-sequence, 0.85 profile ([results](../results/20261113-0731-throughput-tuning/README.md)). To connect from the PC, forward port 8000 with `ssh -L 8000:127.0.0.1:8000 -p 31468 root@<ssh-host>`; use model `deepseek-v4-flash-0731-w8a8` at `http://127.0.0.1:8000/v1`.
+The profile is tuned for throughput: context 1,048,576, `MAX_NUM_SEQS=384`, `GPU_MEM_UTIL=0.90`, `--async-scheduling`, graph decode. It reached 3,753 output tok/s with 384 concurrent short requests, against 2,948 for the earlier 504-sequence, 0.85 profile ([results](../../projects/deepseek/results/20261113-0731-throughput-tuning/README.md)). To connect from the PC, forward port 8000 with `ssh -L 8000:127.0.0.1:8000 -p 31468 root@<ssh-host>`; use model `deepseek-v4-flash-0731-w8a8` at `http://127.0.0.1:8000/v1`.
 
 The older `deepseek-v4-flash-w8a8` profile is the preview checkpoint.
 

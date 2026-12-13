@@ -17,8 +17,8 @@ matching healthy server rather than launching a duplicate.
 
 The same checkpoint also runs on 8 MetaX C550 GPUs (13 November 2026): the
 shared C550 controller, `dsctl.sh`, serves it with profile `glm-5.3-flash-w8a8` on the runtime that
-[install-glm-runtime.sh](../metax-runtime/install-glm-runtime.sh) builds. Steps are in the
-GLM sections of the [C550 model server runbook](../deepseek/server/README.md); benchmarks and
+[install-glm-runtime.sh](../../serve/c550/runtimes/glm-runtime/install-glm-runtime.sh) builds. Steps are in the
+GLM sections of the [C550 model server runbook](../../serve/c550/README.md); benchmarks and
 acceptance are in [evidence/glm53-flash-tp8-20261113/](evidence/glm53-flash-tp8-20261113/README.md).
 A rerun on a new instance (22 November) reproduced it and the 384-sequence sweep, including
 the 3x batch-1 slowdown under `MAX_NUM_SEQS=384`:

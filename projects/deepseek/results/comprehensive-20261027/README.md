@@ -4,7 +4,7 @@
 
 Checked 29 October 2026: all **18 completed cases, 420 requests and 696,856 generated tokens** are saved locally. Six more responses are saved from the interrupted case; all six were wrong. They are excluded from those totals.
 
-These measurements describe the 27–28 October runs. Check the [server profile](../../server/models/deepseek-v4-flash-w8a8.env) for later settings.
+These measurements describe the 27–28 October runs. Check the [server profile](../../../../serve/c550/models/deepseek-v4-flash-w8a8.env) for later settings.
 
 ## Short-query tests
 

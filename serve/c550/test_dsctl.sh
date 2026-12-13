@@ -2,7 +2,7 @@
 # Offline checks of dsctl.sh: keeper parsing, that every profile loads, and how the controller turns a
 # profile into the vLLM, test and download commands. The command checks use a fixture profile written
 # here, so changing a real profile's flags never breaks them.
-# Run from the workspace root in Git Bash or Linux: bash projects/deepseek/server/test_dsctl.sh
+# Run from the workspace root in Git Bash or Linux: bash serve/c550/test_dsctl.sh
 # Writes only under .cache/quality/dsctl-tests/; removes nothing.
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -15,7 +15,7 @@ printf 'MODEL_STORE=/store\nFORBIDDEN=/staff\nDOWNLOAD_PROXY=http://127.0.0.1:31
 unset MAX_MODEL_LEN MAX_NUM_SEQS MAX_BATCHED_TOKENS GPU_MEM_UTIL PORT EXTRA_ARGS START_TIMEOUT \
     REVISION DOWNLOAD_ROUNDS REQUEST_LOG LOG_ARCHIVE_KEY
 BASE=$PWD/.cache/quality/dsctl-tests/$(date +%Y%m%d-%H%M%S)-$$
-STAGER=$here/../../../lib/ram_stage.py
+STAGER=$here/../../lib/ram_stage.py
 eval "real_$(declare -f cmd_stage)" # kept for the RECURSIVE check; the start checks stub cmd_stage out
 mkdir -p "$BASE/models" "$BASE/runtimes" "$BASE/logs" "$BASE/patches"
 cp "$here"/models/*.env "$BASE/models/"

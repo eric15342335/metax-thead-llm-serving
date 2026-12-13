@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Offline check of the bootstrap.sh setup step on a fake /root: run twice, then once more with
 # inference switched off. Run from the workspace root in Git Bash or Linux:
-#   bash projects/deepseek/server/test_bootstrap.sh
+#   bash serve/c550/test_bootstrap.sh
 # Writes only under .cache/quality/bootstrap-tests/; removes nothing.
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)

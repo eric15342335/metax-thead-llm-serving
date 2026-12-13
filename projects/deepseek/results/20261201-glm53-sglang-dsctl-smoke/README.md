@@ -27,7 +27,7 @@ prompt.
 ## DCP hang diagnosis
 
 `dcp-diag.sh` is the one-off script these runs used; `lib/longctx_probe.sh` replaced it and is what
-to run now ([how](../../../metax-runtime/patches/README.md#when-a-long-prompt-stops-making-progress)).
+to run now ([how](../../../../serve/c550/patches/README.md#when-a-long-prompt-stops-making-progress)).
 `dcp-diag.sh` (run from the server's `/root/deepseek-w8a8`, log `dcp-diag.log`) started the profile
 with `DCP_SIZE=8` and sent one retrieval prompt per target. It treated 60 s without a new prefill or
 decode log line as a hang. It then read GPU utilization three times and sent SIGABRT to each

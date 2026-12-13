@@ -2,7 +2,7 @@
 # Offline checks of install-glm-runtime.sh rerun handling: a validated runtime for this environment
 # is reused untouched, one for another environment is refused, an unvalidated one is renamed aside;
 # a source archive that is not its pinned revision, or is damaged, is refused and kept.
-# Run from the workspace root in Git Bash or Linux: bash projects/metax-runtime/test_install_glm_runtime.sh
+# Run from the workspace root in Git Bash or Linux: bash serve/c550/runtimes/glm-runtime/test_install_glm_runtime.sh
 # Writes only under .cache/quality/glm-runtime-tests/; removes nothing.
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)

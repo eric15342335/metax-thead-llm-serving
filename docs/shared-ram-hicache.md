@@ -47,7 +47,7 @@ cd /root/deepseek-w8a8 && "$PYTHON" -c 'import shared_ram_hicache; print(shared_
 
 ## 2. Configure SGLang
 
-Flags from [`glm-5.3-flash-w8a8-int8-v3-sglang.env`](../projects/deepseek/server/models/glm-5.3-flash-w8a8-int8-v3-sglang.env):
+Flags from [`glm-5.3-flash-w8a8-int8-v3-sglang.env`](../serve/c550/models/glm-5.3-flash-w8a8-int8-v3-sglang.env):
 
 ```bash
 --enable-hierarchical-cache

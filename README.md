@@ -2,7 +2,7 @@
 
 Inference experiments on MetaX C550 and T-Head PPU-ZW810 GPUs: serving recipes, benchmarks and MetaX runtime preparation.
 
-**To run the DeepSeek server, follow [projects/deepseek/server/README.md](projects/deepseek/server/README.md).**
+**To run the DeepSeek server, follow [serve/c550/README.md](serve/c550/README.md).**
 
 | Location | Contents |
 | --- | --- |

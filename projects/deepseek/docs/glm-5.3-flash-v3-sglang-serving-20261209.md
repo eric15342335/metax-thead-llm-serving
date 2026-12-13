@@ -1,6 +1,6 @@
 # GLM-5.3-Flash v3 W8A8 INT8 Serving on 8x MetaX C550 (9 December 2026)
 
-Production serving summary for `glm-5.3-flash-w8a8-int8-v3` under `SGLang 0.5.21` on 8x MetaX C550 GPUs (`TP=8`, `DCP=1`), configured with [glm-5.3-flash-w8a8-int8-v3-sglang.env](../server/models/glm-5.3-flash-w8a8-int8-v3-sglang.env) and [glm-5.3-flash-adaptive-spec.json](../server/models/glm-5.3-flash-adaptive-spec.json).
+Production serving summary for `glm-5.3-flash-w8a8-int8-v3` under `SGLang 0.5.21` on 8x MetaX C550 GPUs (`TP=8`, `DCP=1`), configured with [glm-5.3-flash-w8a8-int8-v3-sglang.env](../../../serve/c550/models/glm-5.3-flash-w8a8-int8-v3-sglang.env) and [glm-5.3-flash-adaptive-spec.json](../../../serve/c550/models/glm-5.3-flash-adaptive-spec.json).
 
 | Area | Configuration and flags | Measured capacity and results |
 | --- | --- | --- |
