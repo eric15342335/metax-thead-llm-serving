@@ -7843,6 +7843,9 @@
    "title": "GLM-5.3-Flash, no speculation, coding traffic"
   },
   {
+   "charts": [
+    "concurrency.png"
+   ],
    "constituents": [
     "20261213-c550-glm-5.3-flash-dflash2-b1-64-082",
     "20261213-c550-glm-5.3-flash-dspark-g8-b1-64-0.78",
@@ -7917,6 +7920,9 @@
    "title": "GLM-5.3-Flash: speculative modes, batch 1 to 4 repeat"
   },
   {
+   "charts": [
+    "concurrency.png"
+   ],
    "constituents": [
     "20261213-c550-glm-5.3-flash-dflash2-agentic",
     "20261213-c550-glm-5.3-flash-dspark-g8-agentic",
@@ -7944,6 +7950,9 @@
    "title": "GLM-5.3-Flash: four speculative modes under agentic traffic"
   },
   {
+   "charts": [
+    "concurrency.png"
+   ],
    "constituents": [
     "20261213-c550-glm-5.3-flash-dflash2-coding",
     "20261213-c550-glm-5.3-flash-dspark-g8-coding",
