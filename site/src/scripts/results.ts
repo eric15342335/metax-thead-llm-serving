@@ -155,7 +155,7 @@ function chart(): void {
   };
   if (!runs.length) {
     list(contract, ["No runs selected"]);
-    show("Select 1 to 6 benchmark runs below to plot concurrency curves, or load a preset.");
+    show("No runs selected. Check 1 to 6 rows in the table below, or pick a preset under the chart.");
     return;
   }
   const models = [...new Set(runs.map((r) => r.model))];
@@ -163,7 +163,7 @@ function chart(): void {
   if (models.length > 1 || loads.length > 1) {
     list(contract, [`Comparing ${runs.length} runs`]);
     show(
-      `Incompatible comparison: selected runs mix different models or workloads (${models.join(" vs ")}${loads.length > 1 ? `; ${loads.join(" vs ")}` : ""}). Keep runs of one model and one workload to plot them.`,
+      `Charts require one model and one workload. Selection spans ${models.join(" vs ")}${loads.length > 1 ? `, ${loads.join(" vs ")}` : ""}. Narrow the selection to compare.`,
       true,
     );
     return;
@@ -284,7 +284,7 @@ for (const row of rows) {
     notice.textContent = "";
     if (box.checked && selected.length >= MAX) {
       box.checked = false;
-      notice.textContent = "Maximum 6 runs per chart. Uncheck one run to add another.";
+      notice.textContent = "Chart limit is 6 curves. Uncheck a run to add another.";
       return;
     }
     selected = box.checked ? [...selected, id] : selected.filter((s) => s !== id);

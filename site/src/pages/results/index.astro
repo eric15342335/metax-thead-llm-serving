@@ -126,7 +126,7 @@ const c = (r: (typeof runs)[number], level: number) => at(mainSeries(r)?.short ?
       <div class="canvas">
         <div class="chart" id="compare-chart"></div>
         <div class="message" data-message hidden></div>
-        <noscript><p class="muted">The comparison chart needs JavaScript; every run's numbers are in the table below and on its page.</p></noscript>
+        <noscript><p class="muted">Enable JavaScript to plot curves here. Every run's numbers remain in the table below and on each run page.</p></noscript>
       </div>
       <div class="presets" data-presets hidden>
         <div class="seps"><ul>
@@ -202,7 +202,7 @@ const c = (r: (typeof runs)[number], level: number) => at(mainSeries(r)?.short ?
             <td colspan="8">
               <div class="seps">
                 <ul>
-                  <li>No runs match the current filters.</li>
+                  <li>No runs match these filters.</li>
                   <li><button type="button" class="link" data-include>Include historical and failed runs</button></li>
                   <li><button type="button" class="link" data-reset>Reset all filters</button></li>
                 </ul>
