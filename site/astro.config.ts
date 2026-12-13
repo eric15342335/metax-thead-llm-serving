@@ -75,8 +75,8 @@ export default defineConfig({
         {
           label: "Serving",
           items: [
-            { label: "MetaX C550", link: "/serve/c550/" },
-            { label: "T-Head PPU-ZW810", link: "/serve/ppu-zw810/" },
+            { label: "Serving on MetaX C550", link: "/serve/c550/" },
+            { label: "Serving on T-Head PPU-ZW810", link: "/serve/ppu-zw810/" },
           ],
         },
         { label: "Reports", collapsed: true, items: [{ autogenerate: { directory: "reports" } }] },
