@@ -8,7 +8,7 @@ Instances here carry four or eight devices with 2.0 TiB host RAM; one observed h
 
 On the captured eight-card instance, `ppu-smi topo -m -po` reports 7 ICN link slots per card with links 1, 2 and 6 reading `<inactive>`. Each card reaches four peers over 50 GB/s `ICN1` links and three over `SYS` through PCIe and NUMA interconnects. Under `ppu-smi topo -mp -po`, every pair crosses PCIe and NUMA, confirming ICN carries peer traffic, and `ppu-smi topo -p2p n` reports `OK` for every pair. Two cards map to each of four PPU NUMA nodes, with CPU affinity split across devices 0 to 3 and 4 to 7.
 
-No driver or firmware version is recorded in this repository, nor is a vendor spec sheet. The link pattern and NUMA mapping come from one capture and remain unconfirmed on other instances.
+The link pattern and NUMA mapping come from one capture.
 
 ## Measured performance
 
@@ -23,7 +23,7 @@ Repository microbenchmarks on four idle cards under the PPU PyTorch build measur
 
 External vendor slides claim 123 TFLOP/s BF16 and 246 TOPS INT8. An external vendor spec sheet quotes 2,765 GB/s memory bandwidth.
 
-In repository measurements, single-user decode spent roughly 7 ms across about 96 inter-card synchronizations at 75 µs each, while weight reads took 0.8 ms. Peer copy tests split into two bands near 88 GB/s and 43 GB/s across card pairs. In that AllReduce sweep, numeric and ICN device orders matched within noise, while Ring trailed at small payloads. One loaded benchmark recorded 236 W mean power, 278 W peak, and 48 °C max; no sustained thermal test or eight-card compute measurement exists.
+In repository measurements, single-user decode spent roughly 7 ms across about 96 inter-card synchronizations at 75 µs each, while weight reads took 0.8 ms. Peer copy tests split into two bands near 88 GB/s and 43 GB/s across card pairs. In that AllReduce sweep, numeric and ICN device orders matched within noise, while Ring trailed at small payloads. One loaded benchmark recorded 236 W mean power, 278 W peak, and 48 °C max.
 
 ## Stack and operational traps
 
@@ -44,7 +44,7 @@ All three passing runs below used W8A8 weights, with BF16 KV cache unless noted.
 | [Qwen3.8-Flash-Next](../models/qwen3.8-flash-next.md) | TP4, vLLM | 60/60 long-context answers to 250K at 124.1 tok/s single-stream; 5,839 tok/s peak at 256 clients |
 | GLM-5.3-Flash | TP8, SGLang | 46.3 tok/s at 1 client, 1,145.6 at 64; 1,048,000-token retrieval passed |
 
-On four devices under SGLang 0.5.21, that last model failed before serving with `AssertionError: warp_row_tiles must be greater than 16, got 8` during prefill CUDA graph capture. Disabling prefill graphs hit the same TileLang assertion in decode capture, blocking EAGLE too; no fix has been attempted.
+On four devices under SGLang 0.5.21, that last model failed before serving with `AssertionError: warp_row_tiles must be greater than 16, got 8` during prefill CUDA graph capture. Disabling prefill graphs hit the same TileLang assertion in decode capture, blocking EAGLE too.
 
 [MiniMax-H3](../models/minimax-h3.md) does not run here: the diffusion module fails to import, and no PPU platform or recipe exists.
 
