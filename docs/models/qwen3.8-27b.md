@@ -10,7 +10,7 @@ The profile's `test` request uses `low` reasoning effort. With thinking off, the
 
 ## Qwen3.8-27B under SGLang
 
-The `qwen3.8-27b` profile serves the BF16 checkpoint on four C550 cards using SGLang 0.5.19, with images and speculative decoding from the checkpoint's own draft layer. It needs the same image as the GLM SGLang profiles and remains `experimental` until a start and test on the hardware have passed.
+The `qwen3.8-27b` profile serves the BF16 checkpoint on four C550 cards using SGLang 0.5.19, with images and speculative decoding from the checkpoint's own draft layer. It needs the same image as the GLM SGLang profiles and is still marked `experimental`.
 
 ```bash
 ./dsctl.sh start qwen3.8-27b
