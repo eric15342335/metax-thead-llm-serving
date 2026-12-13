@@ -296,7 +296,8 @@ cmd_stage() {
         if [ -n "$RECURSIVE" ]; then
             [ -n "$(find "$SRC" -name '*.safetensors' -print -quit)" ] || die "No *.safetensors files in $SRC"
         else
-            compgen -G "$SRC/*.safetensors" >/dev/null || die "No *.safetensors files in $SRC"
+            compgen -G "$SRC/*.safetensors" >/dev/null || compgen -G "$SRC/*.gguf" >/dev/null ||
+                die "No *.safetensors or *.gguf files in $SRC"
             sub=$(find "$SRC" -mindepth 1 -maxdepth 1 -type d ! -name .download -printf '%f ')
             [ -z "$sub" ] || log "WARNING: subfolders are not copied into RAM: $sub"
         fi
