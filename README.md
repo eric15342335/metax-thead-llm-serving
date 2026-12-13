@@ -10,7 +10,7 @@ Inference experiments on MetaX C550 and T-Head PPU-ZW810 GPUs: serving recipes, 
 | [GLM](projects/glm/README.md) | One-command RAM-first PPU inference launcher, APT setup, download tools and evidence; GLM-5.3-Flash on 8 C550 GPUs runs through the DeepSeek controller (profile, benchmarks and acceptance linked there) |
 | [Qwen3.8](projects/qwen38/README.md) | Qwen3.8-Flash-Next W8A8 with images and tools on 4 PPUs: launch script, the flags that make images and answers work, smoke test, benchmarks |
 | [MiniMax-H3](projects/minimax-h3/README.md) | Four-C550 deployment in progress: APT pins recorded, isolated Python 3.10 runtime build running |
-| [C550 microbenchmarks](projects/server-audit/benchmarks/benchmarks.md) | GEMM, memory, copy and collective benchmarks of the C550 host, and the scripts that ran them |
+| [C550 microbenchmarks](results/20261024-c550-host-microbenchmarks/benchmarks.md) | GEMM, memory, copy and collective benchmarks of the C550 host, and the scripts that ran them |
 | [MetaX runtime](projects/metax-runtime/README.md) | [Image refresh tool](projects/metax-runtime/maca-image/README.md): rebuilds any MetaX image with Ubuntu and Python updates, a MetaX nvtop and optionally an SGLang branch, never replacing a vendor-compiled wheel. Also the superseded MACA 3.9.1 / vLLM 0.32 image route (local archives, never GPU-tested), build logs, source audit, upgrade notes, and the native GLM-5.3 runtime installer for the C550 instances |
 | [Shared tools](lib/README.md) | One copy of the code every model uses: copy helper, RAM copier, benchmark collector, long-context prompts. Downloads use the official `ms-hub` CLI |
 | [Quality checks](tools/quality/README.md) | Ruff, Pylint, mypy and pyscn gate for changed Python |

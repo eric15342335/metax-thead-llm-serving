@@ -421,7 +421,7 @@ that is about 64 GB/s per port per direction, hence roughly 448 GB/s per card pe
 **896 GB/s bidirectional** — the figure from the original tip, now derivable from vendor-reported
 speed and width rather than quoted. It is still a link-rate derivation, not a measurement.
 Measured all-reduce and peer-copy bandwidth is in
-[projects/server-audit/benchmarks/interconnect.md](../../server-audit/benchmarks/interconnect.md).
+[projects/server-audit/benchmarks/interconnect.md](../../../results/20261024-c550-host-microbenchmarks/interconnect.md).
 
 ## Baselines to beat
 
@@ -494,6 +494,6 @@ checked on the instance is recorded under "What is verified" with the file it wa
 Of the figures in those suggestions, 896 GB/s is now derived from `mx-smi mxlk --show -i 0` (see
 "Interconnect figures, from the vendor's own tool"), and the all-reduce latency it was standing in
 for has been measured directly in
-[projects/server-audit/benchmarks/interconnect.md](../../server-audit/benchmarks/interconnect.md).
+[projects/server-audit/benchmarks/interconnect.md](../../../results/20261024-c550-host-microbenchmarks/interconnect.md).
 The **90 all-reduces per forward pass** is still unverified: every per-pass figure that uses it
 scales linearly with it, and only a profile or an NVTX trace would settle it.

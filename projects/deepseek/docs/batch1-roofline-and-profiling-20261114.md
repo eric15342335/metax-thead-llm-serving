@@ -13,7 +13,7 @@ which covers the fixes; this file covers the arithmetic and the measurement plan
 | W8A8 checkpoint bytes | ~297 GB | `../results/20261113-0731-throughput-tuning/` and the TP8 capacity note in the 13 November research |
 | Bytes per parameter | 1.046 | 297 GB / 284B; `expert_dtype: int8`, non-expert tensors heavier |
 | Layers, experts | 43 layers, 256 routed + 1 shared, top-6 | `../deployment/research/0731-compat-2026-10-26/metax--DeepSeek-V4-Flash-0731-W8A8-config.json` |
-| Measured per-card streaming bandwidth | 1.146-1.201 TB/s | [server audit](../../server-audit/benchmarks/benchmarks.md) device copy and fill, 256 MiB buffers |
+| Measured per-card streaming bandwidth | 1.146-1.201 TB/s | [server audit](../../../results/20261024-c550-host-microbenchmarks/benchmarks.md) device copy and fill, 256 MiB buffers |
 | Measured per-card BF16 GEMM | 247-255 TFLOP/s | same table |
 | Measured batch-1 decode | 62.6-63.2 tok/s, TPOT p50 15.5 ms | `../results/20261113-0731-throughput-tuning/batch1-attempts.md` |
 
@@ -178,7 +178,7 @@ has moved.
 
 ## Sources
 
-Workspace evidence: [server audit benchmarks](../../server-audit/benchmarks/benchmarks.md),
+Workspace evidence: [server audit benchmarks](../../../results/20261024-c550-host-microbenchmarks/benchmarks.md),
 [comprehensive tables](../../../results/20261113-c550-deepseek-v4-flash-0731-comprehensive/tables.md),
 [batch-1 attempts](../../../results/20261113-c550-deepseek-v4-flash-0731-throughput-tuning/batch1-attempts.md),
 `../results/eager-20261027-2048/` (profiler output and all-reduce summary),

@@ -25,7 +25,7 @@ measurement.
 
 Four ranks on GPU 4, 5, 6 and 7 — all on NUMA node 1 — under `torchrun`, 200 timed iterations per
 cell after at least 20 warmups, timed with CUDA events. GPU#3 was unavailable at the time
-(see [the all-reduce research note](../../metax-runtime/research/sglang-custom-allreduce-maca.md)),
+(see [the all-reduce research note](../../projects/metax-runtime/research/sglang-custom-allreduce-maca.md)),
 which is why this is a 4-rank measurement and not the 8 the server actually runs.
 
 Two timings per cell, because at these sizes the measurement overhead is the same order as the
@@ -91,7 +91,7 @@ a per-pass cost by the 11.43 ms per-token TPOT overstates the share by that same
 
 17.40 ms is the measured 1-client TPOT with no speculation, 11.43 ms the 2-step NEXTN TPOT, and
 2.210 the 2-step accept length of that same run, all from the
-[MTP tuning report](../../../results/20261208-c550-glm-5.3-flash-sglang-mtp-tuning/README.md).
+[MTP tuning report](../20261208-c550-glm-5.3-flash-sglang-mtp-tuning/README.md).
 
 The batched row is the honest one: **roughly 1.8 ms, about 10% of an unspeculated decode pass and
 about 7% of a 2-step speculated one** — or, per accepted token, `1.82 / 2.210 ≈ 0.82 ms`, which is
