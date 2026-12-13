@@ -12,7 +12,7 @@ The user has authorized Python 3.10, ignoring the adapter's Requires-Python >=3.
 
 The pinned official adapter is `MetaX-MACA/vllm-omni-metax` commit `35cc3687bba127a760331bea9466bf554dce028b`. Its sources and `tests/minimax_h3` are under `/root/minimax-h3/src/vllm-omni-metax`; the plugin is not installed or validated. SDK repacking will call the existing [install-glm-runtime.sh](../../serve/c550/runtimes/glm-runtime/install-glm-runtime.sh) function and Foretoken's existing sdk_audio.py, without duplicating the logic. No files under projects/metax-runtime/ were edited and no Docker command ran.
 
-Target: `inference-video--1046106c8bc5-onyuttqivt`, SSH port 32063, four C550 GPUs (0–3, 64 GiB each), MACA 3.8.2.6, KMD 3.8.30, 2 TiB RAM, 699 GiB `/dev/shm`. [Inventory](https://github.com/eric15342335/metax-thead-llm-serving/blob/123f5b7096f126271d7955f92fb338673468bf77/projects/minimax-h3/evidence/20261113-32063/host-final.log) records idle GPUs; these memory values are not inference peaks. Startup time, generation latency and peak host/GPU memory are unmeasured. No video exists.
+Target: `inference-video--1046106c8bc5-onyuttqivt`, the 13 November 2026 C550 instance, four C550 GPUs (0–3, 64 GiB each), MACA 3.8.2.6, KMD 3.8.30, 2 TiB RAM, 699 GiB `/dev/shm`. [Inventory](https://github.com/eric15342335/metax-thead-llm-serving/blob/123f5b7096f126271d7955f92fb338673468bf77/projects/minimax-h3/evidence/20261113-32063/host-final.log) records idle GPUs; these memory values are not inference peaks. Startup time, generation latency and peak host/GPU memory are unmeasured. No video exists.
 
 The read-only model source is `$MODEL_STORE/minimax-h3-fl2va`. `FL2VA/`, root `model_index.json` and `.download/complete.json` are present. No model files were read, staged or verified. The shared [ram_stage.py](../../lib/ram_stage.py) supports `--recursive`; its previous quality gate and two tests passed ([validation](https://github.com/eric15342335/metax-thead-llm-serving/blob/123f5b7096f126271d7955f92fb338673468bf77/projects/minimax-h3/evidence/20261113-32063/validation.txt)). No custom Python changed in this continuation.
 
@@ -24,7 +24,7 @@ Use authorized escalation for every Git Bash/SSH/transfer command; keep other wo
 & 'C:\Program Files\Git\bin\bash.exe' -lc 'SSH_AUTH_SOCK=/tmp/g/b /tmp/g/r4 "hostname"'
 ```
 
-Keep the unlocked agent intact, use only port 32063, keep remote work under `/root/`, bind servers to `127.0.0.1`, and run long jobs detached. Full TP4 launch and acceptance commands remain in the task, subject to the user's corrections.
+Keep the unlocked agent intact, use only that instance, keep remote work under `/root/`, bind servers to `127.0.0.1`, and run long jobs detached. Full TP4 launch and acceptance commands remain in the task, subject to the user's corrections.
 
 Decision required: May I restrict the shared package helper to the H3-required build tools and retry with dependency upgrades still forbidden?
 

@@ -8,17 +8,17 @@ Follow **[server/README.md](../../serve/c550/README.md)**. It covers SSH, `./dsc
 
 ## PPU W8A8 deployment, 15 November 2026
 
-SSH port 31949 serves DeepSeek V4 Flash 0731 W8A8 on four PPU-ZW810 96 GiB devices, using installed SGLang 0.5.17, TP4, FP8 KV, full decode graphs and a 224-request running cap. Peak output is 3,687 tok/s; the full warmed repeat reaches 3,685. The audited 68-case suite covers 7,875 requests, concurrency through 384, and context through 998,863 tokens. Selected-profile larger-budget retrieval passes 41/41; all 48 real-query requests finish naturally. Cold-compilation effects are labeled separately from warmed results. The service and RAM keeper remain live. Use the [PPU report, updated plots and startup command](../../results/20261115-ppu-zw810-deepseek-v4-flash-0731-vllm/README.md) for this hardware.
+The 15 November 2026 PPU-ZW810 instance serves DeepSeek V4 Flash 0731 W8A8 on four PPU-ZW810 96 GiB devices, using installed SGLang 0.5.17, TP4, FP8 KV, full decode graphs and a 224-request running cap. Peak output is 3,687 tok/s; the full warmed repeat reaches 3,685. The audited 68-case suite covers 7,875 requests, concurrency through 384, and context through 998,863 tokens. Selected-profile larger-budget retrieval passes 41/41; all 48 real-query requests finish naturally. Cold-compilation effects are labeled separately from warmed results. The service and RAM keeper remain live. Use the [PPU report, updated plots and startup command](../../results/20261115-ppu-zw810-deepseek-v4-flash-0731-vllm/README.md) for this hardware.
 
 ## Current W4A8 deployment — 15 November 2026
 
-DeepSeek V4 Flash 0731 W4A8 serves on four C550 64 GiB GPUs at SSH port 30831, using the stock MetaX vLLM 0.28 runtime and the live RAM checkpoint. Use `MODEL=deepseek-v4-flash-0731-w4a8 bash /root/deepseek-w8a8/dsctl.sh start` and `test`. The arithmetic smoke passed. The profile keeps a 1M context limit, BF16 KV, 256 sequences and 0.85 memory utilization.
+DeepSeek V4 Flash 0731 W4A8 serves on four C550 64 GiB GPUs (the 15 November 2026 four-C550 instance), using the stock MetaX vLLM 0.28 runtime and the live RAM checkpoint. Use `MODEL=deepseek-v4-flash-0731-w4a8 bash /root/deepseek-w8a8/dsctl.sh start` and `test`. The arithmetic smoke passed. The profile keeps a 1M context limit, BF16 KV, 256 sequences and 0.85 memory utilization.
 
 The full performance suite completed through 384 clients and 1M context: peak 3,160 generated tok/s, single-client 58.9 tok/s, no preemptions. All 80 uncapped general-prompt responses finished, but dedicated single-client 32K retrieval scored 0/4. The user stopped further tests after diagnosis and an uncapped request; retrieval acceptance remains failed. The API remains healthy. See the [W4A8 report and evidence](../../results/20261115-c550-deepseek-v4-flash-0731-w4a8/README.md). Ubuntu packages were fully upgraded at the user's request, and C550-enabled nvtop 3.3.2 detects all four devices.
 
 ## W8A8 deployment — 30 October 2026
 
-- DeepSeek V4 Flash 0731 W8A8 is running on the instance at SSH port 32627 with MetaX vLLM 0.28.0 / MACA 3.8.2.6. `MODEL=deepseek-v4-flash-0731-w8a8 ./dsctl.sh test` returned `258` and `PASS`; the service is configured for a 1,048,576-token limit and `MAX_NUM_SEQS=504`.
+- DeepSeek V4 Flash 0731 W8A8 is running on the 30 October 2026 C550 instance with MetaX vLLM 0.28.0 / MACA 3.8.2.6. `MODEL=deepseek-v4-flash-0731-w8a8 ./dsctl.sh test` returned `258` and `PASS`; the service is configured for a 1,048,576-token limit and `MAX_NUM_SEQS=504`.
 - The checkpoint is loaded from its authorized tenant folder into RAM, held by keeper PID 7993, then served on loopback port 8000. It remains in RAM after vLLM stops; an instance restart loses the RAM copy. Use the 0731 profile for this deployment.
 - The same instance now has `htop`, `btop`, and MetaX-enabled `nvtop` 3.3.2. Ubuntu packages were upgraded with `apt-get full-upgrade --no-remove` (67 upgraded, none removed). Runtime startup and the smoke request passed after the upgrade.
 
