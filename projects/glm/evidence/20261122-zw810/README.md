@@ -23,13 +23,13 @@ The frozen TP8 launcher completed startup from the live RAM checkpoint. The serv
 
 The first short C1 replicate completed 16 requests at 45.84 output tokens/s. Median first-text latency was 119.53 ms and median TPOT was 21.71 ms. The remaining replicates are needed to estimate variance and apply the promotion thresholds.
 
-The first replicate took 17.9 minutes for 49,223 output tokens. Nine requests stopped naturally and seven reached the 4,096-token cap. Raw request records, telemetry, metrics snapshots and the server-info response are preserved in baseline-c1-r1.tar.
+The first replicate took 17.9 minutes for 49,223 output tokens. Nine requests stopped naturally and seven reached the 4,096-token cap. Its raw records (baseline-c1-r1.tar) were deleted on 13 December 2026: the second replicate reproduced it.
 
 The first 16,384-token output-cap C1 replicate completed all four requests naturally at 46.03 output tokens/s and 21.69 ms median TPOT. The first C256 replicate completed all 256 requests at 2,036.96 output tokens/s and 68.80 ms median TPOT. Of those, 147 stopped naturally. The scheduler reached 237 active requests with nine still queued in one sample. The one-second retraction guard did not trigger in the first C256 run.
 
 The completed C256 and 16K-output C1 records, telemetry, and before/after metrics are in baseline-r1-extra.tar. Use the current baseline replicates for A/B comparisons. The October results provide historical context because the original expanded C256 input file was unavailable and this run rebuilt it from the preserved 16-query corpus.
 
-The second short C1 replicate completed 16 requests at 46.06 output tokens/s and 21.63 ms median TPOT. Seven stopped naturally. Its raw requests and telemetry are preserved in baseline-c1-r2.tar.
+The second short C1 replicate completed 16 requests at 46.06 output tokens/s and 21.63 ms median TPOT. Seven stopped naturally. Its raw records (baseline-c1-r2.tar) were deleted on 13 December 2026 for the same reason.
 
 The full payload sweep also showed two larger differences under the default algorithm. At 48 KiB, ICN order took 61.97 µs versus 74.90 µs for numeric order (17.26% lower). At 8 MiB, it took 159.10 µs versus 211.35 µs (24.72% lower). These are single timed trials per cell. The 48 KiB result meets the microbenchmark threshold for taking the ICN order into the serving A/B.
 
