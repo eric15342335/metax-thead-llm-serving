@@ -1,6 +1,7 @@
 # Private material kept on this PC only: the old git history, server and storage settings.
 /.private/
 /server.env
+/log-archive.pub.asc
 # Kept on this PC, not published: working notes and agent skills, the persona dataset engine,
 # the cluster network and hardware audits, the SSH tunnel, and old zipped history.
 /.planning/
