@@ -238,6 +238,14 @@ swept=$(launch() { shift 2 && echo "${*: -3:1} ${*: -2:1}"; } && running() { :; 
 check "start also finishes older folders that no archiver holds" "$swept" \
     "42 $BASE/logs/requests/s1
 $BASE/scripts/log-archive.sh $BASE/logs/requests/s0"
+# With LOG_ARCHIVE_KEY set, start runs the archiver's self-test first and refuses SGLang when it fails.
+command mkdir -p "$BASE/scripts"
+printf '[ "${SELF_TEST:-}" = ok ] && [ "$1" = --self-test ]\n' > "$BASE/scripts/log-archive.sh"
+check "a failing archive self-test stops an SGLang start" \
+    "$( (MODEL=fixture-sglang LOG_ARCHIVE_KEY=ABC && load_profile && cmd_start) 2>&1 | grep -c 'cannot be encrypted')" 1
+(MODEL=fixture-sglang LOG_ARCHIVE_KEY=ABC SELF_TEST=ok && export SELF_TEST && load_profile && cmd_start) > /dev/null 2>&1 &&
+    passed=started || passed=refused
+check "a passing archive self-test lets SGLang start" "$passed" started
 
 # An ENGINE=diffusion profile: the video entry point, served through the LINK_NAME symlink so
 # SGLang's registry recognizes the folder name, with NUM_GPUS reaching both the flag and the profile.

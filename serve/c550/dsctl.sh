@@ -387,6 +387,12 @@ cmd_start() {
         ! PYTHON=$PYTHON bash "$BASE/patches/apply.sh" --check sglang-dcp-norope-kv.diff > /dev/null 2>&1; then
         die "DCP_SIZE needs sglang-dcp-norope-kv.diff applied. Next: bash $BASE/patches/apply.sh sglang-dcp-norope-kv.diff"
     fi
+    # With LOG_ARCHIVE_KEY set, the request logs must be encrypted: check the archiver can do it first.
+    if [ "$ENGINE" = sglang ] && [ "$REQUEST_LOG" != 0 ] && [ -n "${LOG_ARCHIVE_KEY:-}" ] && [ -z "$DRY_RUN" ] &&
+        ! env LOG_ARCHIVE_KEY="$LOG_ARCHIVE_KEY" LOG_ARCHIVE_PUBKEY="$BASE/log-archive.pub.asc" \
+            LOG_ARCHIVE_GNUPGHOME="$BASE/log-archive-gnupg" bash "$BASE/scripts/log-archive.sh" --self-test; then
+        die "LOG_ARCHIVE_KEY is set but the request logs cannot be encrypted (see above), so SGLang does not start"
+    fi
     if [ "$ENGINE" != diffusion ]; then # a video server batches by request, not by sequence
         case $MAX_NUM_SEQS in
             1 | 2 | 4) ;;
