@@ -33,7 +33,8 @@ fi
 w=$r/ws
 mkdir -p "$w/serve/c550/runtimes/glm-runtime" "$r/bin"
 cp -r "$here/../../lib" "$w/"
-cp -r "$here/bootstrap.sh" "$here/dsctl.sh" "$here/README.md" "$here/models" "$here/patches" "$w/serve/c550/"
+cp -r "$here/bootstrap.sh" "$here/dsctl.sh" "$here/README.md" "$here/models" "$here/patches" "$here/embeddinggemma-2" \
+    "$w/serve/c550/"
 cp "$here"/runtimes/*.env "$w/serve/c550/runtimes/"
 cp "$here/runtimes/glm-runtime/install-glm-runtime.sh" "$w/serve/c550/runtimes/glm-runtime/"
 printf 'SERVER=root@test\nFORBIDDEN=/staff\n' > "$w/server.env"
@@ -64,8 +65,9 @@ code=0
 FAKE_SENT=$r/sent.tsv PATH=$r/bin:$PATH SSH=ssh PORT=1 bash "$w/serve/c550/bootstrap.sh" > "$r/bootstrap.txt" 2>&1 ||
     code=$?
 if [ $code = 0 ] && grep -qxF "/root/deepseek-w8a8/shared_ram_hicache.py	$w/lib/shared_ram_hicache.py" "$r/sent.tsv" &&
+    grep -qxF "/root/deepseek-w8a8/embeddinggemma-2/embed.sh	$w/serve/c550/embeddinggemma-2/embed.sh" "$r/sent.tsv" &&
     grep -q setup-ran "$r/bootstrap.txt"; then
-    echo "ok   bootstrap copies the HiCache backend to /root/deepseek-w8a8/; files in $r"
+    echo "ok   bootstrap copies the HiCache backend and the embedding scripts; files in $r"
 else
     echo "FAIL bootstrap copy check (exit $code); files in $r"
     exit 1
