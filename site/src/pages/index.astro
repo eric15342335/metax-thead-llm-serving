@@ -23,13 +23,11 @@ const others = [...new Set(runs.filter((r) => r.model !== "none").map((r) => `${
   .filter((key) => !covered.has(key))
   .map((key) => runs.filter((r) => `${r.gpu.name}|${r.model}` === key).sort(newestFirst)[0])
   .sort((a, b) => a.gpu.name.localeCompare(b.gpu.name) || a.model.localeCompare(b.model));
-// EmbeddingGemma 2 has no run folder: serve/c550/deploy.sh starts it beside GLM on a C550 node.
-const embedding = 1;
-const rowsOn = (gpu: string) =>
-  groups.filter((g) => g.comparison.gpu.name === gpu).reduce((n, g) => n + g.leaders.length, 0) +
-  others.filter((r) => r.gpu.name === gpu).length +
-  (gpu === "c550" ? embedding : 0);
-const total = gpus.reduce((n, g) => n + rowsOn(g), 0);
+// The hardware tabs count recommended rows only, and show only when more than one GPU has
+// a current setup.
+const rowsOn = (gpu: string) => groups.filter((g) => g.comparison.gpu.name === gpu).reduce((n, g) => n + g.leaders.length, 0);
+const setupGpus = gpus.filter((g) => rowsOn(g) > 0);
+const total = setupGpus.reduce((n, g) => n + rowsOn(g), 0);
 const range = (levels: number[]) => (levels.length > 1 ? `c=${levels[0]} to ${levels.at(-1)}` : `c=${levels[0]}`);
 
 // Featured comparison: the newest current comparison of short prompts.
@@ -82,10 +80,14 @@ const archived = runs.length - currentRuns.length;
     <section class="section" aria-labelledby="setups">
       <div class="section-head">
         <h2 id="setups">Current Recommended Setups</h2>
-        <div class="tabs" data-gpu-tabs role="group" aria-label="Hardware">
-          <button type="button" data-gpu="" aria-pressed="true">All ({total})</button>
-          {gpus.map((g) => <button type="button" data-gpu={g} aria-pressed="false">{gpuName(g)} ({rowsOn(g)})</button>)}
-        </div>
+        {
+          setupGpus.length > 1 && (
+            <div class="tabs" data-gpu-tabs role="group" aria-label="Hardware">
+              <button type="button" data-gpu="" aria-pressed="true">All ({total})</button>
+              {setupGpus.map((g) => <button type="button" data-gpu={g} aria-pressed="false">{gpuName(g)} ({rowsOn(g)})</button>)}
+            </div>
+          )
+        }
       </div>
       <p class="muted small note">From the current comparison runs: the fastest speculation setting over each concurrency range.</p>
       <table class="data setups">
@@ -134,28 +136,36 @@ const archived = runs.length - currentRuns.length;
       </table>
 
       <h3 class="others-head">Other models: newest run</h3>
-      <ul class="plain others">
-        <li data-gpu="c550">
-          <span>EmbeddingGemma 2</span>
-          <span class="nowrap muted">MetaX C550 node, CPU</span>
-          <span>Deployed beside GLM-5.3-Flash by the <a href={url("/runbooks/deploy-glm/")}>deploy runbook</a>; no benchmark run recorded.</span>
-        </li>
-        {
-          others.map((r) => (
-            <li data-gpu={r.gpu.name}>
-              <span>{modelName(r.model)}</span>
-              <span class="nowrap muted">{hardware(r)}</span>
-              <div class="seps">
-                <ul>
-                  <li><a href={runUrl(r.run)}>{r.title}</a></li>
-                  <li class="mono">{r.date}</li>
-                  <li><StatusPill status={r.status} /></li>
-                </ul>
-              </div>
-            </li>
-          ))
-        }
-      </ul>
+      {
+        gpus.map((g) => (
+          <div class="others-group" data-gpu={g}>
+            <h4 class="others-gpu">{gpuName(g)}</h4>
+            <ul class="plain others">
+              {g === "c550" && (
+                <li>
+                  <span>EmbeddingGemma 2</span>
+                  <span class="nowrap muted">Node CPU</span>
+                  <span>Deployed beside GLM-5.3-Flash by the <a href={url("/runbooks/deploy-glm/")}>deploy runbook</a>; no benchmark run recorded.</span>
+                </li>
+              )}
+              {others
+                .filter((r) => r.gpu.name === g)
+                .map((r) => (
+                  <li>
+                    <span>{modelName(r.model)}</span>
+                    <span class="nowrap muted">{hardware(r)}</span>
+                    <div class="seps">
+                      <ul>
+                        <li class="pretty"><a href={runUrl(r.run)}>{r.title}</a></li>
+                        <li class="nowrap"><span class="mono">{r.date}</span> <StatusPill status={r.status} /></li>
+                      </ul>
+                    </div>
+                  </li>
+                ))}
+            </ul>
+          </div>
+        ))
+      }
     </section>
 
     {
@@ -282,6 +292,17 @@ const archived = runs.length - currentRuns.length;
     color: var(--lab-text);
     background: var(--lab-surface);
   }
+  .others-gpu {
+    margin: 0.75rem 0 0;
+    padding-bottom: 0.25rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--lab-secondary);
+    border-bottom: 1px solid var(--lab-grid);
+  }
+  .pretty {
+    text-wrap: pretty;
+  }
   .others-head {
     margin: 1.25rem 0 0.375rem;
     font-size: 0.875rem;
@@ -381,8 +402,8 @@ const archived = runs.length - currentRuns.length;
     }
     .setups tr.group th {
       grid-column: 1 / -1;
-      background: none;
-      padding: 0 !important;
+      padding: 0.375rem 0.5rem !important;
+      border-radius: 4px;
     }
     .setups td {
       border: 0 !important;
@@ -418,7 +439,7 @@ const archived = runs.length - currentRuns.length;
       const button = (event.target as HTMLElement).closest<HTMLButtonElement>("button[data-gpu]");
       if (!button) return;
       for (const b of group.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b === button));
-      for (const item of document.querySelectorAll<HTMLElement>("table.setups tbody, ul.others > li")) {
+      for (const item of document.querySelectorAll<HTMLElement>("table.setups tbody, .others-group")) {
         item.hidden = button.dataset.gpu !== "" && item.dataset.gpu !== button.dataset.gpu;
       }
     });
