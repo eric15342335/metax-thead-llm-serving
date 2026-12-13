@@ -1,0 +1,20 @@
+schema: 1
+title: "Qwen3.8-Flash-Next on 4x PPU-ZW810, TP4, no speculation"
+date: 2026-11-27
+gpu:
+  name: ppu-zw810
+  cards: 4
+model: "qwen3.8-flash-next"
+engine:
+  name: "vllm"
+  version: "0.31.1"
+kind: benchmark
+status: historical
+source:
+  tool: "lib/bench_matrix.py"
+  arguments: "--output /root/qwen38/results/bench-20261127-ppu-tp4 --short-levels 1,2,4,8,16,32,64,128,256 --context-source /root/qwen38/bench/rfc9293.txt --context-targets 4000,16000,64000,131072,250000 --context-levels 1,2,4"
+  tool_commit: "unknown"
+series:
+  - label: "zw810-qwen3.8-flash-next-tp4"
+    format: bench_matrix
+    file: "manifest.json"

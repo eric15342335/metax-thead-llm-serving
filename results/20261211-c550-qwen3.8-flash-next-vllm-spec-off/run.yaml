@@ -1,0 +1,14 @@
+schema: 1
+title: "Qwen3.8-Flash-Next W8A8 on 4x C550, vLLM, speculation off"
+date: 2026-12-11
+gpu:
+  name: c550
+  cards: 4
+model: "qwen3.8-flash-next"
+engine:
+  name: "vllm"
+  version: "0.32.0"
+kind: benchmark
+status: historical
+source:
+  tool: "unknown"

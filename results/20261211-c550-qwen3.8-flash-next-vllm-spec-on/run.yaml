@@ -1,0 +1,20 @@
+schema: 1
+title: "Qwen3.8-Flash-Next W8A8 on 4x C550, vLLM, speculation on"
+date: 2026-12-11
+gpu:
+  name: c550
+  cards: 4
+model: "qwen3.8-flash-next"
+engine:
+  name: "vllm"
+  version: "0.32.0"
+kind: benchmark
+status: historical
+source:
+  tool: "lib/bench_matrix.py"
+  arguments: "--short-levels 1,2,4,8,16 --short-waves 2 --short-min-requests 8 --short-max-output 256 --output /root/qwen38/results/bench-spec-on"
+  tool_commit: "unknown"
+series:
+  - label: "qwen3.8-flash-next-vllm-spec-on"
+    format: bench_matrix
+    file: "manifest.json"

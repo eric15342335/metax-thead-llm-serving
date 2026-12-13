@@ -1,0 +1,14 @@
+schema: 1
+title: "Qwen3.8-Flash-Next under real traffic: a 1-minute snapshot"
+date: 2026-11-19
+gpu:
+  name: ppu-zw810
+  cards: 4
+model: "qwen3.8-flash-next"
+engine:
+  name: "vllm"
+  version: "unknown"
+kind: diagnosis
+status: historical
+source:
+  tool: "see README.md"

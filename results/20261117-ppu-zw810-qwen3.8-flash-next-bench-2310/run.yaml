@@ -1,0 +1,20 @@
+schema: 1
+title: "Qwen3.8-Flash-Next benchmark: 250K prompts with 2 and 4 clients"
+date: 2026-11-17
+gpu:
+  name: ppu-zw810
+  cards: 4
+model: "qwen3.8-flash-next"
+engine:
+  name: "vllm"
+  version: "unknown"
+kind: benchmark
+status: historical
+source:
+  tool: "lib/bench_matrix.py"
+  arguments: "--output /root/qwen38/results/bench-20261117-231057 --short-levels  --context-source rfc9293.txt --context-targets 250000 --context-levels 2,4"
+  tool_commit: "unknown"
+series:
+  - label: "zw810-qwen3.8-flash-next-bench-2310"
+    format: bench_matrix
+    file: "manifest.json"

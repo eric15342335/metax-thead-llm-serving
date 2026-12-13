@@ -1,0 +1,20 @@
+schema: 1
+title: "Qwen3.8-Flash-Next on C550, SGLang EP4, MTP 1 step"
+date: 2026-12-11
+gpu:
+  name: c550
+  cards: 4
+model: "qwen3.8-flash-next"
+engine:
+  name: "sglang"
+  version: "0.5.21"
+kind: benchmark
+status: historical
+source:
+  tool: "lib/bench_matrix.py"
+  arguments: "--output /root/qwen38/results/20261211-c550-sglang-ep4-mtp1 --short-levels 1,2,4,8,16,32,64 --short-waves 2 --short-min-requests 8 --short-max-output 256 --context-targets "
+  tool_commit: "unknown"
+series:
+  - label: "qwen3.8-flash-next-sglang-ep4-mtp1"
+    format: bench_matrix
+    file: "manifest.json"

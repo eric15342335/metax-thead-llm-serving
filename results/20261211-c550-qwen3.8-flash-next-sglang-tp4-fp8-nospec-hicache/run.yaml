@@ -1,0 +1,14 @@
+schema: 1
+title: "Qwen3.8-Flash-Next on C550, SGLang TP4 FP8, HiCache probe"
+date: 2026-12-11
+gpu:
+  name: c550
+  cards: 4
+model: "qwen3.8-flash-next"
+engine:
+  name: "sglang"
+  version: "unknown"
+kind: diagnosis
+status: historical
+source:
+  tool: "unknown"

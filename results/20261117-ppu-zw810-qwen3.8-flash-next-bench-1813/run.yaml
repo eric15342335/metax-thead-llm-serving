@@ -1,0 +1,14 @@
+schema: 1
+title: "Qwen3.8-Flash-Next benchmark, 17 November 2026 (partial)"
+date: 2026-11-17
+gpu:
+  name: ppu-zw810
+  cards: 4
+model: "qwen3.8-flash-next"
+engine:
+  name: "vllm"
+  version: "unknown"
+kind: benchmark
+status: historical
+source:
+  tool: "see README.md"

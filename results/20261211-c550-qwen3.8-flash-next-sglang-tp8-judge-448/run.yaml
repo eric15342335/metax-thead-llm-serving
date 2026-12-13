@@ -1,0 +1,20 @@
+schema: 1
+title: "Qwen3.8-Flash-Next on C550, SGLang TP8, 448-request judge run"
+date: 2026-12-11
+gpu:
+  name: c550
+  cards: 8
+model: "qwen3.8-flash-next"
+engine:
+  name: "sglang"
+  version: "0.5.21"
+kind: benchmark
+status: historical
+source:
+  tool: "lib/bench_matrix.py"
+  arguments: "--output /root/qwen38/results/20261211-c550-sglang-tp8-judge-448 --short-levels 200,448 --short-waves 1 --short-min-requests 200 --short-max-output 256 --context-targets "
+  tool_commit: "unknown"
+series:
+  - label: "qwen3.8-flash-next-sglang-tp8-judge-448"
+    format: bench_matrix
+    file: "manifest.json"
