@@ -17,7 +17,12 @@ const ordered = [...runs].sort(
 );
 const current = runs.filter((r) => r.status === "current").length;
 const withHistory = runs.filter((r) => r.status === "current" || r.status === "historical").length;
-const dates = runs.map((r) => r.date).sort();
+// The summary line as the script will write it for the default view (current runs), so the
+// page does not reflow when the script runs.
+const shownRuns = runs.filter((r) => r.status === "current");
+const shownOn = (gpu: string) => shownRuns.filter((r) => r.gpu.name === gpu).length;
+const shownDates = shownRuns.map((r) => r.date).sort();
+const shownRange = shownDates[0] === shownDates.at(-1) ? shownDates[0] : `${shownDates[0]} to ${shownDates.at(-1)}`;
 const hwKey = (r: (typeof runs)[number]) => `${r.gpu.name}|${r.gpu.cards}`;
 const facet = (values: string[]) => [...new Set(values)].sort();
 const facets = [
@@ -61,9 +66,9 @@ const c = (r: (typeof runs)[number], level: number) => at(mainSeries(r)?.short ?
     <div class="stats mono seps" aria-live="polite">
       <ul>
         <li data-showing>Showing {current} of {runs.length} runs</li>
-        <li data-gpu-count="c550">{current} C550</li>
-        <li data-gpu-count="ppu-zw810">0 PPU-ZW810</li>
-        <li data-range>{dates[0]} to {dates.at(-1)}</li>
+        <li data-gpu-count="c550" hidden={shownOn("c550") === 0}>{shownOn("c550")} C550</li>
+        <li data-gpu-count="ppu-zw810" hidden={shownOn("ppu-zw810") === 0}>{shownOn("ppu-zw810")} PPU-ZW810</li>
+        <li data-range>{shownRange}</li>
         <li><button type="button" class="link" data-export>Export filtered CSV</button></li>
         <li><a href={url("/results/runs.json")}>All runs JSON</a></li>
       </ul>
