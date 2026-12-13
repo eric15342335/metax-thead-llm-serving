@@ -18,7 +18,7 @@ OMP_NUM_THREADS=48 setsid nohup llama.cpp/build/bin/llama-server \
     -t 48 -tb 48 -np 1 -c 8192 -ub 8192 -b 8192 > logs/llama-server.log 2>&1 &
 ```
 
-The server answers OpenAI's `/v1/models` and `/v1/embeddings` with 768-dimension, L2-normalized vectors. It does not add EmbeddingGemma's task prompts: clients prefix queries with `task: search result | query: ` and documents with `title: none | text: `. `-t 48` leaves about 20 CPUs of the pod's quota for the SGLang server and the system.
+The server answers OpenAI's `/v1/models` and `/v1/embeddings` with 768-dimension, L2-normalized vectors. It does not add EmbeddingGemma's task prompts: clients prefix queries with `task: search result | query: ` and documents with `title: none | text: `. `-t 48` leaves about 29 CPUs of the pod's quota for the SGLang server and the system.
 
 Pass images as `{"content":[{"type":"image_url","image_url":{"url":"data:image/png;base64,..."}}]}` items of `input`. The full projector also holds the audio encoder; n100 strips it to save 315 MiB of RAM while producing identical embeddings.
 
