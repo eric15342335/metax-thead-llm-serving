@@ -9,7 +9,7 @@ which covers the fixes; this file covers the arithmetic and the measurement plan
 
 | Quantity | Value | Source |
 | --- | --- | --- |
-| Total / activated parameters | 284B / 13B | [official README](../results/deepseek-v4-flash-official-readme-20261027.md) lines 43, 83-84 |
+| Total / activated parameters | 284B / 13B | [official README](https://github.com/eric15342335/metax-thead-llm-serving/blob/123f5b7096f126271d7955f92fb338673468bf77/projects/deepseek/results/deepseek-v4-flash-official-readme-20261027.md) lines 43, 83-84 |
 | W8A8 checkpoint bytes | ~297 GB | `../results/20261113-0731-throughput-tuning/` and the TP8 capacity note in the 13 November research |
 | Bytes per parameter | 1.046 | 297 GB / 284B; `expert_dtype: int8`, non-expert tensors heavier |
 | Layers, experts | 43 layers, 256 routed + 1 shared, top-6 | `../deployment/research/0731-compat-2026-10-26/metax--DeepSeek-V4-Flash-0731-W8A8-config.json` |
