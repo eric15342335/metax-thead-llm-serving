@@ -1961,7 +1961,7 @@ projects/metax-runtime/maca-image/README.md	docs/runbooks/c550-image.md
 projects/metax-runtime/maca-image/refresh.ps1	serve/c550/runtimes/maca-image/refresh.ps1
 projects/metax-runtime/maca-image/refresh-in-instance.sh	serve/c550/runtimes/maca-image/refresh-in-instance.sh
 projects/metax-runtime/maca-image/safe_upgrade.py	serve/c550/runtimes/maca-image/safe_upgrade.py
-projects/metax-runtime/README.md	docs/hardware/c550.md
+projects/metax-runtime/README.md	docs/runbooks/c550-runtime-image.md
 projects/metax-runtime/tarball-audit.md	docs/reports/20261127-c550-runtime-tarball-audit.md
 projects/metax-runtime/upgrade-runbook.md	docs/reports/20261027-c550-v4.1-upgrade-proposal.md
 projects/metax-runtime/upgrade-candidate.json	docs/reports/20261027-c550-v4.1-upgrade-proposal/upgrade-candidate.json
@@ -2155,7 +2155,7 @@ projects/metax-runtime/source-audit/link.json	deleted; last present at commit 12
 projects/metax-runtime/source-audit/cmake_maca	deleted; last present at commit 123f5b7
 projects/metax-runtime/source-audit/cmake_mock	deleted; last present at commit 123f5b7
 projects/metax-runtime/source-audit/ninja_maca	deleted; last present at commit 123f5b7
-projects/metax-runtime/sglang_0.5.21-maca.ai3.10.1.13-torch2.10-py312-ubuntu22.04-amd64-stage1.txt	docs/hardware/c550.md
+projects/metax-runtime/sglang_0.5.21-maca.ai3.10.1.13-torch2.10-py312-ubuntu22.04-amd64-stage1.txt	docs/runbooks/c550-runtime-image.md
 projects/minimax-h3/README.md	docs/models/minimax-h3.md
 projects/minimax-h3/install-runtime.sh	serve/c550/minimax-h3/install-runtime.sh
 projects/minimax-h3/serve.sh	serve/c550/minimax-h3/serve.sh
