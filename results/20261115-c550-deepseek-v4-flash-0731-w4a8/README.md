@@ -48,9 +48,9 @@ The performance run reproduces the [13 November W8A8 suite](../20261113-c550-dee
 - Requests use thinking enabled, low reasoning effort, temperature 1.0, top-p 1.0 and seed 42. Generated-token metrics include reasoning. TTFT measures first generated text; estimated TPOT uses usage counts and first/last stream-text times. A stream event can contain multiple tokens.
 - Each case retains per-request streams, before/after Prometheus snapshots and host/GPU telemetry. Manifests record arguments, model, runtime version and tool hashes. The local quality gate passed Ruff, formatting, Pylint, strict mypy, pyscn and duplicate checks for the four benchmark/report tools; 12 collector/matrix unit tests passed. The controller and profile passed remote Bash syntax checks.
 
-The 512- and 256-token caps make the main matrix a serving-performance test. Retrieval correctness requires completed answers and is evaluated separately. Low-concurrency p95 values use small samples. Comparisons with the earlier W8A8 run change GPU count, quantization and scheduler settings together; they describe deployment outcomes and do not isolate quantization effects.
+The 512- and 256-token caps make the main matrix a serving-performance test. Retrieval correctness requires completed answers and is evaluated separately. Low-concurrency p95 values use small samples. Comparisons with the earlier W8A8 run change GPU count, quantization and scheduler settings together; they describe deployment outcomes.
 
-Prometheus recorded 512 cached input tokens in the 16K/single-client case, 0.79% of its 64,480 input tokens. All other completed main-matrix cases recorded zero cache hits. The corresponding prior W8A8 case recorded 1,024 cached tokens (1.59%). Both runs used the same benchmark code. The saved counters identify this small cross-stage cache reuse; the runs are not uniformly cold-cache measurements.
+Prometheus recorded 512 cached input tokens in the 16K/single-client case, 0.79% of its 64,480 input tokens. All other completed main-matrix cases recorded zero cache hits. The corresponding prior W8A8 case recorded 1,024 cached tokens (1.59%). Both runs used the same benchmark code. The saved counters identify this small cross-stage cache reuse.
 
 ## Short-prompt results
 

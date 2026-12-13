@@ -32,7 +32,7 @@ The likely limit is the hybrid cache, not `--max-num-seqs`:
 - with prefix caching the Mamba cache mode is `align`;
 - each request therefore holds several blocks from a shared pool of about 2,600.
 
-This is inferred from the startup log and has not been tested.
+This is inferred from the startup log.
 
 **Recommendation:** keep `--max-num-seqs 256` for production, as `server/serve.sh` already sets it. Higher values add latency and give no throughput. Production went back to 256 at 23:43, and the smoke test passed.
 

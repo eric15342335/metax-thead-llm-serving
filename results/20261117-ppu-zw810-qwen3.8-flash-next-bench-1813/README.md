@@ -40,7 +40,7 @@ Prefix-cache hits during long-context cases were 2.5% of prompt tokens (25K of 9
 | 128 | 3,921 | 7.74 | 0.62 | 1.29 | 31.0 | 32 | 16.4 |
 | 256 | 5,367 | 10.59 | 0.76 | 2.81 | 44.5 | 22 | 23.7 |
 
-There were no preemptions. Throughput was still rising at 256 clients, where `--max-num-seqs 256` stops it, so the ceiling is untested.
+There were no preemptions. Throughput was still rising at 256 clients, where `--max-num-seqs 256` stops it.
 
 ## Long prompts
 
@@ -68,7 +68,7 @@ Prefill tops out at about 16–18K tokens/s.
 
 A single stream decodes at 9–13 ms per token at every prompt length, including 250K (108 tok/s). The linear-attention layers keep decode cost flat with context.
 
-With 2 or 4 clients, the TPOT p50 rises because the other requests' prefill stalls decoding (the scheduler does not separate them). It is not a property of decode itself.
+With 2 or 4 clients, the TPOT p50 rises because the other requests' prefill stalls decoding (the scheduler does not separate them).
 
 ## Devices (`ppu-smi`, 57 samples every ~10 s across the whole run)
 

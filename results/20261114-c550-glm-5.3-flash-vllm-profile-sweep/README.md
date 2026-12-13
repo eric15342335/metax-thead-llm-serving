@@ -12,7 +12,7 @@ The previously authorized DeepSeek process termination had already occurred. Bef
 
 The normal GLM profile started at 02:22:37 and was READY at 02:25:23. TP8, 131,072-token context and four sequences were configured. Eight sequential short requests used low reasoning effort and a 512-token cap. All reached the cap. Output throughput was **35.275 tok/s**, estimated TPOT p50 **27.501 ms**, p95 **27.589 ms**, and first generated text p50 **0.303 s**. The collector estimates TPOT from usage and streamed text events.
 
-For comparison, the prior DeepSeek 0731 W8A8 graph baseline measured 62.91 tok/s and 15.556 ms TPOT p50. These are different models and runtime configurations. GLM's median was 1.77 times the DeepSeek median; this comparison does not isolate causes.
+For comparison, the prior DeepSeek 0731 W8A8 graph baseline measured 62.91 tok/s and 15.556 ms TPOT p50. These are different models and runtime configurations. GLM's median was 1.77 times the DeepSeek median.
 
 The graph profiler server became READY at 02:30:24. Its single profiled request produced 509 tokens and ended naturally, with estimated TPOT 38.842 ms. The API log said its profiler stopped successfully, but the `/stop_profile` HTTP request remained pending while engine workers processed traces. Eight compressed rank traces appeared under `/root/deepseek-w8a8/profiles/glm-batch1-20261114-graph/`; the only `profiler_out` file was one byte at 02:36. Repeated log line: `No available shared memory broadcast block found in 60 seconds.` Device attribution, collective counts, bandwidth and bottleneck ranking remain unverified. No eager profiling was attempted.
 
@@ -58,7 +58,7 @@ The stalled profiler server was terminated before config A. Its RAM files were c
 | 256 | 726.33 | 242.06 | 245.01 | 3968.15 | 0 |
 | 384 | 909.33 | 234.39 | 237.14 | 4196.72 | 0 |
 
-TPOT is estimated from streamed events and token usage; first generated text includes reasoning. Config A’s batch-1 TPOT p50 was 84.62 ms versus 27.50 ms for the earlier normal profile, approximately 3.08 times as high. The server log reported `Triton kernel JIT compilation during inference` for `_kpool_softmax_rotate_write_cache_kernel` and `_kpool_tail_seed_kernel` during the concurrency-2 wave and said compilation causes a latency spike. Graph capture took 94–95 seconds and about 1.18 GiB per worker. These observations do not establish the cause of the sustained batch-1 difference.
+TPOT is estimated from streamed events and token usage; first generated text includes reasoning. Config A’s batch-1 TPOT p50 was 84.62 ms versus 27.50 ms for the earlier normal profile, approximately 3.08 times as high. The server log reported `Triton kernel JIT compilation during inference` for `_kpool_softmax_rotate_write_cache_kernel` and `_kpool_tail_seed_kernel` during the concurrency-2 wave and said compilation causes a latency spike. Graph capture took 94–95 seconds and about 1.18 GiB per worker.
 
 Commands, run on the host from `/root/deepseek-w8a8`:
 

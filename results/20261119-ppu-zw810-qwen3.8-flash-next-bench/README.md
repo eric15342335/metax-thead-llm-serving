@@ -49,7 +49,7 @@
 | 0 ↔ 3, 2 ↔ 3 | **84–90 GB/s** | SYS (through the CPU) |
 | 0 ↔ 1, 0 ↔ 2, 1 ↔ 2, 1 ↔ 3 | **42–45 GB/s** | ICN (direct link) |
 
-**The surprise:** the pairs labelled "through the CPU" were about **2× faster** than the direct ICN pairs. ~43 GB/s fits one ICN link (Alibaba quotes 50 GB/s per link). 88 GB/s is above what one PCIe Gen5 x16 link can carry (~63 GB/s), so the copy is probably using more than one path. We don't know the routing for sure. Card 3 also sits on the other CPU socket (NUMA node 2–3; cards 0–2 are on 0–1).
+**The surprise:** the pairs labelled "through the CPU" were about **2× faster** than the direct ICN pairs. ~43 GB/s fits one ICN link (Alibaba quotes 50 GB/s per link). 88 GB/s is above what one PCIe Gen5 x16 link can carry (~63 GB/s), so the copy is probably using more than one path. Card 3 also sits on the other CPU socket (NUMA node 2–3; cards 0–2 are on 0–1).
 
 ## All 4 cards syncing (all-reduce, BF16)
 

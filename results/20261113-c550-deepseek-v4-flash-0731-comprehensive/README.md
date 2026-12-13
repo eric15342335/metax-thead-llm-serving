@@ -58,7 +58,7 @@ Prompts are RFC 9293 text with three planted codes, measured with the server's t
 
 Prefill speed for one client falls as prompts grow: about 9,700 tokens/s at 4K, 7,700 at 64K, 4,300 at 262K and 1,600 at 1M. The 1M TTFT of 625 s matches the 27 October run on the older profile, so today's tuning changed decode capacity, not prefill.
 
-At two and four clients the TPOT figure includes time each request spends waiting while the scheduler prefills the others in 4,096-token chunks. That is why a 262K prompt at four clients shows 364 ms per token while one client alone decodes at 16 ms. A larger `--max-num-batched-tokens` might trade this differently; it was not tested.
+At two and four clients the TPOT figure includes time each request spends waiting while the scheduler prefills the others in 4,096-token chunks. That is why a 262K prompt at four clients shows 364 ms per token while one client alone decodes at 16 ms.
 
 ## Reading the numbers
 

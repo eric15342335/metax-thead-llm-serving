@@ -2,7 +2,7 @@
 
 **When:** 19 Nov 2026, 18:52–18:53 (HKT), about 40 minutes after the server came up
 **What:** Qwen3.8-Flash-Next, INT8 (W8A8), on 4 Alibaba PPU-ZW810 cards (96 GB each), vLLM, tensor parallel 4
-**Traffic:** real work from our own agent jobs, not a synthetic benchmark. This is a 61-second look, not a full benchmark.
+**Traffic:** real work from our own agent jobs, not a synthetic benchmark.
 
 ## TL;DR
 
@@ -85,7 +85,7 @@ All traffic arrives over an SSH tunnel. We only measured what was used, not the 
 
 > **Update 20 Nov:** we have since measured the cards ourselves ([ppu-bench-20261119-235857](../20261119-ppu-zw810-qwen3.8-flash-next-bench/README.md)). The spec-sheet figures below were too low for compute (407 BF16 TFLOP/s and ~668 INT8 TOPS measured) and too high for usable bandwidth (~2.0–2.09 TB/s measured). With measured numbers the shares are ~9% (1 user), ~36% (256 users) and ~1.1% (live compute).
 
-Inputs (estimates, please read the caveats below):
+Inputs (estimates):
 
 - **Memory bandwidth:** 2,765 GB/s per card, from Alibaba's PPU spec page (the 810E model; we haven't found a ZW810-specific figure). 4 cards = 11,060 GB/s.
 - **INT8 compute:** 246 TOPS per card, from a rehosted Alibaba PPU slide deck (not an official page). 4 cards = 984 TOPS.
@@ -104,7 +104,7 @@ Inputs (estimates, please read the caveats below):
 
 **Caveats:**
 
-- **We have never benchmarked the PPU's memory or compute ourselves.** Our measured 1.15–1.20 TB/s and ~250 TFLOP/s numbers are from a different card (MetaX C550). The cards were busy with real traffic, so we didn't run a microbenchmark now.
+- Our measured 1.15–1.20 TB/s and ~250 TFLOP/s numbers are from a different card (MetaX C550). The cards were busy with real traffic, so we didn't run a microbenchmark now.
 - The 246 INT8 TOPS figure is from a third-party copy of Alibaba's slides.
 - Bytes and FLOPs per token are estimated from the model config. They exclude attention over the context, the n-gram embedding lookups and routing.
 - vLLM's built-in FLOPs and bytes counters exist in this build but read 0 (that feature is off).

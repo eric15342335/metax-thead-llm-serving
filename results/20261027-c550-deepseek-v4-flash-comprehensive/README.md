@@ -51,7 +51,7 @@ Read the measurements this way:
 
 ## Hardware topology evidence
 
-The 24 October mx-smi matrix reports eight GPUs. All 56 off-diagonal entries are `MX`: every GPU pair has MetaXLink connectivity. This supports the full-mesh description. The matrix does not measure bandwidth or show the physical switch and cable layout.
+The 24 October mx-smi matrix reports eight GPUs. All 56 off-diagonal entries are `MX`: every GPU pair has MetaXLink connectivity. This supports the full-mesh description.
 
 The original capture stays in the server-audit folder.
 
@@ -69,4 +69,4 @@ The [benchmark tools](tools/) and [report](../../docs/reports/20261027-deepseek-
 
 Tool parsing was enabled on 28 October, after these runs.
 
-All raw results were already stored locally before this check. No remote access, new benchmark, file move or deletion was needed. `prefill-eight-first6-20261028.jsonl` is an earlier snapshot of the same six interrupted-case responses.
+All raw results were already stored locally before this check. `prefill-eight-first6-20261028.jsonl` is an earlier snapshot of the same six interrupted-case responses.

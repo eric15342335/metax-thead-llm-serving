@@ -60,7 +60,7 @@ At one client, graph decoding produced 67.37 output tokens/s, median time to fir
 
 The initial C4 and C8 throughput figures include the entire request interval, including first-use compilation. Both generated 8,192 tokens: C4 took 40.686 seconds (201.35 tok/s), while C8 took 40.064 seconds (204.47 tok/s). They understate warmed decoding capacity, especially at C8.
 
-In the C8 case, the first eight requests took about 29.44 seconds each. Seven waited about 18.37 seconds for their first text. The next eight finished in about 10.61 seconds each. The complete baseline server log records DeepGEMM INT8 kernel compilation between 06:15:48 and the seven-request prefill at 06:16:04. The original graph therefore includes compilation stalls; its C8 point should not be read as steady decoding throughput. C16 also has a slow first wave, so its original point needs the same caution.
+In the C8 case, the first eight requests took about 29.44 seconds each. Seven waited about 18.37 seconds for their first text. The next eight finished in about 10.61 seconds each. The complete baseline server log records DeepGEMM INT8 kernel compilation between 06:15:48 and the seven-request prefill at 06:16:04. The original graph therefore includes compilation stalls. C16 also has a slow first wave.
 
 Three follow-up runs on the selected 224-running-request configuration show the expected scaling:
 
@@ -119,7 +119,7 @@ All four 64K answers were exact. At 131K, three answers finished naturally and w
 
 ![Focused warmed context repeats, selected 224-request limit](warm-audit/context.png)
 
-The focused chart contains two conditions, not a replacement full context matrix. The original full matrix above retains its cold-start observations and 128-request configuration. The two near-1M checks already agree closely, at 493.24 and 492.05 seconds TTFT.
+The focused chart contains two conditions. The original full matrix above retains its cold-start observations and 128-request configuration. The two near-1M checks already agree closely, at 493.24 and 492.05 seconds TTFT.
 
 ## Correctness and natural completions
 
