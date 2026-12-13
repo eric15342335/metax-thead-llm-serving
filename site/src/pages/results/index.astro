@@ -375,7 +375,7 @@ const c = (r: (typeof runs)[number], level: number) => at(mainSeries(r)?.short ?
       content: attr(data-label) " ";
       color: var(--lab-muted);
     }
-    .runs-table tr.none {
+    .runs-table tr.none:not([hidden]) {
       display: block;
     }
   }
