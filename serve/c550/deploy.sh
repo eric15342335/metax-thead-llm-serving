@@ -15,7 +15,7 @@ here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 ws=$(cd "$here/../.." && pwd)
 # shellcheck source=../../lib/xfer.sh
 . "$ws/lib/xfer.sh"
-PROFILE=glm-5.3-flash-w8a8-int8-v3-sglang
+PROFILE=${PROFILE:-glm-5.3-flash-w8a8-int8-v3-sglang}
 out=$ws/.cache/deploy
 latest=$out/latest.txt
 
@@ -51,7 +51,6 @@ GLM=$(
 set -euo pipefail
 x=${1:-}
 cd "$x/root/deepseek-w8a8"
-p=glm-5.3-flash-w8a8-int8-v3-sglang
 # One word per line, with the request-log folder (new on every start) blanked.
 words() { awk 'p { $0 = "DIR"; p = 0 } $0 == "--log-requests-target" { p = 1 } 1'; }
 pid=$(pgrep -f ' -m sglang\.launch_server ' | head -n 1 || true)
@@ -95,7 +94,7 @@ SUMMARY=$(
     cat << 'EOF'
 x=${1:-}
 cd "$x/root/deepseek-w8a8"
-./dsctl.sh status glm-5.3-flash-w8a8-int8-v3-sglang
+./dsctl.sh status "$p"
 bash embeddinggemma-2/embed.sh status
 echo "== CPU quota (cgroup cpu.max): $(cat "$x/sys/fs/cgroup/cpu.max")"
 echo "== /dev/shm: $(df -h "$x/dev/shm" | tail -n 1)"
@@ -144,7 +143,7 @@ preflight() {
 
 bootstrap() { bash "$here/bootstrap.sh" --update < /dev/null; }
 
-summary() { remote "$SUMMARY" | tee -a "$latest"; }
+summary() { remote "p=$(printf %q "$PROFILE")"$'\n'"$SUMMARY" | tee -a "$latest"; }
 
 # Wait for the running or last deploy to end (up to 9 min), print its summary and exit with its code.
 cmd_wait() {
@@ -196,7 +195,8 @@ exec > >(tee -a "$progress") 2>&1
 step 1 preflight "the lines above" preflight
 step 2 bootstrap "the bootstrap.sh lines above" bootstrap
 step 3 archive-check "the self-test lines above" remote "$ARCHIVE"
-step 4 GLM "the lines above and the newest /root/deepseek-w8a8/logs/sglang-*.log" remote "$GLM"
+step 4 GLM "the lines above and the newest /root/deepseek-w8a8/logs/sglang-*.log" \
+    remote "p=$(printf %q "$PROFILE")"$'\n'"$GLM"
 if [ -n "$noembed" ]; then
     say "STEP 5 embedding: skipped (--no-embed)"
 else
