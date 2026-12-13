@@ -35,11 +35,22 @@ from matplotlib.transforms import Bbox
 
 mpl.use("Agg")
 
-# Reference palette from the dataviz skill (dark mode), validated for three series.
-SERIES = ("#3987e5", "#d95926", "#199e70")
+# Reference palette from the dataviz skill (dark mode), validated for three series;
+# slots 4 to 8 are the skill's dark steps, which validate with the first three on
+# SURFACE for adjacent pairs, the pairs a line chart's key and labels set side by side.
+SERIES = (
+    "#3987e5",
+    "#d95926",
+    "#199e70",
+    "#d28e05",
+    "#e24d8b",
+    "#0aac23",
+    "#9887ef",
+    "#eb6263",
+)
 # One shape per series, so two series at the same value stay countable where the
 # markers coincide and colour alone would hide one under the other.
-MARKERS = ("o", "s", "D")
+MARKERS = ("o", "s", "D", "^", "v", "P", "X", "h")
 # Where spread sends a label that lands on another, in the order it tries them: beside
 # its point, then further above or below, then diagonally. Straight up or down keeps
 # the label centred on its own level, so the reader still reads it off the right point;
@@ -755,8 +766,9 @@ def line(axes: Axes, data: pd.DataFrame, x: str, y: str, **kwargs: Any) -> None:
     # and setting a shape on those is what the key would then show. See key.
     series = data[hue].nunique() if (hue := kwargs.get("hue")) else 1
     drawn = axes.lines[drawn_before : drawn_before + series]
+    # Past three series the largest grows instead of the smallest shrinking to nothing.
     for rank, shape in enumerate(MARKERS[:series]):
-        drawn[rank].set(marker=shape, markersize=16 - 5 * rank)
+        drawn[rank].set(marker=shape, markersize=16 - 5 * rank + 5 * max(series - 3, 0))
 
 
 def merged(

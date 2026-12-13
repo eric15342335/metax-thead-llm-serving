@@ -124,6 +124,28 @@ class PlotTests(unittest.TestCase):
             self.assertTrue(finish.call_args.args[4][-1].startswith("* B: Above 128"))
             plt.close(figure)
 
+    def test_four_series(self) -> None:
+        """A fourth run gets its own colour and shape; markers still step by 5 px,
+        the smallest at the 6 px of three runs."""
+        with patch("plot_bench.finish") as finish:
+            frame = pd.DataFrame(
+                {
+                    "run": [run for run in "ABCD" for _ in range(2)],
+                    "stage": ["short"] * 8,
+                    "concurrency": [1, 64] * 4,
+                    "output_tps": [50, 900, 80, 1000, 60, 600, 40, 400],
+                    "decode_tps": [60, 15, 90, 16, 97, 11, 58, 7],
+                }
+            )
+            concurrency_chart(frame, Path("unused"), "t", "e")
+            figure = finish.call_args.args[0]
+            drawn = [ln for ln in figure.axes[0].lines if len(ln.get_xdata())]
+            self.assertEqual([ln.get_markersize() for ln in drawn], [21, 16, 11, 6])
+            self.assertEqual(len({ln.get_color() for ln in drawn}), 4)
+            self.assertEqual(len({ln.get_marker() for ln in drawn}), 4)
+            self.assertEqual(len(figure.legends[0].get_texts()), 4)
+            plt.close(figure)
+
     def test_story_ttft_keeps_log_ticks(self) -> None:
         """A story's log TTFT axis keeps decade ticks with no minor labels."""
         with tempfile.TemporaryDirectory() as temp:
