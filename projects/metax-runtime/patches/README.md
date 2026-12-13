@@ -45,6 +45,49 @@ gives 2,040,320 — 448 short. `python test_dsa_remap.py` checks the sparse-exte
 a brute-force layout on 200 random batches, including empty prefixes; it needs torch, so run it on
 the server.
 
+## DCP does not work on sglang 0.5.21, and the 0.5.19 patch does not port
+
+Measured at `--dcp-size 4`, TP=4, on the refreshed 0.5.21 image. `--dcp-size` above 1 cannot reach a
+single forward pass with the `dsa` attention backend, which is the backend GLM-5.3-Flash forces:
+
+```
+  File ".../models/deepseek_common/attention_forward_methods/forward_mla.py", line 815, in forward_absorb_core
+    attn_output, lse = self.attn_mqa_for_dcp_decode(
+ValueError: not enough values to unpack (expected 2, got 1)
+```
+
+`forward_mla.py:813` selects that call from `is_dcp_mla_decode_phase()` alone, which tests only
+`dcp_enabled` and the forward mode, then unpacks two values. Only the `flashmla` backend returns an
+LSE; `dsa` returns one tensor. The sibling call site at `forward_mla.py:852-867` carries the test
+that is missing here, `current_attention_backend == "flashmla"`. Because the predicate covers
+`is_decode()` as well as `is_target_verify()`, this fires on any DCP decode, with or without
+speculative decoding, and with or without CUDA graphs: turning graphs off only moves the crash to
+the first real decode.
+
+Guarding that line is not enough to make DCP safe, because the two write-path defects the 0.5.19
+patch fixed are still present:
+
+- `kernels/ops/kvcache/mla_buffer.py`: `set_mla_kv_buffer_kernel_norope` takes no `DCP_RANK` or
+  `DCP_WORLD_SIZE` and applies neither `loc % dcp_size == rank` nor `loc // dcp_size`. The rope
+  variant beside it does both. `_set_mla_kv_buffer_impl` launches the norope kernel and returns
+  before the DCP-aware launch, discarding the arguments. GLM-5.3-Flash has `qk_rope_head_dim: 0` in
+  the real config, so this is its live path, and the bound check admits locs up to
+  `(size + page_size) * dcp_size` which are then written raw into a buffer of `size + page_size`
+  rows. That is the same overflow that produced `Xnack Error/ATU Fault` on 0.5.19.
+- `memory_pool.py`: `index_buf_size` still defaults to `size`, and no caller passes the widened
+  value, so the DSA index-K side buffer is short by the `(size + page_size) * dcp_size - page_size`
+  margin.
+
+The read side is restructured rather than missing: `dsa_backend.py` contains no `dcp` references at
+all, and reads now go through `srt/mem_cache/kv_index_translator.py`, whose `translate_dcp_read_ids`
+applies `widened // dcp_size` without the owner filter the 0.5.19 patch used. Whether that is sound
+by some other mechanism is unresolved, because the crash above happens before any DCP read runs.
+
+So `sglang-dcp-norope-kv.diff` needs rebasing, not reapplying: its kernel and `index_buf_size`
+hunks still describe real defects, while its `dsa_backend.py` hunks target code that no longer
+exists. Until that work happens, run this image with DCP off. A short prompt passing under
+`--dcp-size 1` says nothing about DCP's safety.
+
 ## When a long prompt stops making progress
 
 Symptom: prefill advances at a normal rate, then the server emits no further `Prefill batch` or
