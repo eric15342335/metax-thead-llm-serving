@@ -106,7 +106,7 @@ nohup bash /root/glm-ppu/launch.sh </dev/null >logs/sglang.log 2>&1 &
 printf '%s\n' "$!" >logs/sglang.pid
 ```
 
-The following benchmark commands were prepared for use after the server and CUDA-graph checks. [October prompt-generation recipe](../benchmark-20261029/scripts/run-sweep-short.sh), [C550 matrix arguments](../20261127-glm53-c550-sglang/manifest.json)
+The following benchmark commands were prepared for use after the server and CUDA-graph checks. [October prompt-generation recipe](../benchmark-20261029/scripts/run-sweep-short.sh), [C550 matrix arguments](../../../../results/20261127-c550-glm-5.3-flash-sglang/manifest.json)
 
 ```bash
 source /usr/local/PPU_SDK/envsetup.sh

@@ -166,7 +166,7 @@ packages and upgraded three, none of them MACA, KMD or kernel packages
 This folder ends at the fixed patch serving 256k. The full picture — the 576,000-token ceiling,
 seven concurrency sweeps, speculative decoding on against off, both prefix-cache tiers measured,
 and why HiCache cannot run under DCP — is in
-[20261201-glm53-c550-sglang-dcp-hicache](../../projects/glm/evidence/20261201-glm53-c550-sglang-dcp-hicache/README.md).
+[20261201-glm53-c550-sglang-dcp-hicache](../20261201-c550-glm-5.3-flash-sglang-dcp-hicache/README.md).
 
 ## Tools
 
