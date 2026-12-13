@@ -277,7 +277,7 @@ function round2(): Round2 {
     const canvas = css("--lab-canvas");
     for (const b of document.querySelectorAll<HTMLElement>('.tabs button[aria-pressed="true"]')) {
       if (!shown(b)) continue;
-      const bar = getComputedStyle(b).boxShadow.match(/rgba?\([^)]*\)|#[0-9a-f]+/i)?.[0];
+      const bar = getComputedStyle(b).outlineColor;
       const other = b.parentElement?.querySelector<HTMLElement>('button[aria-pressed="false"]');
       const behind = other ? getComputedStyle(other).backgroundColor : canvas;
       const ratio = bar ? contrast(bar, behind) : 0;
@@ -323,7 +323,7 @@ function round2(): Round2 {
     for (const t of chart.querySelectorAll("svg text")) {
       const text = t.textContent ?? "";
       const data = /^c=\d+$/.test(text);
-      const reference = /^TPOT \d+ ms$|leads from/.test(text);
+      const reference = /^\d+ ms$|leads from/.test(text);
       if (!(data || reference) || !shown(t)) continue;
       const r = t.getBoundingClientRect();
       if (
