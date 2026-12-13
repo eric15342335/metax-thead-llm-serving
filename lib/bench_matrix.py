@@ -38,6 +38,33 @@ TOPICS = (
     "the CAP theorem",
     "how a hash map resizes",
 )
+CODING_TASKS = (
+    "a Python function that merges overlapping intervals",
+    "a Python LRU cache with a size limit, without functools",
+    "a Python generator that walks a directory tree breadth first",
+    "a Python context manager that retries a flaky call with backoff",
+    "a Python dataclass for a TCP connection and its state transitions",
+    "a Python function that parses an HTTP chunked-transfer body",
+    "a Python binary search over a rotated sorted list",
+    "a Python async worker pool with a bounded queue",
+)
+AGENTIC_PREAMBLE = (
+    "You are a coding agent working in a repository. Tools available: "
+    "read_file(path), write_file(path, text), list_dir(path), grep(pattern), "
+    "run_tests(target), git_diff(). Call one tool per step, wait for its "
+    "result, then decide the next step. Keep every answer under 60 words and "
+    "state the next tool call explicitly. "
+)
+AGENTIC_STEPS = (
+    "The suite fails with ImportError on module config. Find where config is defined.",
+    "grep found three matches for parse_args. Decide which file to open first.",
+    "read_file returned a 200-line module with no main guard. Say what to change.",
+    "run_tests reported 2 failures in test_cache.py. Decide the next step.",
+    "git_diff shows an unrelated formatting change. Decide whether to keep it.",
+    "list_dir shows src/, tests/ and a stale build/ directory. Pick the next move.",
+    "write_file worked but run_tests still fails the same way. Decide what to check.",
+    "The task is done and tests pass. Say how you would verify nothing else broke.",
+)
 
 
 def numbers(text: str) -> list[int]:
@@ -45,12 +72,37 @@ def numbers(text: str) -> list[int]:
     return [int(value) for value in text.split(",") if value]
 
 
-def short_prompts(level: int, count: int, words: int) -> list[str]:
-    """Distinct short prompts that each ask for a long answer."""
+def short_prompts(
+    level: int, count: int, words: int, profile: str = "essay"
+) -> list[str]:
+    """Distinct short prompts that each ask for a long answer.
+
+    The profile picks the kind of traffic. "essay" and "coding" give every
+    request its own subject, so no request shares a prefix with another.
+    "agentic" puts one tool preamble in front of every request, the way a real
+    agent loop repeats its system prompt, so the prefix cache can serve it.
+    """
+    if profile == "coding":
+        bodies = [
+            f"Write {CODING_TASKS[k % len(CODING_TASKS)]}. "
+            "Include docstrings, type hints and a short test."
+            for k in range(count)
+        ]
+    elif profile == "agentic":
+        # The preamble goes in front of the per-request marker, not behind it,
+        # so every request really does share it and the prefix cache can hit.
+        return [
+            f"{AGENTIC_PREAMBLE}Run c{level}, request {k + 1} of {count}. "
+            f"{AGENTIC_STEPS[k % len(AGENTIC_STEPS)]}"
+            for k in range(count)
+        ]
+    else:
+        bodies = [
+            f"Explain {TOPICS[k % len(TOPICS)]} in about {words} words."
+            for k in range(count)
+        ]
     return [
-        f"Run c{level}, request {k + 1} of {count}. "
-        f"Explain {TOPICS[k % len(TOPICS)]} in about {words} words."
-        for k in range(count)
+        f"Run c{level}, request {k + 1} of {count}. {bodies[k]}" for k in range(count)
     ]
 
 
@@ -144,6 +196,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("--short-min-requests", type=int, default=16)
     parser.add_argument("--short-words", type=int, default=400)
+    parser.add_argument(
+        "--short-profile",
+        choices=("essay", "coding", "agentic"),
+        default="essay",
+        help="kind of short-prompt traffic; agentic shares one tool preamble",
+    )
     parser.add_argument("--short-max-output", type=int, default=512)
     parser.add_argument("--context-source", type=Path)
     parser.add_argument("--context-targets", default="", help="token counts; '' skips")
@@ -193,6 +251,7 @@ def main(argv: list[str] | None = None) -> None:
                     level,
                     max(args.short_min_requests, args.short_waves * level),
                     args.short_words,
+                    args.short_profile,
                 )
                 for level in levels
             }

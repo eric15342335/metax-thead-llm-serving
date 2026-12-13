@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from bench_matrix import (
+    AGENTIC_PREAMBLE,
     context_prompts,
     numbers,
     parse_args,
@@ -44,6 +45,21 @@ class PlanTests(unittest.TestCase):
         prompts += context_prompts("archive", 1, 4) + context_prompts("archive", 2, 4)
         self.assertEqual(len(set(prompts)), len(prompts))
         self.assertIn("about 400 words", prompts[0])
+
+    def test_coding_prompts_stay_distinct(self) -> None:
+        """Coding traffic keeps the per-request first line, so nothing is shared."""
+        prompts = short_prompts(1, 20, 400, "coding") + short_prompts(
+            2, 20, 400, "coding"
+        )
+        self.assertEqual(len(set(prompts)), len(prompts))
+        self.assertIn("Write a Python", prompts[0])
+
+    def test_agentic_prompts_share_one_preamble(self) -> None:
+        """Agentic traffic repeats its tool preamble, so the cache can serve it."""
+        prompts = short_prompts(3, 8, 400, "agentic")
+        self.assertEqual(len(set(prompts)), len(prompts))
+        heads = {prompt[: len(AGENTIC_PREAMBLE)] for prompt in prompts}
+        self.assertEqual(heads, {AGENTIC_PREAMBLE})
 
     def test_context_needs_source(self) -> None:
         """A context matrix without a source text is refused before any request."""
