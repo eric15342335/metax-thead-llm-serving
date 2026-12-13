@@ -88,8 +88,7 @@ Other checks:
   Gemma 4 (eager mode, FLASH_ATTN) and in 5.7 s for Qwen 3.8 (eager mode, default attention backend).
 - The Gemma 4 runs above use eager mode for the KV cache numbers.
 
-## What was not tested
+## Open questions
 
-- The SGLang server was not tested with either model on this machine. SGLang may support both models.
-- Only one card per model was used, so these numbers say nothing about tensor parallel or multi-card
-  runs.
+- The SGLang server with either model on this machine. SGLang may support both models.
+- Tensor parallel and multi-card runs: these numbers come from one card per model.

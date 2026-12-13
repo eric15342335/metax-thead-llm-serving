@@ -213,7 +213,7 @@ established; narrow it once the smoke test shows what it raises.
 
 This file belongs in `projects/metax-runtime/patches/` as a pinned `.diff` with a row in that
 folder's README **once it has been smoke-tested**, and not before: `apply.sh` will apply any
-`.diff` in that folder, so an unverified one sitting there is a trap.
+`.diff` in that folder, so one sitting there before its smoke test is a trap.
 
 ## What the smoke test had to prove (pre-test plan, superseded)
 
@@ -442,14 +442,14 @@ TPOT between two runs of one unchanged configuration, so a claim under about 3% 
 - `--enable-fused-moe-sum-all-reduce`. Present in this wheel (`server_args.py:2020`, help "Enable
   fused moe triton and sum all reduce.", default `False`, namespace `exec.moe`).
   `projects/glm/evidence/optimization-research-20261029/report-optimizations.md:67` flagged it as
-  present but untested. No patch, one restart. What it actually does, read on the instance:
+  present and still to test. No patch, one restart. What it actually does, read on the instance:
   `layers/moe/moe_runner/triton_utils/fused_moe.py:1350` zeroes `out_hidden_states` and points the
   second MoE GEMM's output at that buffer, so the per-expert combine is summed in-kernel instead of
   in a separate pass before the all-reduce. Four conditions gate it at `fused_moe.py:869`: not
   `no_combine`, **`topk > 2`**, and none of `int8_w8a16` / `int4_w4a16` / `fp4_w4a8` (this
   checkpoint is W8A8, not W8A16, so that exclusion should not bite). It is a **Triton MoE runner**
-  path, and the live server logs `moe_runner_backend=auto`, resolved at runtime — whether `auto`
-  lands on Triton under MACA is **not verified**, and if it does not, the flag is inert and a null
+  path, and the live server logs `moe_runner_backend=auto`, resolved at runtime — **open question: whether `auto`
+  lands on Triton under MACA**; if it does not, the flag is inert and a null
   result would say nothing about the idea. It is reachable for this model: `models/glm5_next.py:112`
   imports `DeepseekV2MoE as Glm5NextMoE` (and `DeepseekV2AttentionMLA` at `:110`), so the
   `deepseek_v2` MoE code is what serves GLM-5.3-Flash. One interaction to respect: at
@@ -466,11 +466,11 @@ TPOT between two runs of one unchanged configuration, so a claim under about 3% 
   **It is not the runner-independent alternative it looks like.** `_can_fuse_moe_sum_add`
   (`models/deepseek_v2.py:1696`) ends with `runner.runner_backend.is_triton()` and a bfloat16
   check, so like `--enable-fused-moe-sum-all-reduce` it is **inert unless `moe_runner_backend=auto`
-  resolves to Triton**. The same unverified precondition gates both, which means one experiment
+  resolves to Triton**. The same open precondition gates both, which means one experiment
   settles whether either is worth running: log the resolved runner backend first. Its other gates
   are `top_k > 1` (expert top-k is 8 here, fine), no A2A MoE, `num_fused_shared_experts == 0`, not
   `_shared_expert_tp1`, no `apply_router_weight_on_input`, no routed-scaling fusion in top-k, and
-  not inside a piecewise CUDA graph — none of which has been checked against the live server.
+  not inside a piecewise CUDA graph — all still to check against the live server.
 - `MX_ENABLE_KDA_PROJECTION_FUSION=1`. The GLM profile pins it to `0`
   (`models/glm-5.3-flash-w8a8-int8-v2-sglang.env:18`, inside `SGLANG_ENV+=(...)`) and the
   1 December run set `0` as well, but **no record says why**. `environ.py:727` defaults it to
@@ -494,5 +494,5 @@ Of the figures in those suggestions, 896 GB/s is now derived from `mx-smi mxlk -
 "Interconnect figures, from the vendor's own tool"), and the all-reduce latency it was standing in
 for has been measured directly in
 [projects/server-audit/benchmarks/interconnect.md](../../results/20261024-c550-host-microbenchmarks/interconnect.md).
-The **90 all-reduces per forward pass** is still unverified: every per-pass figure that uses it
-scales linearly with it, and only a profile or an NVTX trace would settle it.
+The **90 all-reduces per forward pass** is still an open question: every per-pass figure that uses
+it scales linearly with it, and a profile or an NVTX trace would settle it.

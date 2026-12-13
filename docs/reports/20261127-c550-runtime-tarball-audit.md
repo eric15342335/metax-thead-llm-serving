@@ -2,7 +2,7 @@
 
 Read-only audit (27 November 2026) of the two downloaded official MetaX container tarballs for our 8× MetaX C550 cluster (64 GiB HBM/card, full-mesh MetaXLink, locked host driver **KMD `3.8.30`**, no local container runtime on GPU hosts).
 
-Provenance tags: `[EXECUTED]` = real GPU run log; `[INSPECTED]` = read directly from local files/tarball layers; `[EXTERNAL-SOURCE]` = primary-source MetaX/upstream GitHub or release-note finding; `[UNTESTED]` = not yet run on C550 hardware.
+Provenance tags: `[EXECUTED]` = real GPU run log; `[INSPECTED]` = read directly from local files/tarball layers; `[EXTERNAL-SOURCE]` = primary-source MetaX/upstream GitHub or release-note finding; `[UNTESTED]` = still to run on C550 hardware.
 
 ## 1. Downloaded Tarball Manifests (`[INSPECTED]`)
 
@@ -21,7 +21,7 @@ Provenance tags: `[EXECUTED]` = real GPU run log; `[INSPECTED]` = read directly 
 
 ## 2. KMD `3.8.30` Gate & Upload Fallback Hierarchy (`[EXTERNAL-SOURCE]` + `[INSPECTED]`)
 
-MetaX release notes certify matched minor driver/SDK tuples only (`3.8.x` ↔ `3.8.x`, `3.9.0.14` ↔ `3.9.0.29`, `3.10.33` ↔ `3.9.1.6`), with no forward-compatibility guarantee for `3.9.x` or `3.10.x` UMD on host KMD `3.8.30` (`[EXTERNAL-SOURCE]`, `upgrade-runbook.md:L44`). No `3.9.x` or `3.10.x` UMD has been GPU-tested on KMD `3.8.30` (`[UNTESTED]`).
+MetaX release notes certify matched minor driver/SDK tuples only (`3.8.x` ↔ `3.8.x`, `3.9.0.14` ↔ `3.9.0.29`, `3.10.33` ↔ `3.9.1.6`), with no forward-compatibility guarantee for `3.9.x` or `3.10.x` UMD on host KMD `3.8.30` (`[EXTERNAL-SOURCE]`, `upgrade-runbook.md:L44`). Open question: `3.9.x` and `3.10.x` UMD on KMD `3.8.30` (`[UNTESTED]`).
 
 Ordered decision tree (minimizing ~13.5 GiB platform-panel uploads):
 

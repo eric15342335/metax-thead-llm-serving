@@ -233,7 +233,7 @@ and parameter count cannot be verified offline.
 
 ### Would BF16 fit in 8 x 64 GiB?
 
-That is unknown offline, and one detail gives reason to doubt it. The Hugging Face
+That is an open question offline, and one detail gives reason to doubt it. The Hugging Face
 implementation in this image includes this comment on the PLE n-gram embedding:
 
 > `# This embedding is so big (~95 GiB) that on most hardware setups, we must completely skip it from the device_map`
@@ -515,10 +515,9 @@ throughput to avoid touching the FSDP loader at all.
 ### What only a GPU run can prove
 
 Verified 4-card output answers four of these, in "Measured on hardware": the FA backend, peak
-memory per card, the video VAE decode path and end-to-end latency. Of the three still open, the
-#34227 fix remains unproven on MetaX and no longer matters here, since the working recipe never
-enters the FSDP loader; 4-way Ulysses works and 8-way is untested; and the layerwise-offload
-residency check was never exercised.
+memory per card, the video VAE decode path and end-to-end latency. Three stay open: the
+#34227 fix on MetaX, which no longer matters here because the working recipe never enters the
+FSDP loader; 8-way Ulysses, with 4-way working; and the layerwise-offload residency check.
 
 - Whether the MetaX FlashAttention build is selected and stays numerically correct for H3's
   head sizes. Picking among FA3 via `mcoplib`, the `flash_attn` FA2 package, and Torch SDPA

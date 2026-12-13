@@ -8,8 +8,8 @@ reproduction step that works offline once the listed repositories, images and fi
 | Question | Answer |
 | --- | --- |
 | Which GPU? | PPU-ZW810, 8 cards (safest) or 4 cards. Not the MetaX C550: no runtime can serve V4.1 there today. |
-| Speculative decoding? | Yes. The checkpoint includes DSpark (3 draft layers, 7.9 GB). Upstream SGLang and upstream vLLM both support it for V4.1. Never tested on our hardware. |
-| Which engine? | SGLang 0.5.21 or later, or vLLM 0.31.0 or later. Our PPU images are based on these (SGLang 0.5.21+1ccf267d76, vllm-sail 0.31.1), but both are private forks, so their V4.1 kernels are unconfirmed. |
+| Speculative decoding? | Yes. The checkpoint includes DSpark (3 draft layers, 7.9 GB). Upstream SGLang and upstream vLLM both support it for V4.1. Open question: our hardware. |
+| Which engine? | SGLang 0.5.21 or later, or vLLM 0.31.0 or later. Our PPU images are based on these (SGLang 0.5.21+1ccf267d76, vllm-sail 0.31.1), both are private forks, so their V4.1 kernels are an open question. |
 | Can the Engram table go to CPU RAM? | Yes, in both engines (commands below). It is 202.8 GB. |
 | 4 PPU cards? | Only with the Engram table in host RAM: about 75 GiB of weights per card, about 11 GiB left for the KV cache. |
 | Memory per GPU | About 89% at memory fraction 0.90 in every PPU setup that fits. Table below. |

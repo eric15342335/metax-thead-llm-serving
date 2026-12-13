@@ -12,4 +12,4 @@ An isolated diffusion environment and PPU compatibility work would be explorator
 
 ## Dependency follow-up
 
-At the user's request, installed imageio 2.36.0 into /root/minimax-h3/deps from the official PyPI wheel, without changing the system Python packages. The import proceeds past imageio and then fails because diffusers is missing. Set PYTHONPATH=/root/minimax-h3/deps when using this installation. PPU compatibility and inference remain untested.
+At the user's request, installed imageio 2.36.0 into /root/minimax-h3/deps from the official PyPI wheel, without changing the system Python packages. The import proceeds past imageio and then fails because diffusers is missing. Set PYTHONPATH=/root/minimax-h3/deps when using this installation. Open questions: PPU compatibility and inference.
