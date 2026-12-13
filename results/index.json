@@ -6170,8 +6170,14 @@
     "tool": "lib/bench_matrix.py",
     "tool_commit": "unknown"
    },
+   "speculative": {
+    "method": "DFlash2"
+   },
    "status": "current",
-   "title": "GLM-5.3-Flash, DFlash2 draft, agentic traffic"
+   "title": "GLM-5.3-Flash, DFlash2 draft, agentic traffic",
+   "workload": {
+    "name": "agentic"
+   }
   },
   {
    "date": "2026-12-13",
@@ -6303,8 +6309,14 @@
     "tool": "lib/bench_matrix.py",
     "tool_commit": "unknown"
    },
+   "speculative": {
+    "method": "DFlash2"
+   },
    "status": "current",
-   "title": "GLM-5.3-Flash, DFlash2 draft, batch 1 to 64"
+   "title": "GLM-5.3-Flash, DFlash2 draft, batch 1 to 64",
+   "workload": {
+    "name": "short"
+   }
   },
   {
    "date": "2026-12-13",
@@ -6621,8 +6633,14 @@
     "tool": "lib/bench_matrix.py",
     "tool_commit": "unknown"
    },
+   "speculative": {
+    "method": "DFlash2"
+   },
    "status": "current",
-   "title": "GLM-5.3-Flash, DFlash2 draft, coding traffic"
+   "title": "GLM-5.3-Flash, DFlash2 draft, coding traffic",
+   "workload": {
+    "name": "coding"
+   }
   },
   {
    "date": "2026-12-13",
@@ -6723,8 +6741,14 @@
     "tool": "lib/bench_matrix.py",
     "tool_commit": "unknown"
    },
+   "speculative": {
+    "method": "DSpark"
+   },
    "status": "current",
-   "title": "GLM-5.3-Flash, DSpark gamma 8, agentic traffic"
+   "title": "GLM-5.3-Flash, DSpark gamma 8, agentic traffic",
+   "workload": {
+    "name": "agentic"
+   }
   },
   {
    "date": "2026-12-13",
@@ -6856,8 +6880,14 @@
     "tool": "lib/bench_matrix.py",
     "tool_commit": "unknown"
    },
+   "speculative": {
+    "method": "DSpark"
+   },
    "status": "current",
-   "title": "GLM-5.3-Flash, DSpark gamma 8, batch 1 to 64"
+   "title": "GLM-5.3-Flash, DSpark gamma 8, batch 1 to 64",
+   "workload": {
+    "name": "short"
+   }
   },
   {
    "date": "2026-12-13",
@@ -6958,8 +6988,14 @@
     "tool": "lib/bench_matrix.py",
     "tool_commit": "unknown"
    },
+   "speculative": {
+    "method": "DSpark"
+   },
    "status": "current",
-   "title": "GLM-5.3-Flash, DSpark gamma 8, coding traffic"
+   "title": "GLM-5.3-Flash, DSpark gamma 8, coding traffic",
+   "workload": {
+    "name": "coding"
+   }
   },
   {
    "date": "2026-12-13",
@@ -7081,8 +7117,14 @@
     "tool": "lib/bench_matrix.py",
     "tool_commit": "unknown"
    },
+   "speculative": {
+    "method": "MTP"
+   },
    "status": "current",
-   "title": "GLM-5.3-Flash, MTP adaptive, agentic traffic"
+   "title": "GLM-5.3-Flash, MTP adaptive, agentic traffic",
+   "workload": {
+    "name": "agentic"
+   }
   },
   {
    "date": "2026-12-13",
@@ -7214,8 +7256,14 @@
     "tool": "lib/bench_matrix.py",
     "tool_commit": "unknown"
    },
+   "speculative": {
+    "method": "MTP"
+   },
    "status": "current",
-   "title": "GLM-5.3-Flash, MTP adaptive, batch 1 to 64"
+   "title": "GLM-5.3-Flash, MTP adaptive, batch 1 to 64",
+   "workload": {
+    "name": "short"
+   }
   },
   {
    "date": "2026-12-13",
@@ -7409,8 +7457,14 @@
     "tool": "lib/bench_matrix.py",
     "tool_commit": "unknown"
    },
+   "speculative": {
+    "method": "MTP"
+   },
    "status": "current",
-   "title": "GLM-5.3-Flash, MTP adaptive, coding traffic"
+   "title": "GLM-5.3-Flash, MTP adaptive, coding traffic",
+   "workload": {
+    "name": "coding"
+   }
   },
   {
    "date": "2026-12-13",
@@ -7511,8 +7565,14 @@
     "tool": "lib/bench_matrix.py",
     "tool_commit": "unknown"
    },
+   "speculative": {
+    "method": "none"
+   },
    "status": "current",
-   "title": "GLM-5.3-Flash, no speculation, agentic traffic"
+   "title": "GLM-5.3-Flash, no speculation, agentic traffic",
+   "workload": {
+    "name": "agentic"
+   }
   },
   {
    "date": "2026-12-13",
@@ -7644,8 +7704,14 @@
     "tool": "lib/bench_matrix.py",
     "tool_commit": "unknown"
    },
+   "speculative": {
+    "method": "none"
+   },
    "status": "current",
-   "title": "GLM-5.3-Flash, no speculation, batch 1 to 64"
+   "title": "GLM-5.3-Flash, no speculation, batch 1 to 64",
+   "workload": {
+    "name": "short"
+   }
   },
   {
    "date": "2026-12-13",
@@ -7839,8 +7905,14 @@
     "tool": "lib/bench_matrix.py",
     "tool_commit": "unknown"
    },
+   "speculative": {
+    "method": "none"
+   },
    "status": "current",
-   "title": "GLM-5.3-Flash, no speculation, coding traffic"
+   "title": "GLM-5.3-Flash, no speculation, coding traffic",
+   "workload": {
+    "name": "coding"
+   }
   },
   {
    "charts": [
@@ -7870,7 +7942,10 @@
     "tool": "unknown"
    },
    "status": "current",
-   "title": "GLM-5.3-Flash: four speculative modes, batch 1 to 64"
+   "title": "GLM-5.3-Flash: four speculative modes, batch 1 to 64",
+   "workload": {
+    "name": "short"
+   }
   },
   {
    "date": "2026-12-13",
@@ -7947,7 +8022,10 @@
     "tool": "unknown"
    },
    "status": "current",
-   "title": "GLM-5.3-Flash: four speculative modes under agentic traffic"
+   "title": "GLM-5.3-Flash: four speculative modes under agentic traffic",
+   "workload": {
+    "name": "agentic"
+   }
   },
   {
    "charts": [
@@ -7977,7 +8055,10 @@
     "tool": "unknown"
    },
    "status": "current",
-   "title": "GLM-5.3-Flash: four speculative modes under coding traffic"
+   "title": "GLM-5.3-Flash: four speculative modes under coding traffic",
+   "workload": {
+    "name": "coding"
+   }
   }
  ],
  "schema": 1

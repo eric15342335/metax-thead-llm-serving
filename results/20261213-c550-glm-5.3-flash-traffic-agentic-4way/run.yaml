@@ -14,3 +14,5 @@ source:
   tool: "unknown"
 constituents: [20261213-c550-glm-5.3-flash-dflash2-agentic, 20261213-c550-glm-5.3-flash-dspark-g8-agentic, 20261213-c550-glm-5.3-flash-mtp-agentic, 20261213-c550-glm-5.3-flash-nospec-agentic]
 charts: [concurrency.png]
+workload:
+  name: "agentic"

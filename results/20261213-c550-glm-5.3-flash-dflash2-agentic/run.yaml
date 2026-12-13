@@ -18,3 +18,7 @@ series:
   - label: "glm-5.3-flash-dflash2-agentic"
     format: bench_matrix
     file: "manifest.json"
+speculative:
+  method: "DFlash2"
+workload:
+  name: "agentic"

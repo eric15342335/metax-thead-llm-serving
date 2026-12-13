@@ -18,3 +18,7 @@ series:
   - label: "glm-5.3-flash-nospec-agentic"
     format: bench_matrix
     file: "manifest.json"
+speculative:
+  method: "none"
+workload:
+  name: "agentic"
