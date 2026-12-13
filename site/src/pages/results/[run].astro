@@ -75,7 +75,7 @@ const parallelism = run.parallelism
 // checkpoint folder's name (the RAM copies are named after their profile).
 const weights = known(run.quantization) ?? known(info.quantization) ?? known(info.weights_from_path);
 const quantization = info.kv_cache_dtype
-  ? `${weights ? `${weights} weights` : "Weights not recorded"}, KV cache ${String(info.kv_cache_dtype)}`
+  ? `${weights ? `${weights} weights` : "Weight format not recorded"}, KV cache ${String(info.kv_cache_dtype)}`
   : weights;
 // SGLang runs MTP through its EAGLE algorithm; --speculative-adaptive changes the step count
 // at run time (results/20261208-c550-glm-5.3-flash-sglang-mtp-tuning).
@@ -83,7 +83,7 @@ const method = speculation(run);
 const speculative = method
   ? [
       methodName(method),
-      info.speculative_algorithm === "EAGLE" && method === "MTP" ? "run by SGLang's EAGLE algorithm" : undefined,
+      info.speculative_algorithm === "EAGLE" && method === "MTP" ? "uses SGLang's EAGLE algorithm" : undefined,
       info.speculative_adaptive === true
         ? `adaptive step count${info.speculative_num_steps ? `, starting at ${String(info.speculative_num_steps)}` : ""}`
         : undefined,
@@ -131,10 +131,10 @@ const compareUrl = url(`/results/?status=all&select=${[run.run, ...allSiblings.s
 const folder = `${REPO}/tree/main/results/${run.run}`;
 const superseded = run.superseded_by ? byId.get(run.superseded_by) : undefined;
 const banner: Record<string, string> = {
-  historical: `Historical run (${run.date}). Its numbers describe that day's software; check the current runs before reusing them.`,
-  superseded: `Superseded run (${run.date}).`,
-  obsolete: `Obsolete run (${run.date}). Kept as a record; the setup it measured is no longer used.`,
-  failed: `Failed attempt (${run.date}). Kept for diagnosis; see the notes below.`,
+  historical: `Historical run from ${run.date}. Numbers reflect that day's software stack; current runs exist.`,
+  superseded: `Superseded run from ${run.date}. Do not treat these figures as current.`,
+  obsolete: `Obsolete run from ${run.date}. Kept as a record only; the measured setup is no longer used.`,
+  failed: `Failed run from ${run.date}. Kept for diagnosis; see the run notes below.`,
 };
 const out = (r: Run, c: number) => at(mainSeries(r)?.short ?? [], c)?.output_tok_s;
 ---
@@ -181,7 +181,7 @@ const out = (r: Run, c: number) => at(mainSeries(r)?.short ?? [], c)?.output_tok
           </div>
         ))}
       </dl>
-      {missing.length > 0 && <p class="muted small unrecorded">Not recorded for this run: {missing.join(", ")}.</p>}
+      {missing.length > 0 && <p class="muted small unrecorded">Not recorded: {missing.join(", ")}</p>}
     </section>
   </div>
 
@@ -199,7 +199,7 @@ const out = (r: Run, c: number) => at(mainSeries(r)?.short ?? [], c)?.output_tok
       !hasData && (
         <section class="section" aria-labelledby="output">
           <div class="section-head"><h2 id="output">Benchmark Output</h2></div>
-          <p class="muted">No per-concurrency measurements are recorded in this run's data files. See the run notes above or the files in the GitHub folder.</p>
+          <p class="muted">No concurrency or long-context numbers were recorded for this run. Read the run notes above or open the GitHub folder for raw files.</p>
         </section>
       )
     }
@@ -239,9 +239,9 @@ const out = (r: Run, c: number) => at(mainSeries(r)?.short ?? [], c)?.output_tok
               </ul>
             </div>
           </div>
-          {arm.run !== run && <p class="small muted">From <a href={runUrl(arm.run.run)}>{arm.run.title}</a>.</p>}
+          {arm.run !== run && <p class="small muted">Source run: <a href={runUrl(arm.run.run)}>{arm.run.title}</a></p>}
           <LevelTable points={arm.points} baseline={multi ? undefined : baseShort} />
-          {!multi && base && <p class="muted small">Change against <a href={runUrl(base.run)}>{base.title}</a>.</p>}
+          {!multi && base && <p class="muted small">Baseline without speculation: <a href={runUrl(base.run)}>{base.title}</a></p>}
         </section>
       ))
     }
@@ -270,7 +270,7 @@ const out = (r: Run, c: number) => at(mainSeries(r)?.short ?? [], c)?.output_tok
 
     <section class="section related" aria-label="Related runs">
       <div>
-        <h2>Same Model & Hardware</h2>
+        <h2>Same Model and Hardware</h2>
         <ul class="plain">
           {related.map((r) => (
             <li>
@@ -287,12 +287,12 @@ const out = (r: Run, c: number) => at(mainSeries(r)?.short ?? [], c)?.output_tok
               </div>
             </li>
           ))}
-          {related.length === 0 && <li class="muted">No other measured runs of this model on this hardware.</li>}
+          {related.length === 0 && <li class="muted">No other measured runs for this model and hardware. See all runs in the <a href={url("/results/")}>results index</a>.</li>}
         </ul>
-        {allSiblings.length > related.length && <p class="small"><a href={siblingsUrl}>All {allSiblings.length} runs of this model on this hardware →</a></p>}
+        {allSiblings.length > related.length && <p class="small"><a href={siblingsUrl}>All {allSiblings.length} runs for this model and hardware →</a></p>}
       </div>
       <div>
-        <h2>{parts.length ? "Runs This Comparison Draws From" : "Comparisons That Include This Run"}</h2>
+        <h2>{parts.length ? "Runs in This Comparison" : "Comparisons Including This Run"}</h2>
         <ul class="plain">
           {(parts.length ? parts : partOf).sort(newestFirst).map((r) => (
             <li><span class="mono muted">{r.date}</span> <span><a href={runUrl(r.run)}>{r.title}</a> <StatusPill status={r.status} /></span></li>
