@@ -1,6 +1,6 @@
 # EmbeddingGemma 2 on CPU
 
-Google's EmbeddingGemma 2 served by llama.cpp's `llama-server` on a GPU node's CPU, from the official `ggml-org/embeddinggemma-2-GGUF` on ModelScope: Q8_0 weights and the Q8_0 projector for images, matching n100's `ai-stack-embed-1` so both can sit behind one load balancer. SGLang 0.5.21 cannot serve it, the official vLLM CPU wheels are unreachable from the node, and text-embeddings-inference does not support it.
+Google's EmbeddingGemma 2 served by llama.cpp's `llama-server` on a GPU node's CPU, from the official `ggml-org/embeddinggemma-2-GGUF` on ModelScope: Q8_0 weights and the Q8_0 projector for images, matching n100's `ai-stack-embed-1` so both can sit behind one load balancer. SGLang 0.5.21 cannot serve it, the official vLLM CPU wheels from 0.30 on need glibc 2.39 while the image's Ubuntu 22.04 has 2.35 (the 0.21 to 0.29 wheels need 2.34; whether any of them supports EmbeddingGemma 2 is untested), and text-embeddings-inference does not support it.
 
 On the node, from a folder holding `setup.sh` and a flat copy of `lib/ram_stage.py`:
 
