@@ -81,8 +81,8 @@ The 0.82 static fraction with 160 Mamba slots, prefill graphs disabled, and 8,19
 
 ## Paused handoff
 
-The matched 256K non-speculative control completed its C1 and C8–C256 workloads. The EAGLE 5/1/6 fallback with overlap disabled completed the first 4K- and 16K-output C1 cases at 24.82 and 24.24 output tokens/s. Its second C1 replicate was interrupted at wrap-up. No EAGLE configuration cleared promotion, and an end-to-end crossover is still unmeasured.
+The matched 256K non-speculative control completed its C1 and C8–C256 workloads. The EAGLE 5/1/6 fallback with overlap disabled completed the first 4K- and 16K-output C1 cases at 24.82 and 24.24 output tokens/s. Its second C1 replicate was interrupted at wrap-up. No EAGLE configuration cleared promotion, and the end-to-end crossover remains an open question.
 
-The 0.82 long-context profile completed one 128K and one 256K request with first-text times of 20.44 s and 51.66 s. It then crossed the VRAM guard, so the exact 1,048,576-position tests remain unverified. The queued 0.79 static-fraction and 4,096-token-chunk retry was canceled before startup at wrap-up. Concurrent near-1M capacity and the larger-chunk trial are pending.
+The 0.82 long-context profile completed one 128K and one 256K request with first-text times of 20.44 s and 51.66 s. It then crossed the VRAM guard, so the exact 1,048,576-position tests are still pending. The queued 0.79 static-fraction and 4,096-token-chunk retry was canceled before startup at wrap-up. Concurrent near-1M capacity and the larger-chunk trial are pending.
 
 wrap-up-raw.tar.gz preserves the 608-entry experiment tree, including original datasets, calibrated prompts, startup and failure logs, guard readings, partial requests, and completed summaries. wrap-up-receipts.tar.gz supplements it with the scoped launch receipts and final EAGLE shutdown log. The remote experiment files remain available.

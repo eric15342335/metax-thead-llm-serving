@@ -54,7 +54,7 @@ The previous profile (0.82, 8,192 chunks) completed both 128K and 256K before cr
 
 The same flags at 0.75 static gave a KV pool of 2,754,304 tokens ([server info](ctx075/server-info.json)). Per-PPU memory started lower, at 75.7–76.4 GB, but reached 92.0 GB 23 s into prefill and 94.4 GB at 25 s, so the guard stopped the server at 94,394 MiB ([trace](ctx075/exact-262144-vram.log)). SGLang logged the SIGTERM and drained the request: first text at 66.4 s, all three records returned, 368 output tokens, no out-of-memory error in [ctx075-start.log](ctx075-start.log).
 
-Lowering the static fraction by 0.04 lowered the starting memory by about 4 GB but not the peak. The peak was about 94 GB at both fractions, which suggests the allocator expands into whatever memory is free during long prefill. If so, ppu-smi's used memory measures reservation, not need, and a 95% guard on it cannot tell a real out-of-memory risk from a full cache pool. The guard stopped every 256K attempt before any failure was seen, so this run does not establish where the real limit is.
+Lowering the static fraction by 0.04 lowered the starting memory by about 4 GB but not the peak. The peak was about 94 GB at both fractions, which suggests the allocator expands into whatever memory is free during long prefill. If so, ppu-smi's used memory measures reservation, not need, and a 95% guard on it cannot tell a real out-of-memory risk from a full cache pool. The guard stopped every 256K attempt before any failure appeared, so where the real limit lies is an open question.
 
 ### Long-context profile without the guard: 0.79 static passes every step to 1,048,000 tokens
 

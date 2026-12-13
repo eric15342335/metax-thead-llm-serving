@@ -57,9 +57,9 @@ Throughput agrees within 8% at every level, and per-token time within 9%.
 - Both servers capture a CUDA graph for batch size 1. The capture sizes are `[1, 2, 4, 8]` against `[1, 2, 4, 8, 16, …, 512]`, with `FULL_AND_PIECEWISE` and `VLLM_USE_BREAKABLE_CUDAGRAPH=1` auto-enabled in both.
 - Both use 4,096 batched tokens.
 
-From 1 to 32 requests, per-token time rises only from 92 to 111 ms, so most of each step is a fixed cost that grows with `MAX_NUM_SEQS` rather than with the live batch. What that cost is remains unknown. A batch-1 test at `MAX_NUM_SEQS` 4, 32, 128 and 384 would show how it scales.
+From 1 to 32 requests, per-token time rises only from 92 to 111 ms, so most of each step is a fixed cost that grows with `MAX_NUM_SEQS` rather than with the live batch. What that cost is remains an open question. A batch-1 test at `MAX_NUM_SEQS` 4, 32, 128 and 384 would show how it scales.
 
-**Long first-token tail at 256 and 384 requests.** TTFT p95 is 122.8 s at 256 and 129.0 s at 384 (14 November: 123.7 and 124.3 s), while p50 stays under 5 s. About 5% of requests wait roughly one full request time before their first token. Preemptions are zero, and the KV cache has room for all of them. The cause has not been looked into.
+**Long first-token tail at 256 and 384 requests.** TTFT p95 is 122.8 s at 256 and 129.0 s at 384 (14 November: 123.7 and 124.3 s), while p50 stays under 5 s. About 5% of requests wait roughly one full request time before their first token. Preemptions are zero, and the KV cache has room for all of them. The cause is an open question.
 
 ## Procedure
 

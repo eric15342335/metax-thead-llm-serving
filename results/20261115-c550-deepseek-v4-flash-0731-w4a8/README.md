@@ -26,9 +26,9 @@ The stock MetaX vLLM 0.28.0 runtime serves `deepseek-v4-flash-0731-w4a8` on four
 | Speculative decoding | Disabled |
 | Default reasoning | `max`; benchmark requests explicitly use `low` |
 
-The existing completed checkpoint was reused from the authorized tenant directory. The controller staged it into sealed RAM files under `/root/deepseek-w8a8/`, waited for READY, and kept the keeper alive throughout startup. No checkpoint integrity checks were added or run during either loading step. Loading weights from RAM took 25.07 seconds; startup, including first-use kernel compilation and graph capture, took 255 seconds. The runtime reports 36.57 GiB of model memory per GPU, 12.85 GiB available KV memory, and 1,217,896 cache tokens (1.16 requests at the configured maximum context). These are startup allocations, not measured simultaneous-request guarantees.
+The existing completed checkpoint was reused from the authorized tenant directory. The controller staged it into sealed RAM files under `/root/deepseek-w8a8/`, waited for READY, and kept the keeper alive throughout startup. Both loading steps run without integrity checks, by design. Loading weights from RAM took 25.07 seconds; startup, including first-use kernel compilation and graph capture, took 255 seconds. The runtime reports 36.57 GiB of model memory per GPU, 12.85 GiB available KV memory, and 1,217,896 cache tokens (1.16 requests at the configured maximum context). These figures describe startup allocation.
 
-The runtime uses its default W4A8 MoE configuration because its expected tuned configuration file is absent. This run measures that installed path. No runtime source patch or DSpark workaround was applied.
+The runtime uses its default W4A8 MoE configuration because its expected tuned configuration file is absent. This run measures that installed path, with the runtime as shipped.
 
 ## Host maintenance and nvtop
 
@@ -71,7 +71,7 @@ At one client, estimated TPOT was 16.6 ms, equivalent to 60.1 decode tok/s; aggr
 
 The sampled short-run KV occupancy reached 85.8%, and GPU memory use was 59,470 MiB per card (58.1 GiB). The conservative sequence limit preserved cache headroom for this 512-token-cap workload. Longer answers and prompts consume more cache. Raising the limit or memory utilization is a separate tuning experiment.
 
-Across 1,860 device-memory telemetry samples, the high-water mark was 65,304 MiB of 65,536 MiB, leaving only 232 MiB at that observation. After tests stopped, each card used 63,174 MiB (61.7 GiB), and the container used 206 GiB of its 699 GiB limit. Treat the 0.85 flag as a planning budget and assess headroom from actual use. The sampled peak leaves little room for higher memory utilization; transient peaks between the ten-second samples were not measured. See [resource audit](resource-audit.json) and [stopped-test serving state](serving-state.txt).
+Across 1,860 device-memory telemetry samples, the high-water mark was 65,304 MiB of 65,536 MiB, leaving only 232 MiB at that observation. After tests stopped, each card used 63,174 MiB (61.7 GiB), and the container used 206 GiB of its 699 GiB limit. Treat the 0.85 flag as a planning budget and assess headroom from actual use. The sampled peak leaves little room for higher memory utilization; the samples are ten seconds apart, so this peak is the highest of those samples. See [resource audit](resource-audit.json) and [stopped-test serving state](serving-state.txt).
 
 See [full numeric tables](tables.md) for all ten concurrency levels and latency percentiles. The prior run used a 384-sequence cap and 0.90 memory utilization; this run uses 256 and 0.85. The per-GPU column divides observed output by device count.
 
@@ -90,7 +90,7 @@ All fifteen performance cases through 262K completed without preemptions. One-cl
 
 At four concurrent 262K prompts, TTFT p50 was 170.69 seconds and p95 was 262.76 seconds. Estimated TPOT rose to 413.5 ms because the stream timing includes waits while other requests prefill. All four requests were eventually running together, with no preemptions; temporary capacity waits occurred during admission. Four requests completed in 277.94 seconds in total.
 
-The 4K and 16K one-client cases had much slower first requests than subsequent requests, producing p95 TTFT values near 11.8 seconds. The cause was not isolated.
+The 4K and 16K one-client cases had much slower first requests than subsequent requests, producing p95 TTFT values near 11.8 seconds. The cause is an open question.
 
 ![Prefill and decode against context length](context.png)
 

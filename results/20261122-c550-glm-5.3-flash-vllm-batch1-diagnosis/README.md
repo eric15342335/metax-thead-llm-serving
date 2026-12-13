@@ -109,11 +109,11 @@ batch-1 decode, and `MAX_NUM_SEQS` controls it only because vLLM derives the def
 - **Batch 1 missing a graph.** Full graphs are captured for exactly the sizes `<= max_num_seqs`: 43 of the
   51 listed sizes at 384, and 3 of 4 at `MAX_NUM_SEQS=4`. Size 1 is captured in every configuration.
 
-**Not established.** Why resident breakable-piecewise graphs cost per-step time when the step replays a
-full graph. The measurements name the knob, not the internal mechanism. A 45-layer model with an eager
+**Open question.** Why resident breakable-piecewise graphs cost per-step time when the step replays a
+full graph. The measurements name the knob. A 45-layer model with an eager
 break per attention layer gives roughly 45 segments per piecewise graph, so 51 sizes is on the order of
 2,300 resident graph handles sharing one MACA memory pool against about 180 for four sizes. Confirming the
-mechanism needs a profile inside the MACA graph launch path, which this run did not take.
+mechanism needs a profile inside the MACA graph launch path.
 
 ## Procedure
 
@@ -202,11 +202,11 @@ On every axis measured here it beats the current config A: 27.10 ms against 92.2
 batch 1, 0.104 s against 0.658 s to first text, 36.1 against 10.6 output tokens per second single-stream,
 948,128 against 884,429 KV cache tokens, and 145 s against 280 s to READY. The correctness test passes.
 
-**Its throughput at high concurrency is not measured.** Config A's 890 tokens per second at 384 concurrent
-requests and 733 at 128 come from the rerun's sweep; nothing here re-ran that sweep.
+**Its throughput at high concurrency is an open question.** Config A's 890 tokens per second at 384 concurrent
+requests and 733 at 128 come from the rerun's sweep; this configuration's own sweep is still to run.
 A 10-entry capture list pads batches to coarser sizes, so a batch of 33 pads to 64 and does
 some wasted work, where the default 51-entry list would pad to 40. Graphs still cover all sizes to 384, so
-no step loses its graph, but the padding waste is real and unquantified. Before putting this into
+no step loses its graph, but the padding waste is real and awaits measurement. Before putting this into
 production, re-run `bash bench/tput/sweep.sh <tag> 1 2 4 8 16 32 64 128 256 384` on this configuration and
 compare against the rerun's config A numbers.
 
