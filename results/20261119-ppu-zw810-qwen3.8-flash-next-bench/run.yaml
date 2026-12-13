@@ -1,0 +1,14 @@
+schema: 1
+title: "PPU-ZW810 microbenchmarks: what the card can do"
+date: 2026-11-19
+gpu:
+  name: ppu-zw810
+  cards: 4
+model: "none"
+engine:
+  name: "none"
+  version: "none"
+kind: benchmark
+status: historical
+source:
+  tool: "see README.md"

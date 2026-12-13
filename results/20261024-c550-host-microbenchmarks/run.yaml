@@ -1,0 +1,14 @@
+schema: 1
+title: "C550 host CPU, memory and interconnect microbenchmarks"
+date: 2026-10-24
+gpu:
+  name: c550
+  cards: "unknown"
+model: "none"
+engine:
+  name: "none"
+  version: "none"
+kind: benchmark
+status: historical
+source:
+  tool: "unknown"
