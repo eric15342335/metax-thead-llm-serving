@@ -47,6 +47,8 @@ export interface Run {
   constituents?: string[];
   superseded_by?: string;
   charts?: string[];
+  // Not in index.json: settings from the run's saved SGLang server-info.json.
+  serverInfo?: Record<string, unknown>;
   [key: string]: unknown;
 }
 
@@ -130,14 +132,38 @@ export function loadRun(folder: string, run: string, schema: Json): { run: Run }
   const problems = validate(run, data, schema);
   if (problems.length) return { problems };
   const series = ((data.series ?? []) as Json[]).map((s) => ({ ...s, ...points(folder, s) }) as Series);
-  return { run: { run, ...data, series } as Run };
+  const info = serverInfo(folder);
+  return { run: { run, ...data, series, ...(info ? { serverInfo: info } : {}) } as Run };
+}
+
+const SERVER_KEYS = ["tp_size", "ep_size", "dp_size", "pp_size", "quantization", "kv_cache_dtype"];
+
+/** The parallelism and precision settings of a saved SGLang server-info.json, if any. */
+function serverInfo(folder: string): Record<string, unknown> | undefined {
+  const file = join(folder, "server-info.json");
+  if (!existsSync(file)) return undefined;
+  const info = JSON.parse(readFileSync(file, "utf8")) as Json;
+  const picked = Object.fromEntries(
+    SERVER_KEYS.filter((k) => info[k] !== undefined && info[k] !== null).map((k) => [k, info[k]]),
+  );
+  return Object.keys(picked).length ? picked : undefined;
+}
+
+/** A generated README's "Measured with `tool` (file): `arguments`." line as a shell code
+ * block (rendered with a copy button) instead of one long inline code span. */
+export function commandBlocks(text: string): string {
+  return text.replace(
+    /^Measured with `([^`]+)`( \([^)]*\))?: `([^`]+)`\.?[ \t]*$/gm,
+    (_, tool: string, source: string | undefined, args: string) =>
+      `Measured with \`${tool}\`${source ?? ""}:\n\n\`\`\`sh\n${tool} ${args}\n\`\`\``,
+  );
 }
 
 /** The README text without its first H1, which the page title repeats. */
 export function readmeBody(folder: string): string | null {
   const file = join(folder, "README.md");
   if (!existsSync(file)) return null;
-  return readFileSync(file, "utf8").replace(/^\s*#\s[^\n]*\n+/, "");
+  return commandBlocks(readFileSync(file, "utf8").replace(/^\s*#\s[^\n]*\n+/, ""));
 }
 
 /** The series whose short-prompt sweep is longest: the run's main numbers. */

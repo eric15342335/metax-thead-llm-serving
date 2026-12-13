@@ -56,6 +56,8 @@ export default defineConfig({
       description: "LLM serving recipes and benchmarks on MetaX C550 and T-Head PPU-ZW810.",
       customCss: ["./src/styles/theme.css"],
       components: { Head: "./src/components/Head.astro" },
+      // Long commands wrap inside their code block (copy still gives the one-line original).
+      expressiveCode: { defaultProps: { wrap: true } },
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/eric15342335/metax-thead-llm-serving" }],
       tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 3 },
       // Previous/next links would chain unrelated pages (a run index into a hardware note).

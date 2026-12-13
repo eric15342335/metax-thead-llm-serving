@@ -33,7 +33,6 @@ export const methodName = (method: string | undefined): string =>
 export const label = (text: string): string => text.replaceAll("-", " ").replace(/^./, (c) => c.toUpperCase());
 
 const NUMBER = new Intl.NumberFormat("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const TWO = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const WHOLE = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 
 const DASH = "—";
@@ -46,10 +45,6 @@ export function ms(seconds: number | null | undefined): string {
   if (seconds === null || seconds === undefined) return DASH;
   const value = seconds * 1000;
   return value < 10 ? NUMBER.format(value) : WHOLE.format(value);
-}
-
-export function sec(seconds: number | null | undefined): string {
-  return seconds === null || seconds === undefined ? DASH : TWO.format(seconds);
 }
 
 export const count = (value: number): string => WHOLE.format(value);

@@ -4,11 +4,12 @@ import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
 import { getCollection, render } from "astro:content";
 import Chart from "../../components/Chart.astro";
 import ChartTabs from "../../components/ChartTabs.astro";
+import LevelTable from "../../components/LevelTable.astro";
 import StatusPill from "../../components/StatusPill.astro";
 import { chartPoints, type ChartSpec, type Metric } from "../../lib/chart-spec.ts";
-import { count, delta, gpuName, hardware, label, methodName, modelName, ms, sec, stack, tokens } from "../../lib/format.ts";
+import { count, gpuName, hardware, label, methodName, modelName, stack, tokens } from "../../lib/format.ts";
 import { REPO } from "../../lib/links.ts";
-import { arms, at, comparisonsOf, mainSeries, speculation, type Point, type Run } from "../../lib/runs.ts";
+import { arms, at, comparisonsOf, mainSeries, speculation, type Run } from "../../lib/runs.ts";
 import { runUrl, url } from "../../lib/site.ts";
 import { baselineOf, contextStages, hasSweep, meanPrompt, newestFirst, siblings } from "../../lib/views.ts";
 
@@ -52,36 +53,50 @@ const contextTabs: Metric[] = ["ttft", "output", "input", "tpot", "latency"];
 
 const cap = main?.output_cap ?? null;
 const prompt = meanPrompt(short);
-const workload = [
-  run.workload?.name ? label(run.workload.name) : null,
-  prompt !== null ? `mean prompt ${count(prompt)} tokens` : null,
-  cap !== null ? `${count(cap)}-token output cap` : null,
-].filter(Boolean).join(" · ") || "Not recorded";
-const text = (value: unknown) => (value === undefined || value === null || value === "unknown" ? "Not recorded" : String(value));
+// Workload attributes are joined with commas: middots separate top-level fields only.
+const workload =
+  [
+    run.workload?.name ? label(run.workload.name) : null,
+    prompt !== null ? `mean prompt ${count(prompt)} tokens` : null,
+    cap !== null ? `${count(cap)}-token output cap` : null,
+  ]
+    .filter(Boolean)
+    .join(", ") || undefined;
+const info = run.serverInfo ?? {};
+const known = (value: unknown) => (value === undefined || value === null || value === "unknown" ? undefined : String(value));
+// run.yaml first; a saved server-info.json fills parallelism and the KV cache precision.
 const parallelism = run.parallelism
-  ? Object.entries(run.parallelism as Record<string, unknown>).map(([k, v]) => `${k.toUpperCase()}=${String(v)}`).join(" · ")
-  : "Not recorded";
-const fields: [string, string, string?][] = [
+  ? Object.entries(run.parallelism as Record<string, unknown>).map(([k, v]) => `${k.toUpperCase()} ${String(v)}`).join(", ")
+  : (["tp_size", "ep_size", "dp_size", "pp_size"] as const)
+      .filter((k) => info[k] !== undefined)
+      .map((k) => `${k.slice(0, 2).toUpperCase()} ${String(info[k])}`)
+      .join(", ") || undefined;
+const quantization =
+  [known(run.quantization) ?? known(info.quantization), info.kv_cache_dtype ? `KV cache ${String(info.kv_cache_dtype)}` : undefined]
+    .filter(Boolean)
+    .join(", ") || undefined;
+const fields: [string, string | undefined][] = [
   ["Hardware", hardware(run)],
-  ["Engine & Version", stack(run)],
+  ["Engine & Version", stack(run) === "Not recorded" ? undefined : stack(run)],
   ["Model", modelName(run.model)],
-  ["Checkpoint", text(run.checkpoint)],
-  ["Quantization", text(run.quantization)],
+  ["Checkpoint", known(run.checkpoint)],
+  ["Quantization", quantization],
   ["Parallelism", parallelism],
-  ["Speculative Method", methodName(speculation(run))],
+  ["Speculative Method", speculation(run) ? methodName(speculation(run)) : undefined],
   ["Workload", workload],
   ["Date", run.date],
   ["Kind", label(run.kind)],
   ["Status", label(run.status)],
-  ["Profile", text(run.profile)],
-  ["Driver / MACA", [run.driver, run.maca].filter(Boolean).map(String).join(" · ") || "Not recorded"],
-  ["Image", text(run.image)],
-  ["Measured with", `${run.source.tool}${run.source.tool_commit && run.source.tool_commit !== "unknown" ? ` @ ${run.source.tool_commit}` : ""}`],
+  ["Profile", known(run.profile)],
+  ["Driver / MACA", [run.driver, run.maca].filter(Boolean).map(String).join(", ") || undefined],
+  ["Image", known(run.image)],
+  ["Measured with", `${run.source.tool}${run.source.tool_commit && run.source.tool_commit !== "unknown" ? ` at ${run.source.tool_commit}` : ""}`],
 ];
-const related = siblings(run, all)
-  .filter(hasSweep)
-  .sort((a, b) => Number(b.status === "current") - Number(a.status === "current"))
-  .slice(0, 5);
+const recorded = fields.filter(([, v]) => v !== undefined && v !== "unknown");
+const missing = fields.filter(([, v]) => v === undefined || v === "unknown").map(([name]) => name);
+const allSiblings = siblings(run, all).filter(hasSweep);
+const related = [...allSiblings].sort((a, b) => Number(b.status === "current") - Number(a.status === "current")).slice(0, 5);
+const siblingsUrl = url(`/results/?status=all&hw=${encodeURIComponent(`${run.gpu.name}|${run.gpu.cards}`)}&model=${encodeURIComponent(run.model)}`);
 const crumbs: [string, string][] = [
   ["Overview", url("/")],
   ["Results", url("/results/")],
@@ -90,7 +105,7 @@ const crumbs: [string, string][] = [
 ];
 const partOf = comparisonsOf(run, all);
 const parts = (run.constituents ?? []).map((id) => byId.get(id)).filter((r): r is Run => !!r);
-const sameConfig = siblings(run, all).filter((r) => r.kind === run.kind && r.engine.name === run.engine.name).length;
+const compareUrl = url(`/results/?status=all&select=${[run.run, ...allSiblings.slice(0, 5).map((r) => r.run)].join(",")}`);
 const folder = `${REPO}/tree/main/results/${run.run}`;
 const superseded = run.superseded_by ? byId.get(run.superseded_by) : undefined;
 const banner: Record<string, string> = {
@@ -99,9 +114,7 @@ const banner: Record<string, string> = {
   obsolete: `Obsolete run (${run.date}). Kept as a record; the setup it measured is no longer used.`,
   failed: `Failed attempt (${run.date}). Kept for diagnosis; see the notes below.`,
 };
-const summaryLevels = [1, 8, 64].filter((c) => at(short, c));
-const levelName: Record<number, string> = { 1: "c=1 (single stream)", 8: "c=8 (interactive)", 64: "c=64 (max batch)" };
-const outcome = (p: Point) => (p.completed === null ? "N/T" : p.completed > 0 ? `${count(p.completed)} done` : "No result");
+const out = (r: Run, c: number) => at(mainSeries(r)?.short ?? [], c)?.output_tok_s;
 ---
 
 <StarlightPage frontmatter={{ title: run.title, tableOfContents: false }}>
@@ -126,24 +139,32 @@ const outcome = (p: Point) => (p.completed === null ? "N/T" : p.completed > 0 ? 
     }
 
     <div class="meta mono small">
-      <span>{run.date}</span> · <StatusPill status={run.status} /> · <span>Kind: {label(run.kind)}</span> · <span>Workload: {workload}</span>
-      {sameConfig > 0 && <a class="compare" href={url(`/results/?status=all&select=${[run.run, ...siblings(run, all).filter((r) => mainSeries(r)?.short.length).slice(0, 5).map((r) => r.run)].join(",")}`)}>Compare with sibling runs →</a>}
+      <div class="seps">
+        <ul>
+          <li>{run.date}</li>
+          <li><StatusPill status={run.status} /></li>
+          <li>Kind: {label(run.kind)}</li>
+          {workload && <li>Workload: {workload}</li>}
+        </ul>
+      </div>
+      {allSiblings.length > 0 && <a class="compare" href={compareUrl}>Compare with sibling runs →</a>}
     </div>
 
     <section class="section first" aria-labelledby="metadata">
       <div class="section-head"><h2 id="metadata">Run Metadata</h2></div>
       <dl class="grid">
-        {fields.map(([name, value]) => (<div><dt>{name}</dt><dd class="mono">{value}</dd></div>))}
+        {recorded.map(([name, value]) => (<div><dt>{name}</dt><dd class="mono">{value}</dd></div>))}
       </dl>
+      {missing.length > 0 && <p class="muted small unrecorded">Not recorded for this run: {missing.join(", ")}.</p>}
     </section>
-
   </div>
 
   {
     hasNotes && (
-      <section class="lab notes" aria-labelledby="notes">
+      <section class:list={["lab", "notes", { "has-data": hasData }]} aria-labelledby="notes">
         <div class="lab not-content section"><div class="section-head"><h2 id="notes">Run Notes</h2></div></div>
         <Content />
+        {hasData && <p class="lab not-content muted small">Tables in these notes repeat the numbers below and are left out here; the README on GitHub has them.</p>}
       </section>
     )
   }
@@ -159,44 +180,22 @@ const outcome = (p: Point) => (p.completed === null ? "N/T" : p.completed > 0 ? 
     }
 
     {
-      summaryLevels.length > 0 && !multi && (
-        <section class="section" aria-labelledby="summary">
-          <div class="section-head"><h2 id="summary">Summary (c=1 / c=8 / c=64)</h2></div>
-          <div class="scroll" tabindex="0" role="region" aria-label="Scrollable table">
-            <table class="data summary">
-              <thead><tr><th>Concurrency</th><th class="num">Output tok/s</th><th class="num">TTFT p50 ms</th><th class="num">TPOT p50 ms</th><th class="num">Req Latency p50 s</th></tr></thead>
-              <tbody>
-                {summaryLevels.map((c) => {
-                  const p = at(short, c)!;
-                  const d = delta(p.output_tok_s, at(baseShort, c)?.output_tok_s);
-                  return (
-                    <tr>
-                      <td>{levelName[c]}</td>
-                      <td class="num">{tokens(p.output_tok_s)}{d && <span class={`muted d ${d.startsWith("+") ? "good" : "bad"}`}> ({d} vs None)</span>}</td>
-                      <td class="num">{ms(p.ttft_p50_s)}</td>
-                      <td class="num">{ms(p.tpot_p50_s)}</td>
-                      <td class="num">{sec(p.latency_p50_s)}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          {base && <p class="muted small">Baseline: <a href={runUrl(base.run)}>{base.title}</a>.</p>}
-        </section>
-      )
-    }
-
-    {
       lines.length > 0 && (
         <section class="section" aria-labelledby="scaling">
           <div class="section-head">
             <h2 id="scaling">Concurrency Scaling</h2>
             <ChartTabs chart="run-chart" metrics={tabs} active={spec.metric} />
           </div>
-          <p class="mono muted small">
-            {modelName(run.model)} · {hardware(run)} · {stack(run)}{speculation(run) ? ` · ${methodName(speculation(run))}` : ""} · {workload} · Concurrency {short[0]?.concurrency ?? lines[0].points[0]?.concurrency}–{lines[0].points.at(-1)?.concurrency}
-          </p>
+          <div class="seps mono muted small subtitle">
+            <ul>
+              <li>{modelName(run.model)}</li>
+              <li>{hardware(run)}</li>
+              <li>{stack(run)}</li>
+              {speculation(run) && <li>{methodName(speculation(run))}</li>}
+              {workload && <li>{workload}</li>}
+              <li>Concurrency {short[0]?.concurrency ?? lines[0].points[0]?.concurrency} to {lines[0].points.at(-1)?.concurrency}</li>
+            </ul>
+          </div>
           <Chart id="run-chart" spec={spec} height={360} mobileHeight={280} />
         </section>
       )
@@ -206,33 +205,18 @@ const outcome = (p: Point) => (p.completed === null ? "N/T" : p.completed > 0 ? 
       lines.map((arm) => (
         <section class="section" aria-label={`Per-concurrency results ${arm.label}`}>
           <div class="section-head">
-            <h2>Per-Concurrency Results{multi || lines.length > 1 ? `: ${methodName(arm.label)}` : ""}</h2>
-            <span class="small">
-              <a href={url(`/results/${run.run}/data.csv`)}>Download CSV</a> · <a href={url(`/results/${run.run}/data.json`)}>Download JSON</a> ·
-              <a href={`${REPO}/tree/main/results/${arm.run.run}`}>View raw files on GitHub</a>
-            </span>
+            <h2>Per-Concurrency Results{multi ? `: ${methodName(arm.label)}` : ""}</h2>
+            <div class="seps small">
+              <ul>
+                <li><a href={url(`/results/${run.run}/data.csv`)}>Download CSV</a></li>
+                <li><a href={url(`/results/${run.run}/data.json`)}>Download JSON</a></li>
+                <li><a href={`${REPO}/tree/main/results/${arm.run.run}`}>Raw files on GitHub</a></li>
+              </ul>
+            </div>
           </div>
           {arm.run !== run && <p class="small muted">From <a href={runUrl(arm.run.run)}>{arm.run.title}</a>.</p>}
-          <div class="scroll" tabindex="0" role="region" aria-label="Scrollable table">
-            <table class="data levels">
-              <thead>
-                <tr>
-                  <th class="num sticky">Concurrency</th><th class="num">Output tok/s (higher better)</th><th class="num">Input tok/s (higher better)</th>
-                  <th class="num">TTFT p50 ms (lower better)</th><th class="num">TTFT p95 ms (lower better)</th><th class="num">TPOT p50 ms (lower better)</th>
-                  <th class="num">Req Latency p50 s (lower better)</th><th class="num">Completed requests</th>
-                </tr>
-              </thead>
-              <tbody>
-                {arm.points.map((p) => (
-                  <tr>
-                    <td class="num sticky">{p.concurrency}</td><td class="num">{tokens(p.output_tok_s)}</td><td class="num">{tokens(p.input_tok_s)}</td>
-                    <td class="num">{ms(p.ttft_p50_s)}</td><td class="num">{ms(p.ttft_p95_s)}</td><td class="num">{ms(p.tpot_p50_s)}</td>
-                    <td class="num">{sec(p.latency_p50_s)}</td><td class="num">{outcome(p)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <LevelTable points={arm.points} baseline={multi ? undefined : baseShort} />
+          {!multi && base && <p class="muted small">Change against <a href={runUrl(base.run)}>{base.title}</a>.</p>}
         </section>
       ))
     }
@@ -245,26 +229,7 @@ const outcome = (p: Point) => (p.completed === null ? "N/T" : p.completed > 0 ? 
             <ChartTabs chart="context-chart" metrics={contextTabs} active="ttft" />
           </div>
           <Chart id="context-chart" spec={contextSpec} height={300} mobileHeight={260} />
-          <div class="scroll" tabindex="0" role="region" aria-label="Scrollable table">
-            <table class="data levels">
-              <thead>
-                <tr>
-                  <th class="num">Prompt tokens</th><th class="num">Concurrency</th><th class="num">Output tok/s (higher better)</th><th class="num">Input tok/s (higher better)</th>
-                  <th class="num">TTFT p50 ms (lower better)</th><th class="num">TTFT p95 ms (lower better)</th><th class="num">TPOT p50 ms (lower better)</th>
-                  <th class="num">Req Latency p50 s (lower better)</th><th class="num">Completed requests</th>
-                </tr>
-              </thead>
-              <tbody>
-                {stages.flatMap((s) => s.points.map((p) => (
-                  <tr>
-                    <td class="num">{s.tokens ? count(s.tokens) : s.stage}</td><td class="num">{p.concurrency}</td><td class="num">{tokens(p.output_tok_s)}</td>
-                    <td class="num">{tokens(p.input_tok_s)}</td><td class="num">{ms(p.ttft_p50_s)}</td><td class="num">{ms(p.ttft_p95_s)}</td>
-                    <td class="num">{ms(p.tpot_p50_s)}</td><td class="num">{sec(p.latency_p50_s)}</td><td class="num">{outcome(p)}</td>
-                  </tr>
-                )))}
-              </tbody>
-            </table>
-          </div>
+          <LevelTable points={context} prompts />
         </section>
       )
     }
@@ -273,20 +238,31 @@ const outcome = (p: Point) => (p.completed === null ? "N/T" : p.completed > 0 ? 
       run.charts?.length ? (
         <section class="section" aria-labelledby="files">
           <div class="section-head"><h2 id="files">Static Charts</h2></div>
-          <p class="small">{run.charts.map((c, i) => <>{i > 0 && " · "}<a href={url(`/attachments/results/${run.run}/${c}`)}>{c}</a></>)}</p>
+          <div class="seps small"><ul>{run.charts.map((c) => <li><a href={url(`/attachments/results/${run.run}/${c}`)}>{c}</a></li>)}</ul></div>
         </section>
       ) : null
     }
 
-    <section class="section related two" aria-label="Related runs">
+    <section class="section related" aria-label="Related runs">
       <div>
         <h2>Same Model & Hardware</h2>
         <ul class="plain">
           {related.map((r) => (
-            <li><span class="mono muted">{r.date}</span> <a href={runUrl(r.run)}>{r.title}</a> <span class="mono muted small">{speculation(r) ? methodName(speculation(r)) : stack(r)} · c=1 {tokens(at(mainSeries(r)?.short ?? [], 1)?.output_tok_s)}{at(mainSeries(r)?.short ?? [], 64) && ` / c=64 ${tokens(at(mainSeries(r)?.short ?? [], 64)?.output_tok_s)}`}</span></li>
+            <li>
+              <span class="mono muted">{r.date}</span>
+              <a href={runUrl(r.run)}>{r.title}</a>
+              <div class="seps mono muted small">
+                <ul>
+                  <li>{speculation(r) ? methodName(speculation(r)) : stack(r)}</li>
+                  <li>c=1 {tokens(out(r, 1))} tok/s</li>
+                  {out(r, 64) !== undefined && <li>c=64 {tokens(out(r, 64))} tok/s</li>}
+                </ul>
+              </div>
+            </li>
           ))}
           {related.length === 0 && <li class="muted">No other measured runs of this model on this hardware.</li>}
         </ul>
+        {allSiblings.length > related.length && <p class="small"><a href={siblingsUrl}>View all {allSiblings.length} in Results →</a></p>}
       </div>
       <div>
         <h2>{parts.length ? "Runs This Comparison Draws From" : "Comparisons That Include This Run"}</h2>
@@ -329,18 +305,17 @@ const outcome = (p: Point) => (p.completed === null ? "N/T" : p.completed > 0 ? 
     color: var(--lab-secondary);
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 0.5rem;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
     align-items: center;
-  }
-  .meta .compare {
-    margin-left: auto;
   }
   .first {
     margin-top: 1rem !important;
   }
+  /* Recorded fields only; cells grow to fill the last row, so no slot is left empty. */
   .grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     margin: 0;
     background: var(--lab-surface);
     border: 1px solid var(--lab-border);
@@ -348,9 +323,9 @@ const outcome = (p: Point) => (p.completed === null ? "N/T" : p.completed > 0 ? 
     overflow: hidden;
   }
   .grid > div {
+    flex: 1 1 14rem;
     padding: 0.625rem 0.875rem;
-    border-right: 1px solid var(--lab-border);
-    border-bottom: 1px solid var(--lab-border);
+    box-shadow: 1px 1px 0 var(--lab-border) !important;
     min-width: 0;
   }
   .grid dt {
@@ -363,12 +338,17 @@ const outcome = (p: Point) => (p.completed === null ? "N/T" : p.completed > 0 ? 
     margin: 0.125rem 0 0;
     overflow-wrap: anywhere;
   }
+  .unrecorded {
+    margin-top: 0.375rem;
+  }
   .notes {
     font-size: 0.9375rem;
   }
-  .summary .d,
-  .levels .d {
-    font-size: 0.75rem;
+  .notes.has-data :global(table) {
+    display: none;
+  }
+  .subtitle {
+    margin-bottom: 0.25rem;
   }
   .context {
     margin-top: 2rem;
@@ -380,31 +360,25 @@ const outcome = (p: Point) => (p.completed === null ? "N/T" : p.completed > 0 ? 
     padding-top: 1rem;
     border-top: 1px solid var(--lab-border);
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 3fr 2fr;
     gap: 2rem;
   }
   .related h2 {
     font-size: 0.875rem;
     margin-bottom: 0.5rem;
   }
-  .related li {
+  .related .plain > li {
     padding: 0.25rem 0;
   }
+  .related .plain > li > .mono:first-child {
+    margin-right: 0.5rem;
+  }
   @media (max-width: 767px) {
-    .grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .grid > div {
+      flex-basis: 9rem;
     }
     .related {
       grid-template-columns: 1fr;
-    }
-    .meta .compare {
-      margin-left: 0;
-    }
-    .levels .sticky {
-      position: sticky;
-      left: 0;
-      background: var(--lab-canvas);
-      min-width: 4rem;
     }
   }
 </style>

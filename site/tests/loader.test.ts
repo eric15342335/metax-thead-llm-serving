@@ -3,7 +3,16 @@
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
-import { INDEX_POINT_KEYS, arms, loadRun, mainSeries, readmeBody, validate, type Run } from "../src/lib/runs.ts";
+import {
+  INDEX_POINT_KEYS,
+  arms,
+  commandBlocks,
+  loadRun,
+  mainSeries,
+  readmeBody,
+  validate,
+  type Run,
+} from "../src/lib/runs.ts";
 import { crossover, hasSweep, recommended } from "../src/lib/views.ts";
 
 const ROOT = join(import.meta.dirname, "..", "..");
@@ -26,7 +35,7 @@ describe("parity with results/index.json", () => {
   });
 
   test("same fields and points", () => {
-    const pick = (r: Run) => ({
+    const pick = ({ serverInfo: _info, ...r }: Run) => ({
       ...r,
       series: r.series.map(({ output_cap: _cap, ...s }) => ({
         ...s,
@@ -62,6 +71,20 @@ describe("run kinds", () => {
     const run = byId.get("20261024-c550-host-microbenchmarks")!;
     expect(run.series).toEqual([]);
     expect(readmeBody(join(RESULTS, run.run))?.length).toBeGreaterThan(0);
+  });
+
+  test("the saved server-info.json gives parallelism and KV precision", () => {
+    expect(byId.get("20261213-c550-glm-5.3-flash-mtp-b1-64")?.serverInfo).toMatchObject({
+      tp_size: 8,
+      ep_size: 1,
+      kv_cache_dtype: "int8",
+    });
+  });
+
+  test("a README's long command becomes a code block", () => {
+    expect(commandBlocks("Measured with `lib/x.py` (manifest.json): `--a 1 --b 2`.\n")).toBe(
+      "Measured with `lib/x.py` (manifest.json):\n\n```sh\nlib/x.py --a 1 --b 2\n```\n",
+    );
   });
 
   test("bench_matrix's string arguments give the output cap", () => {

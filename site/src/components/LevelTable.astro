@@ -1,0 +1,76 @@
+---
+// One row per concurrency level, every time in ms with one rounding rule (whole ms, one
+// decimal below 10 ms). The c=1, c=8 and c=64 rows are marked; with BASELINE, output
+// tok/s also shows its change against the no-speculation run.
+import { count, delta, ms, tokens } from "../lib/format.ts";
+import { at, type Point } from "../lib/runs.ts";
+import { contextStages } from "../lib/views.ts";
+
+interface Props {
+  points: Point[];
+  baseline?: Point[];
+  prompts?: boolean;
+}
+const { points, baseline, prompts = false } = Astro.props;
+const promptTokens = (p: Point) => contextStages([p])[0]?.tokens;
+const KEY = [1, 8, 64];
+const done = (p: Point) => (p.completed === null ? "N/T" : p.completed > 0 ? count(p.completed) : "No result");
+const withDelta = Boolean(baseline?.length);
+---
+
+<p class="muted small caption">Throughput in tokens/s, higher is better. Times in ms, lower is better.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table">
+  <table class="data levels">
+    <thead>
+      <tr>
+        {prompts && <th class="num">Prompt tokens</th>}
+        <th class="num sticky">Concurrency</th>
+        <th class="num">Output tok/s</th>
+        {withDelta && <th class="num">vs None</th>}
+        <th class="num">Input tok/s</th>
+        <th class="num">TTFT p50</th>
+        <th class="num">TTFT p95</th>
+        <th class="num">TPOT p50</th>
+        <th class="num">Latency p50</th>
+        <th class="num">Completed</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        points.map((p) => {
+          const d = withDelta && typeof p.concurrency === "number" ? delta(p.output_tok_s, at(baseline ?? [], p.concurrency)?.output_tok_s) : "";
+          return (
+            <tr class:list={{ key: !prompts && KEY.includes(Number(p.concurrency)) }}>
+              {prompts && <td class="num">{promptTokens(p) ? count(promptTokens(p)!) : p.stage}</td>}
+              <td class="num sticky">{p.concurrency}</td>
+              <td class="num">{tokens(p.output_tok_s)}</td>
+              {withDelta && <td class:list={["num", d.startsWith("+") ? "good" : d ? "bad" : ""]}>{d || "—"}</td>}
+              <td class="num">{tokens(p.input_tok_s)}</td>
+              <td class="num">{ms(p.ttft_p50_s)}</td>
+              <td class="num">{ms(p.ttft_p95_s)}</td>
+              <td class="num">{ms(p.tpot_p50_s)}</td>
+              <td class="num">{ms(p.latency_p50_s)}</td>
+              <td class="num">{done(p)}</td>
+            </tr>
+          );
+        })
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .caption {
+    margin: 0 0 0.375rem;
+  }
+  .levels tr.key td {
+    font-weight: 600;
+  }
+  @media (max-width: 767px) {
+    .levels .sticky {
+      position: sticky;
+      left: 0;
+      background: var(--lab-canvas);
+    }
+  }
+</style>
