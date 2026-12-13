@@ -15,7 +15,7 @@ import {
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { AstroIntegration } from "astro";
-import { gpuName } from "../lib/format.ts";
+import { gpuName, modelName } from "../lib/format.ts";
 import { pageRoute, rewrite, type LinkContext } from "../lib/links.ts";
 
 export function fileContext(root: string, base: string): LinkContext {
@@ -60,9 +60,12 @@ function toStarlight(text: string, path: string, route: string): string {
   const title = heading?.[1] ?? name?.replace(/\.md$/, "") ?? path;
   const body = heading ? text.slice(heading[0].length) : text;
   const slug = route.replace(/^\/|\/$/g, "");
-  // A hardware page is listed under its GPU's name, whatever its first heading says.
+  // Hardware and model pages are listed under the GPU's or model's name, whatever their
+  // first heading says, so the sidebar names them all the same way.
   const gpu = /^docs\/hardware\/([^/]+)\.md$/.exec(path)?.[1];
-  const sidebar = gpu ? `sidebar:\n  label: ${JSON.stringify(gpuName(gpu))}\n` : "";
+  const model = /^docs\/models\/([^/]+)\.md$/.exec(path)?.[1];
+  const listed = gpu ? gpuName(gpu) : model ? modelName(model) : undefined;
+  const sidebar = listed ? `sidebar:\n  label: ${JSON.stringify(listed)}\n` : "";
   return `---\ntitle: ${JSON.stringify(title)}\nslug: ${JSON.stringify(slug)}\n${sidebar}---\n\n${body.trimStart()}`;
 }
 
