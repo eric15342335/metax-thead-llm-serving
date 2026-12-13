@@ -1,0 +1,54 @@
+# Builds the site in site/ (Astro + Starlight, run on Node by withastro/action; Bun installs the
+# packages) and deploys it to GitHub Pages. The owner switches Pages to "GitHub Actions" in the
+# repository settings; until then the deploy job fails and nothing is published.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "README.md"
+      - "docs/**"
+      - "results/**"
+      - "serve/*/README.md"
+      - "site/**"
+      - "tools/quality/run.schema.json"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Layout rule 7 (private patterns) over the tracked files the site reads; report-only
+      # until the reorganization's last phase makes the checks fail.
+      - run: python3 -B tools/quality/layout.py . --allowlist tools/quality/layout-allowlist.txt --report
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - uses: withastro/action@v6
+        with:
+          path: site
+          package-manager: bun@1.4.4
+        env:
+          SITE_BASE: /${{ github.event.repository.name }}/
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
