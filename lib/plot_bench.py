@@ -30,8 +30,8 @@ from matplotlib import font_manager
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.text import Annotation, Text
-from matplotlib.transforms import Bbox
 from matplotlib.ticker import LogLocator, MaxNLocator, NullFormatter, StrMethodFormatter
+from matplotlib.transforms import Bbox
 
 mpl.use("Agg")
 
@@ -530,10 +530,13 @@ def owns(label: Annotation) -> bool:
     at_x = {level: axes.transData.transform((level, 1))[0] for level in levels}
     if min(at_x, key=lambda level: abs(at_x[level] - middle[0])) != label.xy[0]:
         return False
-    if (line := drawn_line(label)) is None:
+    if (drawn := drawn_line(label)) is None:
         return True  # a shared label stands for several points, so it is nearest none
-    points = axes.transData.transform(line.get_xydata())
-    far = lambda at: math.hypot(at[0] - middle[0], at[1] - middle[1])  # noqa: E731
+    points = axes.transData.transform(drawn.get_xydata())
+
+    def far(at: Any) -> float:
+        return math.hypot(at[0] - middle[0], at[1] - middle[1])
+
     return bool(far(min(points, key=far)) == far(axes.transData.transform(label.xy)))
 
 
@@ -549,7 +552,8 @@ def uncovered(label: Annotation) -> bool:
         # around every marker costs the crowded levels their labels altogether.
         radius = drawn.get_markersize() * 0.3
         for at in axes.transData.transform(drawn.get_xydata()):
-            if mine.overlaps(Bbox.from_bounds(*(at - radius), 2 * radius, 2 * radius)):
+            x0, y0 = at - radius
+            if mine.overlaps(Bbox.from_bounds(x0, y0, 2 * radius, 2 * radius)):
                 return False
     return True
 
@@ -615,7 +619,9 @@ def part(points: list[Annotation]) -> None:
             label.set_verticalalignment("bottom")
 
 
-def settled(label: Annotation, move: tuple[tuple[int, int], str, str], gap: float) -> bool:
+def settled(
+    label: Annotation, move: tuple[tuple[int, int], str, str], gap: float
+) -> bool:
     """Put the label at one MOVES placement; True when it lands GAP px from every
     other label and inside the panel."""
     label.xyann = move[0]
@@ -800,7 +806,12 @@ def place(axes: Axes, values: list[float], rank: int, last: bool) -> dict[str, A
     # after this, and only a label built with a leader can be given one later.
     gap = 13 if close else 8
     if rank == count - 1:
-        return {"xytext": (0, gap), "ha": "center", "va": "bottom", "arrowprops": LEADER}
+        return {
+            "xytext": (0, gap),
+            "ha": "center",
+            "va": "bottom",
+            "arrowprops": LEADER,
+        }
     if rank == 0 and not floor:
         return {"xytext": (0, -gap), "ha": "center", "va": "top", "arrowprops": LEADER}
     side = ((-8, 0), "right") if last != (floor and count > 2) else ((8, 0), "left")
@@ -927,18 +938,23 @@ def show_cap(
 
 
 def label_notes(pair: tuple[Axes, Axes]) -> list[str]:
-    """How to read the value labels of a chart with several runs on it: the ones in ink,
-    and the rule for the ones that are missing. The rule is stated whether or not this
-    chart drops any, because which ones it drops is settled after the footer is drawn."""
+    """How to read the value labels of a chart with several runs on it: the ones in
+    ink, and the rule for the ones that are missing. The rule is stated whether or not
+    this chart drops any, because which ones it drops is settled after the footer is
+    drawn."""
     inked = any(
         isinstance(label, Annotation) and label.get_color() == INK
         for axes in pair
         for label in axes.texts
     )
-    return ([
-        "A value in white belongs to every run that reaches it: runs that read the same "
-        "number share one label."
-    ] if inked else []) + [
+    return (
+        [
+            "A value in white belongs to every run that reaches it: runs that read the "
+            "same number share one label."
+        ]
+        if inked
+        else []
+    ) + [
         "Where the points crowd, a value with nowhere to sit that does not cover a "
         "marker or read as the next point's is left out rather than printed where it "
         "misleads. tables.md holds every one."
@@ -1284,7 +1300,9 @@ def main(argv: list[str] | None = None) -> None:
         if len(set(rows.run)) > len(SERIES):
             # More runs than the palette holds. The tables are the point of a call this
             # wide; a chart of this many lines could not be read anyway.
-            print(f"{len(set(rows.run))} runs: tables only, {len(SERIES)} lines at most")
+            print(
+                f"{len(set(rows.run))} runs: tables only, {len(SERIES)} lines at most"
+            )
             continue
         name = chart.__name__.removesuffix("_chart")
         if caps[stage] is None:
