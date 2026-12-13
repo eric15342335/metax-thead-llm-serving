@@ -1,0 +1,14 @@
+schema: 1
+title: "W8A8 made DiffusionGemma smaller and slower"
+date: 2026-12-08
+gpu:
+  name: c550
+  cards: 2
+model: "diffusiongemma"
+engine:
+  name: "vllm"
+  version: "0.30.0"
+kind: comparison
+status: historical
+source:
+  tool: "see README.md"
