@@ -17,7 +17,7 @@ Flash and Flash0731 reduced BF16 text smokes pass. Pro and Pro0813 fail in C4 sp
 V4.1-Flash actual startup failed: unknown deepseek_v41 architecture/config. VisionExp reduced text path passed; image modality not exercised. Published 0.5.22 release contains upstream V4.1 support; no current MetaX V41 support verified. Do not recommend blind upstream pip upgrade over vendor builds.
 Candidate progress: vendor FlexSMQ compressed-tensors actual quant path verified in load log, allocated 0.87 GB vs 1.42 GB BF16 reduced model and generated IDs[3236,44,3236,44]. Dummy loader initializes floating tensors only; this is execution/shape validation, not numerical quantization/checkpoint correctness.
 All 154 steady requests passed: single median decode 139.7-141.6 tok/s, median TTFT 18.2-18.9 ms, c4 aggregate 517.46 tok/s/median TTFT 28.63 ms/p95 TTFT 74.79 ms. Native GPU activity ~8-9%, 133-137 W, ~2.8-2.9 GiB VRAM. CPU 3.75-4.69 cores. RSS sum invalid; discarded for interpretation.
-Separate quarter-second cgroup memory probe peak 117,566,300,160 bytes=109.49 GiB; anonymous 115,041,636,352 bytes; memory rises in loaded phase and drops 0.92 GiB after exit. No OOM event. Steady host memory not established; no assumption CPU offload is feasible. All test servers stopped, TCP 30000 closed. Raw evidence backed up locally by SFTP.
+Separate quarter-second cgroup memory probe peak 117,566,300,160 bytes=109.49 GiB; anonymous 115,041,636,352 bytes; memory rises in loaded phase and drops 0.92 GiB after exit. No OOM event. Open question: steady host memory. Do not assume CPU offload is feasible. All test servers stopped, TCP 30000 closed. Raw evidence backed up locally by SFTP.
 Correction discovered through branch-specific GitHub API reads: MetaX-MACA/sglang release/v0.5.21 (2b6d2c59fe1e171947764dd34172a01a7aeec6ec) contains configs/deepseek_v41.py and models/deepseek_v41_vit.py. Default-branch code search misses this. MetaX-MACA/vLLM-metax default branch search finds 14 V41-related files including models/deepseek_v41/metax/flashmla.py. Therefore previous no-verified-adaptation conclusion is incomplete; source availability established, runtime/dependency validation pending.
 V41 adaptation is confirmed beyond mere upstream files: vLLM-metax master __init__ imports MacaDeepseekV41FP8Config and MetaX vl_model/DSpark implementations. Stable tag v0.28.0 lacks the dedicated V41 directory (404). Master README says tracks upstream main, functionality not guaranteed. Master pyproject targets vLLM 0.32, Python>=3.11,<3.13; requirements pin torch2.10.0+metax3.9.0.8, mcoplib 0.4.14, tilelang 0.1.12+maca, tvmffi 0.1.11+maca. Not a drop-in upgrade for current Python 3.10/torch2.8/MACA 3.7.1 image.
 Follow-up research complete. Confirmed V41 vendor W4A8 package 503,502,190,560 bytes/468.92 GiB; config uses compressed-tensors INT8 linears/INT4 MoE. Issue 350 dated Oct 23 reports 8 C500 execution, vLLM 0.32/MetaX 0.30.g1f36d74, MACA 3.9.1.6/driver 3.10.33/torch2.10; open DSpark bug with proposed fix, no comments. No C550-certified image verified. Saved supplemental report and prepended correction to original report. No remote changes.
@@ -30,7 +30,7 @@ Follow-up research complete. Confirmed V41 vendor W4A8 package 503,502,190,560 b
 2026-10-26: Started read-only research and remote environment identification. No subagents. All plans local, remote files /root only. git and rg unavailable remotely; using file reads/grep.
 Baseline benchmark harness authored locally and copied under remote /root; telemetry, SSE TTFT and decode measurements enabled. Benchmark allows 4 concurrent requests, CUDA graphs disabled, original reduced config.
 Candidate sweep started: V4 Flash/0731/Pro/0813/VisionExp, V4.1 Flash/1017, vendor FlexSMQ-W8A8/0731-W8A8. Reduced BF16 configs for V4; vendor compressed-tensors config retained. Full V41 config for honest startup rejection before allocation. Sustained benchmark queued after sweep.
-All 9 candidate launches completed: Flash/0731/VisionExp(text)/FlexSMQ-W8A8/0731-W8A8 pass reduced smoke; Pro/0813 fail topk1024; V41/1017 fail unknown config. Sustained benchmark now running sequentially. Pro failure at dynamic shared-memory setup setup_kernel_smem_once before kernel launch; root cause not established.
+All 9 candidate launches completed: Flash/0731/VisionExp(text)/FlexSMQ-W8A8/0731-W8A8 pass reduced smoke; Pro/0813 fail topk1024; V41/1017 fail unknown config. Sustained benchmark now running sequentially. Pro failure at dynamic shared-memory setup setup_kernel_smem_once before kernel launch. Open question: the root cause.
 Completed 9 launch checks, 2 FlagOS packaging preflights, 154-request sustained benchmark and separate cgroup memory check. Generated dsv4-c550-report-2026-10-26.md. No weights downloaded, packages installed, source patches, deletion, or shared-directory access.
 Follow-up V4.1 research: complete; deliver correction and distinguish development adaptation, stable support and memory capacity.
 Research/preparation complete: metax-v41-upgrade-runbook-2026-10-27.md, candidate manifest and public wheel metadata. Live preflight completed with no installation. Remaining external inputs: compatible host/SDK confirmation and complete vendor package/image delivery.
@@ -70,7 +70,7 @@ and upstream/plugin wheels while mcoplib compilation continues separately.
 No forced wheel-tag install, glibc replacement or optional-package omission applied.
 
 `check_runtime.py` passed all requested local static checks before execution;
-it has not yet run against a completed runtime. Default benchmark quality checks
+it runs against a completed runtime next. Default benchmark quality checks
 currently fail two pre-existing Case API mismatches; that source was left unchanged.
 
 To inspect the ongoing compiler without changing it:
@@ -143,7 +143,7 @@ Activate the loaded image through the instance's supported image/runtime path, w
 
 **Estimated time:** budget 12–24 hours for the first rebuild, including a full native mcoplib compile and import check. Transfer/load time depends on the new archive size and the instance link; the previous archive was 13.06 GB.
 
-**Driver risk:** the GPU instance reported KMD 3.8.30 on 28 October, older than the image's MACA SDK 3.9.1.6. The image may import successfully but fail GPU initialization, kernel/operator loading, or inference because host-driver compatibility is unverified. Do not treat the local `serve --help` pass as GPU validation; record the `start` logs and stop if device initialization fails. The GPU-instance sequence is the compatibility check; no driver change is included in this plan.
+**Driver risk:** the GPU instance reported KMD 3.8.30 on 28 October, older than the image's MACA SDK 3.9.1.6. The image may import successfully but fail GPU initialization, kernel/operator loading, or inference; host-driver compatibility is an open question. Do not treat the local `serve --help` pass as GPU validation; record the `start` logs and stop if device initialization fails. The GPU-instance sequence is the compatibility check; no driver change is included in this plan.
 
 #### Build attempt, 29 October 2026
 

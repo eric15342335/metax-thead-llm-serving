@@ -4,11 +4,11 @@ Historical evidence only; see project README for current state.
 
 ## findings.md
 
-Prior instance used PC SSH transport through SOCKS 1080 and remote proxy10808; the 10809 proxy routed verified ModelScope/CDN directly. These are historical observations, not confirmed for new instance. Online research found hardware-specific W8A8 formats; must identify image runtime and expected checkpoint first.
+Prior instance used PC SSH transport through SOCKS 1080 and remote proxy10808; the 10809 proxy routed verified ModelScope/CDN directly. These are historical observations from the prior instance. Online research found hardware-specific W8A8 formats; must identify image runtime and expected checkpoint first.
 
 Remote: PPU-ZW810 96 GiB, driver 1.5.3, torch 2.11.0. CUDA device discovery and 32x32 matmul passed. ModelScope direct API HTTP 200; loopback 10808 available, 10809 absent; proxy variables unset. Exact image receipt repo T-HEAD/GLM-5.3-Flash-Quant-W-INT8-PerChannel-A-INT8-PerToken revision 9f7ff65febc8bb3f423972561030366e0a6e8dfa, 328697665988 bytes. Saved launcher asserts 8 devices; do not bypass without authorization. Vendor source https://github.com/t-head/sglang-for-sail commit e62cdd0084212b7cb535b7de645fc985df9c3dca. Upstream roadmap https://github.com/sgl-project/sglang/issues/37519 documents SAIL CUDA-compatible torch device and vendor W8A8 backend. Ascend W8A8 and Sunrise FlagOS recipes are distinct formats, unsuitable substitutes without validation.
 
-Model card fetched from pinned ModelScope API and SHA256 verified: static per-channel INT8 weights, dynamic per-token INT8 activations; SGLang w8a8_int8/TP8. Exact model card references SGLang 0.5.18. Official server args https://docs.sglang.io/docs/advanced_features/server_arguments defines dummy load-format as random weights for profiling. Vendor roadmap describes SAIL integration as in progress. Saved prepare-only returned 0. Single PPU basic matmul returned 32.0. Full model not validated.
+Model card fetched from pinned ModelScope API and SHA256 verified: static per-channel INT8 weights, dynamic per-token INT8 activations; SGLang w8a8_int8/TP8. Exact model card references SGLang 0.5.18. Official server args https://docs.sglang.io/docs/advanced_features/server_arguments defines dummy load-format as random weights for profiling. Vendor roadmap describes SAIL integration as in progress. Saved prepare-only returned 0. Single PPU basic matmul returned 32.0. Open question: the full model.
 
 ## progress.md
 
