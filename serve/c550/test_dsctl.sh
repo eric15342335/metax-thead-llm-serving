@@ -355,6 +355,7 @@ python() {
     esac
 }
 sleep() { :; }
+PYTHON=python # the stub above, not the python load_profile found on this PC
 cmd_fetch > /dev/null
 check "fetch installs the pinned ms-hub" "$(grep -c "pip install --no-cache-dir --upgrade --index-url https://pypi.org/simple --target $MS_HUB modelscope-hub==$MS_HUB_VERSION" "$calls")" 1
 check "ms-hub command, run twice" "$(grep ' download ' "$calls" | sort | uniq -c | sed 's/^ *//')" \
