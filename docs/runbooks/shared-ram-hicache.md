@@ -2,7 +2,7 @@
 
 [`shared_ram_hicache.py`](../../lib/shared_ram_hicache.py) is an L3 storage backend for SGLang's hierarchical KV cache (HiCache). It stores evicted KV pages in host RAM under `/dev/shm` so repeated prompt prefixes can be loaded back instead of prefilled again. The GLM-5.3-Flash v3 SGLang profile uses it.
 
-An older, never-deployed draft of the same class, `pageable_ram_hicache.py`, had the same hang (the 12 December one, see [Troubleshooting](#troubleshooting)). It has been removed; commit `fbd19f8` holds the last copy.
+An older, never-deployed draft of the same class, `pageable_ram_hicache.py`, hit the same 12 December hang (see [Troubleshooting](#troubleshooting)). It has been removed; commit `fbd19f8` holds the last copy.
 
 ## How it fits into SGLang
 
@@ -16,14 +16,14 @@ HiCache has three tiers:
 
 SGLang handles all scheduling; the backend only answers three kinds of call:
 
-1. On startup, SGLang imports `module_path`, instantiates `class_name(storage_config)` once per TP process, and registers each host memory pool (`register_mem_pool_host` for KV, `register_mem_host_pool_v2` for the others: DSA indexer and Mamba). The backend creates its store for each pool at this point.
-2. On read (prefetch), for the part of a prompt missing from L1 and L2, SGLang hashes each 64-token page into a key and queries every rank with `batch_exists` / `batch_exists_v2` for how many leading pages it holds. The ranks agree on the smallest count, `batch_get_v1` (KV) and `batch_get_v2` (other pools) copy those pages into L2, and SGLang moves them to the GPU.
+1. On startup, SGLang imports `module_path`, instantiates `class_name(storage_config)` once per TP process, and registers each host memory pool (`register_mem_pool_host` for KV, `register_mem_host_pool_v2` for the DSA indexer and Mamba). The backend creates its store for each pool then.
+2. On read (prefetch), SGLang takes the part of a prompt missing from L1 and L2, hashes each 64-token page into a key, and asks every rank via `batch_exists` / `batch_exists_v2` how many leading pages it holds. The ranks agree on the smallest count, `batch_get_v1` (KV) and `batch_get_v2` (other pools) copy those pages into L2, and SGLang moves them to the GPU.
 3. On write (backup), a background thread saves pages after prefill with `batch_set_v1` / `batch_set_v2`. Only TP0 writes the shared pools; every rank writes its own Mamba state.
 
 The backend uses two kinds of store:
 
-- Shared arena (`_SharedMmapArena`) for KV and the indexer: one `.data` file and one `.meta` file in `shm_dir`, mapped by all 8 ranks. A key's hash picks a 4-slot bucket; when a bucket is full, its slots are overwritten in turn. Each slot has a generation counter that is odd while a write is in progress, so readers can tell if a page changed mid-read and treat it as a miss.
-- Local pool (`_LocalPageablePool`) for Mamba state: an in-process dictionary per rank with least-recently-used eviction, because Mamba state differs per rank.
+- Shared arena (`_SharedMmapArena`) for KV and the indexer: one `.data` file and one `.meta` file in `shm_dir`, mapped by all 8 ranks. A key's hash picks a 4-slot bucket, and full buckets overwrite slots in turn. Each slot carries a generation counter that stays odd during a write, so readers detect a mid-read change and treat it as a miss.
+- Local pool (`_LocalPageablePool`) for Mamba state: an in-process dictionary per rank with least-recently-used eviction, since Mamba state differs by rank.
 
 ## Requirements
 
@@ -33,13 +33,13 @@ The backend uses two kinds of store:
 
 ## 1. Put the file on the server
 
-`dsctl.sh` starts SGLang with `python -m sglang.launch_server` from `/root/deepseek-w8a8`, so Python can import a module placed in that directory. `bootstrap.sh` does not copy this file yet; copy it by hand after every change:
+`dsctl.sh` starts SGLang with `python -m sglang.launch_server` from `/root/deepseek-w8a8`, so Python can import any module placed in that directory. `bootstrap.sh` does not copy this file yet; copy it by hand after every change:
 
 ```bash
 scp shared_ram_hicache.py <server>:/root/deepseek-w8a8/
 ```
 
-Check that the Python `dsctl.sh` uses to run SGLang can import it:
+Check that the Python interpreter `dsctl.sh` uses for SGLang can import it:
 
 ```bash
 cd /root/deepseek-w8a8 && "$PYTHON" -c 'import shared_ram_hicache; print(shared_ram_hicache.__file__)'
@@ -75,7 +75,7 @@ Keys this backend reads (`_parse_options`):
 | `key_prefix` | `<model name>:dp<dp rank>` | Prefix for arena file names; different models never share files |
 | `allow_any_layout` | false | Skip the host-layout check (not recommended) |
 
-`--hicache-storage-prefetch-policy` controls what a request does while L3 pages load: `wait_complete` waits for all of them, `timeout` gives up after about 1 s + 0.25 s per 1,024 tokens, and `best_effort` takes whatever has arrived. `timeout` is the safer choice while testing the backend: if a load never finishes, the request still runs.
+`--hicache-storage-prefetch-policy` controls what a request does while L3 pages load: `wait_complete` waits for all pages, `timeout` gives up after about 1 s + 0.25 s per 1,024 tokens, and `best_effort` takes whatever has arrived. `timeout` is safer while testing the backend: if a load never finishes, the request still runs.
 
 ## 3. Size it
 
@@ -87,7 +87,7 @@ host RAM   >= that, minus what is already written to /dev/shm,
               + TP size × rank_local_memory_gb                  (Mamba, one copy per rank)
 ```
 
-With the production settings on TP8, L3 budgets 230 + 57 = 287 GiB in `/dev/shm` and 8 × 33 = 264 GiB of process memory, 551 GiB in total: the 1,399 GiB cgroup limit minus 50 GiB headroom, the 306 GiB staged checkpoint and 492 GiB of L2 and processes. That sits on top of L2 (`--hicache-size 60` is 60 GB per rank, 480 GB on TP8) and everything else on the host. Check before starting:
+With the production settings on TP8, L3 budgets 230 + 57 = 287 GiB in `/dev/shm` and 8 × 33 = 264 GiB of process memory, for 551 GiB total. That comes from the 1,399 GiB cgroup limit minus 50 GiB headroom, the 306 GiB staged checkpoint and 492 GiB for L2 and processes. L3 sits on top of L2 (`--hicache-size 60` is 60 GB per rank, 480 GB on TP8) and everything else on the host. Check before starting:
 
 ```bash
 df -h /dev/shm
@@ -110,14 +110,14 @@ Initialized SharedRAMHiCache (<prefix>:tp0): max_kv_gb=230.0, extra_shared_gb=57
 SharedRAMHiCache(tp0): pool <pool> needs ... GiB shared + 0.0 GiB local; totals ...
 ```
 
-You should see one "needs" line per pool. The arena files also appear, with one `.data` and one `.meta` file per shared pool, named from `key_prefix` and the pool name:
+Expect one "needs" line per pool. Each shared pool also creates one `.data` file and one `.meta` file, named from `key_prefix` and the pool name:
 
 ```bash
 ls -lh /dev/shm/hicache-l3-shm/     # apparent size: the full budget
 du -sh /dev/shm/hicache-l3-shm/     # real use; grows as the cache fills
 ```
 
-To check that L3 is working, send the same long prompt a few times so it gets written to L3 (the production write policy, `write_through_selective`, only backs up pages that are reused), then restart the server, which clears L1 and L2 but keeps the L3 files, and send it once more. Time to first token should drop, and the Prometheus counters `sglang:storage_prefetch_hit_tokens_total` and `sglang:prefetched_tokens_total` should rise.
+To verify L3, send the same long prompt a few times so it gets written to L3; the production write policy (`write_through_selective`) only backs up reused pages. Restart the server to clear L1 and L2 while keeping the L3 files, then send the prompt once more. Time to first token should drop, and the Prometheus counters `sglang:storage_prefetch_hit_tokens_total` and `sglang:prefetched_tokens_total` should rise.
 
 The files survive a restart and are reused if their size and header still match, so L3 stays warm. To empty L3, stop the server first, then delete the files in `shm_dir`.
 
@@ -135,7 +135,7 @@ The files survive a restart and are reused if their size and header still match,
 From the 12 December code review (local copy at `.planning/workspace/shared-ram-hicache-investigation.md`, not in git):
 
 - Neither this backend nor the old draft has been benchmarked.
-- Shared-arena eviction takes slots in turn and ignores how recently a page was read. KV and indexer pages are evicted separately, so a long prefix can lose a single page and stop matching; hit rate can drop well before the arena is nominally full.
+- Shared-arena eviction takes slots in turn and ignores recency. KV and indexer pages are evicted separately, so a long prefix can lose a single page and stop matching, and hit rate can drop well before the arena is nominally full.
 - `batch_exists_v2` can report a prefix that ends where no Mamba state is stored; SGLang then discards that prefetch.
 - Shared writes are serialised by one lock per arena, and every hit page costs one thread-pool task.
 
