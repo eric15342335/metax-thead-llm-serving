@@ -73,10 +73,10 @@ def filler_lengths(spec: str, target: int) -> list[int]:
     return [target - spread * (index + 1) for index in range(count)]
 
 
-def ask(prompt: str, step: str) -> dict[str, Any]:
+def ask(prompt: str, step: str, effort: str = "max") -> dict[str, Any]:
     """One greedy request with a short answer, with the cache counters around it."""
     before = metrics()
-    row = request_one(0, prompt, "max", 16, temperature=0.0)
+    row = request_one(0, prompt, effort, 16, temperature=0.0)
     after = metrics()
     usage = row["usage"] or {}
     result: dict[str, Any] = {
@@ -146,6 +146,9 @@ def main() -> None:
     parser.add_argument(
         "--output", type=Path, required=True, help="folder for the results"
     )
+    parser.add_argument(
+        "--effort", default="max", help="reasoning_effort passed to request_one"
+    )
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
 
@@ -153,13 +156,13 @@ def main() -> None:
     prompt, tokens = measured_prompt(source, args.target)
     print(f"probed prompt: {tokens} tokens", flush=True)
 
-    rows = [ask(prompt, "cold"), ask(prompt, "warm-device")]
+    rows = [ask(prompt, "cold", args.effort), ask(prompt, "warm-device", args.effort)]
     fillers = filler_lengths(args.filler_targets, args.target)
     print(f"fillers: {fillers}", flush=True)
     for target in fillers:
         filler, filler_tokens = measured_prompt(source, target)
-        rows.append(ask(filler, f"filler-{filler_tokens}"))
-    rows.append(ask(prompt, "after-eviction"))
+        rows.append(ask(filler, f"filler-{filler_tokens}", args.effort))
+    rows.append(ask(prompt, "after-eviction", args.effort))
 
     report(rows, args.output)
 
