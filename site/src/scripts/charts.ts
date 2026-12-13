@@ -3,7 +3,14 @@
 // tooltip sorted best first with deltas against the baseline arm; no toolbox; redrawn when
 // Starlight switches between light and dark.
 import { LineChart } from "echarts/charts";
-import { AriaComponent, GridComponent, LegendComponent, MarkLineComponent, TooltipComponent } from "echarts/components";
+import {
+  AriaComponent,
+  GridComponent,
+  LegendComponent,
+  MarkAreaComponent,
+  MarkLineComponent,
+  TooltipComponent,
+} from "echarts/components";
 import * as echarts from "echarts/core";
 import { LabelLayout } from "echarts/features";
 import { SVGRenderer } from "echarts/renderers";
@@ -15,6 +22,7 @@ echarts.use([
   AriaComponent,
   GridComponent,
   LegendComponent,
+  MarkAreaComponent,
   MarkLineComponent,
   TooltipComponent,
   SVGRenderer,
@@ -101,8 +109,21 @@ function lineTooltip(spec: ChartSpec, metric: Plain, level: number): string {
     .join("")}</table>`;
 }
 
-function option(spec: ChartSpec, metric: Metric, width: number) {
+// Short axis names for phone-width charts, where a rotated name must fit the plot's height.
+const SHORT: Record<string, string> = {
+  "Output tok/s, higher is better": "Output tok/s ↑",
+  "Input tok/s, higher is better": "Input tok/s ↑",
+  "TTFT ms, lower is better": "TTFT ms ↓",
+  "TTFT s, lower is better": "TTFT s ↓",
+  "TPOT p50 ms, lower is better": "TPOT p50 ms ↓",
+  "Request latency p50 ms, lower is better": "Latency p50 ms ↓",
+  "Output tok/s vs no speculation, %": "vs None, % ↑",
+};
+
+function option(spec: ChartSpec, metric: Metric, width: number, height: number) {
   const c = colours();
+  const narrow = width < 560;
+  const name = (full: string) => (narrow ? (SHORT[full] ?? full) : full);
   const axisText = { color: c.secondary, fontFamily: c.mono, fontSize: 12 };
   const legendShown = spec.arms.length > 1 || metric === "ttft";
   const common = {
@@ -116,8 +137,8 @@ function option(spec: ChartSpec, metric: Metric, width: number) {
       top: 0,
       left: 0,
       // Long swatches tell solid from dashed; on a phone they shrink so four arms fit one row.
-      itemWidth: width < 560 ? 22 : 32,
-      itemGap: width < 560 ? 8 : 10,
+      itemWidth: narrow ? 22 : 32,
+      itemGap: narrow ? 8 : 10,
       textStyle: { color: c.text, fontSize: 12 },
       pageTextStyle: { color: c.secondary },
       selected: Object.fromEntries(spec.arms.map((a, i) => [a.label, i < MAX_LINES])),
@@ -139,25 +160,36 @@ function option(spec: ChartSpec, metric: Metric, width: number) {
       confine: true,
     },
   };
-  const splitLine = { lineStyle: { color: c.grid, type: "dashed" as const } };
+  // Gridlines solid and thin; reference lines (TPOT targets, the crossover) dashed and labelled.
+  const splitLine = { lineStyle: { color: c.grid, type: "solid" as const, width: 1 } };
+  const reference = { color: c.secondary, type: [6, 4], width: 1.5 };
   const style = (i: number) => ({
     color: c.series[i % 6],
     symbol: SYMBOLS[i % 6],
     symbolSize: SIZES[i % 6],
     lineStyle: { width: 2, type: STROKES[i % 6] },
   });
-  const yAxis = (name: string, min?: number) => ({
+  // Value axes end on a tick: boundaryGap leaves headroom and ECharts rounds the extent to
+  // its interval. Short plots get fewer ticks.
+  const yAxis = (full: string, min?: number) => ({
     type: "value" as const,
-    name,
+    name: name(full),
     nameLocation: "middle" as const,
     nameRotate: 90,
     nameGap: 44,
     nameTextStyle: axisText,
     axisLabel: axisText,
     splitLine,
+    splitNumber: height < 320 ? 4 : 5,
+    boundaryGap: ["0%", "12%"] as [string, string],
     ...(min === undefined ? {} : { min }),
   });
   if (metric === "pareto") {
+    const tpots = spec.arms.flatMap((a) => a.points.map((p) => p.tpot)).filter((v): v is number => v !== null && v > 0);
+    // A log2 axis from the power of two below the lowest TPOT to the one above the highest
+    // (with room for its label), so every tick is a power of two.
+    const lo = 2 ** Math.floor(Math.log2(Math.min(...tpots)));
+    const hi = 2 ** Math.ceil(Math.log2(Math.max(...tpots) * 1.15));
     return {
       ...common,
       tooltip: {
@@ -170,36 +202,32 @@ function option(spec: ChartSpec, metric: Metric, width: number) {
         // A log axis gives the crowded low-TPOT points (single digits to 30 ms) room.
         type: "log" as const,
         logBase: 2,
-        // A phone-width chart gets the short name, which still fits under the plot.
-        name: width < 560 ? "TPOT ms (log), lower is better" : "TPOT p50 ms, log scale, lower is better",
-        // Headroom so the last point's label stays inside the plot.
-        max: (v: { max: number }) => v.max * 1.3,
+        min: lo,
+        max: hi,
+        name: narrow ? "TPOT ms (log) ↓" : "TPOT p50 ms, log scale, lower is better",
         nameLocation: "middle" as const,
         nameGap: 26,
         nameTextStyle: axisText,
-        axisLabel: axisText,
-        splitLine: { show: false },
+        axisLabel: { ...axisText, formatter: (v: number) => String(Math.round(v)) },
+        splitLine,
         axisLine: { lineStyle: { color: c.border } },
       },
-      yAxis: {
-        ...yAxis("Output tok/s, higher is better", 0),
-        max: (v: { max: number }) => Math.ceil((v.max * 1.15) / 100) * 100,
-      },
+      // A taller empty band at the top holds the reference lines' labels clear of the points.
+      yAxis: { ...yAxis("Output tok/s, higher is better", 0), boundaryGap: ["0%", "35%"] as [string, string] },
       series: spec.arms.map((arm, i) => ({
         name: arm.label,
         type: "line" as const,
         ...style(i),
         data: arm.points.filter((p) => p.tpot !== null && p.output !== null).map((p) => [p.tpot, p.output, p.c]),
-        // Every point is labelled in its series' colour; ECharts drops a label that would
-        // cover another one.
+        // c=1, c=8 and c=64 are labelled in the series' colour (other points through the
+        // tooltip); ECharts drops a label that would cover another one.
         label: {
           show: true,
           position: "top" as const,
           color: "inherit",
           fontSize: 11,
           fontFamily: c.mono,
-          formatter: (p: { data: number[] }) => `c=${p.data[2]}`,
-          // A little padding makes ECharts treat labels that nearly touch as overlapping.
+          formatter: (p: { data: number[] }) => ([1, 8, 64].includes(p.data[2]) ? `c=${p.data[2]}` : ""),
           padding: [1, 2],
         },
         labelLayout: { hideOverlap: true },
@@ -208,11 +236,9 @@ function option(spec: ChartSpec, metric: Metric, width: number) {
             ? {
                 silent: true,
                 symbol: "none",
-                lineStyle: { color: c.muted, type: "dashed" as const },
-                // Unlabelled: a note under the chart says what the dashed lines are, since a
-                // label on the line collides with the point labels around it.
-                label: { show: false },
-                data: [{ xAxis: 50 }, { xAxis: 100 }],
+                lineStyle: reference,
+                label: { color: c.secondary, formatter: "{c} ms", position: "insideEndTop" as const, fontSize: 11 },
+                data: [{ xAxis: 50 }, { xAxis: 100 }].filter((d) => d.xAxis > lo && d.xAxis < hi),
               }
             : undefined,
       })),
@@ -221,11 +247,15 @@ function option(spec: ChartSpec, metric: Metric, width: number) {
   const levels = levelsOf(spec.arms);
   const def = DEFS[metric === "change" ? "output" : metric];
   const base = spec.arms.find((a) => a.label === spec.baseline);
+  // TTFT above 10 s reads in seconds, so tick labels stay short.
+  const seconds = metric === "ttft" && spec.arms.some((a) => a.points.some((p) => (p.ttft95 ?? 0) >= 10_000));
+  const scale = (v: number | null) => (v === null || !seconds ? v : v / 1000);
+  const crossing = spec.mark && (metric === "output" || metric === "change") ? spec.mark : undefined;
   const series = spec.arms.flatMap((arm, i) => {
     const values = (get: (p: ChartPoint) => number | null) =>
       levels.map((level) => {
         const p = arm.points.find((q) => q.c === level);
-        return p ? get(p) : null;
+        return p ? scale(get(p)) : null;
       });
     // The change view: each arm's output against the baseline's at the same level, in %.
     const change = (p: ChartPoint) => {
@@ -238,15 +268,31 @@ function option(spec: ChartSpec, metric: Metric, width: number) {
       ...style(i),
       connectNulls: false,
       data: values(metric === "change" ? change : def.value),
+      // The crossover: a dashed line at the level, and a faint band from there to the last
+      // level whose label sits level at the top of the plot, right-aligned inside it.
       markLine:
-        i === 0 && spec.mark && (metric === "output" || metric === "change")
+        i === 0 && crossing
           ? {
               silent: true,
               symbol: "none",
-              lineStyle: { color: c.muted, type: "dashed" as const },
-              // Along the line, inside the plot.
-              label: { color: c.secondary, formatter: spec.mark.text, position: "insideEndTop" as const, fontSize: 11 },
-              data: [{ xAxis: String(spec.mark.level) }],
+              lineStyle: reference,
+              label: { show: false },
+              data: [{ xAxis: String(crossing.level) }],
+            }
+          : undefined,
+      markArea:
+        i === 0 && crossing
+          ? {
+              silent: true,
+              itemStyle: { color: c.surface, opacity: 0.6 },
+              label: {
+                show: true,
+                position: "insideTopRight" as const,
+                color: c.secondary,
+                fontSize: 11,
+                formatter: crossing.text,
+              },
+              data: [[{ xAxis: String(crossing.level) }, { xAxis: String(levels.at(-1)) }]],
             }
           : undefined,
     };
@@ -263,6 +309,7 @@ function option(spec: ChartSpec, metric: Metric, width: number) {
         symbolSize: 8,
         data: values((p) => p.ttft95),
         markLine: undefined,
+        markArea: undefined,
       },
     ];
   });
@@ -278,7 +325,8 @@ function option(spec: ChartSpec, metric: Metric, width: number) {
       type: "category" as const,
       data: levels.map(String),
       boundaryGap: false,
-      name: "Concurrent requests (each step doubles)",
+      // The doubling ticks show the scale; the name says only what is counted.
+      name: "Concurrency",
       nameLocation: "middle" as const,
       nameGap: 26,
       nameTextStyle: axisText,
@@ -289,7 +337,7 @@ function option(spec: ChartSpec, metric: Metric, width: number) {
     yAxis:
       metric === "change"
         ? { ...yAxis("Output tok/s vs no speculation, %"), axisLabel: { ...axisText, formatter: "{value}%" } }
-        : yAxis(def.axis, 0),
+        : yAxis(seconds ? "TTFT s, lower is better" : def.axis, 0),
     series,
   };
 }
@@ -322,7 +370,7 @@ export function draw(el: HTMLElement, spec: ChartSpec, metric: Metric = spec.met
   const entry = charts.get(el);
   const chart = entry?.chart ?? echarts.init(el, undefined, { renderer: "svg" });
   charts.set(el, { chart, spec, metric });
-  const opt = option(spec, metric, el.clientWidth);
+  const opt = option(spec, metric, el.clientWidth, el.clientHeight);
   chart.setOption(opt as echarts.EChartsCoreOption, true);
   // For the screenshot checks: the axis names, and the plot rectangle that labels must stay in.
   el.dataset.axisNames = JSON.stringify([opt.xAxis.name, opt.yAxis.name]);
