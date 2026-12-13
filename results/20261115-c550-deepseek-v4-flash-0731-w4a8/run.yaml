@@ -1,0 +1,29 @@
+schema: 1
+title: "DeepSeek V4 Flash 0731 W4A8 on four C550s"
+date: 2026-11-15
+gpu:
+  name: c550
+  cards: 4
+model: "deepseek-v4-flash"
+engine:
+  name: "vllm"
+  version: "0.28.0"
+kind: benchmark
+status: historical
+source:
+  tool: "lib/bench_matrix.py"
+  arguments: "--output /root/results/0731-w4a8/correctness-resumed --short-levels  --context-source rfc9293.txt --context-targets 32768 --context-levels 4 --context-requests 4 --context-max-output 8192"
+  tool_commit: "unknown"
+series:
+  - label: "correctness-resumed"
+    format: bench_matrix
+    file: "correctness-resumed/manifest.json"
+  - label: "correctness-short"
+    format: bench_matrix
+    file: "correctness-short/manifest.json"
+  - label: "matrix-1m"
+    format: bench_matrix
+    file: "matrix-1m/manifest.json"
+  - label: "matrix"
+    format: bench_matrix
+    file: "matrix/manifest.json"

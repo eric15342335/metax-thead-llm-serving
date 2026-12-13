@@ -1,0 +1,15 @@
+schema: 1
+title: "DeepSeek C550: no speculative decoding vs. DSpark"
+date: 2026-11-27
+gpu:
+  name: c550
+  cards: 8
+model: "deepseek-v4-flash"
+engine:
+  name: "sglang"
+  version: "0.5.19"
+kind: comparison
+status: historical
+source:
+  tool: "see README.md"
+constituents: [20261127-c550-deepseek-v4-flash-0731-sglang, 20261127-c550-deepseek-v4-flash-0731-sglang-dspark]

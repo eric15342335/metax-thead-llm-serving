@@ -1,0 +1,23 @@
+schema: 1
+title: "DeepSeek 0731 comprehensive benchmark"
+date: 2026-11-13
+gpu:
+  name: c550
+  cards: 8
+model: "deepseek-v4-flash"
+engine:
+  name: "vllm"
+  version: "0.28.0"
+kind: benchmark
+status: historical
+source:
+  tool: "lib/bench_matrix.py"
+  arguments: "--output matrix-20261113-163008-1m --short-levels  --context-source rfc9293.txt --context-targets 1000000 --context-levels 1 --context-requests 1"
+  tool_commit: "unknown"
+series:
+  - label: "matrix-20261113-163008-1m"
+    format: bench_matrix
+    file: "matrix-20261113-163008-1m/manifest.json"
+  - label: "matrix-20261113-163008"
+    format: bench_matrix
+    file: "matrix-20261113-163008/manifest.json"

@@ -1,0 +1,20 @@
+schema: 1
+title: "DeepSeek-V4-Flash-0731 W8A8 on 8x C550, SGLang, DSpark"
+date: 2026-11-27
+gpu:
+  name: c550
+  cards: 8
+model: "deepseek-v4-flash"
+engine:
+  name: "sglang"
+  version: "0.5.19"
+kind: benchmark
+status: historical
+source:
+  tool: "lib/bench_matrix.py"
+  arguments: "--output /root/deepseek-dspark/results/bench-20261127-sglang-dspark-tp8 --effort low --short-levels 1,2,4,8,16,32,64,128,256 --context-source /root/deepseek-dspark/bench/rfc9293.txt --context-targets 4000,16000,64000,131072,262144 --context-levels 1,2,4"
+  tool_commit: "unknown"
+series:
+  - label: "deepseek-v4-flash-0731-sglang-dspark"
+    format: bench_matrix
+    file: "manifest.json"

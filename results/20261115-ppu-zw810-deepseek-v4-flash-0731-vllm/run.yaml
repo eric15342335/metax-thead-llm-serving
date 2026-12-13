@@ -1,0 +1,53 @@
+schema: 1
+title: "DeepSeek V4 Flash 0731 W8A8 on four PPUs"
+date: 2026-11-15
+gpu:
+  name: ppu-zw810
+  cards: 4
+model: "deepseek-v4-flash"
+engine:
+  name: "sglang"
+  version: "0.5.17"
+kind: benchmark
+status: historical
+source:
+  tool: "lib/bench_matrix.py"
+  arguments: "--output /root/deepseek-ppu/results/correctness-1m --short-levels  --context-source rfc9293.txt --context-targets 1000000 --context-levels 1 --context-requests 1 --context-max-output 4096"
+  tool_commit: "unknown"
+series:
+  - label: "correctness-1m"
+    format: bench_matrix
+    file: "correctness-1m/manifest.json"
+  - label: "correctness"
+    format: bench_matrix
+    file: "correctness/manifest.json"
+  - label: "eager-c1"
+    format: bench_matrix
+    file: "eager-c1/manifest.json"
+  - label: "matrix-1m"
+    format: bench_matrix
+    file: "matrix-1m/manifest.json"
+  - label: "matrix"
+    format: bench_matrix
+    file: "matrix/manifest.json"
+  - label: "running224"
+    format: bench_matrix
+    file: "running224/manifest.json"
+  - label: "running384"
+    format: bench_matrix
+    file: "running384/manifest.json"
+  - label: "warm-audit"
+    format: bench_matrix
+    file: "warm-audit/manifest.json"
+  - label: "warm-context"
+    format: bench_matrix
+    file: "warm-context/manifest.json"
+  - label: "warm-check/round-1"
+    format: bench_matrix
+    file: "warm-check/round-1/manifest.json"
+  - label: "warm-check/round-2"
+    format: bench_matrix
+    file: "warm-check/round-2/manifest.json"
+  - label: "warm-check/round-3"
+    format: bench_matrix
+    file: "warm-check/round-3/manifest.json"

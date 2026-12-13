@@ -1,0 +1,14 @@
+schema: 1
+title: "DeepSeek V4 Flash 0731 W4A8 on PPU: preflight"
+date: 2026-11-15
+gpu:
+  name: ppu-zw810
+  cards: 4
+model: "deepseek-v4-flash"
+engine:
+  name: "sglang"
+  version: "0.5.17"
+kind: diagnosis
+status: historical
+source:
+  tool: "see README.md"

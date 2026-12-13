@@ -1,0 +1,14 @@
+schema: 1
+title: "DeepSeek 0731 throughput tuning"
+date: 2026-11-13
+gpu:
+  name: c550
+  cards: 8
+model: "deepseek-v4-flash"
+engine:
+  name: "vllm"
+  version: "0.28.0"
+kind: benchmark
+status: historical
+source:
+  tool: "see README.md"

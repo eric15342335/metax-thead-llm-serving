@@ -1,0 +1,14 @@
+schema: 1
+title: "DSpark with --max-running-requests 384: 128 is not a graph-only limit"
+date: 2026-11-27
+gpu:
+  name: c550
+  cards: 8
+model: "deepseek-v4-flash"
+engine:
+  name: "sglang"
+  version: "0.5.19"
+kind: diagnosis
+status: historical
+source:
+  tool: "see README.md"

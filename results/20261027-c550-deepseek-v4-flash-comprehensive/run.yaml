@@ -1,0 +1,14 @@
+schema: 1
+title: "DeepSeek V4 Flash preview checkpoint: serving suite, 27-28 October 2026"
+date: 2026-10-27
+gpu:
+  name: c550
+  cards: 8
+model: "deepseek-v4-flash"
+engine:
+  name: "vllm"
+  version: "0.28.0"
+kind: benchmark
+status: obsolete
+source:
+  tool: "see README.md"

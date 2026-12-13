@@ -1,0 +1,14 @@
+schema: 1
+title: "DeepSeek 0731 batch-1 decode profile"
+date: 2026-11-14
+gpu:
+  name: c550
+  cards: 8
+model: "deepseek-v4-flash"
+engine:
+  name: "vllm"
+  version: "0.28.0"
+kind: diagnosis
+status: historical
+source:
+  tool: "unknown"
