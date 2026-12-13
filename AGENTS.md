@@ -1,6 +1,6 @@
 # Workspace rules
 
-- Scripts and automation must not delete checkpoints, results, evidence, caches or other user data, locally or remotely; deleting temporary files a script created solely for itself is fine. Remote cleanup needs inspection first and the user's specific authorization.
+- Nothing on the network tenant drive (`/inspire/store/`: the tenant share that holds MODEL_STORE, and the project share) is deleted automatically; each deletion there needs the user's specific authorization. Elsewhere, scripts may delete what they exist to delete (their own temporary files, plaintext request logs once encrypted), and other deletions should still be inspected first and approved by the user when possible.
 - Never access or operate in the server folder that FORBIDDEN names in `server.env` (git-ignored; see `server.env.example`). It is staff maintained; its former users/ directory is not a workspace.
 - Remote personal code, data, notebooks, environments, caches and results belong under /root/. Model checkpoints may also go in the user's shared-store folder, MODEL_STORE in `server.env`; other shared-store locations need the user's specific authorization. Back up before instance deletion/rebuild.
 - GPU instances have no container engine, but the user can upload a container image to the platform's management panel and boot an instance from it. That is the route for an exported image (`docker save` tar) to reach a GPU host, instead of copying it over SSH or unpacking it natively.
