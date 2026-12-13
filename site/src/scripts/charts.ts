@@ -296,8 +296,25 @@ function option(spec: ChartSpec, metric: Metric, width: number) {
 
 const charts = new Map<HTMLElement, { chart: echarts.ECharts; spec: ChartSpec; metric: Metric }>();
 
+interface Axis {
+  scale: { type: string };
+  getViewLabels(): { formattedLabel: string; tick: { value: number } }[];
+  dataToCoord(value: number): number;
+}
 interface WithModel {
-  getModel(): { getComponent(type: string): { coordinateSystem?: { getRect(): object } } | undefined };
+  getModel(): {
+    getComponent(type: string): { coordinateSystem?: { getRect(): object }; axis?: Axis } | undefined;
+  };
+}
+
+/** The tick labels ECharts drew on one axis, with their positions in px along the axis. */
+function ticks(chart: echarts.ECharts, type: "xAxis" | "yAxis") {
+  const axis = (chart as unknown as WithModel).getModel().getComponent(type)?.axis;
+  if (!axis) return undefined;
+  return {
+    log: axis.scale.type === "log",
+    labels: axis.getViewLabels().map((l) => ({ text: l.formattedLabel, at: axis.dataToCoord(l.tick.value) })),
+  };
 }
 
 /** Draw SPEC into EL (again, when called twice), showing METRIC. */
@@ -312,6 +329,7 @@ export function draw(el: HTMLElement, spec: ChartSpec, metric: Metric = spec.met
   el.dataset.metric = metric;
   const rect = (chart as unknown as WithModel).getModel().getComponent("grid")?.coordinateSystem?.getRect();
   if (rect) el.dataset.plot = JSON.stringify(rect);
+  el.dataset.ticks = JSON.stringify({ x: ticks(chart, "xAxis"), y: ticks(chart, "yAxis") });
 }
 
 function init(): void {

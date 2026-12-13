@@ -340,6 +340,39 @@ function round2(): Round2 {
   return { firstChartLate, weakComponents, numbersNotRight, headersCut, labelsOutsidePlot, labelsOffColour };
 }
 
+interface Round3 {
+  longTickLabels: string[];
+  unevenTicks: string[];
+}
+
+// Runs in the page: the review-round-3 axis defects, read from the tick labels ECharts drew
+// (each chart records them, with their positions along the axis, in data-ticks).
+function round3(): Round3 {
+  const longTickLabels: string[] = [];
+  const unevenTicks: string[] = [];
+  // Significant digits: no sign, separators, units or leading zeros; trailing zeros of an
+  // integer do not count ("21,000" has 2).
+  const significant = (text: string) => {
+    const digits = text.replace(/[^\d.]/g, "");
+    const [whole, fraction = ""] = digits.split(".");
+    const all = (whole + fraction).replace(/^0+/, "");
+    return (fraction ? all : all.replace(/0+$/, "")).length;
+  };
+  for (const chart of document.querySelectorAll<HTMLElement>(".chart")) {
+    if (!chart.dataset.ticks || !chart.checkVisibility()) continue;
+    const ticks = JSON.parse(chart.dataset.ticks) as Record<string, { labels: { text: string; at: number }[] } | null>;
+    for (const [axis, info] of Object.entries(ticks)) {
+      if (!info) continue;
+      for (const l of info.labels) if (significant(l.text) > 4) longTickLabels.push(`#${chart.id} ${axis} "${l.text}"`);
+      const at = info.labels.map((l) => l.at).sort((a, b) => a - b);
+      const gaps = at.slice(1).map((v, i) => v - at[i]);
+      if (gaps.length > 1 && Math.max(...gaps) - Math.min(...gaps) > 1.5)
+        unevenTicks.push(`#${chart.id} ${axis}: ${info.labels.map((l) => l.text).join(", ")}`);
+    }
+  }
+  return { longTickLabels, unevenTicks };
+}
+
 async function shift(page: Page): Promise<number> {
   return page.evaluate(
     () =>
@@ -385,6 +418,15 @@ test("screenshots and measurements", async ({ browser, request }) => {
     "| Page | Theme | Viewport | First chart late | Weak components | Numbers not right | Headers cut | Labels outside plot | Labels off colour |",
     "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
   ];
+  const checks3 = [
+    "",
+    "## Axis checks (review round 3 defects)",
+    "",
+    "Long tick labels: an axis label with more than 4 significant digits. Uneven ticks: an axis whose tick labels are not evenly spaced (on a log axis, evenly spaced in log space, which is even in pixels).",
+    "",
+    "| Page | Theme | Viewport | Long tick labels | Uneven ticks |",
+    "| --- | --- | --- | --- | --- |",
+  ];
   const defects: string[] = [];
   for (const [name, path] of PAGES) {
     for (const theme of THEMES) {
@@ -399,6 +441,7 @@ test("screenshots and measurements", async ({ browser, request }) => {
         const m = await page.evaluate(measure);
         const l = await page.evaluate(layout);
         const r2 = await page.evaluate(round2);
+        const r3 = await page.evaluate(round3);
         const cell = (items: string[]) => (items.length ? `${items.length}: ${items.slice(0, 3).join("; ")}` : "0");
         checks.push(
           `| ${name} | ${theme} | ${viewport} | ${cell(l.clippedText)} | ${cell(l.labelsOutside)} | ${cell(l.labelOverlaps)} | ${cell(l.edgeSeparators)} | ${cell(l.axisNamesMissing)} |`,
@@ -406,8 +449,11 @@ test("screenshots and measurements", async ({ browser, request }) => {
         checks2.push(
           `| ${name} | ${theme} | ${viewport} | ${cell(r2.firstChartLate)} | ${cell(r2.weakComponents)} | ${cell(r2.numbersNotRight)} | ${cell(r2.headersCut)} | ${cell(r2.labelsOutsidePlot)} | ${cell(r2.labelsOffColour)} |`,
         );
+        checks3.push(`| ${name} | ${theme} | ${viewport} | ${cell(r3.longTickLabels)} | ${cell(r3.unevenTicks)} |`);
         defects.push(
-          ...[...Object.values(l), ...Object.values(r2)].flat().map((d) => `${name}-${theme}-${viewport}: ${d}`),
+          ...[...Object.values(l), ...Object.values(r2), ...Object.values(r3)]
+            .flat()
+            .map((d) => `${name}-${theme}-${viewport}: ${d}`),
         );
         // Contrast and the other WCAG checks come from axe-core, not from our own arithmetic.
         const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
@@ -439,7 +485,7 @@ test("screenshots and measurements", async ({ browser, request }) => {
     "",
     `Static HTML of the run page (no JavaScript) holds the c=64 output 968.4 and the metadata, per-concurrency and long-context sections: ${noScript.length ? `missing ${noScript.join(", ")}` : "yes"}.`,
   );
-  writeFileSync(join(out!, "measurements.md"), `${[...lines, ...checks, ...checks2].join("\n")}\n`);
+  writeFileSync(join(out!, "measurements.md"), `${[...lines, ...checks, ...checks2, ...checks3].join("\n")}\n`);
   expect(noScript).toEqual([]);
   expect(defects).toEqual([]);
 });
