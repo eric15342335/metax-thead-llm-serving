@@ -8,11 +8,9 @@ $libPath = Join-Path $workspacePath 'lib'
 $env:PYTHONPATH = (@($libPath, $env:PYTHONPATH) | Where-Object { $_ }) -join [IO.Path]::PathSeparator
 $env:MYPYPATH = $libPath
 $configPath = Join-Path $PSScriptRoot 'pyproject.toml'
-$sourcePath = Join-Path $workspacePath 'projects/deepseek/benchmarks'
-$runBenchmarkTests = -not $Files
 if (-not $Files) { $Files = @(
-    (Join-Path $sourcePath 'benchmark_suite_20261027.py'),
-    (Join-Path $sourcePath 'test_benchmark_suite_20261027.py')
+    Get-ChildItem -Recurse -File -Filter *.py (Join-Path $workspacePath 'lib'), (Join-Path $workspacePath 'serve') |
+        ForEach-Object FullName
 ) }
 & "$toolPath/ruff.exe" check --no-cache --config $configPath @files
 if ($LASTEXITCODE -ne 0) { throw 'Ruff failed' }
@@ -24,10 +22,6 @@ if ($LASTEXITCODE -ne 0) { throw 'Pylint failed' }
 if ($LASTEXITCODE -ne 0) { throw 'mypy failed' }
 & "$toolPath/pyscn.exe" check @files
 if ($LASTEXITCODE -ne 0) { throw 'pyscn failed' }
-if ($runBenchmarkTests) {
-    & "$toolPath/python.exe" -m unittest discover -s $sourcePath -p test_benchmark_suite_20261027.py
-    if ($LASTEXITCODE -ne 0) { throw 'Unit tests failed' }
-}
 # Every call also checks the whole workspace for copied code; see duplicates.py.
 & "$toolPath/python.exe" -B (Join-Path $PSScriptRoot 'duplicates.py')
 if ($LASTEXITCODE -ne 0) { throw 'Duplicate check failed' }

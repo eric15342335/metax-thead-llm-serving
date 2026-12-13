@@ -1,6 +1,6 @@
 # DeepSeek 0731 W8A8 deployment preflight
 
-Initial preflight found a PPU target and requested adaptation authorization. The user authorized adaptation. Current deployment evidence is in [the PPU deployment report](../20261115-0731-ppu/README.md).
+Initial preflight found a PPU target and requested adaptation authorization. The user authorized adaptation. Current deployment evidence is in [the PPU deployment report](../../../../results/20261115-ppu-zw810-deepseek-v4-flash-0731-vllm/README.md).
 
 ## Target observed
 

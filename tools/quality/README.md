@@ -6,7 +6,7 @@ Run it before executing any changed custom Python tool (rule in the root `AGENTS
 ./tools/quality/check.ps1
 ```
 
-Without arguments it checks `projects/deepseek/benchmarks/benchmark_suite_20261027.py` and its test module, then runs those unit tests. To check other files, pass them explicitly; then run their unit tests yourself:
+Without arguments it checks the Python files in `lib/` and `serve/`. To check other files, pass them explicitly; then run their unit tests yourself:
 
 ```powershell
 ./tools/quality/check.ps1 -Files lib/serving_sweep.py, lib/test_serving_sweep.py
@@ -22,7 +22,7 @@ The gate certifies only the files it checks. It does not cover historical experi
 
 Every call, with or without `-Files`, also runs `duplicates.py` over the whole workspace. It fails when two code files (`.py`, `.sh`, `.ps1`, `.env`) are byte-identical, or when pyscn finds near-identical Python code (similarity 0.8 or more) in two different files.
 
-- **Scope:** files git would track. Folders named `results`, `remote-results`, `evidence`, `remote-evidence` or `research` are skipped, as are `artifacts/`, `docs/`, `projects/deepseek/deployment/`, `projects/metax-runtime/source-audit/` and `projects/server-audit/probe/original/`. Copies there are records of what ran.
+- **Scope:** files git would track. Folders named `results`, `remote-results`, `evidence`, `remote-evidence` or `research` are skipped, as is `docs/`. Copies there are records of what ran.
 - **Known duplicates:** `known-duplicates.txt` listed the 5 pairs that existed on 29 October 2026; all were merged the same day, so it is empty. If a line is ever there, remove it once its pair is fixed; the check prints a note when a listed pair is gone. Never add new lines: reuse the existing code instead.
 - **Tests:** `.venv-benchmark-checks/Scripts/python.exe -m unittest discover -s tools/quality -p test_duplicates.py`
 - Shell scripts are only checked for exact copies, not near-copies.

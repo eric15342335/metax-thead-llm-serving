@@ -38,7 +38,7 @@ class DuplicateTests(unittest.TestCase):
             "projects/a/run.sh",
             "projects/a/results/run.sh",
             "projects/b/remote-results/x.py",
-            "projects/deepseek/deployment/old.py",
+            "results/20261027-c550-deepseek-v4-flash-comprehensive/tools/old.py",
             "projects/a/notes.md",
             "projects/a/models/m.env",
             "tools/quality/check.ps1",

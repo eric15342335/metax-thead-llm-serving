@@ -1,10 +1,10 @@
 # DeepSeek V4 Flash Preview serving evidence, 27–28 October 2026
 
-**Start with the [serving report](../../docs/comprehensive-serving-20261027.md) for results.** Use this index to find the raw data.
+**Start with the [serving report](../../projects/deepseek/docs/comprehensive-serving-20261027.md) for results.** Use this index to find the raw data.
 
 Checked 29 October 2026: all **18 completed cases, 420 requests and 696,856 generated tokens** are saved locally. Six more responses are saved from the interrupted case; all six were wrong. They are excluded from those totals.
 
-These measurements describe the 27–28 October runs. Check the [server profile](../../../../serve/c550/models/deepseek-v4-flash-w8a8.env) for later settings.
+These measurements describe the 27–28 October runs. Check the [server profile](../../serve/c550/models/deepseek-v4-flash-w8a8.env) for later settings.
 
 ## Short-query tests
 
@@ -65,7 +65,7 @@ The original capture stays in the server-audit folder.
 | Short-query generation | Low reasoning effort, temperature 1, top_p 1, seed 42; no output-token cap; natural stopping |
 | Prefix cache | On for short queries; off for long retrieval tests |
 
-The [benchmark tools](../../benchmarks/) and [report](../../docs/comprehensive-serving-20261027.md) record tool hashes and limits. The [context calculation](../../docs/context-capacity-20261027.md) explains the KV estimates.
+The [benchmark tools](tools/) and [report](../../projects/deepseek/docs/comprehensive-serving-20261027.md) record tool hashes and limits. The [context calculation](../../projects/deepseek/docs/context-capacity-20261027.md) explains the KV estimates.
 
 Tool parsing was enabled on 28 October, after these runs.
 

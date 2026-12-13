@@ -1,6 +1,6 @@
 # DeepSeek-V4-Flash-0731 W8A8 on 8x MetaX C550 (SGLang 0.5.19, TP8, DSpark Speculative Decoding)
 
-27 November 2026, Asia/Singapore (UTC+08:00). Remote host SSH port 30511. Baseline for comparison: [../20261127-0731-c550-sglang/README.md](../20261127-0731-c550-sglang/README.md) (same hardware and bench tool, no speculative decoding).
+27 November 2026, Asia/Singapore (UTC+08:00). Remote host SSH port 30511. Baseline for comparison: [../20261127-0731-c550-sglang/README.md](../20261127-c550-deepseek-v4-flash-0731-sglang/README.md) (same hardware and bench tool, no speculative decoding).
 
 ## Results at a glance
 

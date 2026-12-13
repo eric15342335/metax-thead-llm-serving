@@ -1,6 +1,6 @@
 # Comprehensive serving experiment — 27–28 October 2026
 
-**Status: stopped 28 October 00:25 HKT after a correctness failure. Partly complete.** Numbers below are final for the stages that ran. Local evidence: [`../results/comprehensive-20261027/`](../results/comprehensive-20261027/). The running log this report replaces is archived in `artifacts/history/planning-and-stale-docs-2026-10-28.zip`.
+**Status: stopped 28 October 00:25 HKT after a correctness failure. Partly complete.** Numbers below are final for the stages that ran. Local evidence: [`../results/comprehensive-20261027/`](../../../results/20261027-c550-deepseek-v4-flash-comprehensive/). The running log this report replaces is archived in `artifacts/history/planning-and-stale-docs-2026-10-28.zip`.
 
 ## Results in short
 
@@ -142,9 +142,9 @@ Stage `prefill-b4096-eight`: same server instance as the single requests above, 
 
 Local storage checked 29 October: **18 completed cases, 420 requests and 696,856 generated tokens**. Raw request counts, client token usage and server counters agree in every completed case. Six more saved responses belong to the interrupted case and are excluded. These checks confirm storage and accounting.
 
-1. Open the [evidence index](../results/comprehensive-20261027/README.md) to find a workload or log.
-2. Use the [case table](../results/comprehensive-20261027/verified-case-index-20261029.csv) for exact measurements and accounting checks.
-3. Use the [SHA-256 inventory](../results/comprehensive-20261027/evidence-inventory-20261029.csv) to check file integrity.
+1. Open the [evidence index](../../../results/20261027-c550-deepseek-v4-flash-comprehensive/README.md) to find a workload or log.
+2. Use the [case table](../../../results/20261027-c550-deepseek-v4-flash-comprehensive/verified-case-index-20261029.csv) for exact measurements and accounting checks.
+3. Use the [SHA-256 inventory](../../../results/20261027-c550-deepseek-v4-flash-comprehensive/evidence-inventory-20261029.csv) to check file integrity.
 
 - Per case, under `../results/comprehensive-20261027/<stage>/`: Prometheus metrics before and after (`*.prom`), every request with full text (`*-requests.jsonl`), `*-summary.json` and `status.json`. Anchor audits: `completion-audit.json`, `content-accounting.json`, `evidence-audit.json`.
 - Timeline: `journal.log`. Server logs: `server-*.log`. Launch scripts used: `serve-*.sh`. Client logs: `bench-*.log`.

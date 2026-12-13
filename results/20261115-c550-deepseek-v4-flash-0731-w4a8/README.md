@@ -40,7 +40,7 @@ nvtop 3.3.2 was built from upstream commit `71094a9f7dfbfe7cbe9faebfdf055e580a03
 
 ## Benchmark method
 
-The performance run reproduces the [13 November W8A8 suite](../20261113-0731-comprehensive/README.md) through the existing shared tools:
+The performance run reproduces the [13 November W8A8 suite](../20261113-c550-deepseek-v4-flash-0731-comprehensive/README.md) through the existing shared tools:
 
 - Short prompts: 1, 2, 4, 8, 16, 32, 64, 128, 256 and 384 concurrent clients; two waves per level, at least 16 requests; 400-word explanation requests; 512 generated-token cap.
 - Context matrix: approximately 4K, 16K, 64K, 131K and 262K tokens at 1, 2 and 4 clients, four requests per case; 256 generated-token cap. A separate 1M-token case uses one client and one request.

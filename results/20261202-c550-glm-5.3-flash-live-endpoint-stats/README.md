@@ -94,7 +94,7 @@ From `get_server_info.out` unless another file is named.
 
 Memory per GPU, rank 0, as SGLang reports it in GB (`get_server_info.out` `memory_usage`): weights 38.271, KV cache 5.8, CUDA graphs 2.695 (target verify) + 0.156 (draft decode) + 0.213 (draft extend), free at startup 9.651. `metrics.out` shows weights of 38.270 to 38.271 GB and a KV cache of 5.7997 GB on every rank.
 
-The startup log of this server process explains the cap of 26 running requests: `max_running_requests is capped to 26 by the mamba state cache (max_mamba_cache_size=132, 5 state slots per request)`. That line is in [`../20261202-glm53-hicache-ratio-ladder/raw-30253/sglang-logs/sglang-20261202-063340.log`](../20261202-glm53-hicache-ratio-ladder/raw-30253/sglang-logs/sglang-20261202-063340.log), lines 337 to 348, once per rank. The log is git-ignored and stays on disk.
+The startup log of this server process explains the cap of 26 running requests: `max_running_requests is capped to 26 by the mamba state cache (max_mamba_cache_size=132, 5 state slots per request)`. That line is in [`../20261202-glm53-hicache-ratio-ladder/raw-30253/sglang-logs/sglang-20261202-063340.log`](../20261202-c550-glm-5.3-flash-hicache-ratio-ladder/raw-30253/sglang-logs/sglang-20261202-063340.log), lines 337 to 348, once per rank. The log is git-ignored and stays on disk.
 
 ## Counters since start
 

@@ -48,7 +48,7 @@ GFLOP per card, which at the measured 253 BF16 TFLOP/s is **13 microseconds** �
 traffic is also not the constraint: V4 Flash's sparse attention (`index_topk` 512, `sliding_window` 128,
 `compress_ratios` alternating 4/128) keeps per-step KV reads small, and the measurement confirms it —
 TPOT p50 is 15.5 ms at 512 prompt tokens and 17.3 ms at 998,863, a 12% rise over a 2,000x context
-increase ([comprehensive tables](../results/20261113-0731-comprehensive/tables.md)).
+increase ([comprehensive tables](../../../results/20261113-c550-deepseek-v4-flash-0731-comprehensive/tables.md)).
 
 **So: the ceiling is roughly 700 tok/s, we are at 63, and about 91% of the step is spent on something
 that is neither weight reads, KV reads, nor arithmetic.**
@@ -105,7 +105,7 @@ profile of the configuration actually running**. That is the gap.
 
 ### 1. Re-profile the current 0731 graph configuration — `torch.profiler` through vLLM's endpoint
 
-Cheapest, already scripted: [`../deployment/profile_capture_eager_20261027_2048.sh`](../deployment/profile_capture_eager_20261027_2048.sh)
+Cheapest, already scripted: [`../deployment/profile_capture_eager_20261027_2048.sh`](../../../results/20261027-c550-deepseek-v4-flash-eager-profile-2048/profile_capture_eager_20261027_2048.sh)
 hits `/start_profile` and `/stop_profile`, so the work is a profile directory at launch and a profile
 name in the model env, not new code. Per AGENTS.md this is a flag on the existing tool, not a new tool.
 
@@ -179,8 +179,8 @@ has moved.
 ## Sources
 
 Workspace evidence: [server audit benchmarks](../../server-audit/benchmarks/benchmarks.md),
-[comprehensive tables](../results/20261113-0731-comprehensive/tables.md),
-[batch-1 attempts](../results/20261113-0731-throughput-tuning/batch1-attempts.md),
+[comprehensive tables](../../../results/20261113-c550-deepseek-v4-flash-0731-comprehensive/tables.md),
+[batch-1 attempts](../../../results/20261113-c550-deepseek-v4-flash-0731-throughput-tuning/batch1-attempts.md),
 `../results/eager-20261027-2048/` (profiler output and all-reduce summary),
 `../deployment/research/0731-compat-2026-10-26/` (model configs).
 

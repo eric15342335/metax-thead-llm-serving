@@ -17,7 +17,7 @@ There is a confirmed [Ascend V4.1 graph correctness issue](https://github.com/vl
 
 The [MetaX release notes](https://github.com/MetaX-MACA/vLLM-metax/releases) document W4A8 support and several DeepSeek attention fixes. No matching, confirmed MetaX W4A8 retrieval defect was found in the searches performed.
 
-The separate [PPU W8A8 report](../20261115-0731-ppu/README.md) records 41/41 exact retrieval answers for this planted-record workload through near-1M context. It shows that this test can succeed on a deployment of the 0731 model family. It changes checkpoint quantization, hardware, backend and KV dtype together, so it cannot distinguish the W4A8 export from MetaX execution or establish a graph defect.
+The separate [PPU W8A8 report](../20261115-ppu-zw810-deepseek-v4-flash-0731-vllm/README.md) records 41/41 exact retrieval answers for this planted-record workload through near-1M context. It shows that this test can succeed on a deployment of the 0731 model family. It changes checkpoint quantization, hardware, backend and KV dtype together, so it cannot distinguish the W4A8 export from MetaX execution or establish a graph defect.
 
 ## Live continuation
 

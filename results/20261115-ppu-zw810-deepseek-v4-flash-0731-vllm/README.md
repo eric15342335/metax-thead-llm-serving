@@ -104,7 +104,7 @@ For one client, TTFT p50 increases from 0.30 seconds at 4K to 5.92 seconds at 64
 
 Concurrent prefill delays existing decodes. At 262K, estimated TPOT is 25.4 ms alone, 113.9 ms with two clients and 308.4 ms with four. Those timings include waiting while the scheduler prefills other requests.
 
-The [prior C550 benchmark](../20261113-0731-comprehensive/README.md) measured 624.85 seconds TTFT and 17.3 ms TPOT near 1M, compared with 493.24 seconds and 55.6 ms here. This PPU stack prefills that workload faster and decodes it more slowly. The comparison changes device count, runtime, scheduling and KV dtype: four PPUs with SGLang/FP8 KV versus eight C550s with vLLM/BF16 KV.
+The [prior C550 benchmark](../20261113-c550-deepseek-v4-flash-0731-comprehensive/README.md) measured 624.85 seconds TTFT and 17.3 ms TPOT near 1M, compared with 493.24 seconds and 55.6 ms here. This PPU stack prefills that workload faster and decodes it more slowly. The comparison changes device count, runtime, scheduling and KV dtype: four PPUs with SGLang/FP8 KV versus eight C550s with vLLM/BF16 KV.
 
 ### Focused repeats after the timing audit
 

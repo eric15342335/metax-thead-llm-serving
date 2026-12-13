@@ -27,7 +27,7 @@ prompt.
 ## DCP hang diagnosis
 
 `dcp-diag.sh` is the one-off script these runs used; `lib/longctx_probe.sh` replaced it and is what
-to run now ([how](../../../../serve/c550/patches/README.md#when-a-long-prompt-stops-making-progress)).
+to run now ([how](../../serve/c550/patches/README.md#when-a-long-prompt-stops-making-progress)).
 `dcp-diag.sh` (run from the server's `/root/deepseek-w8a8`, log `dcp-diag.log`) started the profile
 with `DCP_SIZE=8` and sent one retrieval prompt per target. It treated 60 s without a new prefill or
 decode log line as a hang. It then read GPU utilization three times and sent SIGABRT to each
@@ -166,7 +166,7 @@ packages and upgraded three, none of them MACA, KMD or kernel packages
 This folder ends at the fixed patch serving 256k. The full picture — the 576,000-token ceiling,
 seven concurrency sweeps, speculative decoding on against off, both prefix-cache tiers measured,
 and why HiCache cannot run under DCP — is in
-[20261201-glm53-c550-sglang-dcp-hicache](../../../glm/evidence/20261201-glm53-c550-sglang-dcp-hicache/README.md).
+[20261201-glm53-c550-sglang-dcp-hicache](../../projects/glm/evidence/20261201-glm53-c550-sglang-dcp-hicache/README.md).
 
 ## Tools
 

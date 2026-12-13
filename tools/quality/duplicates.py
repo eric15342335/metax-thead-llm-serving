@@ -24,13 +24,7 @@ KNOWN = Path(__file__).with_name("known-duplicates.txt")
 CODE = {".py", ".sh", ".ps1", ".env"}
 # Copies inside folders with these names are records of a run, not code to reuse.
 RECORD_NAMES = {"results", "remote-results", "evidence", "remote-evidence", "research"}
-HISTORY = (
-    "artifacts/",
-    "docs/",
-    "projects/deepseek/deployment/",
-    "projects/metax-runtime/source-audit/",
-    "projects/server-audit/probe/original/",
-)
+HISTORY = ("docs/",)
 SIMILARITY = 0.8
 
 Pair = tuple[str, str]
