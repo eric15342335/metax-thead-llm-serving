@@ -6,7 +6,7 @@ branch installed over the vendor's own build. It is meant to be rerun for the ne
 vendor image rather than copied and edited.
 
 ```powershell
-./projects/metax-runtime/maca-image/refresh.ps1 `
+./serve/c550/runtimes/maca-image/refresh.ps1 `
     -BaseImage sglang_0.5.19-maca.ai3.10.1.13-torch2.10-py312-ubuntu22.04-amd64:sglang `
     -Tag sglang_0.5.21-maca.ai3.10.1.13-torch2.10-py312-ubuntu22.04-amd64:sglang `
     -SglangBranch release/v0.5.21 `
@@ -87,14 +87,14 @@ Run `safe_upgrade.py classify` against any image to see the split without changi
 anything:
 
 ```powershell
-Get-Content -Raw projects/metax-runtime/maca-image/safe_upgrade.py |
+Get-Content -Raw serve/c550/runtimes/maca-image/safe_upgrade.py |
     docker run -i --rm --entrypoint /opt/conda/bin/python <image> - classify
 ```
 
 ## nvtop
 
 Built from the commit this workspace has run on C550 hosts, with
-`-DMETAX_SUPPORT=ON`, following [docs/nvtop-metax.md](../../../docs/nvtop-metax.md).
+`-DMETAX_SUPPORT=ON`, following [docs/runbooks/nvtop-metax.md](nvtop-metax.md).
 The compiler and cmake live in a build stage that is discarded, so the shipped image
 gains the binary at `/usr/local/bin/nvtop` and three runtime libraries, not a
 toolchain. A packaged `/usr/bin/nvtop`, if the base has one, is left in place.

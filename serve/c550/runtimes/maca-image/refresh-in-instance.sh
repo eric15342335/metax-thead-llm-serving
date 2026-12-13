@@ -22,7 +22,7 @@ set -euo pipefail
 SGLANG_REPO=${SGLANG_REPO:-https://codeload.github.com/MetaX-MACA/sglang}
 SGLANG_BRANCH=${SGLANG_BRANCH:-release/v0.5.21}
 NVTOP_REPO=${NVTOP_REPO:-https://codeload.github.com/Syllo/nvtop}
-# The commit this workspace has built and run on C550 hosts (docs/nvtop-metax.md).
+# The commit this workspace has built and run on C550 hosts (docs/runbooks/nvtop-metax.md).
 NVTOP_COMMIT=${NVTOP_COMMIT:-71094a9f7dfbfe7cbe9faebfdf055e580a034283}
 WORKSPACE=${WORKSPACE:-/root/maca-refresh}
 PIP=${PIP:-/opt/conda/bin/pip}

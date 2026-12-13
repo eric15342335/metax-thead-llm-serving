@@ -11,11 +11,11 @@ Inference experiments on MetaX C550 and T-Head PPU-ZW810 GPUs: serving recipes, 
 | [Qwen3.8](docs/models/qwen3.8-flash-next.md) | Qwen3.8-Flash-Next W8A8 with images and tools on 4 PPUs: launch script, the flags that make images and answers work, smoke test, benchmarks |
 | [MiniMax-H3](docs/models/minimax-h3.md) | Four-C550 deployment in progress: APT pins recorded, isolated Python 3.10 runtime build running |
 | [C550 microbenchmarks](results/20261024-c550-host-microbenchmarks/benchmarks.md) | GEMM, memory, copy and collective benchmarks of the C550 host, and the scripts that ran them |
-| [MetaX runtime](docs/hardware/c550.md) | [Image refresh tool](projects/metax-runtime/maca-image/README.md): rebuilds any MetaX image with Ubuntu and Python updates, a MetaX nvtop and optionally an SGLang branch, never replacing a vendor-compiled wheel. Also the superseded MACA 3.9.1 / vLLM 0.32 image route (local archives, never GPU-tested), build logs, source audit, upgrade notes, and the native GLM-5.3 runtime installer for the C550 instances |
+| [MetaX runtime](docs/hardware/c550.md) | [Image refresh tool](docs/runbooks/c550-image.md): rebuilds any MetaX image with Ubuntu and Python updates, a MetaX nvtop and optionally an SGLang branch, never replacing a vendor-compiled wheel. Also the superseded MACA 3.9.1 / vLLM 0.32 image route (local archives, never GPU-tested), build logs, source audit, upgrade notes, and the native GLM-5.3 runtime installer for the C550 instances |
 | [Shared tools](lib/README.md) | One copy of the code every model uses: copy helper, RAM copier, benchmark collector, long-context prompts. Downloads use the official `ms-hub` CLI |
 | [Quality checks](tools/quality/README.md) | Ruff, Pylint, mypy and pyscn gate for changed Python |
 | [AGENTS.md](AGENTS.md) | Rules for AI agents working here |
-| docs/ | [MetaX nvtop build](docs/nvtop-metax.md), [restoring SSH on an Ubuntu 24.04 instance](docs/ssh-ubuntu24.md) |
+| docs/ | [MetaX nvtop build](docs/runbooks/nvtop-metax.md), [restoring SSH on an Ubuntu 24.04 instance](docs/runbooks/ssh-ubuntu24.md) |
 
 Server addresses and storage folders are not in the code: copy `server.env.example` to `server.env` (git-ignored) and fill it in. The tools read it on the PC, and the bootstraps copy it to the server.
 

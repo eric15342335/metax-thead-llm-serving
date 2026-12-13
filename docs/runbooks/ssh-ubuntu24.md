@@ -7,7 +7,7 @@ same platform accept SSH normally and need none of this.
 ## Why SSH fails there
 
 SSH is not served by the image's own OpenSSH. The platform injects its own daemon, built for
-Ubuntu 22.04 — [the audit](../projects/server-audit/inventory/inventory.md) found it running as
+Ubuntu 22.04 — the audit found it running as
 `/etc/inspire/deps/ssh_9.8p1_ubuntu22.04/bin/sshd` with the config `/root/.ssh/etc/sshd_config`,
 listening on container port 2222, and the system `/etc/ssh` configuration not in use. It also sets
 `LD_LIBRARY_PATH` to the MACA library directories for every process in the container.
