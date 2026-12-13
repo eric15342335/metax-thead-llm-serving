@@ -14,7 +14,7 @@ The normal GLM profile started at 02:22:37 and was READY at 02:25:23. TP8, 131,0
 
 For comparison, the prior DeepSeek 0731 W8A8 graph baseline measured 62.91 tok/s and 15.556 ms TPOT p50. These are different models and runtime configurations. GLM's median was 1.77 times the DeepSeek median.
 
-The graph profiler server became READY at 02:30:24. Its single profiled request produced 509 tokens and ended naturally, with estimated TPOT 38.842 ms. The API log said its profiler stopped successfully, but the `/stop_profile` HTTP request remained pending while engine workers processed traces. Eight compressed rank traces appeared under `/root/deepseek-w8a8/profiles/glm-batch1-20261114-graph/`; the only `profiler_out` file was one byte at 02:36. Repeated log line: `No available shared memory broadcast block found in 60 seconds.` Device attribution, collective counts, bandwidth and bottleneck ranking remain unverified. No eager profiling was attempted.
+The graph profiler server became READY at 02:30:24. Its single profiled request produced 509 tokens and ended naturally, with estimated TPOT 38.842 ms. The API log said its profiler stopped successfully, but the `/stop_profile` HTTP request remained pending while engine workers processed traces. Eight compressed rank traces appeared under `/root/deepseek-w8a8/profiles/glm-batch1-20261114-graph/`; the only `profiler_out` file was one byte at 02:36. Repeated log line: `No available shared memory broadcast block found in 60 seconds.` Device attribution, collective counts, bandwidth and bottleneck ranking remain open questions. Profiling stayed on the graph path, following the workspace rule against eager runs.
 
 ## Commands and evidence
 

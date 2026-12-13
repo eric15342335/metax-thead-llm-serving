@@ -31,7 +31,7 @@ Rank 3's built-in profiler table is `/root/deepseek-w8a8/profiles/batch1-2026111
 
 | Kernel or operation | Approx. ms/step | Calls in capture | Note |
 | --- | ---: | ---: | --- |
-| Four largest `mctlass::...MacaGemm` rows | 2.29 | 65,919; 21,973; 43,989; 22,016 | Mixed matrix operations; the truncated names do not prove which are expert GEMMs |
+| Four largest `mctlass::...MacaGemm` rows | 2.29 | 65,919; 21,973; 43,989; 22,016 | Mixed matrix operations; the names are truncated, so which rows are expert GEMMs is an open question |
 | `mhc_pre_big_fuse_with_norm` and `mhc_fused` | 1.84 | 43,520; 43,435 | mHC and fused normalization |
 | MCCL all-reduce, low-latency variant | 1.32 | 44,457 | Includes wait for peers |
 | `topKPerRowDecode<512,...>` | 1.30 | 10,731 | Sparse attention index selection |
@@ -46,7 +46,7 @@ The table is a set of observed expensive rows, not an exhaustive or mutually exc
 
 ## Bandwidth and interpretation
 
-Using the prior model-level assumption of 13 billion activated parameters, 1.046 bytes per parameter and perfect eight-way balance gives approximately 1.699 GB of useful active weights per GPU per token. At 15.556 ms this is **109 GB/s per GPU**, about **9.1–9.5%** of the workspace's 1.146–1.201 TB/s single-device streaming-copy measurements. This is a weight-only useful-byte proxy, not a hardware-counter measurement of HBM utilization. KV reads, scales, replication, actual mixed precision, cache reuse and intermediate traffic are not measured here. The C550 peak HBM bandwidth is not established by a primary vendor source in this workspace, so a percentage of vendor peak cannot be reported. See [utilization analysis](../../docs/reports/20261114-deepseek-v4-flash-batch1-utilization.md).
+Using the prior model-level assumption of 13 billion activated parameters, 1.046 bytes per parameter and perfect eight-way balance gives approximately 1.699 GB of useful active weights per GPU per token. At 15.556 ms this is **109 GB/s per GPU**, about **9.1–9.5%** of the workspace's 1.146–1.201 TB/s single-device streaming-copy measurements. This is a weight-only useful-byte proxy: it counts active weights, and leaves KV reads, scales, replication, actual mixed precision, cache reuse and intermediate traffic outside the figure. The denominator is the workspace's own streaming-copy measurement; a percentage of vendor peak awaits a primary vendor figure for C550 HBM bandwidth. See [utilization analysis](../../docs/reports/20261114-deepseek-v4-flash-batch1-utilization.md).
 
 ## Priorities and possible gains
 

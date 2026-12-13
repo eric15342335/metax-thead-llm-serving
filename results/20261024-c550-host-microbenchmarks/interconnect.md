@@ -152,21 +152,21 @@ forward pass in all-reduce — about 15–16% of the 25.3 ms 2-step pass, agains
 path. This is not a PCIe measurement: SHM stages through host memory and is a lower bound on how
 bad a non-MetaXLink path would be, not a model of one.
 
-## What this does not establish
+## Scope and open questions
 
 - **These are 4 ranks, not 8.** The server runs `tp_size 8` and `dcp_size 8`. An 8-way all-reduce
   has more hops, a higher bus-bandwidth factor (1.75 against 1.5), and crosses the NUMA boundary
   that this 4-rank run stayed inside. Every figure here is therefore a **lower bound** on the real
   server, and the per-pass shares above are **under**-estimates.
-- **The 90 all-reduces per pass is not measured.** It is a reported figure, and every number in the
-  per-pass table scales linearly with it. A profile or an NVTX trace would settle it; nothing here
-  does.
+- **The 90 all-reduces per pass is a reported figure**, and every number in the
+  per-pass table scales linearly with it. A profile or an NVTX trace would settle it.
 - **Mixing scales.** The latency is TP4, the TPOT targets are TP8. The combination is indicative
   of the order of magnitude, not an accounting identity.
-- **No PCIe leg.** The transport comparison above is MetaXLink peer-to-peer against *host shared
-  memory*, not against PCIe peer-to-peer. No MCCL variable found here selects PCIe P2P while
-  leaving MetaXLink out, and `MCCL_P2P_DISABLE_METAXLINK=1`, which sounds like it would, is inert.
-- **No peer-copy bandwidth matrix.** `--mode p2p` has never completed; the first attempt died
+- **MetaXLink against host shared memory.** The transport comparison above is MetaXLink
+  peer-to-peer against *host shared memory*, rather than PCIe peer-to-peer. The MCCL variables
+  found here all leave MetaXLink in, and `MCCL_P2P_DISABLE_METAXLINK=1`, which sounds like it
+  would select a PCIe P2P leg, is inert.
+- **Peer-copy bandwidth matrix: open.** `--mode p2p` stopped at its first attempt,
   because GPU#3 had already faulted, and the card is still down.
 
 ## Health check afterwards

@@ -57,7 +57,7 @@ CUDA graphs cut decode time per token by about 7x. Prefill time is nearly unchan
 | FULL_DECODE_ONLY | on | yes | yes | crash, illegal memory access in warmup | — |
 | default | on | yes | yes | crash, illegal memory access in warmup | — |
 | FULL_DECODE_ONLY | off | yes | yes | crash | — |
-| none | on | yes | yes | `7006652` | not measured |
+| none | on | yes | yes | `7006652` | — |
 | FULL_DECODE_ONLY | on | no | no | `7006652` | 27.7 |
 | default | on | no | no | `7006652` | 26.6 |
 | FULL_DECODE_ONLY | on | yes | no | crash | — |

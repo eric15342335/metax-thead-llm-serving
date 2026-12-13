@@ -63,9 +63,9 @@ At two and four clients the TPOT figure includes time each request spends waitin
 ## Reading the numbers
 
 - TTFT is the time to the first generated text, which is usually reasoning, not the answer.
-- At 4K and 16K with one client, the first request of the case took about 13.5 s to its first token and the other three took 0.41 s and 1.73 s. That one request sets the p95. The cause, perhaps one-time kernel compilation for a new prefill shape, was not checked.
+- At 4K and 16K with one client, the first request of the case took about 13.5 s to its first token and the other three took 0.41 s and 1.73 s. That one request sets the p95. Hypothesis for the cause: one-time kernel compilation for a new prefill shape.
 - Levels below 16 clients ran 16 requests and context cases ran 4, so their p95 values rest on few samples.
-- This run does not measure retrieval accuracy. The 256-token cap cut off almost every long-context request during reasoning; only 10 of 61 finished, and most of those guessed. `tables.md` lists them as correct out of finished: 3 of 10, all at 4K.
+- Retrieval accuracy falls outside this run: the 256-token cap cut off almost every long-context request during reasoning; only 10 of 61 finished, and most of those guessed. `tables.md` lists them as correct out of finished: 3 of 10, all at 4K.
 - Per-request tok/s is 1/TPOT, decode only. It runs up to 1.5 tok/s above total output divided by clients, which also counts prefill time.
 
 ## Reproduce

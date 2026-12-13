@@ -9,7 +9,7 @@ AIDA64 Extreme requires Windows; this server runs Ubuntu inside a container. Its
 - GPU: MetaX PyTorch 2.10.0+metax3.8.2.2; all eight MetaX C550 devices tested individually, sequentially. Results use two warmups and seven timed repetitions, reporting the median. CPU matrix products use five timed repetitions.
 - GPU wall-clock timing synchronizes the device before and after each sample, including host launch/synchronization overhead. [PyTorch synchronization documentation](https://docs.pytorch.org/docs/stable/generated/torch.cuda.synchronize).
 - Square matrix multiplication uses N=4096 and 2×N³ floating-point operations. Inputs are all ones; every output is checked to be finite and equal to 4096. This is an execution/correctness smoke check, not a numerical-error characterization with random matrices.
-- FP32 tests request `torch.backends.cuda.matmul.allow_tf32=False`; this flag alone does not establish how the proprietary MetaX implementation selects internal arithmetic.
+- FP32 tests request `torch.backends.cuda.matmul.allow_tf32=False`; open question: how the proprietary MetaX implementation selects internal arithmetic under that flag.
 - Device copy/fill use 256 MiB buffers. Copy GB/s counts one read plus one write (2×buffer bytes); fill counts one write. Pinned host-to-device/device-to-host rates count payload once. Rates use decimal GB/s.
 - CPU GEMM thread counts are explicitly set to 1/8/32/64. RAM uses three 1 GiB arrays (3 GiB working set), OpenMP, one warmup plus five measured iterations, with sampled triad correctness checks.
 - Default scheduler and NUMA placement were used; no affinity, NUMA rebinding, clock/power changes, or sustained thermal stress tests. These are bounded application-path samples, not guaranteed peak bandwidth or model tokens/second.
@@ -67,4 +67,4 @@ The initial gcc compile used its default temporary directory before the launcher
 
 Reproduce with `bash /root/codex-audit-2026-10-24/benchmarks/run-benchmarks.sh`; run the small collective separately with `bash /root/codex-audit-2026-10-24/benchmarks/run-collective.sh`. Do not edit a launcher while its bash process is executing it.
 
-Skipped: native AIDA64, peak/vendor performance validation, long thermal stress, disk benchmarks, RAM latency, FP64/integer/AES GPU tests, and large-model inference/training. These microbenchmarks alone do not establish model compatibility.
+Skipped: native AIDA64, peak/vendor performance validation, long thermal stress, disk benchmarks, RAM latency, FP64/integer/AES GPU tests, and large-model inference/training. Model compatibility is a separate question, answered by the model runs under `results/`.

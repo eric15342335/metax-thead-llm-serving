@@ -2,7 +2,7 @@
 
 **Partial run.** Stopped at the user's request at 18:22 (UTC+8), about 9 minutes into the run.
 - Completed: the whole short-prompt sweep and 13 of 15 long-context cases.
-- Not run: 250K-token prompts with 2 and 4 clients. The interrupted 2-client case had left only a
+- Deferred: 250K-token prompts with 2 and 4 clients. The interrupted 2-client case had left only a
   before-snapshot and an empty request log; both were deleted.
 - Those two cases ran later in [bench-20261117-231057](../20261117-ppu-zw810-qwen3.8-flash-next-bench-2310/README.md). The sweep above 256 clients ran in [bench-20261117-232607](../20261117-ppu-zw810-qwen3.8-flash-next-bench-2326/README.md).
 

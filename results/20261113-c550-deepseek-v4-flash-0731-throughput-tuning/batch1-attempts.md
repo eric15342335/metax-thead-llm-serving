@@ -15,7 +15,7 @@ File ".../vllm_metax/models/deepseek_v4/metax/mtp.py", line 483, in load_weights
 KeyError: 'model.layers.43.mtp_block.main_norm.weight'
 ```
 
-The vendor loader rewrites checkpoint names into `model.layers.<43+i>.mtp_block.*` and then looks that name up in its own parameter dictionary, which does not contain it. Log: `server-logs/vllm-20261113-150259.log`. Renaming checkpoint keys or patching vendor code was not attempted (`AGENTS.md`: stop on unsupported-runtime workarounds).
+The vendor loader rewrites checkpoint names into `model.layers.<43+i>.mtp_block.*` and then looks that name up in its own parameter dictionary, which does not contain it. Log: `server-logs/vllm-20261113-150259.log`. Renaming checkpoint keys or patching vendor code falls under the workspace rule to stop on unsupported-runtime workarounds (`AGENTS.md`).
 
 ## DSpark speculative decoding: reaches an NVIDIA-only kernel
 
