@@ -1,0 +1,18 @@
+{
+  "model": "glm53-nospec",
+  "source": "https://www.rfc-editor.org/rfc/rfc9293.txt",
+  "workload": "Repeated RFC text with three inserted retrieval records",
+  "token_note": "Raw tokenizer counts exclude chat template overhead",
+  "expected": {
+    "alpha": "RIVER-8427",
+    "beta": "CEDAR-5193",
+    "gamma": "ORBIT-2068"
+  },
+  "cases": [
+    {
+      "target": 32000,
+      "raw_prompt_tokens": 31987,
+      "dataset": "/root/deepseek-w8a8/results/20261213-glm53-nospec-b1-64/ctx/context-32000.jsonl"
+    }
+  ]
+}
