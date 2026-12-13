@@ -1,35 +1,39 @@
 # MiniMax-H3 on four C550 GPUs
 
-STATUS: BLOCKED by the shared package helper's dependency-upgrade guard, 13 November 2026.
+MiniMax-H3 FL2VA generates video with audio on MetaX C550 via the MetaX SGLang image with MACA 3.10.1, validated on 1 December 2026 on four 64 GiB cards. T-Head PPU-ZW810 and the vLLM route are blocked.
 
-The USTC APT mirror works, but the helper's simulated install proposes 9 upgrades and 43 new packages. It stopped before installing anything. Proposed upgrades affect six systemd packages and three ncurses/tinfo packages. `ALLOW_DEPENDENCY_UPGRADES` was not enabled. Evidence: [upgrade proposal](https://github.com/eric15342335/metax-thead-llm-serving/blob/123f5b7096f126271d7955f92fb338673468bf77/projects/minimax-h3/evidence/20261113-32063/apt-upgrade-blocker.log), [complete helper log](https://github.com/eric15342335/metax-thead-llm-serving/blob/123f5b7096f126271d7955f92fb338673468bf77/projects/minimax-h3/evidence/20261113-32063/server-packages-ustc.log).
+## Working deployment
 
-The original Huawei mirror refused connections. The shared [server-packages.sh](../../lib/server-packages.sh) now accepts `APT_MIRROR`, retaining Huawei by default; its local `bash -n` check passed. The remote retry used `APT_MIRROR=https://mirrors.ustc.edu.cn/ubuntu`. APT sources were updated with their previous contents backed up at `/root/apt-backup-20261113-130309`. Package installation never ran. The upgrade/removal safeguards remain active.
+Start the server with `MODEL=minimax-h3-fl2va ./dsctl.sh start`.
+Profile `serve/c550/models/minimax-h3-fl2va.env`, set to `STATUS=validated`, serves `MiniMax/MiniMax-H3` revision `b025b988b0b036b87ff39034ba3f60097f78837e`.
 
-Current runtime state: `/root/minimax-h3/.venv` uses Python 3.10.10 but has no H3 packages installed. Isolated uv 0.12.22 is available under `/root/minimax-h3/tools`. No wheel repack, runtime build, RAM staging, operator preflight or inference has run. All jobs exited; no server or RAM keeper remains. The stock `/opt/conda` package-list SHA-256 is unchanged before/after: `10a9066c8bddea1a5b2da44a5421a539d438d3a2d9384534986f59c450a29e04`.
+Requests require `task`, `conditions`, and `target`; bare prompts are rejected.
+Output is fixed at 24 fps and 32 kHz stereo, `duration_seconds` runs 4.0 to 15.0, and `short_edge` resolves against a `768*1344` pixel budget.
+Guidance, negative prompts, frame interpolation, upscaling, and TeaCache raise `ValueError`; `num_inference_steps`, `flow_shift`, and `audio_flow_shift` work.
 
-The user has authorized Python 3.10, ignoring the adapter's Requires-Python >=3.12 check, using maca_private apache-tvm-ffi 0.1.11+maca and tilelang 0.1.12+maca, and using stock mcoplib 0.4.13. The 0.4.11 cp310 wheel is 199.7 MiB, exceeding the user's upload threshold. These earlier blockers are resolved; no such override has yet been applied during installation.
+Measured 4.5 s 16:9 runs at 50 denoising steps finished in 98.3 s at 52.5 GiB peak per card with resident DiT at short edge 512, and 204.2 s at 52.9 GiB at 768.
+With `--dit-cpu-offload true`, the multi-card run took 131.9 s at 54.2 GiB; a single card took 239.5 s at 62.25 GiB.
+DiT offload is only needed there, where the text encoder and resident DiT cannot share card memory.
 
-The pinned official adapter is `MetaX-MACA/vllm-omni-metax` commit `35cc3687bba127a760331bea9466bf554dce028b`. Its sources and `tests/minimax_h3` are under `/root/minimax-h3/src/vllm-omni-metax`; the plugin is not installed or validated. SDK repacking will call the existing [install-glm-runtime.sh](../../serve/c550/runtimes/glm-runtime/install-glm-runtime.sh) function and Foretoken's existing sdk_audio.py, without duplicating the logic. No files under projects/metax-runtime/ were edited and no Docker command ran.
+A clean exit proves nothing: sglang issue `#34227` exited cleanly with dark frames and noise audio.
+`./dsctl.sh test` checks darkest-frame luma, audio peak, and zero-crossing rate.
+Verified output measured luma 105 or above, peak -16.8 dB, and zero-crossing rate 0.047.
+White noise sits near 0.5, and limited-range black is luma 16, so that threshold passes a fully black clip.
 
-Target: `inference-video--1046106c8bc5-onyuttqivt`, the 13 November 2026 C550 instance, four C550 GPUs (0–3, 64 GiB each), MACA 3.8.2.6, KMD 3.8.30, 2 TiB RAM, 699 GiB `/dev/shm`. [Inventory](https://github.com/eric15342335/metax-thead-llm-serving/blob/123f5b7096f126271d7955f92fb338673468bf77/projects/minimax-h3/evidence/20261113-32063/host-final.log) records idle GPUs; these memory values are not inference peaks. Startup time, generation latency and peak host/GPU memory are unmeasured. No video exists.
+Eight-card shapes, concurrency sweeps, and throughput benchmarks have not run, and this run has no `results/` folder with `run.yaml`.
 
-The read-only model source is `$MODEL_STORE/minimax-h3-fl2va`. `FL2VA/`, root `model_index.json` and `.download/complete.json` are present. No model files were read, staged or verified. The shared [ram_stage.py](../../lib/ram_stage.py) supports `--recursive`; its previous quality gate and two tests passed ([validation](https://github.com/eric15342335/metax-thead-llm-serving/blob/123f5b7096f126271d7955f92fb338673468bf77/projects/minimax-h3/evidence/20261113-32063/validation.txt)). No custom Python changed in this continuation.
+## Settings not to change
 
-The unused Python 3.12 partial remains untouched at `/root/minimax-h3/python.tar.gz.part` (12,681,216 bytes). All local download caches and prior evidence remain intact. The original [sandbox log](https://github.com/eric15342335/metax-thead-llm-serving/blob/123f5b7096f126271d7955f92fb338673468bf77/projects/minimax-h3/evidence/20261113-32063/local-prerequisite.log) is historical: Git Bash works outside the sandbox and was not repaired.
+* `--warmup-mode off`: Startup warmup always requests `1344x768x124f`, which fails allocation without stopping startup and leaves the GPU context broken, killing the first real request later in audio broadcast or text encoding.
+* `--minimax-h3-adaln-online true --minimax-h3-adaln-plan-width 3`: Rebuilds AdaLN projections per request, cutting resident DiT memory from 61.73 GB to 39.17 GB so activations fit.
+* `--use-fsdp-inference false`: Keeps the DiT out of the FSDP loader where that silent-corruption bug fires; the image carries the upstream fix unexercised.
+* `LINK_NAME=MiniMax-H3`: SGLang derives the pipeline and config from the model path's basename, ignoring `--model-id` and `--pipeline-class-name`. Staging under `model-ram-*` loads the generic pipeline unless served through that symlink.
+* Sequence parallelism: `supports_cfg_parallel=False`, and Ulysses shards only the sequence while replicating the DiT per rank, so every card goes into sequence parallelism for activation room.
+* Host packages: Run `scripts/server-packages.sh` to install `ninja-build` for first-use QKNorm+RoPE compilation and Ubuntu `ffmpeg` over the MetaX build, which lacks `ffprobe` and cannot load `libxcb-shm.so.0`.
+* Runtime config: Set `"allow_inference": true` in `control.json` if H3 reports `Inference disabled`. Collective overrides read `MCCL_*` and silently ignore `NCCL_*`. See [the C550 serving runbook](../../serve/c550/README.md) for troubleshooting.
 
-Use authorized escalation for every Git Bash/SSH/transfer command; keep other work sandboxed:
+## Blocked
 
-```powershell
-& 'C:\Program Files\Git\bin\bash.exe' -lc 'SSH_AUTH_SOCK=/tmp/g/b /tmp/g/r4 "hostname"'
-```
+**PPU.** The 15 November 2026 [preflight](../reports/20261115-minimax-h3-ppu-preflight.md) found H3 code in SGLang 0.5.17, but diffusion imports failed on missing `imageio` and `diffusers`. The diffusion platform directory has no PPU-specific platform; its CUDA detection only has a generic torch fallback, which does not establish kernel support, and official SGLang diffusion docs list no PPU path. Unblocking requires an isolated diffusion environment and PPU kernel compatibility work.
 
-Keep the unlocked agent intact, use only that instance, keep remote work under `/root/`, bind servers to `127.0.0.1`, and run long jobs detached. Full TP4 launch and acceptance commands remain in the task, subject to the user's corrections.
-
-Decision required: May I restrict the shared package helper to the H3-required build tools and retry with dependency upgrades still forbidden?
-
-## Container Tarball Audit (27 November 2026, `[INSPECTED]` / `[UNTESTED]`)
-
-`sglang_0.5.19-maca.ai3.10.1.13` (`512ddff883`) is the only downloaded tarball that bundles MiniMax-H3 diffusion (`sglang/multimodal_gen/`, 66 files, `FL2VA`/`Ref2VA` + block-FP8 DiT load fix); `vllm-metax_0.30.0` contains zero `vllm_omni` files. Pending the KMD `3.8.30` gate; watch for upstream silent corruption under `--use-fsdp-inference` on BF16 `FL2VA` (`sglang #34227`) and fall back to `--dit-layerwise-offload` if `ffmpeg` / frame checks show artifacts. Details: [docs/reports/20261127-c550-runtime-tarball-audit.md](../reports/20261127-c550-runtime-tarball-audit.md).
-
-Recipes: [C550](../../serve/c550/README.md), [PPU-ZW810](../../serve/ppu-zw810/README.md).
+**vLLM.** `vllm-metax 0.30.0` contains zero `vllm_omni` files, so H3 requires `MetaX-MACA/vllm-omni-metax` commit `35cc3687bba127a760331bea9466bf554dce028b`, which is uninstalled and unvalidated. Prior attempts stopped on a git `early EOF` in `results/20261115-c550-minimax-h3-deployment`, a refused package upgrade guard without `ALLOW_DEPENDENCY_UPGRADES`, and an expired vendor registry token blocking the Python 3.12 image build. Unblocking requires a valid registry credential, enabling the package prerequisites, and installing and validating the Omni adapter.
