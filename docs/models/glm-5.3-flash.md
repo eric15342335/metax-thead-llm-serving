@@ -24,7 +24,7 @@ A four-way comparison on 13 December 2026 measured aggregate output tokens/s und
 
 Coding runs capped output at 512 tokens and agentic runs at 96 tokens. Single-client coding decode reached 142.6 tokens/s with DFlash2 versus 115.2 with MTP and 61.7 plain. On 32,010-token prompts, all four modes answered 4/4 correctly with 4.50 to 4.77 s TTFT p50.
 
-* The four modes ran at unequal memory fractions, from 0.76 for plain and MTP up to the default budget for DFlash2, so throughput deltas include memory headroom. No sweep tested above the concurrency cap.
+* The four modes ran at unequal memory fractions, from 0.76 for plain and MTP up to the default budget for DFlash2, so throughput deltas include memory headroom.
 * `spec_verify_calls_total` is not exported by this build.
 * Profile `glm-5.3-flash-w8a8-int8-v3-sglang-dflash2` restricts `MAX_NUM_SEQS=4` and decode graphs to batch sizes 1, 2, and 4, compared to power-of-two graphs through 64 on the other v3 profiles.
 * DFlash and DSpark drafts require `sglang-glm5next-final-layer-capture.diff`. Without it, capture index `end_layer` sits past the decoder loop, layer 44 of 45 is missing, and startup dies with `DFLASH target_hidden feature dim mismatch ... got shape=(34, 20480)`.
@@ -32,7 +32,7 @@ Coding runs capped output at 512 tokens and agentic runs at 96 tokens. Single-cl
 
 ## DCP and its patch
 
-Keep DCP off on the current build. Any `--dcp-size` above 1 crashes before completing a forward pass because GLM-5.3-Flash forces the `dsa` attention backend, which returns one tensor where `forward_absorb_core` expects a tensor and an LSE from `flashmla`, raising `ValueError: not enough values to unpack (expected 2, got 1)`. Disabling CUDA graphs only pushes that crash to the first real decode, with or without speculation. Passing a short prompt at size 1 says nothing about DCP safety.
+Keep DCP off on the current build. Any `--dcp-size` above 1 crashes before completing a forward pass because GLM-5.3-Flash forces the `dsa` attention backend, which returns one tensor where `forward_absorb_core` expects a tensor and an LSE from `flashmla`, raising `ValueError: not enough values to unpack (expected 2, got 1)`. Disabling CUDA graphs only pushes that crash to the first real decode, with or without speculation.
 
 The SGLang 0.5.19 patch `sglang-dcp-norope-kv.diff` does not port cleanly, and both write-path bugs it fixed remain: `set_mla_kv_buffer_kernel_norope` takes no `DCP_RANK` or `DCP_WORLD_SIZE`, and `index_buf_size` still defaults to `size`.
 

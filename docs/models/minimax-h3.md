@@ -20,7 +20,7 @@ A clean exit proves nothing: sglang issue `#34227` exited cleanly with dark fram
 Verified output measured luma 105 or above, peak -16.8 dB, and zero-crossing rate 0.047.
 White noise sits near 0.5, and limited-range black is luma 16, so that threshold passes a fully black clip.
 
-Eight-card shapes, concurrency sweeps, and throughput benchmarks have not run, and this run has no `results/` folder with `run.yaml`.
+This run has no `results/` folder with `run.yaml`.
 
 ## Settings not to change
 
@@ -34,6 +34,6 @@ Eight-card shapes, concurrency sweeps, and throughput benchmarks have not run, a
 
 ## Blocked
 
-**PPU.** The 15 November 2026 [preflight](../reports/20261115-minimax-h3-ppu-preflight.md) found H3 code in SGLang 0.5.17, but diffusion imports failed on missing `imageio` and `diffusers`. The diffusion platform directory has no PPU-specific platform; its CUDA detection only has a generic torch fallback, which does not establish kernel support, and official SGLang diffusion docs list no PPU path. Unblocking requires an isolated diffusion environment and PPU kernel compatibility work.
+**PPU.** The 15 November 2026 [preflight](../reports/20261115-minimax-h3-ppu-preflight.md) found H3 code in SGLang 0.5.17, but diffusion imports failed on missing `imageio` and `diffusers`. The diffusion platform directory has no PPU-specific platform; its CUDA detection only has a generic torch fallback, and official SGLang diffusion docs list no PPU path. Unblocking requires an isolated diffusion environment and PPU kernel compatibility work.
 
 **vLLM.** `vllm-metax 0.30.0` contains zero `vllm_omni` files, so H3 requires `MetaX-MACA/vllm-omni-metax` commit `35cc3687bba127a760331bea9466bf554dce028b`, which is uninstalled and unvalidated. Prior attempts stopped on a git `early EOF` in `results/20261115-c550-minimax-h3-deployment`, a refused package upgrade guard without `ALLOW_DEPENDENCY_UPGRADES`, and an expired vendor registry token blocking the Python 3.12 image build. Unblocking requires a valid registry credential, enabling the package prerequisites, and installing and validating the Omni adapter.

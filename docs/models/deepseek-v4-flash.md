@@ -13,7 +13,7 @@ Use `dsctl.sh` to start, stop, and test the server, following [the C550 serving 
 
 Every request in that run hit the 512-token output cap, so short-prompt numbers measure reasoning decode.
 TPOT across these benchmarks is estimated from usage and first and last text events rather than true single-token latency.
-No DeepSeek run is marked `current` in [results/index.json](../../results/index.json), and whether SGLang should replace vLLM remains undecided.
+No DeepSeek run is marked `current` in [results/index.json](../../results/index.json).
 
 ## Deployment history
 

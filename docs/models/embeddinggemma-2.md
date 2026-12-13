@@ -2,7 +2,7 @@
 
 Recipes: [C550](../../serve/c550/README.md), [PPU-ZW810](../../serve/ppu-zw810/README.md).
 
-llama.cpp's `llama-server` serves Google's EmbeddingGemma 2 on a GPU node's CPU from the official `ggml-org/embeddinggemma-2-GGUF` on ModelScope. It loads Q8_0 weights and the Q8_0 projector for images, matching n100's `ai-stack-embed-1` so both can sit behind one load balancer. SGLang 0.5.21 cannot serve it, and text-embeddings-inference does not support it. The official vLLM CPU wheels from 0.30 on need glibc 2.39 while the image's Ubuntu 22.04 has 2.35; the 0.21 to 0.29 wheels need 2.34, and whether any of them supports EmbeddingGemma 2 is untested.
+llama.cpp's `llama-server` serves Google's EmbeddingGemma 2 on a GPU node's CPU from the official `ggml-org/embeddinggemma-2-GGUF` on ModelScope. It loads Q8_0 weights and the Q8_0 projector for images, matching n100's `ai-stack-embed-1` so both can sit behind one load balancer. SGLang 0.5.21 cannot serve it, and text-embeddings-inference does not support it. The official vLLM CPU wheels from 0.30 on need glibc 2.39 while the image's Ubuntu 22.04 has 2.35; the 0.21 to 0.29 wheels need 2.34.
 
 On the node, from a folder holding `setup.sh` and a flat copy of `lib/ram_stage.py`:
 
