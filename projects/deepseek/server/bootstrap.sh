@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Put the server tools on a new or rebuilt server, then set them up. Run in Git Bash with the
 # instance's current SSH port (it changes whenever the instance restarts):
-#   PORT=<ssh-port> [TUNNEL_8001=1] projects/deepseek/server/bootstrap.sh [--update]
+#   PORT=<ssh-port> projects/deepseek/server/bootstrap.sh [--update]
 # Copies these, skipping files already copied (same size and modification time) (lib/ is the workspace's lib/):
 #   dsctl.sh, README.md, models/*.env, runtimes/*.env and the workspace's server.env -> /root/deepseek-w8a8/
 #   lib/{ram_stage.py,server-packages.sh,tunnel-key.sh} -> /root/deepseek-w8a8/scripts/
@@ -15,7 +15,7 @@
 #   may also set LOCAL_SETUP with commands that run on the server after the setup below
 # A server file that differs stops the copy; --update renames it to NAME.old-STAMP and copies.
 # Then one SSH call: install missing apt tools (curl and others, see server-packages.sh), let
-# TUNNEL_KEY forward port 8000 (and 8001 with TUNNEL_8001=1; see tunnel-key.sh), make the tools
+# TUNNEL_KEY forward to this server's ports (see tunnel-key.sh), make the tools
 # executable, create logs/ and control.json (inference on) if missing, show ./dsctl.sh status, and
 # run LOCAL_SETUP.
 # About 4 SSH connections, through Windows OpenSSH (see xfer.sh).
@@ -25,12 +25,12 @@ ws=$(cd "$here/../../.." && pwd)
 # shellcheck source=../../../lib/xfer.sh
 . "$ws/lib/xfer.sh"
 
-# Runs on the server; $1 stands in for /root in tests, $2 is --allow-8001 or empty. Changes only what is missing.
+# Runs on the server; $1 stands in for /root in tests. Changes only what is missing.
 SETUP='set -e
 r=${1:-/root}
 cd "$r/deepseek-w8a8"
 bash scripts/server-packages.sh
-bash scripts/tunnel-key.sh ${2:+"$2"} server.env
+bash scripts/tunnel-key.sh server.env
 chmod 755 dsctl.sh
 mkdir -p logs
 if [ ! -e control.json ]; then
@@ -82,5 +82,5 @@ list_sources
 copy_all || die "Some files were not copied, so nothing was set up; see the list above"
 log "Setting up the server"
 [ -z "${LOCAL_SETUP:-}" ] || SETUP+=$'\n'$LOCAL_SETUP
-on server "$SETUP" /root ${TUNNEL_8001:+--allow-8001} < /dev/null
+on server "$SETUP" < /dev/null
 log "Done. Next, on the server: cd /root/deepseek-w8a8 && ./dsctl.sh start"

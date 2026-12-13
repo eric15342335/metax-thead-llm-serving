@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One PC entry point (Git Bash): [TUNNEL_8001=1] bash projects/glm/server/bootstrap.sh [SSH_PORT] [API_PORT]
+# One PC entry point (Git Bash): bash projects/glm/server/bootstrap.sh [SSH_PORT] [API_PORT]
 # Requires the saved PPU image and completed pinned checkpoint; uses the existing xfer helper.
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -23,4 +23,4 @@ TO=("$d/glmctl.sh" "$d/server.env" "$d/server-packages.sh" "$d/README.md" "$d/la
 list_sources
 copy_all || die 'Transfer incomplete; no launch attempted'
 # Missing apt tools first (glmctl needs curl), the gateway's tunnel key, then the RAM-first start.
-on server 'bash /root/glm-ppu-validation/server-packages.sh && bash /root/glm-ppu-validation/tunnel-key.sh ${2:+"$2"} /root/glm-ppu-validation/server.env && API_PORT=$1 bash /root/glm-ppu-validation/glmctl.sh start' "$api_port" ${TUNNEL_8001:+--allow-8001} < /dev/null
+on server 'bash /root/glm-ppu-validation/server-packages.sh && bash /root/glm-ppu-validation/tunnel-key.sh /root/glm-ppu-validation/server.env && API_PORT=$1 bash /root/glm-ppu-validation/glmctl.sh start' "$api_port" < /dev/null
