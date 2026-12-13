@@ -41,9 +41,8 @@ more than the extra accepted tokens pay back.
 
 Two figures mean the setting was measured twice, on separate server starts. The repeats matter:
 the gap between 2 and 3 steps is about 2%, and an earlier experiment on this server measured a
-2.7% spread in TPOT between two runs of one unchanged configuration, so a single pair of numbers
-could not have settled it. These four runs can: both 3-step samples (11.18, 11.28) sit below both
-2-step samples (11.43, 11.49).
+2.7% spread in TPOT between two runs of one unchanged configuration. Both 3-step samples (11.18,
+11.28) sit below both 2-step samples (11.43, 11.49).
 
 ## TPOT p50, every concurrency
 
@@ -207,10 +206,9 @@ clear of both windows, gives **86.5 tok/s at 11.28 ms** — 0.7% lower in throug
 in TPOT than the suspect sample, inside the measured 1.8% and 2.7% run-to-run spread and pointing
 in opposite directions. The contention is therefore not visible above the noise, and the
 conclusion that 3 steps beats 2 steps at 1 client rests on the repeat as much as on the original.
-No other result in this report is affected.
 
-The difference is worth seeing: the polluted 1-client adaptive case read 71.9 tok/s and 13.38 ms,
-the clean one 85.9 tok/s and 11.33 ms. Nothing else in these tables failed the check.
+The polluted 1-client adaptive case read 71.9 tok/s and 13.38 ms, the clean one 85.9 tok/s and
+11.33 ms.
 
 ## Environment
 
@@ -245,7 +243,7 @@ returned PASS, and the 131k retrieval prompt came back correct.
   this server has been seen to move by 2.7% between runs.
 - **Nothing above 32 clients, and nothing with long prompts under load.** The sweeps use 34-token
   prompts. Acceptance on real agentic-coding traffic, which is what this endpoint serves, was not
-  measured at all, and acceptance is the whole mechanism being tuned here.
+  measured, and acceptance is the whole mechanism being tuned here.
 - **Adaptive was tested only from a 3-step start, with the default controller.**
   `--speculative-adaptive-config` was left unset, so its thresholds were never tuned, and 0 and 7
   were never used as a starting point.
@@ -257,6 +255,6 @@ returned PASS, and the 131k retrieval prompt came back correct.
   [projects/metax-runtime/research/sglang-custom-allreduce-maca.md](../../docs/reports/20261208-sglang-maca-custom-allreduce.md).
   That document's patch was applied after this sweep and did not enable custom all-reduce: it
   cleared the NVML blocker and uncovered two more, the last of which (`libcudart is not loaded`)
-  is still open. It is a pre-existing condition, not a confound here: all seven
-  restarts used the same wheel and the same profile, so the collective path is identical in every
-  leg. Whether these settings rank differently with custom all-reduce enabled is untested.
+  is still open. All seven restarts used the same wheel and the same profile, so the collective
+  path is identical in every leg. Whether these settings rank differently with custom all-reduce
+  enabled is untested.

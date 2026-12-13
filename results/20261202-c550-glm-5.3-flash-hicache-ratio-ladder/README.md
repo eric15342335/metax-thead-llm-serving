@@ -14,7 +14,7 @@ The question this experiment answered: what is the largest `--hicache-ratio` val
 
 Ratio **11** is the largest ratio that started and passed all 8 test cycles (8/8 PASS). Ratio **12** failed at startup when allocating the pinned host buffer, and ratio **16** failed with the same error.
 
-The production server (port `30253`) continues to run ratio **10**, which also passed 8/8 cycles and was left unchanged by this report.
+The production server (port `30253`) continues to run ratio **10**, which also passed 8/8 cycles.
 
 ## Ratio ladder results
 
@@ -72,7 +72,7 @@ Both ratio-11 logs contain repeated warnings that Triton kernels were still comp
 ## Pinned-limit hypothesis and what is not known
 
 - **Measured boundary:** ratio 11 (`66.19 GB` pinned RAM per rank) started and passed 8/8 cycles, while ratio 12 (`72.20 GB` pinned RAM per rank) failed at startup with `cudaErrorMemoryAllocation`. On this hardware and runtime, the per-rank pinned allocation ceiling lies between `66.19 GB` and `72.20 GB`.
-- **Unconfirmed hypothesis:** the pinned host buffer per rank may be capped by the GPU's own memory size, `65,536 MiB = 68.72 GB`. Ratio 11 (`66.19 GB`) sits below `68.72 GB`, whereas ratio 12 (`72.20 GB`) exceeds it. Both observations are consistent with this cap, although no experiment tested the underlying driver or runtime mechanism directly, so this remains a hypothesis.
+- **Unconfirmed hypothesis:** the pinned host buffer per rank may be capped by the GPU's own memory size, `65,536 MiB = 68.72 GB`. Ratio 11 (`66.19 GB`) sits below `68.72 GB`, whereas ratio 12 (`72.20 GB`) exceeds it. Both observations are consistent with this cap; the driver and runtime mechanism was not tested directly.
 - **Container RAM is not the bottleneck:** the container's memory ceiling is `1,502.2 GB`, and the second box (`30673`) used about `538 GB` total while running ratio 11.
 - **Why ratio 16 is unusable:** ratio 16 requests `96.27 GB` of pinned RAM per rank, which is above ratio 12 (`72.20 GB`), where allocation already fails.
 
@@ -80,7 +80,7 @@ Both ratio-11 logs contain repeated warnings that Triton kernels were still comp
 
 - `raw-30253/`: records pulled from the production server (`30253`), containing `glm-tests/` (the `replay_test.py` harness, cycle JSON outputs, and `.out`/`.log` transcripts for control and ratios 2, 8, 10, 12, and 16) and `sglang-logs/` (SGLang startup/serving logs, RAM-staging logs, and PID files).
 - `raw-30673/`: records pulled from the second server (`30673`), containing `glm-tests/` (ratio 11 cycle JSON, retry outputs, and `ratio11_after_start.sh`), `sglang-logs/` (both ratio 11 server logs, RAM-staging log, and PID files), and `deepseek-w8a8-copy/` (an exact copy of the server scripts, `dsctl.sh`, runtime file, and model profile files that ran).
-- `.log` files inside these folders are git-ignored by the repository, which is expected; they remain on disk beside this report.
+- `.log` files inside these folders are git-ignored by the repository; they remain on disk beside this report.
 
 ## Current state of each box
 

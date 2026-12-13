@@ -75,7 +75,7 @@ reproduces that file byte for byte.
 calls the same list `aux_hidden_state_layer_ids`. Both name the target layers
 whose hidden states are concatenated and projected by the draft's `fc`.
 
-That rename is not a guess — the checkpoint proves it. With
+The checkpoint proves that rename. With
 `target_layer_ids = [20, 28, 32, 36, 40, 44]`, `DFlashDraftModel` builds
 `num_context_features = 6` and therefore `fc: 6 × 4096 → 4096`. The
 checkpoint's `fc.weight` is exactly `[4096, 24576]`. `load_weights` raises on a
@@ -108,14 +108,12 @@ markov rank, matching `confidence_head_with_markov: true`), and all 62 keys
 load. The checkpoint carries trained confidence weights, so leaving the default
 in place discards them.
 
-Both modes were run and both loaded clean; the 45-parameter default is not an
-error, just a quieter model than the checkpoint was trained as.
+Both modes were run and both loaded clean; the 45-parameter default is a
+quieter model than the checkpoint was trained as.
 
 ## What this does *not* establish
 
-- **No inference ran.** This is a config-parse and weight-load check. Nothing
-  here says the draft produces correct tokens, what its accept rate is, or
-  whether `--speculative-algorithm DSPARK` starts against the W8A8 target.
+- **No inference ran.** This is a config-parse and weight-load check.
 - **TP1, not TP8.** The instantiation used one rank. The real server runs
   `tp_size 8`, where `qkv_proj` and `gate_up_proj` shard across cards; the
   shard-aware loaders are the same code path, but that path was not exercised.

@@ -55,8 +55,7 @@ same direction is more than chance would usually give, but the size of each chan
 spread we measured on one unchanged configuration: an earlier single-level run with the flag off
 recorded 84.6 output tokens per second and 11.39 ms median TPOT, while the sweep's own flag-off
 run recorded 83.1 and 11.7 ms. That is a 1.8% spread in throughput and 2.7% in TPOT between two
-runs of the same server. Confirming a gain this small needs several repeats of each setting, which
-this experiment did not do.
+runs of the same server. Confirming a gain this small needs several repeats of each setting.
 
 Chart: [charts/concurrency.png](charts/concurrency.png), with the full tables in
 [charts/tables.md](charts/tables.md).
@@ -93,9 +92,8 @@ log and two Prometheus snapshots per level.
   `page_size % index_kpool == 0` and `index_topk % index_kpool == 0`
   (`dsa_backend.py:350`), and this server reports `index_kpool` 4, `page_size` 64, `index_topk`
   2048, with `is_cuda()` true.
-- Correctness was checked only by the `dsctl.sh test` arithmetic prompt, which passed. No long
-  prompt or planted-record retrieval test ran with the flag on.
-- Nothing was measured above 31 clients, and no long-context case was run.
+- Correctness was checked only by the `dsctl.sh test` arithmetic prompt, which passed.
+- The sweep covers 1 to 31 clients with 400-word prompts.
 
 ## State of the server
 

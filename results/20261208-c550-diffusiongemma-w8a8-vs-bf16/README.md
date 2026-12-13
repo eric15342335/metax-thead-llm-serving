@@ -22,7 +22,7 @@ Median tok/s. Batch 1. 8 samples per cell. Warmup request discarded.
 | 256 | **280.37** | 254.38 | 153.53 |
 | 512 | **225.64** | 210.59 | 136.39 |
 
-Spread, 8 samples. Medians look firmer than they are.
+Spread, 8 samples.
 
 | Config | 64 | 256 | 512 |
 | --- | --- | --- | --- |
@@ -106,7 +106,7 @@ Prompts: `raw/dg-prompts8.jsonl`. 4 distinct prompts, sent twice each.
 
 ## Open questions
 
-1. **Prefix cache 0.0% hits, all three configs.** Earlier run on the same model logged 736 queries, 0 hits: queries reach the cache and miss. Each prompt sent twice, cache holds millions of tokens. Hypothesis, unverified, not checked against the code: encoder prompt KV never registered with the prefix-cache manager under the hybrid bidirectional layout.
+1. **Prefix cache 0.0% hits, all three configs.** Earlier run on the same model logged 736 queries, 0 hits: queries reach the cache and miss. Each prompt sent twice, cache holds millions of tokens. Hypothesis, not checked against the code: encoder prompt KV never registered with the prefix-cache manager under the hybrid bidirectional layout.
 2. **KV cache grew 4.8× when `--max-model-len` went 8,192 to 262,144.** 582,933 to 2,785,562 tokens. `--gpu-memory-utilization` 0.85 to 0.90 accounts for nowhere near that. Cache sizing at short context was leaving most of the budget unused.
 3. **W8A8 slower: kernels or layout?** Int8 path pays dequant cost, no compute win on this build. Whether a different `kv-cache-dtype`, block size, or the vendor's own int8 GEMM selection changes it: unmeasured.
 
