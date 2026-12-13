@@ -10,8 +10,12 @@ string. One command writes the upload tarball; it refuses to save if a vendor pa
 First use: `sglang_0.5.21-maca.ai3.10.1.13-torch2.10-py312-ubuntu22.04-amd64-stage1.tar`
 (git-ignored), MetaX `release/v0.5.21` at `2e9f616a` over the 0.5.19 base, 86 apt and 72 pip
 packages upgraded, 74 pinned, nvtop 3.3.2. `[UNTESTED]` on a GPU: the PC has no MetaX device.
-The upload description for it is
-[sglang_0.5.21-...-stage1.txt](sglang_0.5.21-maca.ai3.10.1.13-torch2.10-py312-ubuntu22.04-amd64-stage1.txt).
+Do not pip install or upgrade MetaX-built packages in it: PyPI serves CUDA builds that will not
+run on this hardware, and torchao, torchcodec, torch_memory_saver and humming-kernels carry no
+MetaX version marker, yet all link libtorch. Keep numpy at 1.26.4; 2.x breaks compiled extensions.
+Known gap: the branch declares sglang-kernel 0.4.7, while the image has
+0.4.6.post1+maca3.10.1.13.torch2.10.0. No MACA build of the newer kernel exists, so a missing
+symbol will surface on the GPU host, not before.
 MACA images run on MetaX hardware only, not on the T-Head PPU-ZW810 (vllm-sail).
 
 ## Official MetaX Tarballs & KMD 3.8.30 Gate (27 November 2026)
