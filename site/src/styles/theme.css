@@ -233,9 +233,6 @@ h1#_top {
 .lab table.data tbody tr:hover {
   background: var(--lab-hover);
 }
-.lab .scroll {
-  overflow-x: auto;
-}
 /* Status badges (Starlight's Badge) in the design's pill colours, one variant per status. */
 .sl-badge {
   --sl-badge-success-bg: var(--lab-pill-current-bg);
@@ -260,28 +257,28 @@ h1#_top {
 .lab .bad {
   color: var(--lab-bad);
 }
+/* Segmented controls wrap instead of scrolling: the 1px gap over a border-coloured
+   background draws the dividers between buttons and between rows. */
 .lab .tabs {
   display: inline-flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  max-width: 100%;
+  background: var(--lab-border);
   border: 1px solid var(--lab-border);
   border-radius: 6px;
   overflow: hidden;
-  flex-wrap: nowrap;
-  max-width: 100%;
-  overflow-x: auto;
 }
 .lab .tabs button {
   font: inherit;
   font-size: 0.8125rem;
   color: var(--lab-secondary);
-  background: transparent;
+  background: var(--lab-canvas);
   border: 0;
-  border-right: 1px solid var(--lab-border);
   padding: 0.3125rem 0.75rem;
   cursor: pointer;
   white-space: nowrap;
-}
-.lab .tabs button:last-child {
-  border-right: 0;
+  flex: 1 0 auto;
 }
 .lab .tabs button:hover {
   background: var(--lab-hover);
@@ -320,6 +317,71 @@ h1#_top {
     height: 1.25rem;
   }
 }
+/* Inline lists with a middot between items: the wrapper clips the separator of any
+   item that starts a line, so no line begins or ends with one. */
+.lab .seps {
+  overflow: hidden;
+}
+.lab .seps > ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0 -1.25em;
+}
+.lab .seps > ul > li {
+  margin: 0;
+  /* The separator hangs in this padding, so an item's wrapped lines start in view. */
+  padding-left: 1.25em;
+}
+.lab .seps > ul > li::before {
+  content: "·";
+  display: inline-block;
+  width: 1.25em;
+  margin-left: -1.25em;
+  text-align: center;
+  color: var(--lab-muted);
+}
+
+/* A table wider than its column scrolls, and says so: a fade on the right edge while
+   there is more to the right. A CSS scroll-driven animation sets the fade, so a table
+   that fits (no scroll timeline) gets none and the fade leaves at the end. */
+@property --fade {
+  syntax: "<length>";
+  initial-value: 0px;
+  inherits: false;
+}
+@keyframes scroll-cue {
+  0%,
+  92% {
+    --fade: 2.5rem;
+  }
+  100% {
+    --fade: 0px;
+  }
+}
+.lab .scroll {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--fade)), transparent);
+  animation: scroll-cue linear both;
+}
+/* A rule of its own: the CSS minifier would fold it into the animation shorthand above,
+   which browsers do not accept with a timeline in it. */
+.lab div.scroll {
+  animation-timeline: scroll(self inline);
+}
+
+/* Starlight's phone menu button: a flat icon on the bar, not a filled disc. */
+.sl-menu-button {
+  background-color: transparent !important;
+  color: var(--sl-color-gray-1) !important;
+}
+.sl-menu-button:has(~ :popover-open) {
+  background-color: var(--lab-hover) !important;
+}
+
 .lab ul.plain {
   list-style: none;
   padding: 0;
