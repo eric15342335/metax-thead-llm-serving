@@ -19,6 +19,7 @@
 /projects/network/
 /projects/deepseek/docs/initial-research-report.md
 /bootstrap.local.sh
+/vpn/
 /projects/glm/evidence/*.tar.gz
 # Open WebUI: its virtual environment plus .webui_secret_key.
 /open-webui-deployment/
