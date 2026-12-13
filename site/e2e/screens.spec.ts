@@ -394,6 +394,8 @@ test("screenshots and measurements", async ({ browser, request }) => {
         const page = await context.newPage();
         await page.goto(path, { waitUntil: "networkidle" });
         const cls = await shift(page);
+        // Taste rule 11: a page must not move under the reader as its scripts run.
+        if (cls > 0.05) defects.push(`${name}-${theme}-${viewport}: CLS ${cls.toFixed(3)}`);
         const m = await page.evaluate(measure);
         const l = await page.evaluate(layout);
         const r2 = await page.evaluate(round2);
