@@ -71,10 +71,26 @@ const parallelism = run.parallelism
       .filter((k) => info[k] !== undefined)
       .map((k) => `${k.slice(0, 2).toUpperCase()} ${String(info[k])}`)
       .join(", ") || undefined;
-const quantization =
-  [known(run.quantization) ?? known(info.quantization), info.kv_cache_dtype ? `KV cache ${String(info.kv_cache_dtype)}` : undefined]
-    .filter(Boolean)
-    .join(", ") || undefined;
+// Weights from run.yaml, else server-info.json's quantization, else the format in the
+// checkpoint folder's name (the RAM copies are named after their profile).
+const weights = known(run.quantization) ?? known(info.quantization) ?? known(info.weights_from_path);
+const quantization = info.kv_cache_dtype
+  ? `${weights ? `${weights} weights` : "Weights not recorded"}, KV cache ${String(info.kv_cache_dtype)}`
+  : weights;
+// SGLang runs MTP through its EAGLE algorithm; --speculative-adaptive changes the step count
+// at run time (results/20261208-c550-glm-5.3-flash-sglang-mtp-tuning).
+const method = speculation(run);
+const speculative = method
+  ? [
+      methodName(method),
+      info.speculative_algorithm === "EAGLE" && method === "MTP" ? "run by SGLang's EAGLE algorithm" : undefined,
+      info.speculative_adaptive === true
+        ? `adaptive step count${info.speculative_num_steps ? `, starting at ${String(info.speculative_num_steps)}` : ""}`
+        : undefined,
+    ]
+      .filter(Boolean)
+      .join("; ")
+  : undefined;
 const fields: [string, string | undefined][] = [
   ["Hardware", hardware(run)],
   ["Engine & Version", stack(run) === "Not recorded" ? undefined : stack(run)],
@@ -82,7 +98,7 @@ const fields: [string, string | undefined][] = [
   ["Checkpoint", known(run.checkpoint)],
   ["Quantization", quantization],
   ["Parallelism", parallelism],
-  ["Speculative Method", speculation(run) ? methodName(speculation(run)) : undefined],
+  ["Speculative Method", speculative],
   ["Workload", workload],
   ["Date", run.date],
   ["Kind", label(run.kind)],
@@ -95,7 +111,9 @@ const fields: [string, string | undefined][] = [
 const recorded = fields.filter(([, v]) => v !== undefined && v !== "unknown");
 const missing = fields.filter(([, v]) => v === undefined || v === "unknown").map(([name]) => name);
 const allSiblings = siblings(run, all).filter(hasSweep);
-const related = [...allSiblings].sort((a, b) => Number(b.status === "current") - Number(a.status === "current")).slice(0, 5);
+// The run's own batch (same day) in full; without one, the five newest.
+const sameDay = allSiblings.filter((r) => r.date === run.date);
+const related = sameDay.length ? sameDay : allSiblings.slice(0, 5);
 const siblingsUrl = url(`/results/?status=all&hw=${encodeURIComponent(`${run.gpu.name}|${run.gpu.cards}`)}&model=${encodeURIComponent(run.model)}`);
 const crumbs: [string, string][] = [
   ["Overview", url("/")],
@@ -153,7 +171,11 @@ const out = (r: Run, c: number) => at(mainSeries(r)?.short ?? [], c)?.output_tok
     <section class="section first" aria-labelledby="metadata">
       <div class="section-head"><h2 id="metadata">Run Metadata</h2></div>
       <dl class="grid">
-        {recorded.map(([name, value]) => (<div><dt>{name}</dt><dd class="mono">{value}</dd></div>))}
+        {recorded.map(([name, value], i) => (
+          <div style={i === recorded.length - 1 ? `--span4:${4 - ((recorded.length - 1) % 4)};--span2:${2 - ((recorded.length - 1) % 2)}` : undefined}>
+            <dt>{name}</dt><dd class="mono">{value}</dd>
+          </div>
+        ))}
       </dl>
       {missing.length > 0 && <p class="muted small unrecorded">Not recorded for this run: {missing.join(", ")}.</p>}
     </section>
@@ -164,7 +186,6 @@ const out = (r: Run, c: number) => at(mainSeries(r)?.short ?? [], c)?.output_tok
       <section class:list={["lab", "notes", { "has-data": hasData }]} aria-labelledby="notes">
         <div class="lab not-content section"><div class="section-head"><h2 id="notes">Run Notes</h2></div></div>
         <Content />
-        {hasData && <p class="lab not-content muted small">Tables in these notes repeat the numbers below and are left out here; the README on GitHub has them.</p>}
       </section>
     )
   }
@@ -215,7 +236,7 @@ const out = (r: Run, c: number) => at(mainSeries(r)?.short ?? [], c)?.output_tok
             </div>
           </div>
           {arm.run !== run && <p class="small muted">From <a href={runUrl(arm.run.run)}>{arm.run.title}</a>.</p>}
-          <LevelTable points={arm.points} baseline={multi ? undefined : baseShort} />
+          <LevelTable points={arm.points} baseline={multi ? undefined : baseShort} caption={arm === lines[0]} />
           {!multi && base && <p class="muted small">Change against <a href={runUrl(base.run)}>{base.title}</a>.</p>}
         </section>
       ))
@@ -229,7 +250,7 @@ const out = (r: Run, c: number) => at(mainSeries(r)?.short ?? [], c)?.output_tok
             <ChartTabs chart="context-chart" metrics={contextTabs} active="ttft" />
           </div>
           <Chart id="context-chart" spec={contextSpec} height={300} mobileHeight={260} />
-          <LevelTable points={context} prompts />
+          <LevelTable points={context} prompts caption={lines.length === 0} />
         </section>
       )
     }
@@ -253,7 +274,7 @@ const out = (r: Run, c: number) => at(mainSeries(r)?.short ?? [], c)?.output_tok
               <a href={runUrl(r.run)}>{r.title}</a>
               <div class="seps mono muted small">
                 <ul>
-                  <li>{speculation(r) ? methodName(speculation(r)) : stack(r)}</li>
+                  <li>{speculation(r) ? `Speculation: ${methodName(speculation(r))}` : stack(r)}</li>
                   <li>c=1 {tokens(out(r, 1))} tok/s</li>
                   {out(r, 64) !== undefined && <li>c=64 {tokens(out(r, 64))} tok/s</li>}
                 </ul>
@@ -262,13 +283,13 @@ const out = (r: Run, c: number) => at(mainSeries(r)?.short ?? [], c)?.output_tok
           ))}
           {related.length === 0 && <li class="muted">No other measured runs of this model on this hardware.</li>}
         </ul>
-        {allSiblings.length > related.length && <p class="small"><a href={siblingsUrl}>View all {allSiblings.length} in Results →</a></p>}
+        {allSiblings.length > related.length && <p class="small"><a href={siblingsUrl}>All {allSiblings.length} runs of this model on this hardware →</a></p>}
       </div>
       <div>
         <h2>{parts.length ? "Runs This Comparison Draws From" : "Comparisons That Include This Run"}</h2>
         <ul class="plain">
           {(parts.length ? parts : partOf).sort(newestFirst).map((r) => (
-            <li><span class="mono muted">{r.date}</span> <a href={runUrl(r.run)}>{r.title}</a> <StatusPill status={r.status} /></li>
+            <li><span class="mono muted">{r.date}</span> <span><a href={runUrl(r.run)}>{r.title}</a> <StatusPill status={r.status} /></span></li>
           ))}
           {parts.length === 0 && partOf.length === 0 && <li class="muted">None.</li>}
         </ul>
@@ -312,10 +333,10 @@ const out = (r: Run, c: number) => at(mainSeries(r)?.short ?? [], c)?.output_tok
   .first {
     margin-top: 1rem !important;
   }
-  /* Recorded fields only; cells grow to fill the last row, so no slot is left empty. */
+  /* Recorded fields only, in full rows: the last cell spans what its row has left. */
   .grid {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     margin: 0;
     background: var(--lab-surface);
     border: 1px solid var(--lab-border);
@@ -323,7 +344,7 @@ const out = (r: Run, c: number) => at(mainSeries(r)?.short ?? [], c)?.output_tok
     overflow: hidden;
   }
   .grid > div {
-    flex: 1 1 14rem;
+    grid-column: span var(--span4, 1);
     padding: 0.625rem 0.875rem;
     box-shadow: 1px 1px 0 var(--lab-border) !important;
     min-width: 0;
@@ -367,15 +388,23 @@ const out = (r: Run, c: number) => at(mainSeries(r)?.short ?? [], c)?.output_tok
     font-size: 0.875rem;
     margin-bottom: 0.5rem;
   }
+  /* Date in its own column, so wrapped titles line up under the title, not the date. */
   .related .plain > li {
-    padding: 0.25rem 0;
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    column-gap: 0.75rem;
+    padding: 0.375rem 0;
+    border-bottom: 1px solid var(--lab-border);
   }
-  .related .plain > li > .mono:first-child {
-    margin-right: 0.5rem;
+  .related .plain > li > :not(:first-child) {
+    grid-column: 2;
   }
   @media (max-width: 767px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
     .grid > div {
-      flex-basis: 9rem;
+      grid-column: span var(--span2, 1);
     }
     .related {
       grid-template-columns: 1fr;
