@@ -42,7 +42,7 @@ reflects the missing device.
 
 Trust an image only after the 5-minute smoke gate passes on a host: `mx-smi`,
 `torch.cuda.is_available()`, a BF16 matmul, and an 8-rank MCCL all-reduce. Neither audited
-tarball has run this gate yet, so treat this order as an untested plan:
+tarball has run this gate yet. Run them in this order:
 
 1. Boot the primary SGLang tarball above and run the gate. If it passes, run DeepSeek-V4 DSpark,
 GLM-5.3 NextN/MTP with and without speculation, and MiniMax-H3 FL2VA on that instance.

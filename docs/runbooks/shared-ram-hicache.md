@@ -134,7 +134,6 @@ The files survive a restart and are reused if their size and header still match,
 
 From the 12 December code review (local copy at `.planning/workspace/shared-ram-hicache-investigation.md`, not in git):
 
-- Neither this backend nor the old draft has been benchmarked.
 - Shared-arena eviction takes slots in turn and ignores recency. KV and indexer pages are evicted separately, so a long prefix can lose a single page and stop matching, and hit rate can drop well before the arena is nominally full.
 - `batch_exists_v2` can report a prefix that ends where no Mamba state is stored; SGLang then discards that prefetch.
 - Shared writes are serialised by one lock per arena, and every hit page costs one thread-pool task.

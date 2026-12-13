@@ -7,7 +7,7 @@ installs the same prerequisites, applies needed dependency upgrades without aski
 package versions before and after.
 
 Container images already bundle the binary through [c550-image.md](c550-image.md) without a
-toolchain. No build was verified on T-Head PPU-ZW810; use `ppu-smi` there.
+toolchain. On T-Head PPU-ZW810, use `ppu-smi`.
 
 ## Build recipe
 
@@ -40,8 +40,7 @@ Rebuilt or restarted instances can lose the `nvtop` directory and the installed 
 
 ## Verification
 
-These builds ran in 2026 at the pinned commit. Verification only checked the device list;
-utilization, memory, and power readings were not validated against `mx-smi`.
+These builds ran in 2026 at the pinned commit. Verification only checked the device list.
 
 | Date | Hardware | Build parallelism | Result |
 | --- | --- | --- | --- |

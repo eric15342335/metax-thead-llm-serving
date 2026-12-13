@@ -111,7 +111,7 @@ Written under `/sgl-workspace/` for inspection on the GPU host after upload:
 The PC has no MetaX GPU, so the build verifies imports, confirms that no pinned package
 moved, and checks that a pin explains every remaining dependency conflict. It does not
 run a kernel. A deep import segfaults in the MACA runtime here (`mctlassEx`: "get device
-failed") because no device is present, not because of a defect. Serving and anything
+failed") because no device is present. Serving and anything
 touching a kernel are first proven by the smoke gate on the GPU host.
 
 Some declared pins on a new SGLang branch cannot be satisfied without undoing the
