@@ -54,9 +54,9 @@ set_mode push
 d=/root/deepseek-w8a8
 [ -r "$ws/server.env" ] || die "Copy server.env.example to server.env and fill it in"
 FROM=("$here/dsctl.sh" "$here/README.md" "$ws/server.env" "$ws/lib/ram_stage.py" "$ws/lib/server-packages.sh"
-    "$ws/lib/tunnel-key.sh" "$ws/lib/log-archive.sh")
+    "$ws/lib/tunnel-key.sh" "$ws/lib/log-archive.sh" "$ws/lib/shared_ram_hicache.py")
 TO=("$d/dsctl.sh" "$d/README.md" "$d/server.env" "$d/scripts/ram_stage.py" "$d/scripts/server-packages.sh"
-    "$d/scripts/tunnel-key.sh" "$d/scripts/log-archive.sh")
+    "$d/scripts/tunnel-key.sh" "$d/scripts/log-archive.sh" "$d/shared_ram_hicache.py")
 if [ -r "$ws/log-archive.pub.asc" ]; then
     FROM+=("$ws/log-archive.pub.asc")
     TO+=("$d/log-archive.pub.asc")

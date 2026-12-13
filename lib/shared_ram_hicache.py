@@ -31,7 +31,7 @@ from dataclasses import dataclass
 from typing import Any, Protocol, TypeAlias, TypeVar, cast, runtime_checkable
 
 import torch
-from sglang.srt.mem_cache.hicache_storage import (  # pylint: disable=import-error
+from sglang.srt.mem_cache.hicache_storage import (  # type: ignore[import-not-found]  # pylint: disable=import-error
     HiCacheStorage,
     HiCacheStorageConfig,
     HiCacheStorageExtraInfo,
@@ -150,7 +150,8 @@ def _as_int_list(values: Any) -> list[int]:
 
 
 def _validate_segments(segments: Sequence[tuple[int, int]], max_bytes: int) -> int:
-    """Return total byte size if ``segments`` are non-empty and within ``max_bytes``, else 0."""
+    """Return total byte size if ``segments`` are non-empty and within ``max_bytes``,
+    else 0."""
     total = sum(sz for _, sz in segments)
     if total <= 0 or total > max_bytes or any(sz <= 0 for _, sz in segments):
         return 0
@@ -557,7 +558,7 @@ class _LocalPageablePool:
             self._used_bytes = 0
 
 
-class SharedRAMHiCache(HiCacheStorage):  # pylint: disable=too-many-instance-attributes
+class SharedRAMHiCache(HiCacheStorage):  # type: ignore[misc]  # pylint: disable=too-many-instance-attributes
     """V2-native shared + pageable RAM HiCache L3 backend for SGLang 0.5.21+."""
 
     def __init__(
@@ -599,7 +600,8 @@ class SharedRAMHiCache(HiCacheStorage):  # pylint: disable=too-many-instance-att
         self.register_mem_host_pool_v2(mem_pool_host, PoolName.KV)
 
     def register_mem_host_pool_v2(self, host_pool: Any, host_pool_name: Any) -> None:
-        """Register a named v2 host memory pool (``kv``, ``mamba``, ``indexer``, etc.)."""
+        """Register a named v2 host memory pool (``kv``, ``mamba``, ``indexer``,
+        etc.)."""
         super().register_mem_host_pool_v2(host_pool, host_pool_name)
         name = str(host_pool_name)
         layout = getattr(host_pool, "layout", "page_first_direct")
@@ -619,7 +621,8 @@ class SharedRAMHiCache(HiCacheStorage):  # pylint: disable=too-many-instance-att
         self._get_store(name, page_bytes)
 
     def _infer_page_bytes(self, host_pool: Any, page_size: int) -> int:
-        """Determine total byte size of one page (across all segments) from ``host_pool``."""
+        """Determine total byte size of one page (across all segments) from
+        ``host_pool``."""
         meta = host_pool.get_page_buffer_meta(
             torch.arange(page_size, dtype=torch.int64)
         )
