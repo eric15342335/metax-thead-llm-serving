@@ -40,6 +40,8 @@
   --lab-muted: #8f98a3;
   --lab-dim: #9aa3ae;
   --lab-border: #252b35;
+  /* Chart gridlines and control outlines: at least 3:1 against the canvas (WCAG 1.4.11). */
+  --lab-grid: #636c78;
   --lab-accent: #60a5fa;
   --lab-good: #4ade80;
   --lab-bad: #f87171;
@@ -89,6 +91,7 @@
   --lab-muted: #5e6670;
   --lab-dim: #4b525a;
   --lab-border: #e2e5e9;
+  --lab-grid: #d5d9de;
   --lab-accent: #1d4ed8;
   --lab-good: #15803d;
   --lab-bad: #b91c1c;
@@ -160,14 +163,17 @@ h1#_top {
   font-size: 0.875rem;
   color: var(--lab-text);
 }
-.lab a {
+/* One rule for links on every page and width: underlined, thin, offset. */
+.lab a,
+.lab button.link {
   color: var(--lab-accent);
-  text-decoration: none;
-}
-.lab a:hover,
-.lab :is(p, dd, .stats, tr.empty td) :is(a, button.link) {
   text-decoration: underline;
+  text-decoration-thickness: 1px;
   text-underline-offset: 2px;
+}
+.lab .tabs a,
+.lab a.button {
+  text-decoration: none;
 }
 .lab h2 {
   font-size: 1.0625rem;
@@ -283,16 +289,68 @@ h1#_top {
 .lab .tabs button:hover {
   background: var(--lab-hover);
 }
+/* The pressed button: accent text on the accent tint, plus a 2px accent bar, so it stands
+   apart from the others in both themes (the bar is the 3:1 indicator). */
 .lab .tabs button[aria-pressed="true"] {
   color: var(--lab-accent);
-  background: var(--lab-surface);
-  font-weight: 500;
+  background: var(--sl-color-accent-low);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--lab-accent) !important;
+}
+
+/* Checkboxes drawn with a 3:1 outline in both themes; checked is the accent with a tick. */
+.lab input[type="checkbox"] {
+  appearance: none;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  border: 1.5px solid var(--lab-secondary);
+  border-radius: 3px;
+  background: var(--lab-canvas);
+  display: inline-grid;
+  place-content: center;
+  cursor: pointer;
+  vertical-align: middle;
+}
+.lab input[type="checkbox"]:checked {
+  background: var(--lab-accent);
+  border-color: var(--lab-accent);
+}
+.lab input[type="checkbox"]:checked::after {
+  content: "";
+  width: 0.55rem;
+  height: 0.3rem;
+  border: 2px solid var(--lab-canvas);
+  border-top: 0;
+  border-right: 0;
+  transform: translateY(-1px) rotate(-45deg);
+}
+
+/* Starlight's current sidebar entry: the accent tint with strong text, not a bright pill. */
+.sidebar-content a[aria-current="page"],
+.sidebar-content a[aria-current="page"]:hover {
+  background-color: var(--sl-color-accent-low);
+  color: var(--sl-color-white);
+  font-weight: 600;
+}
+
+/* Expressive Code: the copy button stays visible, not only on hover. */
+.expressive-code .copy button {
+  opacity: 0.75 !important;
 }
 .lab .chart {
   width: 100%;
 }
 .lab .chart-note {
   display: none;
+}
+/* The Pareto view's note on its dashed reference lines, shown only with that view. */
+.lab .pareto-note {
+  display: none;
+  margin: 0.25rem 0 0;
+}
+.lab .chart[data-metric="pareto"] + .pareto-note {
+  display: block;
 }
 .lab .panel {
   border: 1px solid var(--lab-border);
@@ -361,7 +419,8 @@ h1#_top {
     --fade: 0px;
   }
 }
-.lab .scroll {
+.lab .scroll,
+.expressive-code pre {
   overflow-x: auto;
   scrollbar-width: thin;
   mask-image: linear-gradient(to right, #000 calc(100% - var(--fade)), transparent);
@@ -369,7 +428,8 @@ h1#_top {
 }
 /* A rule of its own: the CSS minifier would fold it into the animation shorthand above,
    which browsers do not accept with a timeline in it. */
-.lab div.scroll {
+.lab div.scroll,
+.expressive-code pre {
   animation-timeline: scroll(self inline);
 }
 

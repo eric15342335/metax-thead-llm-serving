@@ -57,8 +57,11 @@ export default defineConfig({
       customCss: ["./src/styles/theme.css"],
       components: { Head: "./src/components/Head.astro" },
       routeMiddleware: "./src/routeData.ts",
-      // Long commands wrap inside their code block (copy still gives the one-line original).
-      expressiveCode: { defaultProps: { wrap: true } },
+      // Code blocks wrap, except shell commands, which scroll so no flag breaks mid-word; shell
+      // blocks get the plain code frame, not the terminal frame with window dots.
+      expressiveCode: {
+        defaultProps: { wrap: true, overridesByLang: { "sh,bash,shell": { wrap: false, frame: "code" } } },
+      },
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/eric15342335/metax-thead-llm-serving" }],
       tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 3 },
       // Previous/next links would chain unrelated pages (a run index into a hardware note).
