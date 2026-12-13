@@ -1,0 +1,37 @@
+---
+// A fixed-height ECharts slot (no layout shift when it draws). Without JavaScript it is
+// hidden and the tables beside it carry every number.
+import type { ChartSpec } from "../lib/chart-spec.ts";
+
+interface Props {
+  id: string;
+  spec: ChartSpec;
+  height: number;
+  mobileHeight: number;
+}
+const { id, spec, height, mobileHeight } = Astro.props;
+---
+
+<div
+  class="chart"
+  id={id}
+  data-chart={JSON.stringify(spec)}
+  style={`--h:${height}px;--mh:${mobileHeight}px`}
+>
+</div>
+<noscript><style>.chart { display: none !important; }</style></noscript>
+
+<style>
+  .chart {
+    height: var(--h);
+  }
+  @media (max-width: 767px) {
+    .chart {
+      height: var(--mh);
+    }
+  }
+</style>
+
+<script>
+  import "../scripts/charts.ts";
+</script>

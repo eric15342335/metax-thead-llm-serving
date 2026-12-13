@@ -1,0 +1,14 @@
+---
+import { METRIC_LABELS, type Metric } from "../lib/chart-spec.ts";
+
+interface Props {
+  chart: string;
+  metrics: Metric[];
+  active: Metric;
+}
+const { chart, metrics, active } = Astro.props;
+---
+
+<div class="tabs" data-chart-tabs={chart} role="group" aria-label="Metric">
+  {metrics.map((m) => <button type="button" data-metric={m} aria-pressed={String(m === active)}>{METRIC_LABELS[m]}</button>)}
+</div>

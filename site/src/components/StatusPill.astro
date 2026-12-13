@@ -1,0 +1,12 @@
+---
+// A run's status as Starlight's Badge; theme.css gives each variant the design's pill colours.
+import { Badge } from "@astrojs/starlight/components";
+
+interface Props {
+  status: string;
+}
+const VARIANTS = { current: "success", historical: "caution", superseded: "caution", failed: "danger" } as const;
+const { status } = Astro.props;
+---
+
+<Badge text={status.replace(/^./, (c) => c.toUpperCase())} variant={VARIANTS[status as keyof typeof VARIANTS] ?? "default"} />

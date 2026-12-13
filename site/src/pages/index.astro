@@ -1,0 +1,304 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import Chart from "../components/Chart.astro";
+import StatusPill from "../components/StatusPill.astro";
+import { chartPoints } from "../lib/chart-spec.ts";
+import { count, delta, gpuName, hardware, label, methodName, modelName, stack, tokens } from "../lib/format.ts";
+import { arms, at, speculation } from "../lib/runs.ts";
+import { allRuns, runUrl, url } from "../lib/site.ts";
+import { crossover, newestFirst, recommended } from "../lib/views.ts";
+
+const { runs, byId } = await allRuns();
+const gpus = [...new Set(runs.map((r) => r.gpu.name))].sort();
+const perGpu = gpus.map((g) => `${count(runs.filter((r) => r.gpu.name === g).length)} ${g === "c550" ? "C550" : "PPU-ZW810"}`);
+const latest = [...runs].sort(newestFirst)[0];
+const RUNBOOKS: Record<string, string> = { "glm-5.3-flash": "/runbooks/deploy-glm/" };
+
+const setups = recommended(runs, byId);
+// Models with runs but no current setup show their newest run instead (design: empty state).
+const covered = new Set(setups.map((s) => `${s.run.gpu.name}|${s.run.model}`));
+const missing = [...new Set(runs.filter((r) => r.model !== "none").map((r) => `${r.gpu.name}|${r.model}`))]
+  .filter((key) => !covered.has(key))
+  .map((key) => runs.filter((r) => `${r.gpu.name}|${r.model}` === key).sort(newestFirst)[0])
+  .sort((a, b) => a.gpu.name.localeCompare(b.gpu.name) || a.model.localeCompare(b.model));
+
+// Featured comparison: the newest current comparison of short prompts.
+const featured = runs
+  .filter((r) => r.status === "current" && r.kind === "comparison" && r.workload?.name === "short")
+  .sort(newestFirst)[0];
+const featuredArms = featured ? arms(featured, byId) : [];
+const base = featuredArms.find((a) => a.label === "none");
+const others = featuredArms.filter((a) => a !== base);
+const lead = base ? crossover(base.points, others.map((a) => a.points)) : undefined;
+const value = (pts: typeof featuredArms[number]["points"], c: number) => at(pts, c)?.output_tok_s ?? null;
+const fastest1 = others.sort((a, b) => (value(b.points, 1) ?? 0) - (value(a.points, 1) ?? 0))[0];
+const slower64 = others
+  .map((a) => ({ a, d: base ? ((value(a.points, 64) ?? 0) - (value(base.points, 64) ?? 0)) / (value(base.points, 64) ?? 1) : 0 }))
+  .sort((x, y) => y.d - x.d);
+const sentence =
+  base && fastest1 && slower64.length && slower64.every((s) => s.d < 0) && (value(fastest1.points, 1) ?? 0) > (value(base.points, 1) ?? 0)
+    ? `At 1 client, ${fastest1.label} is ${delta(value(fastest1.points, 1), value(base.points, 1)).slice(1)} faster than no speculation; at 64 clients every speculative mode is slower, by ${delta(value(slower64[0].a.points, 64), value(base.points, 64)).slice(1)} (${slower64[0].a.label}) to ${delta(value(slower64.at(-1)!.a.points, 64), value(base.points, 64)).slice(1)} (${slower64.at(-1)!.a.label}).`
+    : undefined;
+const spec = featured && {
+  arms: featuredArms.map((a) => ({ label: methodName(a.label), points: chartPoints(a.points) })),
+  metric: "output" as const,
+  baseline: "None",
+  ...(lead !== undefined ? { mark: { level: lead, text: `No speculation leads from c=${lead}` } } : {}),
+};
+const currentRuns = runs.filter((r) => r.status === "current").sort(newestFirst);
+const archived = runs.length - currentRuns.length;
+---
+
+<StarlightPage frontmatter={{ title: "LLM Inference on MetaX C550 & T-Head PPU-ZW810", tableOfContents: false }}>
+  <div class="lab not-content home">
+    <p class="scope secondary">
+      Reproducible SGLang and vLLM serving configurations, concurrency benchmarks (1 to 384 concurrent requests), and deploy
+      runbooks for MetaX and T-Head accelerators. All pages and tables are generated from the run artifacts in the repository,
+      for engineers and coding agents.
+    </p>
+    <div class="metabar mono">
+      <span>{runs.length} runs · {perGpu.join(" · ")} · Latest: {latest?.date}</span>
+      <span class="quick">
+        <a href={url("/results/")}>Compare results →</a> · <a href={url("/runbooks/deploy-glm/")}>Deploy runbook →</a> ·
+        <a href={url("/hardware/c550/")}>Hardware notes →</a> · <a href={url("/results/runs.json")}>runs.json</a>
+      </span>
+    </div>
+
+    <section class="section" aria-labelledby="setups">
+      <div class="section-head">
+        <h2 id="setups">Current Recommended Setups</h2>
+        <div class="tabs" data-gpu-tabs role="group" aria-label="Hardware">
+          <button type="button" data-gpu="" aria-pressed="true">All Hardware ({gpus.length})</button>
+          {gpus.map((g) => <button type="button" data-gpu={g} aria-pressed="false">{gpuName(g)}</button>)}
+        </div>
+      </div>
+      <p class="muted small note">
+        Only status=current runs shown. Throughput figures reflect each run's listed workload; verify prompt and output lengths before
+        comparing across rows.
+      </p>
+      <div class="scroll fade" tabindex="0" role="region" aria-label="Scrollable table">
+        <table class="data setups">
+          <thead>
+            <tr>
+              <th>Hardware</th><th class="sticky">Model</th><th>Stack</th><th>Speculation</th><th>Workload</th>
+              <th class="num">c=1 tok/s</th><th class="num">c=8 tok/s</th><th class="num">c=64 tok/s</th><th>Links</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              setups.map((s) => (
+                <tr data-gpu={s.run.gpu.name}>
+                  <td>{hardware(s.run)}</td>
+                  <td class="sticky">{modelName(s.run.model)}</td>
+                  <td class="mono">{stack(s.run)}</td>
+                  <td>{methodName(s.method)} <span class="muted">({s.note})</span></td>
+                  <td>{label(s.comparison.workload?.name ?? "not recorded")}</td>
+                  <td class="num">{tokens(at(s.points, 1)?.output_tok_s)}</td>
+                  <td class="num">{tokens(at(s.points, 8)?.output_tok_s)}</td>
+                  <td class="num">{tokens(at(s.points, 64)?.output_tok_s)}</td>
+                  <td>
+                    <a href={runUrl(s.run.run)}>Run</a>
+                    {RUNBOOKS[s.run.model] && <> · <a href={url(RUNBOOKS[s.run.model])}>Runbook</a></>}
+                  </td>
+                </tr>
+              ))
+            }
+            {
+              missing.map((r) => (
+                <tr data-gpu={r.gpu.name} class="empty">
+                  <td>{hardware(r)}</td>
+                  <td class="sticky">{modelName(r.model)}</td>
+                  <td colspan="7" class="muted">
+                    No current setup. Latest run: <a href={runUrl(r.run)}>{r.title}</a> · {r.date} · <StatusPill status={r.status} />
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    {
+      featured && spec && (
+        <section class="section" aria-labelledby="featured">
+          <div class="section-head">
+            <h2 id="featured">Featured Comparison: Speculative Decoding Crossover</h2>
+            <a href={url(`/results/?select=${featured.constituents?.join(",")}`)}>Open in Results Index →</a>
+          </div>
+          <p class="mono muted small">
+            {modelName(featured.model)} · {hardware(featured)} · {stack(featured)} · Tested {featured.date} · Output tokens/s across concurrency 1–64
+          </p>
+          <div class="split">
+            <div class="split-chart">
+              <Chart id="featured-chart" spec={spec} height={320} mobileHeight={260} />
+            </div>
+            <div class="split-table scroll" tabindex="0" role="region" aria-label="Scrollable table">
+              <table class="data">
+                <thead>
+                  <tr><th>Method</th><th class="num">c=1</th><th class="num">c=8</th><th class="num">c=64</th></tr>
+                </thead>
+                <tbody>
+                  {featuredArms.map((a) => (
+                    <tr>
+                      <td><a href={runUrl(a.run.run)}>{methodName(a.label)}{a === base ? " (baseline)" : ""}</a></td>
+                      {[1, 8, 64].map((c) => {
+                        const v = value(a.points, c);
+                        const d = a === base || !base ? "" : delta(v, value(base.points, c));
+                        return (
+                          <td class="num">
+                            {tokens(v)}
+                            {d && <span class={`d ${d.startsWith("+") ? "good" : "bad"}`}> ({d})</span>}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {sentence && <p class="secondary takeaway">{sentence}</p>}
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    <section class="section two">
+      <div>
+        <div class="section-head"><h2>Latest Current Runs</h2></div>
+        <ul class="plain runs">
+          {
+            currentRuns.slice(0, 6).map((r) => (
+              <li>
+                <span class="mono muted">{r.date}</span>
+                <a href={runUrl(r.run)}>{r.title}</a>
+                <span class="mono muted">{hardware(r)} · {label(r.kind)}{speculation(r) ? ` · ${methodName(speculation(r))}` : ""}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="small"><a href={url("/results/")}>Browse all {runs.length} runs (including {archived} historical, obsolete or failed) →</a></p>
+      </div>
+      <div>
+        <div class="section-head"><h2>Documentation & Machine-Readable Data</h2></div>
+        <dl class="docs">
+          <dt><a href={url("/runbooks/deploy-glm/")}>Deploy runbook</a></dt>
+          <dd class="secondary">One command that deploys GLM-5.3-Flash on a C550 server, and what it prints.</dd>
+          <dt><a href={url("/hardware/c550/")}>Hardware notes</a></dt>
+          <dd class="secondary">MetaX C550 and T-Head PPU-ZW810: memory, drivers, runtime images and quirks.</dd>
+          <dt><a href={url("/models/glm-5.3-flash/")}>Model pages</a></dt>
+          <dd class="secondary">Checkpoints, quantization and serving settings per model.</dd>
+          <dt><a href={url("/history/glm-5.3-flash/")}>Dated reports and history</a></dt>
+          <dd class="secondary">Investigations and bring-up records from {[...runs].sort(newestFirst).at(-1)?.date} to {latest?.date}.</dd>
+          <dt><a href={url("/results/runs.json")}>runs.json</a> · <a href={url("/results/runs.csv")}>runs.csv</a></dt>
+          <dd class="secondary">Every run's metadata and per-concurrency numbers, as one file.</dd>
+        </dl>
+      </div>
+    </section>
+  </div>
+</StarlightPage>
+
+<style>
+  .scope {
+    max-width: 68ch;
+    font-size: 0.9375rem;
+    margin: 0;
+  }
+  .metabar {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin-top: 0.75rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--lab-border);
+    color: var(--lab-secondary);
+  }
+  .home .section:first-of-type {
+    margin-top: 1.75rem;
+  }
+  .note {
+    margin: 0 0 0.5rem;
+  }
+  .setups td:nth-child(-n + 3) {
+    white-space: nowrap;
+  }
+  .setups tr.empty td {
+    font-size: 0.8125rem;
+  }
+  .split {
+    display: grid;
+    grid-template-columns: 62fr 38fr;
+    gap: 1.5rem;
+    align-items: start;
+    margin-top: 0.75rem;
+  }
+  .split-table .d {
+    font-size: 0.75rem;
+  }
+  .takeaway {
+    font-size: 0.8125rem;
+    margin-top: 0.75rem;
+  }
+  .two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+  .runs li {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    column-gap: 0.75rem;
+    padding: 0.375rem 0;
+    border-bottom: 1px solid var(--lab-border);
+  }
+  .runs li > :last-child {
+    grid-column: 2;
+    font-size: 0.75rem;
+  }
+  .docs {
+    margin: 0;
+  }
+  .docs dt {
+    margin-top: 0.625rem;
+    font-weight: 500;
+  }
+  .docs dd {
+    margin: 0.125rem 0 0;
+    font-size: 0.8125rem;
+  }
+  @media (max-width: 767px) {
+    .split {
+      display: flex;
+      flex-direction: column-reverse;
+    }
+    .split > * {
+      width: 100%;
+    }
+    .two {
+      grid-template-columns: 1fr;
+    }
+    .setups .sticky {
+      position: sticky;
+      left: 0;
+      background: var(--lab-canvas);
+      min-width: 8.125rem;
+    }
+    .fade {
+      mask-image: linear-gradient(to right, #000 92%, transparent);
+    }
+  }
+</style>
+
+<script>
+  for (const group of document.querySelectorAll<HTMLElement>("[data-gpu-tabs]")) {
+    group.addEventListener("click", (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>("button[data-gpu]");
+      if (!button) return;
+      for (const b of group.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b === button));
+      for (const row of document.querySelectorAll<HTMLTableRowElement>("table.setups tbody tr")) {
+        row.hidden = button.dataset.gpu !== "" && row.dataset.gpu !== button.dataset.gpu;
+      }
+    });
+  }
+</script>
