@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import type { Loader } from "astro/loaders";
 import { fileContext } from "../integrations/sync-docs.ts";
 import { rewrite } from "./links.ts";
-import { loadRun, readmeBody } from "./runs.ts";
+import { loadRun, readmeBody, runLinkTitles } from "./runs.ts";
 
 export function runsLoader(): Loader {
   return {
@@ -23,16 +23,20 @@ export function runsLoader(): Loader {
         .filter((d) => d.isDirectory() && existsSync(join(results, d.name, "run.yaml")))
         .map((d) => d.name)
         .sort();
-      for (const name of folders) {
-        const folder = join(results, name);
-        const loaded = loadRun(folder, name, schema);
-        if ("problems" in loaded) {
-          problems.push(...loaded.problems);
+      const loaded = folders.map((name) => ({ name, result: loadRun(join(results, name), name, schema) }));
+      // Run titles, so a README link whose text is a folder name reads as the run's title.
+      const titles = new Map(
+        loaded.flatMap(({ name, result }) => ("run" in result ? [[name, result.run.title] as [string, string]] : [])),
+      );
+      for (const { name, result } of loaded) {
+        if ("problems" in result) {
+          problems.push(...result.problems);
           continue;
         }
-        const { run } = loaded;
-        const body = readmeBody(folder);
-        const readme = body === null ? undefined : rewrite(body, `results/${name}/README.md`, ctx).text;
+        const { run } = result;
+        const body = readmeBody(join(results, name));
+        const readme =
+          body === null ? undefined : runLinkTitles(rewrite(body, `results/${name}/README.md`, ctx).text, titles);
         store.set({
           id: name,
           data: run,

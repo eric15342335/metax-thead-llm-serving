@@ -136,16 +136,37 @@ export function loadRun(folder: string, run: string, schema: Json): { run: Run }
   return { run: { run, ...data, series, ...(info ? { serverInfo: info } : {}) } as Run };
 }
 
-const SERVER_KEYS = ["tp_size", "ep_size", "dp_size", "pp_size", "quantization", "kv_cache_dtype"];
+const SERVER_KEYS = [
+  "tp_size",
+  "ep_size",
+  "dp_size",
+  "pp_size",
+  "quantization",
+  "kv_cache_dtype",
+  "speculative_algorithm",
+  "speculative_adaptive",
+  "speculative_num_steps",
+];
+// Weight formats a checkpoint folder name can carry (the RAM copies are named after their
+// serving profile, e.g. ...-w8a8-int8-v3-...). Only the format is kept, never the path.
+const WEIGHT_FORMATS: [RegExp, string][] = [
+  [/w8a8[-_]int8/i, "W8A8 INT8"],
+  [/w8a8/i, "W8A8"],
+  [/w4a8/i, "W4A8"],
+  [/fp8/i, "FP8"],
+  [/bf16/i, "BF16"],
+];
 
 /** The parallelism and precision settings of a saved SGLang server-info.json, if any. */
 function serverInfo(folder: string): Record<string, unknown> | undefined {
   const file = join(folder, "server-info.json");
   if (!existsSync(file)) return undefined;
   const info = JSON.parse(readFileSync(file, "utf8")) as Json;
-  const picked = Object.fromEntries(
+  const picked: Record<string, unknown> = Object.fromEntries(
     SERVER_KEYS.filter((k) => info[k] !== undefined && info[k] !== null).map((k) => [k, info[k]]),
   );
+  const weights = WEIGHT_FORMATS.find(([re]) => re.test(String(info.model_path ?? "")));
+  if (weights) picked.weights_from_path = weights[1];
   return Object.keys(picked).length ? picked : undefined;
 }
 
@@ -159,11 +180,32 @@ export function commandBlocks(text: string): string {
   );
 }
 
+/** A generated README's "Server settings (from `server-info.json`): `key` value, ..." line
+ * as a key/value list instead of one long paragraph. */
+export function settingsList(text: string): string {
+  return text.replace(
+    /^Server settings \(from `server-info\.json`\): (.+?)\.?[ \t]*$/gm,
+    (line: string, body: string) => {
+      const items = [...body.matchAll(/`([^`]+)` ([^,]+)(?:, |$)/g)].map(([, k, v]) => `- \`${k}\`: ${v.trim()}`);
+      return items.length ? `Server settings (from \`server-info.json\`):\n\n${items.join("\n")}` : line;
+    },
+  );
+}
+
+/** Links whose text is a run folder name read as that run's title instead. */
+export function runLinkTitles(text: string, titles: Map<string, string>): string {
+  return text.replace(
+    /\[(\d{8}-[^\]\s]+)\]\(([^)]*\/results\/([^/)]+)\/[^)]*)\)/g,
+    (all: string, label: string, href: string, id: string) =>
+      label === id && titles.has(id) ? `[${titles.get(id)}](${href})` : all,
+  );
+}
+
 /** The README text without its first H1, which the page title repeats. */
 export function readmeBody(folder: string): string | null {
   const file = join(folder, "README.md");
   if (!existsSync(file)) return null;
-  return commandBlocks(readFileSync(file, "utf8").replace(/^\s*#\s[^\n]*\n+/, ""));
+  return settingsList(commandBlocks(readFileSync(file, "utf8").replace(/^\s*#\s[^\n]*\n+/, "")));
 }
 
 /** The series whose short-prompt sweep is longest: the run's main numbers. */

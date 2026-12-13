@@ -5,36 +5,38 @@ export const hasSweep = (run: Run): boolean => (mainSeries(run)?.short.length ??
 
 export const newestFirst = (a: Run, b: Run): number => b.date.localeCompare(a.date) || b.run.localeCompare(a.run);
 
-export interface Setup {
+export interface Leader {
   run: Run;
-  comparison: Run;
-  method: string;
-  note: string;
+  label: string;
   points: Point[];
+  levels: number[];
 }
 
-/** For each current comparison: the arm fastest at 1 client and the arm fastest at 64. */
-export function recommended(all: Run[], byId: Map<string, Run>): Setup[] {
-  const out: Setup[] = [];
-  for (const comparison of all.filter((r) => r.status === "current" && r.kind === "comparison").sort(newestFirst)) {
-    const parts = arms(comparison, byId).filter((a) => a.run !== comparison);
-    if (parts.length < 2) continue;
-    const best = (level: number) =>
-      [...parts].sort(
-        (a, b) => (at(b.points, level)?.output_tok_s ?? -1) - (at(a.points, level)?.output_tok_s ?? -1),
-      )[0];
-    const low = best(1);
-    const high = best(64);
-    const row = (arm: typeof low, note: string): Setup => ({
-      run: arm.run,
-      comparison,
-      method: speculation(arm.run) ?? arm.label,
-      note,
-      points: arm.points,
-    });
-    out.push(...(low === high ? [row(low, "all c")] : [row(low, "low c"), row(high, "high c")]));
+/** Which arm has the highest output at each concurrency level, as one entry per run of
+ * consecutive levels it leads (an arm that leads twice appears twice). */
+function leaders(parts: { label: string; run: Run; points: Point[] }[]): Leader[] {
+  const levels = [...new Set(parts.flatMap((a) => a.points.map((p) => p.concurrency)))]
+    .filter((c): c is number => typeof c === "number")
+    .sort((x, y) => x - y);
+  const out: Leader[] = [];
+  for (const level of levels) {
+    const best = [...parts].sort(
+      (x, y) => (at(y.points, level)?.output_tok_s ?? -1) - (at(x.points, level)?.output_tok_s ?? -1),
+    )[0];
+    const last = out.at(-1);
+    if (last && last.run === best.run) last.levels.push(level);
+    else out.push({ run: best.run, label: best.label, points: best.points, levels: [level] });
   }
   return out;
+}
+
+/** For each current comparison (newest first), the arms that lead at some concurrency. */
+export function recommended(all: Run[], byId: Map<string, Run>): { comparison: Run; leaders: Leader[] }[] {
+  return all
+    .filter((r) => r.status === "current" && r.kind === "comparison")
+    .sort(newestFirst)
+    .map((comparison) => ({ comparison, leaders: leaders(arms(comparison, byId).filter((a) => a.run !== comparison)) }))
+    .filter((group) => group.leaders.length > 0);
 }
 
 /** The lowest level from which BASELINE's output is at least every other arm's, at that

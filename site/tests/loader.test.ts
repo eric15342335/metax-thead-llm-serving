@@ -10,6 +10,8 @@ import {
   loadRun,
   mainSeries,
   readmeBody,
+  runLinkTitles,
+  settingsList,
   validate,
   type Run,
 } from "../src/lib/runs.ts";
@@ -109,12 +111,21 @@ describe("validation", () => {
 });
 
 describe("views", () => {
-  test("recommended setups name the fastest arm at 1 and at 64 clients", () => {
-    const short = recommended(all, byId).filter((s) => s.comparison.workload?.name === "short");
-    expect(short.map((s) => [s.method, s.note])).toEqual([
-      ["DFlash2", "low c"],
-      ["none", "high c"],
+  test("recommended setups list each arm with the levels it leads", () => {
+    const short = recommended(all, byId).find((g) => g.comparison.workload?.name === "short")!;
+    expect(short.leaders.map((l) => [l.label, l.levels])).toEqual([
+      ["DFlash2", [1]],
+      ["MTP", [2, 4, 8, 16]],
+      ["none", [32, 64]],
     ]);
+  });
+
+  test("README settings become a list and run links read as titles", () => {
+    expect(settingsList("Server settings (from `server-info.json`): `tp_size` 8, `ep_size` 1.\n")).toBe(
+      "Server settings (from `server-info.json`):\n\n- `tp_size`: 8\n- `ep_size`: 1\n",
+    );
+    const titles = new Map([["20261213-x", "Run X"]]);
+    expect(runLinkTitles("see [20261213-x](/results/20261213-x/).", titles)).toBe("see [Run X](/results/20261213-x/).");
   });
 
   test("crossover is the lowest level from which the baseline leads", () => {
