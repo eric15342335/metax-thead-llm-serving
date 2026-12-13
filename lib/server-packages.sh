@@ -8,7 +8,8 @@ set -euo pipefail
 APT_MIRROR=${APT_MIRROR:-https://mirrors.huaweicloud.com/ubuntu}
 APT_MIRROR=${APT_MIRROR%/}
 PACKAGES=(curl jq iproute2 procps psmisc lsof strace tmux rsync less vim-tiny htop btop nvtop ffmpeg
-    git cmake ninja-build build-essential libncurses-dev libncursesw5-dev libdrm-dev libsystemd-dev libssl-dev)
+    git cmake ninja-build build-essential libncurses-dev libncursesw5-dev libdrm-dev libsystemd-dev libssl-dev
+    zstd gnupg)
 . /etc/os-release
 case ${VERSION_CODENAME:-} in
     jammy)
