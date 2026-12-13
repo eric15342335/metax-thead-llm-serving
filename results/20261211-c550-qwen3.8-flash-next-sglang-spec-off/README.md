@@ -1,6 +1,6 @@
 # Qwen3.8-Flash-Next on C550, SGLang, speculation off
 
-2026-12-11, unknown number of x C550, SGLang 0.5.21.
+2026-12-11, C550, SGLang 0.5.21.
 
 Measured with `lib/bench_matrix.py` (manifest.json): `--output /root/qwen38/bench-sglang-spec0 --short-levels 1,2,4,8,16,32,64 --short-waves 2 --short-min-requests 8 --short-max-output 256`.
 

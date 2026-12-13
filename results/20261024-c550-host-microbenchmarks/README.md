@@ -1,6 +1,6 @@
 # C550 host CPU, memory and interconnect microbenchmarks
 
-2026-10-24, unknown number of x C550.
+2026-10-24, C550.
 
 CPU, memory and GPU interconnect microbenchmarks of a C550 host from 24 October 2026, with the scripts that ran them. `benchmarks.md` and `interconnect.md` hold the results.
 
