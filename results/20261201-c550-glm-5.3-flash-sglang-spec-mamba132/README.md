@@ -70,17 +70,17 @@ two runs.
 
 ## Launch flags
 
-Run A is [launch-mem078-mamba132-bf16ssm.sh](launch-mem078-mamba132-bf16ssm.sh), run C is
-[launch-mem078-mamba132-defaultssm.sh](launch-mem078-mamba132-defaultssm.sh), and the
+Run A is [launch-mem078-mamba132-bf16ssm.sh](../../projects/glm/evidence/20261201-glm53-c550-sglang-spec-mamba132/launch-mem078-mamba132-bf16ssm.sh), run C is
+[launch-mem078-mamba132-defaultssm.sh](../../projects/glm/evidence/20261201-glm53-c550-sglang-spec-mamba132/launch-mem078-mamba132-defaultssm.sh), and the
 adaptive attempt that the engine refused is
-[launch-mem078-mamba132-bf16ssm-adaptive.sh](launch-mem078-mamba132-bf16ssm-adaptive.sh).
+[launch-mem078-mamba132-bf16ssm-adaptive.sh](../../projects/glm/evidence/20261201-glm53-c550-sglang-spec-mamba132/launch-mem078-mamba132-bf16ssm-adaptive.sh).
 Run C is run A with `--mamba-ssm-dtype bfloat16` removed and nothing else changed.
 
 Two more launches are kept here because the profile's comments rest on them.
-[launch-mem078-mamba132-bf16ssm-dcp8.sh](launch-mem078-mamba132-bf16ssm-dcp8.sh) is the first
+[launch-mem078-mamba132-bf16ssm-dcp8.sh](../../projects/glm/evidence/20261201-glm53-c550-sglang-spec-mamba132/launch-mem078-mamba132-bf16ssm-dcp8.sh) is the first
 `--dcp-size 8` attempt, which hung in prefill and led to
 `projects/metax-runtime/patches/sglang-dcp-norope-kv.diff`.
-[launch-mem078-mamba132-bf16ssm-prefillgraph.sh](launch-mem078-mamba132-bf16ssm-prefillgraph.sh)
+[launch-mem078-mamba132-bf16ssm-prefillgraph.sh](../../projects/glm/evidence/20261201-glm53-c550-sglang-spec-mamba132/launch-mem078-mamba132-bf16ssm-prefillgraph.sh)
 is the launch without `--disable-prefill-cuda-graph` that still resolved prefill to
 `backend='disabled'`, which is why the profile leaves that flag out.
 
