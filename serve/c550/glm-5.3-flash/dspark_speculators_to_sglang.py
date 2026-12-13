@@ -31,6 +31,7 @@ import argparse
 import json
 import os
 import sys
+from typing import Any
 
 # Read top-level by build_markov_head, build_confidence_head,
 # get_dspark_sample_from_anchor and parse_dspark_draft_config.
@@ -60,7 +61,7 @@ DROPPED_FIELDS = (
 WEIGHT_SUFFIXES = (".safetensors", ".safetensors.index.json")
 
 
-def translate(raw: dict) -> dict:
+def translate(raw: dict[str, Any]) -> dict[str, Any]:
     """Return the flat SGLang-readable config for a speculators DSpark draft."""
     backbone = raw.get("transformer_layer_config")
     if not isinstance(backbone, dict):
@@ -134,8 +135,10 @@ def main() -> int:
     print(f"num_hidden_layers = {config.get('num_hidden_layers')}")
     print(f"target_layer_ids  = {layer_ids} -> fc expects K={len(layer_ids)}")
     print(f"block_size (gamma)= {config.get('block_size')}")
-    print(f"markov            = {config.get('markov_head_type')} "
-          f"rank {config.get('markov_rank')}")
+    print(
+        f"markov            = {config.get('markov_head_type')} "
+        f"rank {config.get('markov_rank')}"
+    )
     print(f"mask_token_id     = {config.get('mask_token_id')}")
     print(f"symlinked         = {linked}")
     return 0
