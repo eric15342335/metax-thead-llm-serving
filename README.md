@@ -1,27 +1,48 @@
 # Fudan model experiments
 
-Inference experiments on MetaX C550 and T-Head PPU-ZW810 GPUs: serving recipes, benchmarks and MetaX runtime preparation.
+Inference experiments on MetaX C550 and T-Head PPU-ZW810 GPUs: serving recipes, benchmarks and runtime preparation for DeepSeek V4 Flash, GLM-5.3-Flash, Qwen3.8, MiniMax H3 and EmbeddingGemma 2.
 
-**To run the DeepSeek server, follow [serve/c550/README.md](serve/c550/README.md).**
+- **Deploy GLM-5.3-Flash on a C550 server:** [docs/runbooks/deploy-glm.md](docs/runbooks/deploy-glm.md) (one command, `serve/c550/deploy.sh`).
+- **Results:** [results/README.md](results/README.md), one folder per run with its `run.yaml`, generated from `results/index.json`.
+- **Docs:** [docs/](docs/): models, hardware, runbooks, dated reports and history. Old paths: [docs/path-map.tsv](docs/path-map.tsv).
+- **Rules for agents:** [AGENTS.md](AGENTS.md).
 
-| Location | Contents |
+## Current runs
+
+Runs with status `current` in `results/index.json`:
+
+| Run | Model | GPU | Engine | Kind |
+| --- | --- | --- | --- | --- |
+| [20261213-c550-glm-5.3-flash-dflash2-agentic](results/20261213-c550-glm-5.3-flash-dflash2-agentic/README.md) | glm-5.3-flash | 8 x c550 | sglang 0.5.21 | benchmark |
+| [20261213-c550-glm-5.3-flash-dflash2-b1-64-082](results/20261213-c550-glm-5.3-flash-dflash2-b1-64-082/README.md) | glm-5.3-flash | 8 x c550 | sglang 0.5.21 | benchmark |
+| [20261213-c550-glm-5.3-flash-dflash2-coding](results/20261213-c550-glm-5.3-flash-dflash2-coding/README.md) | glm-5.3-flash | 8 x c550 | sglang 0.5.21 | benchmark |
+| [20261213-c550-glm-5.3-flash-dspark-g8-agentic](results/20261213-c550-glm-5.3-flash-dspark-g8-agentic/README.md) | glm-5.3-flash | 8 x c550 | sglang 0.5.21 | benchmark |
+| [20261213-c550-glm-5.3-flash-dspark-g8-b1-64-0.78](results/20261213-c550-glm-5.3-flash-dspark-g8-b1-64-0.78/README.md) | glm-5.3-flash | 8 x c550 | sglang 0.5.21 | benchmark |
+| [20261213-c550-glm-5.3-flash-dspark-g8-coding](results/20261213-c550-glm-5.3-flash-dspark-g8-coding/README.md) | glm-5.3-flash | 8 x c550 | sglang 0.5.21 | benchmark |
+| [20261213-c550-glm-5.3-flash-l3-anomaly](results/20261213-c550-glm-5.3-flash-l3-anomaly/README.md) | glm-5.3-flash | 8 x c550 | sglang 0.5.21 | diagnosis |
+| [20261213-c550-glm-5.3-flash-mtp-agentic](results/20261213-c550-glm-5.3-flash-mtp-agentic/README.md) | glm-5.3-flash | 8 x c550 | sglang 0.5.21 | benchmark |
+| [20261213-c550-glm-5.3-flash-mtp-b1-64](results/20261213-c550-glm-5.3-flash-mtp-b1-64/README.md) | glm-5.3-flash | 8 x c550 | sglang 0.5.21 | benchmark |
+| [20261213-c550-glm-5.3-flash-mtp-coding](results/20261213-c550-glm-5.3-flash-mtp-coding/README.md) | glm-5.3-flash | 8 x c550 | sglang 0.5.21 | benchmark |
+| [20261213-c550-glm-5.3-flash-nospec-agentic](results/20261213-c550-glm-5.3-flash-nospec-agentic/README.md) | glm-5.3-flash | 8 x c550 | sglang 0.5.21 | benchmark |
+| [20261213-c550-glm-5.3-flash-nospec-b1-64](results/20261213-c550-glm-5.3-flash-nospec-b1-64/README.md) | glm-5.3-flash | 8 x c550 | sglang 0.5.21 | benchmark |
+| [20261213-c550-glm-5.3-flash-nospec-coding](results/20261213-c550-glm-5.3-flash-nospec-coding/README.md) | glm-5.3-flash | 8 x c550 | sglang 0.5.21 | benchmark |
+| [20261213-c550-glm-5.3-flash-spec-compare-4way](results/20261213-c550-glm-5.3-flash-spec-compare-4way/README.md) | glm-5.3-flash | 8 x c550 | sglang 0.5.21 | comparison |
+| [20261213-c550-glm-5.3-flash-traffic-agentic-4way](results/20261213-c550-glm-5.3-flash-traffic-agentic-4way/README.md) | glm-5.3-flash | 8 x c550 | sglang 0.5.21 | comparison |
+| [20261213-c550-glm-5.3-flash-traffic-coding-4way](results/20261213-c550-glm-5.3-flash-traffic-coding-4way/README.md) | glm-5.3-flash | 8 x c550 | sglang 0.5.21 | comparison |
+
+## Layout
+
+| Folder | Contents |
 | --- | --- |
-| [DeepSeek](docs/models/deepseek-v4-flash.md) | W8A8/W4A8 server runbook, control script with model profiles, new-server bootstrap, [four-C550 W4A8 report](results/20261115-c550-deepseek-v4-flash-0731-w4a8/README.md), benchmark tools, raw results, deployment history, [throughput tuning and batch-1 research](docs/reports/20261113-deepseek-v4-flash-batch1-optimization.md) |
-| [GLM](docs/models/glm-5.3-flash.md) | One-command RAM-first PPU inference launcher, APT setup, download tools and evidence; GLM-5.3-Flash on 8 C550 GPUs runs through the DeepSeek controller (profile, benchmarks and acceptance linked there) |
-| [Qwen3.8](docs/models/qwen3.8-flash-next.md) | Qwen3.8-Flash-Next W8A8 with images and tools on 4 PPUs: launch script, the flags that make images and answers work, smoke test, benchmarks |
-| [MiniMax-H3](docs/models/minimax-h3.md) | Four-C550 deployment in progress: APT pins recorded, isolated Python 3.10 runtime build running |
-| [C550 microbenchmarks](results/20261024-c550-host-microbenchmarks/benchmarks.md) | GEMM, memory, copy and collective benchmarks of the C550 host, and the scripts that ran them |
-| [MetaX runtime](docs/hardware/c550.md) | [Image refresh tool](docs/runbooks/c550-image.md): rebuilds any MetaX image with Ubuntu and Python updates, a MetaX nvtop and optionally an SGLang branch, never replacing a vendor-compiled wheel. Also the superseded MACA 3.9.1 / vLLM 0.32 image route (local archives, never GPU-tested), build logs, source audit, upgrade notes, and the native GLM-5.3 runtime installer for the C550 instances |
-| [Shared tools](lib/README.md) | One copy of the code every model uses: copy helper, RAM copier, benchmark collector, long-context prompts. Downloads use the official `ms-hub` CLI |
-| [Quality checks](tools/quality/README.md) | Ruff, Pylint, mypy and pyscn gate for changed Python |
-| [AGENTS.md](AGENTS.md) | Rules for AI agents working here |
-| docs/ | [MetaX nvtop build](docs/runbooks/nvtop-metax.md), [restoring SSH on an Ubuntu 24.04 instance](docs/runbooks/ssh-ubuntu24.md) |
+| [serve/](serve/c550/README.md) | Serving tools per GPU: the C550 controller `dsctl.sh`, its profiles, bootstrap and deploy; the PPU-ZW810 runbook in [serve/ppu-zw810/](serve/ppu-zw810/README.md) |
+| [lib/](lib/README.md) | Shared code every model uses: copy helper, RAM copier, benchmark tools, request-log archiver |
+| [tools/](tools/quality/README.md) | Quality, layout and link checks; the results normalizer; the EvalScope runner; the checkpoint converter |
+| [results/](results/README.md) | Benchmark and diagnosis runs |
+| [docs/](docs/) | Model pages, hardware pages, runbooks, reports, history |
 
 Server addresses and storage folders are not in the code: copy `server.env.example` to `server.env` (git-ignored) and fill it in. The tools read it on the PC, and the bootstraps copy it to the server.
 
-`.gitignore` keeps out credentials, tool environments and caches, the MetaX image archives and source tarballs, and material kept only on the owner's PC (working notes, network and hardware audits, the persona dataset engine). It also excludes raw benchmark records (per-request JSONL, Prometheus snapshots, telemetry, profiler traces, generated prompts, and a few large evidence tarballs, 266 MB on 13 November). Those stay on disk beside their reports, while reports and summary files are tracked. `.gitattributes` stores every file byte for byte, so evidence files and LF shell scripts stay intact.
-
-Dated documents describe their observation dates.
+`.gitignore` keeps out credentials, tool environments and caches, image archives and source tarballs, and raw benchmark records (per-request JSONL, Prometheus snapshots, telemetry, logs, `raw/` folders); those stay on disk beside their reports. `.gitattributes` stores every file byte for byte, so evidence files and LF shell scripts stay intact.
 
 ## License
 
