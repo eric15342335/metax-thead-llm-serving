@@ -24,7 +24,7 @@ t "$r/server.env"
 t "$r/server.env"
 [ "$(grep -c TestKeyBody "$f")" = 1 ] || fail "a rerun added a second line"
 grep -qx "$other" "$f" || fail "another key was changed"
-grep -q '^restrict,port-forwarding,permitopen="127.0.0.1:\*",command="/bin/false" ssh-ed25519 ' "$f" ||
+grep -q '^restrict,port-forwarding,command="/bin/false" ssh-ed25519 ' "$f" ||
     fail "the line lacks the forward-only options"
 t --remove "$r/server.env"
 ! grep -q TestKeyBody "$f" || fail "--remove left the key"

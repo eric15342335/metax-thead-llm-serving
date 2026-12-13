@@ -2,8 +2,8 @@
 # Let the gateway (n100) open its model tunnel to this GPU server, and nothing else. Runs on the server:
 #   bash tunnel-key.sh [--remove] SERVER_ENV
 # Reads TUNNEL_KEY (one public key line, "ssh-ed25519 AAAA... tunnel-only@n100") from SERVER_ENV and
-# writes it to ~/.ssh/authorized_keys, limited to forwarding to ports on this server (127.0.0.1:*, the
-# gateway picks which): no shell, no other host. The line is matched by the key itself, not its
+# writes it to ~/.ssh/authorized_keys, limited to port forwarding (any port here or in the cluster
+# network; the gateway picks which): no shell. The line is matched by the key itself, not its
 # comment, so a rerun replaces it instead of adding a second one; --remove deletes it. Empty
 # TUNNEL_KEY: does nothing.
 # No from= option: the gateway arrives through the cluster's SSH gateway, so the server never sees its
@@ -49,8 +49,8 @@ grep -vF -- " $body" "$file" > "$tmp" || [ $? = 1 ]
 if [ -n "$remove" ]; then
     echo "tunnel-key: removed the tunnel key from $file"
 else
-    printf 'restrict,port-forwarding,permitopen="127.0.0.1:*",command="/bin/false" %s\n' "$key" >> "$tmp"
-    echo "tunnel-key: tunnel key in $file, forwarding only to 127.0.0.1"
+    printf 'restrict,port-forwarding,command="/bin/false" %s\n' "$key" >> "$tmp"
+    echo "tunnel-key: tunnel key in $file, port forwarding only"
 fi
 chmod 600 "$tmp"
 mv "$tmp" "$file"
