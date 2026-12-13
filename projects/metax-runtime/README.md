@@ -74,18 +74,11 @@ Status, 28 October 2026: a local experimental Docker image is built and archived
 | Archive | `vllm-metax_0.32.0-…-src20261027.tar` in this folder, 13,061,222,912 bytes |
 | Contents | Ubuntu 22.04, MACA SDK 3.9.1.6, PyTorch 2.10.0+metax3.9.0.8, vLLM 0.32.0, MetaX plugin 0.32.0, mcoplib 0.4.15 built from source |
 
-To copy and load it on a Docker host, follow [image-transfer-20261027.md](image-transfer-20261027.md).
+To copy and load it on a Docker host, follow [image-transfer-20261027.md](https://github.com/eric15342335/metax-thead-llm-serving/blob/123f5b7096f126271d7955f92fb338673468bf77/projects/metax-runtime/image-transfer-20261027.md).
 
 ## Rebuild
 
-```bash
-docker login cr.metax-tech.com          # once; the MACA base image needs it
-bash projects/metax-runtime/build-image.sh
-```
-
-Run it in Git Bash on this PC. It downloads the three pinned GitHub source archives and checks that each is an undamaged GitHub archive for its pinned commit. Then it runs `docker build`, checks that `vllm serve --help` imports inside the image, and saves `vllm-metax-NAME.tar` and a build record in `logs/`. The first build takes 12 to 24 hours, almost all of it compiling mcoplib. The full commit IDs are pinned at the top of the script. Changing only the vLLM or plugin pin lets Docker reuse the compiled mcoplib. Offline check: `bash projects/metax-runtime/test_build_image.sh`.
-
-To skip the compile, take mcoplib from the 27 October image instead: `REUSE_MCOPLIB=1 bash projects/metax-runtime/build-image.sh`. That image must be loaded in Docker with its pinned ID ([image-transfer-20261027.md](image-transfer-20261027.md) shows how). The build repacks its installed mcoplib into a wheel and installs that wheel where the compile would have; the rest of the build is unchanged. That mcoplib comes from the same commit and torch, compiled on the Ubuntu 20.04 MACA image (`31ac057…`, SDK 3.9.1.6, glibc 2.31) rather than the 22.04 one; it is the build that passed the 27 October native import checks. The receipt's `mcoplib_from` says which way a build took. The 29 October rebuild (vLLM `e126687`, which fixes the `qwen4_exp` import error) is tracked in `build-status.md`.
+The build scripts of this route (`build-image.sh` and its test, the Dockerfiles, the bounded-build and preflight scripts) were deleted on 13 December 2026 with the rest of the abandoned MACA 3.9.1 image route. They are in [the folder at the last commit that had them](https://github.com/eric15342335/metax-thead-llm-serving/tree/123f5b7096f126271d7955f92fb338673468bf77/projects/metax-runtime).
 
 ## What is verified
 
@@ -96,14 +89,10 @@ To skip the compile, take mcoplib from the 27 October image instead: `REUSE_MCOP
 ## Files
 
 - `install-glm-runtime.sh` and `test_install_glm_runtime.sh`: the native replacement for this image on the C550 instances. It installs Foretoken's patched vLLM 0.30 / vLLM-MetaX runtime for GLM-5.3 into a venv under `/root`; `glm-runtime/glm-runtime.lock` is the validated lock, and its built wheels stay git-ignored under `glm-runtime/wheels/`.
-- `build-image.sh` and `test_build_image.sh`: the rebuild entry point (see "Rebuild") and its offline check.
-- `Dockerfile`: build recipe; `build-image.sh` passes it the archives and commits. `Dockerfile.ubuntu20-preserved` is the earlier Ubuntu 20.04 recipe. The source archives the Dockerfile copies were removed in the 27 October cleanup and fetched again on 29 and 30 October; they are in this folder.
-- Build scripts: `prepare-ubuntu22.sh`, `resume-ubuntu22.sh`, `build-kernels-bounded.sh`, `build-runtime-bounded.sh`, `finalize-runtime.sh`, `complete-local-build.ps1`, `inspect-sdk.sh`, `preflight.sh`.
-- Checkers: `check_runtime.py` (passed the local quality gate before use) and `audit-compatibility.py`.
-- Evidence: `runtime-check.json`, `runtime-environment.txt` (full package list), `sdk-inspection-20261027.txt`, `base-image-inspect.json`, `compatibility-static.json`, `cmake-wheel-metadata.txt`, `completed-image-id.txt`.
+- The MACA 3.9.1 image route's build scripts, Dockerfiles, checkers and evidence files, its build logs and `source-audit/`: deleted on 13 December 2026; see [the folder at the last commit that had them](https://github.com/eric15342335/metax-thead-llm-serving/tree/123f5b7096f126271d7955f92fb338673468bf77/projects/metax-runtime).
 - `logs/`: build, smoke-test and Docker cache-cleanup logs.
 - `upgrade-candidate.json` and `upgrade-runbook.md`: proposed upgrade path for the server. Not executed.
-- `source-build-assessment.md`, `research/`, `source-audit/`: analysis and the inspected sources.
+- `source-build-assessment.md`, `research/`: analysis.
 - `build-status.md`: dated build history.
 
 Docker on this PC keeps the canonical tag. Intermediate containers, tags and 27.58 GB of matching build cache were removed on 27 October; unrelated images and 19.86 GB of unrelated build cache were left alone.
