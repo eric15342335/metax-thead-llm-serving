@@ -31,7 +31,7 @@ Do not start servers from [the deployment history](../history/deepseek-v4-flash.
 
 * **Concurrent long prompts return wrong answers.**
 Four copies of one 32K prompt sent together yielded wrong answers on all 6 finished replies; the same prompt alone answered right.
-Concurrent long prefills also stall decode on sibling requests. Cause is unknown: send long prompts one at a time, or start with `MAX_NUM_SEQS=1`.
+Concurrent long prefills also stall decode on sibling requests. Cause is an open question: send long prompts one at a time, or start with `MAX_NUM_SEQS=1`.
 * **Near-full-context prompts can return empty.**
 One prompt around 1M tokens gave an empty answer while synthetic tests up to 262K passed. Raising the context limit does not fix it.
 * **Unaligned sequence limits decode about 7x slower.**

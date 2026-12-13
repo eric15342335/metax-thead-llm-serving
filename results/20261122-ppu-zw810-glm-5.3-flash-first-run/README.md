@@ -70,7 +70,7 @@ The first 16K-output EAGLE 3/1/4 case completed all four requests naturally at 3
 The second 4K-output EAGLE 3/1/4 case completed all 16 requests at 39.28 output tokens/s and 25.58 ms median TPOT, with eight natural stops. Recorded in eagle-314-c1-r2.tar.
 Across three 4K-output C1 runs, EAGLE 3/1/4 averaged 38.48 output tokens/s, 16.3% below the original 1M non-speculative baseline. All 48 requests completed. Natural stops totaled 24/48 versus 21/48 on the original baseline. The matched 256K non-speculative control is still pending.
 
-The third 16K-output run finished all four requests naturally at 40.27 output tokens/s. The next C8 workload crashed the overlap-enabled EAGLE 3/1/4 scheduler with a 24-versus-8 tensor shape mismatch. C16 through C256 did not run. The 5/1/6 handoff hit address already in use before initialization. That is a launch failure and does not test that configuration. Both logs and the completed 3/1/4 measurements are in eagle-314-256k-and-516-start.tar. KDA startup proceeded independently.
+The third 16K-output run finished all four requests naturally at 40.27 output tokens/s. The next C8 workload crashed the overlap-enabled EAGLE 3/1/4 scheduler with a 24-versus-8 tensor shape mismatch. C16 through C256 did not run. The 5/1/6 handoff hit address already in use before initialization. That is a launch failure, which leaves that configuration open. Both logs and the completed 3/1/4 measurements are in eagle-314-256k-and-516-start.tar. KDA startup proceeded independently.
 
 ## KDA and KV pool tuning
 
