@@ -5,11 +5,13 @@
 import { LineChart } from "echarts/charts";
 import { AriaComponent, GridComponent, LegendComponent, MarkLineComponent, TooltipComponent } from "echarts/components";
 import * as echarts from "echarts/core";
+import { LabelLayout } from "echarts/features";
 import { SVGRenderer } from "echarts/renderers";
 import type { ChartArm, ChartPoint, ChartSpec, Metric } from "../lib/chart-spec.ts";
 
 echarts.use([
   LineChart,
+  LabelLayout,
   AriaComponent,
   GridComponent,
   LegendComponent,
@@ -33,12 +35,12 @@ interface Def {
 const one = (v: number) => v.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const msText = (v: number) => (v < 10 ? one(v) : Math.round(v).toLocaleString("en-US"));
 const DEFS: Record<Exclude<Metric, "pareto">, Def> = {
-  output: { axis: "Output tok/s (higher better)", value: (p) => p.output, text: one, lower: false },
-  input: { axis: "Input tok/s (higher better)", value: (p) => p.input, text: one, lower: false },
-  ttft: { axis: "TTFT ms (lower better)", value: (p) => p.ttft50, text: msText, lower: true },
-  tpot: { axis: "TPOT p50 ms (lower better)", value: (p) => p.tpot, text: msText, lower: true },
+  output: { axis: "Output tok/s, higher is better", value: (p) => p.output, text: one, lower: false },
+  input: { axis: "Input tok/s, higher is better", value: (p) => p.input, text: one, lower: false },
+  ttft: { axis: "TTFT ms, lower is better", value: (p) => p.ttft50, text: msText, lower: true },
+  tpot: { axis: "TPOT p50 ms, lower is better", value: (p) => p.tpot, text: msText, lower: true },
   latency: {
-    axis: "Req latency p50 s (lower better)",
+    axis: "Request latency p50 s, lower is better",
     value: (p) => p.latency,
     text: (v) => v.toFixed(2),
     lower: true,
@@ -121,10 +123,18 @@ function option(spec: ChartSpec, metric: Metric) {
       textStyle: { color: c.text, fontSize: 12 },
       pageTextStyle: { color: c.secondary },
       selected: Object.fromEntries(spec.arms.map((a, i) => [a.label, i < MAX_LINES])),
-      show: spec.arms.length > 1,
+      show: spec.arms.length > 1 || metric === "ttft",
     },
-    // Room above the plot for the legend row, then the y-axis name and a marked level's label.
-    grid: { left: 8, right: 16, top: spec.arms.length > 1 ? 64 : 36, bottom: 8, containLabel: true },
+    // ECharts 6 keeps tick labels and axis names inside the box (outerBoundsContain: all);
+    // the top leaves room for the legend and for a marked level's label.
+    grid: {
+      left: 4,
+      right: 12,
+      top: (spec.arms.length > 1 || metric === "ttft" ? 36 : 12) + (spec.mark && metric === "output" ? 20 : 0),
+      bottom: 4,
+      outerBoundsMode: "same" as const,
+      outerBoundsContain: "all" as const,
+    },
     tooltip: {
       backgroundColor: c.surface,
       borderColor: c.border,
@@ -150,9 +160,9 @@ function option(spec: ChartSpec, metric: Metric) {
       },
       xAxis: {
         type: "value" as const,
-        name: "TPOT p50 ms (lower better)",
+        name: "TPOT p50 ms, lower is better",
         nameLocation: "middle" as const,
-        nameGap: 28,
+        nameGap: 26,
         nameTextStyle: axisText,
         axisLabel: axisText,
         splitLine: { show: false },
@@ -160,8 +170,11 @@ function option(spec: ChartSpec, metric: Metric) {
       },
       yAxis: {
         type: "value" as const,
-        name: "Output tok/s (higher better)",
-        nameTextStyle: { ...axisText, align: "left" as const },
+        name: "Output tok/s, higher is better",
+        nameLocation: "middle" as const,
+        nameRotate: 90,
+        nameGap: 44,
+        nameTextStyle: axisText,
         axisLabel: axisText,
         splitLine,
         min: 0,
@@ -177,15 +190,18 @@ function option(spec: ChartSpec, metric: Metric) {
           color: c.muted,
           fontSize: 11,
           fontFamily: c.mono,
-          formatter: (p: { data: number[] }) => ([1, 8, 64].includes(p.data[2]) ? String(p.data[2]) : ""),
+          formatter: (p: { data: number[] }) => ([1, 8, 64].includes(p.data[2]) ? `c=${p.data[2]}` : ""),
         },
+        // ECharts hides a point label that would cover another rather than printing both.
+        labelLayout: { hideOverlap: true },
         markLine:
           i === 0
             ? {
                 silent: true,
                 symbol: "none",
                 lineStyle: { color: c.muted, type: "dashed" as const },
-                label: { color: c.muted, formatter: "{c} ms" },
+                // Along the line near the x axis, clear of the point labels at the top.
+                label: { color: c.muted, formatter: "{c} ms", position: "insideStartTop" as const, fontSize: 11 },
                 data: [{ xAxis: 50 }, { xAxis: 100 }],
               }
             : undefined,
@@ -212,17 +228,25 @@ function option(spec: ChartSpec, metric: Metric) {
               silent: true,
               symbol: "none",
               lineStyle: { color: c.muted, type: "dashed" as const },
-              label: { color: c.secondary, formatter: spec.mark.text, position: "end" as const, fontSize: 11 },
+              // Above the plot, ending (or starting) at the line so it stays inside the chart.
+              label: {
+                color: c.secondary,
+                formatter: spec.mark.text,
+                position: "end" as const,
+                align: levels.indexOf(spec.mark.level) > levels.length / 2 ? ("right" as const) : ("left" as const),
+                fontSize: 11,
+              },
               data: [{ xAxis: String(spec.mark.level) }],
             }
           : undefined,
     };
     if (metric !== "ttft") return [main];
     return [
-      main,
+      // One arm: the legend names only the percentile, which is what solid and dashed mean.
+      { ...main, name: spec.arms.length > 1 ? `${arm.label} p50` : "TTFT p50" },
       {
         ...main,
-        name: arm.label,
+        name: spec.arms.length > 1 ? `${arm.label} p95` : "TTFT p95",
         ...style(i),
         lineStyle: { width: 2, type: "dashed" as const },
         symbol: "none",
@@ -242,9 +266,9 @@ function option(spec: ChartSpec, metric: Metric) {
       type: "category" as const,
       data: levels.map(String),
       boundaryGap: false,
-      name: "Concurrent requests",
+      name: "Concurrent requests (each step doubles)",
       nameLocation: "middle" as const,
-      nameGap: 28,
+      nameGap: 26,
       nameTextStyle: axisText,
       axisLabel: axisText,
       axisTick: { show: false },
@@ -252,8 +276,11 @@ function option(spec: ChartSpec, metric: Metric) {
     },
     yAxis: {
       type: "value" as const,
-      name: metric === "ttft" ? "TTFT ms, p50 solid, p95 dashed (lower better)" : def.axis,
-      nameTextStyle: { ...axisText, align: "left" as const },
+      name: def.axis,
+      nameLocation: "middle" as const,
+      nameRotate: 90,
+      nameGap: 44,
+      nameTextStyle: axisText,
       axisLabel: axisText,
       splitLine,
       min: 0,
@@ -269,7 +296,10 @@ export function draw(el: HTMLElement, spec: ChartSpec, metric: Metric = spec.met
   const entry = charts.get(el);
   const chart = entry?.chart ?? echarts.init(el, undefined, { renderer: "svg" });
   charts.set(el, { chart, spec, metric });
-  chart.setOption(option(spec, metric) as echarts.EChartsCoreOption, true);
+  const opt = option(spec, metric);
+  chart.setOption(opt as echarts.EChartsCoreOption, true);
+  // The axis names, for the screenshot check that every chart shows both.
+  el.dataset.axisNames = JSON.stringify([opt.xAxis.name, opt.yAxis.name]);
 }
 
 function init(): void {
