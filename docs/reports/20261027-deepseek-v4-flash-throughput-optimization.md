@@ -1,6 +1,6 @@
 # Throughput optimization ledger (historical)
 
-Closed 28 October 2026. Current state and known problems: [DeepSeek README](../../projects/deepseek/README.md). How to run the server: [server runbook](../../serve/c550/README.md). Final suite results: [comprehensive serving report](20261027-deepseek-v4-flash-comprehensive-serving.md). The sections below are dated observations, not current instructions.
+Closed 28 October 2026. Current state and known problems: [DeepSeek README](../models/deepseek-v4-flash.md). How to run the server: [server runbook](../../serve/c550/README.md). Final suite results: [comprehensive serving report](20261027-deepseek-v4-flash-comprehensive-serving.md). The sections below are dated observations, not current instructions.
 
 ## Status — 27 October 2026, 22:56 HKT
 

@@ -30,4 +30,6 @@ Decision required: May I restrict the shared package helper to the H3-required b
 
 ## Container Tarball Audit (27 November 2026, `[INSPECTED]` / `[UNTESTED]`)
 
-`sglang_0.5.19-maca.ai3.10.1.13` (`512ddff883`) is the only downloaded tarball that bundles MiniMax-H3 diffusion (`sglang/multimodal_gen/`, 66 files, `FL2VA`/`Ref2VA` + block-FP8 DiT load fix); `vllm-metax_0.30.0` contains zero `vllm_omni` files. Pending the KMD `3.8.30` gate; watch for upstream silent corruption under `--use-fsdp-inference` on BF16 `FL2VA` (`sglang #34227`) and fall back to `--dit-layerwise-offload` if `ffmpeg` / frame checks show artifacts. Details: [projects/metax-runtime/tarball-audit.md](../../docs/reports/20261127-c550-runtime-tarball-audit.md).
+`sglang_0.5.19-maca.ai3.10.1.13` (`512ddff883`) is the only downloaded tarball that bundles MiniMax-H3 diffusion (`sglang/multimodal_gen/`, 66 files, `FL2VA`/`Ref2VA` + block-FP8 DiT load fix); `vllm-metax_0.30.0` contains zero `vllm_omni` files. Pending the KMD `3.8.30` gate; watch for upstream silent corruption under `--use-fsdp-inference` on BF16 `FL2VA` (`sglang #34227`) and fall back to `--dit-layerwise-offload` if `ffmpeg` / frame checks show artifacts. Details: [projects/metax-runtime/tarball-audit.md](../reports/20261127-c550-runtime-tarball-audit.md).
+
+Recipes: [C550](../../serve/c550/README.md), [PPU-ZW810](../../serve/ppu-zw810/README.md).

@@ -1,5 +1,7 @@
 # GLM-5.3-Flash W8A8 on PPU
 
+Recipes: [C550](../../serve/c550/README.md), [PPU-ZW810](../../serve/ppu-zw810/README.md).
+
 24 November C550 near-256K prefill memory measurement and 0.85 budget decision: [evidence](../../results/20261124-c550-glm-5.3-flash-prefill-memory/README.md).
 
 **Start here: [server runbook](../../serve/ppu-zw810/README.md).**
@@ -7,7 +9,7 @@
 From Git Bash at the workspace root:
 
 ```bash
-bash projects/glm/server/bootstrap.sh 31317 8000
+bash serve/ppu-zw810/glm-5.3-flash/bootstrap.sh 31317 8000
 ```
 
 The first port is SSH; the second is SGLang's API. Defaults match the current
@@ -32,7 +34,7 @@ The `glm-5.3-flash-w8a8` profile now pins the capture list, and the full benchma
 is in [evidence/glm53-flash-graphfix-bench-20261122/](../../results/20261122-c550-glm-5.3-flash-vllm-graphfix-bench/README.md):
 36 output tok/s at batch 1 against 12 before, peaking at 1,791 tok/s with 256 clients, which is why the
 profile's `MAX_NUM_SEQS` default is 256.
-Speculative decoding (`NextN`/MTP/EAGLE) remains `[UNTESTED]` on C550: `sglang_0.5.19` (`512ddff883`) bundles `Glm5NextForConditionalGenerationNextN` (keep `MX_ENABLE_KDA_PROJECTION_FUSION=0` initially and test both C1 and C8 against the PPU 24-vs-8 shape crash), while `vllm-metax_0.30.0` (`fa7ea7`) comments out `Glm5NextMTP` ([tarball audit](../../docs/reports/20261127-c550-runtime-tarball-audit.md)).
+Speculative decoding (`NextN`/MTP/EAGLE) remains `[UNTESTED]` on C550: `sglang_0.5.19` (`512ddff883`) bundles `Glm5NextForConditionalGenerationNextN` (keep `MX_ENABLE_KDA_PROJECTION_FUSION=0` initially and test both C1 and C8 against the PPU 24-vs-8 shape crash), while `vllm-metax_0.30.0` (`fa7ea7`) comments out `Glm5NextMTP` ([tarball audit](../reports/20261127-c550-runtime-tarball-audit.md)).
 
 On eight ZW810 PPUs, the 22 November experiments are in
 [evidence/20261122-zw810/](../../results/20261122-ppu-zw810-glm-5.3-flash-first-run/README.md). A rerun the same day on a fresh
@@ -72,6 +74,6 @@ Remote personal scripts/logs/RAM live under `/root/glm-ppu-validation`.
 The unsupported PCCL workaround uses an isolated library copy and private IPC
 files under `/root/pc`; installed vendor libraries remain unchanged.
 
-[Exact TP8 cache arithmetic and limits](../../docs/reports/20261028-glm-5.3-flash-memory-arithmetic.md): C1/1M tensor payloads.
+[Exact TP8 cache arithmetic and limits](../reports/20261028-glm-5.3-flash-memory-arithmetic.md): C1/1M tensor payloads.
 
 28 October 2026 shutdown: server and RAM keeper stopped at user request. A later launch must stage a new RAM checkpoint. Persistent checkpoint and local evidence retained.

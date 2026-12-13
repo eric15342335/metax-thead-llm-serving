@@ -1,5 +1,7 @@
 # Qwen3.8-Flash-Next W8A8 on 4 PPU-ZW810
 
+Recipes: [C550](../../serve/c550/README.md), [PPU-ZW810](../../serve/ppu-zw810/README.md).
+
 Text, image and tool-call serving of `Qwen4ExpForConditionalGeneration` (`qwen4_exp`) with the
 vllm-sail 0.31.1 PPU runtime at `/opt/qwen38-vllm-20261022`, tensor parallel 4. First served
 17 November 2026 on the instance at SSH port 31558.
