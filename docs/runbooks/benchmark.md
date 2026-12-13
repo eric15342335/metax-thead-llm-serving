@@ -19,6 +19,6 @@ It writes only under `--output`, which must not exist yet: `manifest.json` (argu
 3. Write a short `README.md` covering what ran, on what, and what it showed.
 4. Generate charts and tables: `.venv-benchmark-checks/Scripts/python.exe lib/plot_bench.py results/<run> --output results/<run>` (pass multiple folders and `--series` labels for a comparison; at most eight lines per chart).
 5. Regenerate the index: `python tools/results/index.py`, which writes `results/index.json`, `index.csv`, and `README.md`, and refreshes the root `README.md`'s current-runs table.
-6. Run the checks: `python tools/quality/layout.py . --allowlist tools/quality/layout-allowlist.txt` and `python tools/quality/linkcheck.py --allowlist tools/quality/layout-allowlist.txt`.
+6. Run the checks. They read `git ls-files`, so stage the new folder first with `git add -N results/<run>`. Then: `python tools/quality/layout.py . --allowlist tools/quality/layout-allowlist.txt` and `python tools/quality/linkcheck.py --allowlist tools/quality/layout-allowlist.txt`.
 7. Check the site page: the site builds every run's page from `results/*/run.yaml`, so no site code changes; `cd site && bun run build` shows the new page.
 8. Commit the run folder and the three index files in one commit.
