@@ -20,6 +20,8 @@ Checks: Ruff (E, F, I, B, UP; I covers import sorting), Ruff format, Pylint defa
 
 The gate certifies only the files it checks. It does not cover historical experiment scripts or vendor packages.
 
+A checked file that imports a package this environment does not hold, because it runs only on a GPU host, marks that import line and nothing wider: `# type: ignore[import-not-found]  # pylint: disable=import-error`. The rest of the file is still checked. Current cases: `sglang` in `lib/shared_ram_hicache.py` and `llmcompressor` in `serve/c550/diffusiongemma/quantize_w8a8.py` (whose `AutoProcessor.from_pretrained` call also carries `# type: ignore[no-untyped-call]`, because `transformers` is untyped there).
+
 Every call, with or without `-Files`, also runs `duplicates.py` over the whole workspace. It fails when two code files (`.py`, `.sh`, `.ps1`, `.env`) are byte-identical, or when pyscn finds near-identical Python code (similarity 0.8 or more) in two different files.
 
 - **Scope:** files git would track. Folders named `results`, `remote-results`, `evidence`, `remote-evidence` or `research` are skipped, as is `docs/`. Copies there are records of what ran.

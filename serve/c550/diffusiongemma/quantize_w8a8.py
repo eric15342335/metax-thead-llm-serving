@@ -30,9 +30,9 @@ from __future__ import annotations
 import argparse
 
 import torch
-from llmcompressor import oneshot
-from llmcompressor.modeling.moe.linearize import load_quantizable_moe
-from llmcompressor.modifiers.quantization import QuantizationModifier
+from llmcompressor import oneshot  # type: ignore[import-not-found]  # pylint: disable=import-error
+from llmcompressor.modeling.moe.linearize import load_quantizable_moe  # type: ignore[import-not-found]  # pylint: disable=import-error
+from llmcompressor.modifiers.quantization import QuantizationModifier  # type: ignore[import-not-found]  # pylint: disable=import-error
 from transformers import AutoProcessor
 from transformers.models.diffusion_gemma.modeling_diffusion_gemma import (
     DiffusionGemmaForBlockDiffusion,
@@ -73,7 +73,7 @@ def quantize(source: str, destination: str, device_map: str) -> None:
     oneshot(model=model, recipe=build_recipe())
 
     model.save_pretrained(destination, save_compressed=True)
-    AutoProcessor.from_pretrained(source).save_pretrained(destination)
+    AutoProcessor.from_pretrained(source).save_pretrained(destination)  # type: ignore[no-untyped-call]
 
 
 def main() -> int:
