@@ -289,13 +289,15 @@ h1#_top {
 .lab .tabs button:hover {
   background: var(--lab-hover);
 }
-/* The pressed button: accent text on the accent tint, plus a 2px accent bar, so it stands
-   apart from the others in both themes (the bar is the 3:1 indicator). */
+/* The pressed button, the same everywhere: accent text on the accent tint inside a 2px
+   accent outline drawn within its own cell (so it never reads as marking the next row
+   of a wrapped group). The outline is the 3:1 indicator. */
 .lab .tabs button[aria-pressed="true"] {
   color: var(--lab-accent);
   background: var(--sl-color-accent-low);
   font-weight: 600;
-  box-shadow: inset 0 -2px 0 var(--lab-accent) !important;
+  outline: 2px solid var(--lab-accent);
+  outline-offset: -2px;
 }
 
 /* Checkboxes drawn with a 3:1 outline in both themes; checked is the accent with a tick. */
@@ -334,23 +336,49 @@ h1#_top {
   font-weight: 600;
 }
 
-/* Expressive Code: the copy button stays visible, not only on hover. */
+/* Expressive Code: the copy button stays visible, not only on hover, and a scrolling
+   command keeps clear of it. */
 .expressive-code .copy button {
   opacity: 0.75 !important;
+}
+.expressive-code .frame pre > code {
+  padding-inline-end: 3rem;
+}
+
+/* Inline code: tight padding, and a code span never breaks inside itself. */
+.sl-markdown-content :not(pre) > code {
+  padding: 0.0625rem 0.1875rem;
+  white-space: nowrap;
+}
+
+/* Starlight's sidebar fades at the bottom while there is more of it below. */
+@property --fade-y {
+  syntax: "<length>";
+  initial-value: 0px;
+  inherits: false;
+}
+@keyframes sidebar-cue {
+  0%,
+  92% {
+    --fade-y: 3rem;
+  }
+  100% {
+    --fade-y: 0px;
+  }
+}
+.sidebar-pane {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--fade-y)), transparent);
+  animation: sidebar-cue linear both;
+}
+/* Separate rule: the minifier would fold the timeline into the shorthand above. */
+nav .sidebar-pane {
+  animation-timeline: scroll(self block);
 }
 .lab .chart {
   width: 100%;
 }
 .lab .chart-note {
   display: none;
-}
-/* The Pareto view's note on its dashed reference lines, shown only with that view. */
-.lab .pareto-note {
-  display: none;
-  margin: 0.25rem 0 0;
-}
-.lab .chart[data-metric="pareto"] + .pareto-note {
-  display: block;
 }
 .lab .panel {
   border: 1px solid var(--lab-border);
