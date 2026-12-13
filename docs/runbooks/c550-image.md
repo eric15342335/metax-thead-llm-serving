@@ -1,9 +1,9 @@
 # Refreshing a MetaX MACA image
 
-One build that takes any MetaX MACA image and returns an upload tarball with Ubuntu
+This build takes any MetaX MACA image and returns an upload tarball with Ubuntu
 updates, current Python packages, a MetaX-enabled `nvtop`, and optionally an SGLang
-branch installed over the vendor's own build. It is meant to be rerun for the next
-vendor image rather than copied and edited.
+branch installed over the vendor's build. Rerun it for the next vendor image instead
+of copying and editing it.
 
 ```powershell
 ./serve/c550/runtimes/maca-image/refresh.ps1 `
@@ -13,75 +13,72 @@ vendor image rather than copied and edited.
     -OutputTar serve/c550/runtimes/images/sglang-0.5.21.tar
 ```
 
-For an image that is not SGLang, pass `-SglangBranch ''`; the updates, the pip
-upgrades and `nvtop` still apply. Add `-BaseTar <path>` when the base image is not
-loaded yet and the script should load it first.
+For a non-SGLang image, pass `-SglangBranch ''`; the updates, pip upgrades and `nvtop`
+still apply. Add `-BaseTar <path>` if the base image is not loaded yet so the script
+loads it first.
 
 ## When the panel refuses the upload
 
-`解析镜像文件失败: 系统错误` (failed to parse image file: system error) reads like a
-complaint about the archive, and it usually is not one. The panel takes the file in
-chunks and assembles them, so a dropped upload leaves a truncated tar that then fails
-to parse. The same upload failing again said so outright: `incomplete upload chunks:
-got 0 chunks with max index -1`. Treat both messages as the upload, not the file.
+`解析镜像文件失败: 系统错误` (failed to parse image file: system error) sounds like a
+bad archive, but it usually means the upload broke. The panel receives the file in
+chunks and assembles them, so a dropped upload leaves a truncated tar that fails to
+parse. When the same upload failed again, the error was explicit: `incomplete upload
+chunks: got 0 chunks with max index -1`. Treat both errors as upload failures, not bad
+files.
 
-Test the archive's shape before changing how it is built, because it costs minutes
-rather than a 15 GB upload. Build an image on top of `alpine`, save it, and upload the
-3.5 MB result. Three such images went through this panel untouched: OCI media types,
-Docker schema 2 media types, and a bare `name:tag` with no registry path. So the parser
-accepts all of those, and a nested index and `zstd` layers appear in vendor tarballs
-that import. `--provenance=false` on the build and `--platform linux/amd64` on the save
-are still worth keeping, since they hold the archive to the single `linux/amd64`
-manifest the vendor tarballs carry, but neither one cures an import error.
+Test the archive's shape before changing the build process. Building on `alpine`,
+saving it, and uploading the 3.5 MB result takes minutes instead of a 15 GB upload.
+Three such test images imported through this panel untouched: OCI media types, Docker
+schema 2 media types, and a bare `name:tag` with no registry path. Vendor tarballs that
+import also use a nested index and `zstd` layers. Keep `--provenance=false` on the build
+and `--platform linux/amd64` on the save so the archive matches the single
+`linux/amd64` manifest in vendor tarballs, though neither flag fixes an import error.
 
-What does help is a smaller file, because it is fewer chunks to lose. Flattening the
-image collapses the layers into one and drops whatever earlier layers had already
-overwritten. On this image it recovered 2.3 GB of 46.9 GB, which is not enough to
-matter.
+A smaller file helps because there are fewer chunks to lose. Flattening the image
+collapses its layers into one and drops overwritten data from earlier layers. On this
+image, it recovered 2.3 GB of 46.9 GB, which is not enough to matter.
 
 ## Building inside an instance instead of uploading
 
-`refresh-in-instance.sh` runs the Dockerfile's steps in a running platform instance,
-so the result becomes a new image through the panel's save-as-image button and no
-archive is uploaded at all. Copy it and `safe_upgrade.py` to `/root/maca-refresh/` and
-run it there; it leaves the same evidence files the Dockerfile does, and the panel
-captures `/root` along with the rest of the container filesystem. The SGLang install is
-editable, so `$WORKSPACE/sglang-src` has to stay where it is for the image to import it.
+`refresh-in-instance.sh` runs the Dockerfile's steps inside a running platform instance.
+You then save the result through the panel's save-as-image button without uploading an
+archive. Copy `refresh-in-instance.sh` and `safe_upgrade.py` to `/root/maca-refresh/`
+and run the script there. It writes the same evidence files as the Dockerfile, and the
+panel captures `/root` with the rest of the container filesystem. Because the SGLang
+install is editable, `$WORKSPACE/sglang-src` must remain in place for the image to
+import it.
 
-The instance's network decides how the script fetches its sources. An instance reaches
-`mirrors.aliyun.com` and `codeload.github.com` directly, with no proxy configured and
-none needed, and `pip` already points at the Aliyun PyPI mirror over plain HTTP with a
-matching `trusted-host`. `github.com` itself times out, so a `git clone` hangs where a
-`codeload.github.com` tarball succeeds, and the script fetches both SGLang and nvtop
-that way. Unpacking the SGLang tree at `$WORKSPACE/sglang-src` beforehand skips its
-download. Note that `curl`, `git` and `cmake` are absent from the vendor image while
-`wget` is present, so a connectivity check written with `curl` reports a failure that
-says nothing about the network.
+An instance reaches `mirrors.aliyun.com` and `codeload.github.com` directly, with no
+proxy configured or needed. `pip` already uses the Aliyun PyPI mirror over plain HTTP
+with a matching `trusted-host`. Because `github.com` times out, `git clone` hangs where
+a `codeload.github.com` tarball succeeds, so the script downloads both SGLang and nvtop
+as tarballs. Unpacking the SGLang tree at `$WORKSPACE/sglang-src` beforehand skips the
+SGLang download. The vendor image includes `wget` but not `curl`, `git` or `cmake`, so a
+connectivity check written with `curl` fails even if the network is fine.
 
 ## The rule that protects the vendor's work
 
 MetaX compiles its own `torch`, `flashinfer`, `flash_attn` and MACA kernel wheels.
 Installing any of them from PyPI silently swaps a MACA build for a CUDA build, which
-cannot run on a C550 or a PPU. Some of those wheels carry no vendor marker in their
-version at all — `torchao`, `torchcodec`, `torch_memory_saver` and `humming-kernels`
-look like ordinary PyPI packages — so the only dependable signal is what their
-compiled extensions link against.
+cannot run on a C550 or a PPU. `torchao`, `torchcodec`, `torch_memory_saver` and
+`humming-kernels` carry no vendor marker in their version and look like ordinary PyPI
+packages, so the only dependable signal is what their compiled extensions link against.
 
-`safe_upgrade.py` reads every installed distribution's `.so` files and pins the
-package when any of these holds:
+`safe_upgrade.py` inspects the `.so` files of every installed distribution and pins a
+package if any of these conditions apply:
 
 | Reason | What it catches |
 | --- | --- |
-| vendor version string (`maca`, `metax`, `mcoplib`) | `torch`, `triton`, `flash_attn_3`, `mcoplib`, 30-odd more |
+| vendor version string (`maca`, `metax`, `mcoplib`) | `torch`, `triton`, `flash_attn_3`, `mcoplib`, and 30-odd more |
 | links the MACA runtime, libtorch or CUDA | the wheels above that PyPI would replace with CUDA builds |
 | vendor or CUDA namespace (`mx*`, `maca*`, `nvidia-*`, `cuda-*`) | the SDK's own Python packages and the bundled CUDA libraries |
-| ABI frozen (`numpy`) | numpy 1.x → 2.x breaks every extension compiled against 1.x |
-| conda toolchain | pip-upgrading conda's own stack breaks the environment manager |
+| ABI frozen (`numpy`) | upgrading numpy from 1.x to 2.x breaks every extension compiled against 1.x |
+| conda toolchain | upgrading conda's own stack with pip breaks the environment manager |
 
-Everything else is upgraded as far as the dependency graph allows: the declared
-requirements of the installed distributions become pip constraints, so the result is
-the newest *self-consistent* environment. "Latest of each" would walk straight past
-the exact pins the vendor tested, which is not an upgrade but a different image.
+Everything else is upgraded as far as the dependency graph allows. The declared
+requirements of the installed distributions become pip constraints, giving the newest
+self-consistent environment. Taking the latest version of each package would bypass the
+exact pins the vendor tested and turn the build into a different image.
 
 Run `safe_upgrade.py classify` against any image to see the split without changing
 anything:
@@ -93,32 +90,32 @@ Get-Content -Raw serve/c550/runtimes/maca-image/safe_upgrade.py |
 
 ## nvtop
 
-Built from the commit this workspace has run on C550 hosts, with
+The build compiles nvtop from the commit this workspace has run on C550 hosts with
 `-DMETAX_SUPPORT=ON`, following [docs/runbooks/nvtop-metax.md](nvtop-metax.md).
-The compiler and cmake live in a build stage that is discarded, so the shipped image
-gains the binary at `/usr/local/bin/nvtop` and three runtime libraries, not a
-toolchain. A packaged `/usr/bin/nvtop`, if the base has one, is left in place.
+The compiler and cmake live in a discarded build stage, so the final image adds
+`/usr/local/bin/nvtop` and three runtime libraries without a toolchain. If the base
+image already has a packaged `/usr/bin/nvtop`, it stays in place.
 
 ## What the build records inside the image
 
-Under `/sgl-workspace/`, for reading on the GPU host after upload:
+Written under `/sgl-workspace/` for inspection on the GPU host after upload:
 
-- `maca-held.txt` — the MACA SDK packages held before `apt-get upgrade`
-- `apt-before.txt`, `apt-after.txt`, `apt-changed.txt` — dpkg versions either side
-- `pip-before.txt`, `pip-after.txt`, `pip-changed.txt` — pip versions either side
-- `pip-pinned.txt` — the pin verdict and the reason for each package
-- `pip-constraints.txt` — the constraints the upgrade actually ran under
+- `maca-held.txt`: MACA SDK packages held before `apt-get upgrade`.
+- `apt-before.txt`, `apt-after.txt`, `apt-changed.txt`: dpkg versions before, after and changed.
+- `pip-before.txt`, `pip-after.txt`, `pip-changed.txt`: pip versions before, after and changed.
+- `pip-pinned.txt`: pin verdict and reason for each package.
+- `pip-constraints.txt`: constraints used for the upgrade.
 
 ## What this does not establish
 
-The PC has no MetaX GPU, so the build verifies imports, that every dependency
-conflict left is one a pin explains, and that no pinned package moved. It does not run a kernel. The MACA runtime segfaults on
-a deep import here (`mctlassEx`: "get device failed"), which is the absence of a
-device, not a defect — so serving, and anything touching a kernel, is first proven by
-the smoke gate on the GPU host.
+The PC has no MetaX GPU, so the build verifies imports, confirms that no pinned package
+moved, and checks that a pin explains every remaining dependency conflict. It does not
+run a kernel. A deep import segfaults in the MACA runtime here (`mctlassEx`: "get device
+failed") because no device is present, not because of a defect. Serving and anything
+touching a kernel are first proven by the smoke gate on the GPU host.
 
-Some of a new SGLang branch's declared pins cannot be satisfied without undoing the
-vendor's work: `sglang-kernel` is the clearest case, where the branch asks for a
-version MetaX has not published a MACA build of. Those stay as the image has them and
-are listed in `pip-pinned.txt`; a missing kernel symbol shows up on the GPU host, not
-here.
+Some declared pins on a new SGLang branch cannot be satisfied without undoing the
+vendor's work. `sglang-kernel` is the clearest case: the branch asks for a version that
+MetaX has not published as a MACA build. Those packages stay at the versions already in
+the image and are listed in `pip-pinned.txt`. A missing kernel symbol shows up on the
+GPU host, not here.
