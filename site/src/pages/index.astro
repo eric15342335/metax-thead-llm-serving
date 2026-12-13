@@ -11,6 +11,7 @@ import { crossover, newestFirst, recommended } from "../lib/views.ts";
 const { runs, byId } = await allRuns();
 const gpus = [...new Set(runs.map((r) => r.gpu.name))].sort();
 const perGpu = gpus.map((g) => `${count(runs.filter((r) => r.gpu.name === g).length)} ${g === "c550" ? "C550" : "PPU-ZW810"}`);
+const rowsOn = (gpu: string) => setups.filter((s) => s.run.gpu.name === gpu).length + missing.filter((r) => r.gpu.name === gpu).length;
 const latest = [...runs].sort(newestFirst)[0];
 const RUNBOOKS: Record<string, string> = { "glm-5.3-flash": "/runbooks/deploy-glm/" };
 
@@ -57,30 +58,34 @@ const archived = runs.length - currentRuns.length;
       for engineers and coding agents.
     </p>
     <div class="metabar mono">
-      <span>{runs.length} runs · {perGpu.join(" · ")} · Latest: {latest?.date}</span>
-      <span class="quick">
-        <a href={url("/results/")}>Compare results →</a> · <a href={url("/runbooks/deploy-glm/")}>Deploy runbook →</a> ·
-        <a href={url("/hardware/c550/")}>Hardware notes →</a> · <a href={url("/results/runs.json")}>runs.json</a>
-      </span>
+      <div class="seps"><ul><li>{runs.length} runs</li>{perGpu.map((t) => <li>{t}</li>)}<li>Latest: {latest?.date}</li></ul></div>
+      <div class="seps quick">
+        <ul>
+          <li><a href={url("/results/")}>Compare results →</a></li>
+          <li><a href={url("/runbooks/deploy-glm/")}>Deploy runbook →</a></li>
+          <li><a href={url("/hardware/c550/")}>Hardware notes →</a></li>
+          <li><a href={url("/results/runs.json")}>runs.json</a></li>
+        </ul>
+      </div>
     </div>
 
     <section class="section" aria-labelledby="setups">
       <div class="section-head">
         <h2 id="setups">Current Recommended Setups</h2>
         <div class="tabs" data-gpu-tabs role="group" aria-label="Hardware">
-          <button type="button" data-gpu="" aria-pressed="true">All Hardware ({gpus.length})</button>
-          {gpus.map((g) => <button type="button" data-gpu={g} aria-pressed="false">{gpuName(g)}</button>)}
+          <button type="button" data-gpu="" aria-pressed="true">All ({setups.length + missing.length})</button>
+          {gpus.map((g) => <button type="button" data-gpu={g} aria-pressed="false">{gpuName(g)} ({rowsOn(g)})</button>)}
         </div>
       </div>
       <p class="muted small note">
-        Only status=current runs shown. Throughput figures reflect each run's listed workload; verify prompt and output lengths before
-        comparing across rows.
+        Rows with numbers come from current runs, each under its own workload. A model with no current run links its newest run
+        instead.
       </p>
-      <div class="scroll fade" tabindex="0" role="region" aria-label="Scrollable table">
+      <div class="scroll" tabindex="0" role="region" aria-label="Scrollable table">
         <table class="data setups">
           <thead>
             <tr>
-              <th>Hardware</th><th class="sticky">Model</th><th>Stack</th><th>Speculation</th><th>Workload</th>
+              <th>Hardware</th><th>Model</th><th>Stack</th><th>Speculation</th><th>Workload</th>
               <th class="num">c=1 tok/s</th><th class="num">c=8 tok/s</th><th class="num">c=64 tok/s</th><th>Links</th>
             </tr>
           </thead>
@@ -88,17 +93,21 @@ const archived = runs.length - currentRuns.length;
             {
               setups.map((s) => (
                 <tr data-gpu={s.run.gpu.name}>
-                  <td>{hardware(s.run)}</td>
-                  <td class="sticky">{modelName(s.run.model)}</td>
-                  <td class="mono">{stack(s.run)}</td>
-                  <td>{methodName(s.method)} <span class="muted">({s.note})</span></td>
-                  <td>{label(s.comparison.workload?.name ?? "not recorded")}</td>
-                  <td class="num">{tokens(at(s.points, 1)?.output_tok_s)}</td>
-                  <td class="num">{tokens(at(s.points, 8)?.output_tok_s)}</td>
-                  <td class="num">{tokens(at(s.points, 64)?.output_tok_s)}</td>
-                  <td>
-                    <a href={runUrl(s.run.run)}>Run</a>
-                    {RUNBOOKS[s.run.model] && <> · <a href={url(RUNBOOKS[s.run.model])}>Runbook</a></>}
+                  <td class="hw">{hardware(s.run)}</td>
+                  <td class="model">{modelName(s.run.model)}</td>
+                  <td class="mono stack">{stack(s.run)}</td>
+                  <td class="spec">{methodName(s.method)} <span class="secondary">({s.note})</span></td>
+                  <td class="work">{label(s.comparison.workload?.name ?? "not recorded")}</td>
+                  <td class="num c1" data-label="c=1 tok/s">{tokens(at(s.points, 1)?.output_tok_s)}</td>
+                  <td class="num c8" data-label="c=8 tok/s">{tokens(at(s.points, 8)?.output_tok_s)}</td>
+                  <td class="num c64" data-label="c=64 tok/s">{tokens(at(s.points, 64)?.output_tok_s)}</td>
+                  <td class="links">
+                    <div class="seps">
+                      <ul>
+                        <li><a href={runUrl(s.run.run)}>Run</a></li>
+                        {RUNBOOKS[s.run.model] && <li><a href={url(RUNBOOKS[s.run.model])}>Runbook</a></li>}
+                      </ul>
+                    </div>
                   </td>
                 </tr>
               ))
@@ -106,10 +115,16 @@ const archived = runs.length - currentRuns.length;
             {
               missing.map((r) => (
                 <tr data-gpu={r.gpu.name} class="empty">
-                  <td>{hardware(r)}</td>
-                  <td class="sticky">{modelName(r.model)}</td>
-                  <td colspan="7" class="muted">
-                    No current setup. Latest run: <a href={runUrl(r.run)}>{r.title}</a> · {r.date} · <StatusPill status={r.status} />
+                  <td class="hw">{hardware(r)}</td>
+                  <td class="model">{modelName(r.model)}</td>
+                  <td colspan="7" class="muted latest">
+                    <div class="seps">
+                      <ul>
+                        <li>No current setup. Newest run: <a href={runUrl(r.run)}>{r.title}</a></li>
+                        <li>{r.date}</li>
+                        <li><StatusPill status={r.status} /></li>
+                      </ul>
+                    </div>
                   </td>
                 </tr>
               ))
@@ -126,9 +141,12 @@ const archived = runs.length - currentRuns.length;
             <h2 id="featured">Featured Comparison: Speculative Decoding Crossover</h2>
             <a href={url(`/results/?select=${featured.constituents?.join(",")}`)}>Open in Results Index →</a>
           </div>
-          <p class="mono muted small">
-            {modelName(featured.model)} · {hardware(featured)} · {stack(featured)} · Tested {featured.date} · Output tokens/s across concurrency 1–64
-          </p>
+          <div class="seps mono muted small subtitle">
+            <ul>
+              <li>{modelName(featured.model)}</li><li>{hardware(featured)}</li><li>{stack(featured)}</li><li>Tested {featured.date}</li>
+              <li>Output tokens/s across concurrency 1–64</li>
+            </ul>
+          </div>
           <div class="split">
             <div class="split-chart">
               <Chart id="featured-chart" spec={spec} height={320} mobileHeight={260} />
@@ -172,7 +190,9 @@ const archived = runs.length - currentRuns.length;
               <li>
                 <span class="mono muted">{r.date}</span>
                 <a href={runUrl(r.run)}>{r.title}</a>
-                <span class="mono muted">{hardware(r)} · {label(r.kind)}{speculation(r) ? ` · ${methodName(speculation(r))}` : ""}</span>
+                <div class="seps mono muted">
+                  <ul><li>{hardware(r)}</li><li>{label(r.kind)}</li>{speculation(r) && <li>{methodName(speculation(r))}</li>}</ul>
+                </div>
               </li>
             ))
           }
@@ -190,8 +210,8 @@ const archived = runs.length - currentRuns.length;
           <dd class="secondary">Checkpoints, quantization and serving settings per model.</dd>
           <dt><a href={url("/history/glm-5.3-flash/")}>Dated reports and history</a></dt>
           <dd class="secondary">Investigations and bring-up records from {[...runs].sort(newestFirst).at(-1)?.date} to {latest?.date}.</dd>
-          <dt><a href={url("/results/runs.json")}>runs.json</a> · <a href={url("/results/runs.csv")}>runs.csv</a></dt>
-          <dd class="secondary">Every run's metadata and per-concurrency numbers, as one file.</dd>
+          <dt class="seps"><ul><li><a href={url("/results/runs.json")}>runs.json</a></li><li><a href={url("/results/runs.csv")}>runs.csv</a></li></ul></dt>
+          <dd class="secondary">Every run's metadata and per-concurrency numbers, in JSON and in CSV.</dd>
         </dl>
       </div>
     </section>
@@ -219,6 +239,10 @@ const archived = runs.length - currentRuns.length;
   }
   .note {
     margin: 0 0 0.5rem;
+    max-width: none;
+  }
+  .subtitle {
+    margin-top: 0.25rem;
   }
   .setups td:nth-child(-n + 3) {
     white-space: nowrap;
@@ -246,14 +270,14 @@ const archived = runs.length - currentRuns.length;
     grid-template-columns: 1fr 1fr;
     gap: 2rem;
   }
-  .runs li {
+  .runs > li {
     display: grid;
     grid-template-columns: 6.5rem 1fr;
     column-gap: 0.75rem;
     padding: 0.375rem 0;
     border-bottom: 1px solid var(--lab-border);
   }
-  .runs li > :last-child {
+  .runs > li > :last-child {
     grid-column: 2;
     font-size: 0.75rem;
   }
@@ -279,14 +303,51 @@ const archived = runs.length - currentRuns.length;
     .two {
       grid-template-columns: 1fr;
     }
-    .setups .sticky {
-      position: sticky;
-      left: 0;
-      background: var(--lab-canvas);
-      min-width: 8.125rem;
+    /* Phones: each setup is a stacked card, every column visible. */
+    .setups thead {
+      display: none;
     }
-    .fade {
-      mask-image: linear-gradient(to right, #000 92%, transparent);
+    .setups,
+    .setups tbody {
+      display: block;
+    }
+    .setups tbody tr:not([hidden]) {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-areas: "model model hw" "stack spec work" "c1 c8 c64" "links links links";
+      gap: 0.25rem 0.5rem;
+      border: 1px solid var(--lab-border);
+      border-radius: 6px;
+      padding: 0.5rem 0.625rem;
+      margin-bottom: 0.5rem;
+    }
+    .setups tbody tr.empty:not([hidden]) {
+      grid-template-areas: "model model hw" "latest latest latest";
+    }
+    .setups td {
+      border: 0 !important;
+      padding: 0 !important;
+      height: auto !important;
+      white-space: normal !important;
+    }
+    .setups .hw { grid-area: hw; text-align: right; }
+    .setups .model { grid-area: model; font-weight: 500; }
+    .setups .stack { grid-area: stack; }
+    .setups .spec { grid-area: spec; }
+    .setups .work { grid-area: work; }
+    .setups .c1 { grid-area: c1; }
+    .setups .c8 { grid-area: c8; }
+    .setups .c64 { grid-area: c64; }
+    .setups .links { grid-area: links; }
+    .setups .latest { grid-area: latest; }
+    .setups td.num {
+      text-align: left;
+    }
+    .setups td.num::before {
+      content: attr(data-label);
+      display: block;
+      color: var(--lab-muted);
+      font-size: 0.75rem;
     }
   }
 </style>
