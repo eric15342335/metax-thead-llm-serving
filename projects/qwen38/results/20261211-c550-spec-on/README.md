@@ -2,8 +2,8 @@
 
 Short-prompt concurrency benchmark (`--short-max-output 256`, `--short-waves 2`, `--short-min-requests 8`) of `Qwen3.8-Flash-Next` (`jxy/Qwen3.8-Flash-Next-MoE-Quant-W-INT8-PerChannel-A-INT8-PerToken`, 221 GiB RAM-staged) on 4 × MetaX C550 (64 GiB HBM2e each, MACA `3.9.0.31`, KMD `3.8.30`, `vLLM 0.32.0` + `vllm-plugin-fl 0.3.0rc2.post1`).
 
-- Launch script: [../../server/serve-c550.sh](../../server/serve-c550.sh) (`--max-model-len 65536`, `--engram-config '{"cpu_offload": true}'`, `FULL_AND_PIECEWISE` CUDA graphs)
-- Runtime patch: [../../server/vllm-qwen4-exp-unfuse-quant-indexer.diff](../../server/vllm-qwen4-exp-unfuse-quant-indexer.diff) (unfuses `indexer.index_qk_proj` from `qkv_proj` for mixed-quant checkpoints and dispatches `apply_qsa_rope` through `CustomOp`)
+- Launch script: [../../server/serve-c550.sh](../../../../serve/c550/qwen3.8-flash-next/serve-c550.sh) (`--max-model-len 65536`, `--engram-config '{"cpu_offload": true}'`, `FULL_AND_PIECEWISE` CUDA graphs)
+- Runtime patch: [../../server/vllm-qwen4-exp-unfuse-quant-indexer.diff](../../../../serve/c550/qwen3.8-flash-next/vllm-qwen4-exp-unfuse-quant-indexer.diff) (unfuses `indexer.index_qk_proj` from `qkv_proj` for mixed-quant checkpoints and dispatches `apply_qsa_rope` through `CustomOp`)
 - Runs compared: `Spec Off` (`C1`–`C64` in [../20261211-c550-spec-off/](../20261211-c550-spec-off/)) vs `Spec On (MTP=3)` (`C1`–`C16` in this folder)
 
 ## Summary

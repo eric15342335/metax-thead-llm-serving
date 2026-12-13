@@ -7,7 +7,7 @@ vllm-sail 0.31.1 PPU runtime at `/opt/qwen38-vllm-20261022`, tensor parallel 4. 
 | Location | Purpose |
 | --- | --- |
 | [server/serve.sh](server/serve.sh) | The launch command. Copied to `/root/qwen38/scripts/serve.sh`; extra arguments after the RAM folder override its flags |
-| [server/serve-sglang-c550.sh](server/serve-sglang-c550.sh), [server/tp4.env](server/tp4.env) | The SGLang launcher for the MetaX C550 deployment, and the only profile beside its own TP8 defaults. Copied to `/root/qwen38/serve-sglang.sh` |
+| [server/serve-sglang-c550.sh](../../serve/c550/qwen3.8-flash-next/serve-sglang-c550.sh), [server/tp4.env](../../serve/c550/qwen3.8-flash-next/tp4.env) | The SGLang launcher for the MetaX C550 deployment, and the only profile beside its own TP8 defaults. Copied to `/root/qwen38/serve-sglang.sh` |
 | [server/smoke.py](server/smoke.py) | Image, text, thinking and tool-call acceptance test; exits 0 only when all pass |
 | [server/sdpa_repro.py](server/sdpa_repro.py) | Standalone repro of the PyTorch attention hang on PPU (one device) |
 | ../../lib/ram_stage.py | Shared RAM copier, used unchanged |
@@ -50,7 +50,7 @@ leaves the workers.
 ## SGLang on MetaX C550
 
 A second deployment of the same checkpoint, under SGLang 0.5.21 on MetaX C550 cards, launched by
-[server/serve-sglang-c550.sh](server/serve-sglang-c550.sh) (`/root/qwen38/serve-sglang.sh`). Two
+[server/serve-sglang-c550.sh](../../serve/c550/qwen3.8-flash-next/serve-sglang-c550.sh) (`/root/qwen38/serve-sglang.sh`). Two
 configurations are kept, and nothing else:
 
 | Deployment | How to start | Running requests | Mamba slots | `mem-fraction-static` | L3 |

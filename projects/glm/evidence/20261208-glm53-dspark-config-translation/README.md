@@ -65,7 +65,7 @@ keep the DSpark head fields beside it, rename `aux_hidden_state_layer_ids` to
 speculators scaffolding including `auto_map`. The result needs no
 `trust_remote_code` and no `speculators` package.
 
-[dspark_speculators_to_sglang.py](../../scripts/dspark_speculators_to_sglang.py)
+[dspark_speculators_to_sglang.py](../../../../serve/c550/glm-5.3-flash/dspark_speculators_to_sglang.py)
 does it; [config.json](config.json) is what it produced, and the script
 reproduces that file byte for byte.
 

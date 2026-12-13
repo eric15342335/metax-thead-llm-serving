@@ -2,7 +2,7 @@
 # Isolated H3 build; reuse the existing SDK repacker and retain all artifacts.
 set -Eeuo pipefail
 h3_here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-source "$h3_here/../../serve/c550/runtimes/glm-runtime/install-glm-runtime.sh"
+source "$h3_here/../runtimes/glm-runtime/install-glm-runtime.sh"
 PREFIX=${H3_ROOT:-/root/minimax-h3}
 UV=$PREFIX/tools/bin/uv
 export UV_CACHE_DIR=$PREFIX/cache/uv
@@ -35,7 +35,7 @@ clone_source vllm-omni vllm-project/vllm-omni a4ea67a21b20054dacc6e83952f9bd407e
 H3_STEP=repack
 sed -i '/^apache-tvm-ffi==0.1.3.dev11$/d; /^tilelang==0.1.9+maca$/d' "$PREFIX/third_party/vllm-metax/requirements/maca.txt"
 sed -i 's/mcoplib==0.4.11+ga3b69de.maca3.8.0.25.torch2.10/mcoplib==0.4.13+gcdc10b7.maca3.8.2.6.torch2.10/' "$PREFIX/third_party/vllm-metax/requirements/maca_private.txt"
-audio=$h3_here/../../.cache/minimax-h3/vendor/foretoken-13d6c123a1b39a30717433d2516e66f7c7a33f45/deploy/inference-engines/vllm-metax/sdk_audio.py
+audio=$h3_here/../../../.cache/minimax-h3/vendor/foretoken-13d6c123a1b39a30717433d2516e66f7c7a33f45/deploy/inference-engines/vllm-metax/sdk_audio.py
 [ -d "$PREFIX/sdk-wheels" ] || "$SDK_PY" "$audio" "$PREFIX" "$SDK_PY"
 repack_sdk "$PREFIX/sdk-wheels" "$PREFIX/third_party/vllm-metax/requirements/maca_private.txt"
 
