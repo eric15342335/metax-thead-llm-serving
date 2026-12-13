@@ -39,6 +39,7 @@ __pycache__/
 /serve/c550/runtimes/glm-runtime/vendor-wheels/
 /serve/c550/runtimes/glm-runtime/wheels/
 /serve/c550/runtimes/glm-runtime/sources/
+/serve/c550/runtimes/logs/
 /projects/metax-runtime/wheelhouse/
 
 # Raw benchmark and telemetry records: kept on disk, not versioned; the reports and summary files
