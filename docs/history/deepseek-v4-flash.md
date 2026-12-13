@@ -164,7 +164,7 @@ Concurrency 1–64 ran from the PC through SSH forwarding. The high-load compari
 
 Throughput peaked at 448. The 384→448 gain was 2.9%; at 504, throughput fell 14.9%, so the tested curve had flattened and declined at the maximum setting. The high-load results are most comparable to each other because they used the same remote loopback path.
 
-The 504 setting is a scheduling ceiling, not a promise that 504 long contexts fit in KV cache. The latest KV pool holds 1,766,776 tokens total; this sweep used short prompts.
+The 504 setting is a scheduling ceiling. The latest KV pool holds 1,766,776 tokens total; this sweep used short prompts.
 
 ### Evidence
 
