@@ -24,7 +24,7 @@ TTFT measures arrival of the first generated text, including reasoning. TPOT is 
 | C1 | 52.8507 | 162.908 | 17.759 | Unmeasured |
 | C256 | 490.6629 | 31,509.897 | 30.725 | Unmeasured |
 
-The summaries and startup log record the baseline measurements and server settings. [C1 summary](../tp4-20261029/baseline-c1/c1-summary.json), [C256 summary](../tp4-20261029/baseline-c256/c256-summary.json), [baseline startup log](../tp4-20261029/tp4-baseline-reuse-20261029.log)
+The summaries and startup log record the baseline measurements and server settings. [C1 summary](../20261029-ppu-zw810-glm-5.3-flash-tp4/baseline-c1/c1-summary.json), [C256 summary](../20261029-ppu-zw810-glm-5.3-flash-tp4/baseline-c256/c256-summary.json), [baseline startup log](../20261029-ppu-zw810-glm-5.3-flash-tp4/tp4-baseline-reuse-20261029.log)
 
 | Setting | 29 October baseline | 27 November fallback settings |
 | --- | --- | --- |
@@ -106,7 +106,7 @@ nohup bash /root/glm-ppu/launch.sh </dev/null >logs/sglang.log 2>&1 &
 printf '%s\n' "$!" >logs/sglang.pid
 ```
 
-The following benchmark commands were prepared for use after the server and CUDA-graph checks. [October prompt-generation recipe](../benchmark-20261029/scripts/run-sweep-short.sh), [C550 matrix arguments](../../../../results/20261127-c550-glm-5.3-flash-sglang/manifest.json)
+The following benchmark commands were prepared for use after the server and CUDA-graph checks. [October prompt-generation recipe](../20261029-ppu-zw810-glm-5.3-flash-benchmark/scripts/run-sweep-short.sh), [C550 matrix arguments](../20261127-c550-glm-5.3-flash-sglang/manifest.json)
 
 ```bash
 source /usr/local/PPU_SDK/envsetup.sh

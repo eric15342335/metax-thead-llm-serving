@@ -1,6 +1,6 @@
 # GLM 5.3 Flash W8A8 on eight ZW810 PPUs, rerun, 22 November 2026
 
-This run repeats the [22 November ZW810 experiments](../20261122-zw810/README.md) on a fresh instance (SSH port 30081, `inference-ppu8--ead2f58e4764`, same saved image and checkpoint). Following that run's decisions, only two profiles were measured: the promoted `extra_buffer_lazy` throughput profile and the canceled 0.79 / 4,096-chunk long-context profile. A warm C1–C256 sweep was added on the throughput profile, and the long-context profile was retried at 0.75 static and then at 0.79 without the VRAM guard, which passed every step to 1,048,000 tokens.
+This run repeats the [22 November ZW810 experiments](../20261122-ppu-zw810-glm-5.3-flash-first-run/README.md) on a fresh instance (SSH port 30081, `inference-ppu8--ead2f58e4764`, same saved image and checkpoint). Following that run's decisions, only two profiles were measured: the promoted `extra_buffer_lazy` throughput profile and the canceled 0.79 / 4,096-chunk long-context profile. A warm C1–C256 sweep was added on the throughput profile, and the long-context profile was retried at 0.75 static and then at 0.79 without the VRAM guard, which passed every step to 1,048,000 tokens.
 
 Common to all servers: TP8, numeric device order, default PCCL, W8A8 INT8, BF16 KV, 1,048,576 context, TileLang DSA backends, shared-expert fusion off, `--enable-metrics`. Requests use the 16 real queries of `projects/deepseek/benchmarks/real_queries_20261027.jsonl`, reasoning effort max, a 4,096-token cap and a cache flush before each case.
 
@@ -58,7 +58,7 @@ Lowering the static fraction by 0.04 lowered the starting memory by about 4 GB b
 
 ### Long-context profile without the guard: 0.79 static passes every step to 1,048,000 tokens
 
-The 95% guard stopped every 256K attempt, although no request failed and the October run completed a 999,392-token request at 97.5–98.1% ([benchmark-20261029.md](../../docs/benchmark-20261029.md)). The 0.79 profile was therefore rerun with `VRAM_LIMIT=off`: memory was still sampled every second, but nothing stopped the server.
+The 95% guard stopped every 256K attempt, although no request failed and the October run completed a 999,392-token request at 97.5–98.1% ([benchmark-20261029.md](../../projects/glm/docs/benchmark-20261029.md)). The 0.79 profile was therefore rerun with `VRAM_LIMIT=off`: memory was still sampled every second, but nothing stopped the server.
 
 | Prompt tokens | First text (s) | TPOT p50 (ms) | Output tokens | Records found | Peak per PPU (MiB) |
 | ---: | ---: | ---: | ---: | ---: | ---: |

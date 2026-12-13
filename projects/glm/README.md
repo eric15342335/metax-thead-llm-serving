@@ -35,12 +35,12 @@ profile's `MAX_NUM_SEQS` default is 256.
 Speculative decoding (`NextN`/MTP/EAGLE) remains `[UNTESTED]` on C550: `sglang_0.5.19` (`512ddff883`) bundles `Glm5NextForConditionalGenerationNextN` (keep `MX_ENABLE_KDA_PROJECTION_FUSION=0` initially and test both C1 and C8 against the PPU 24-vs-8 shape crash), while `vllm-metax_0.30.0` (`fa7ea7`) comments out `Glm5NextMTP` ([tarball audit](../metax-runtime/tarball-audit.md)).
 
 On eight ZW810 PPUs, the 22 November experiments are in
-[evidence/20261122-zw810/](evidence/20261122-zw810/README.md). A rerun the same day on a fresh
+[evidence/20261122-zw810/](../../results/20261122-ppu-zw810-glm-5.3-flash-first-run/README.md). A rerun the same day on a fresh
 instance reproduced the `extra_buffer_lazy` C256 gain (2,817 tok/s warm), added a warm C1–C256
 sweep, and ran the 0.79 / 4,096-chunk long-context profile (3,104,768 KV tokens) through
 1,048,000-token prompts with all records retrieved. Its memory stays at about 97.8% from 256K to
 1M because the allocator reserves it, so the 95% VRAM guard used earlier that day was a false alarm:
-[evidence/glm53-flash-zw810-rerun-20261122/](evidence/glm53-flash-zw810-rerun-20261122/README.md).
+[evidence/glm53-flash-zw810-rerun-20261122/](../../results/20261122-ppu-zw810-glm-5.3-flash-rerun/README.md).
 
 | Location | Purpose |
 | --- | --- |
