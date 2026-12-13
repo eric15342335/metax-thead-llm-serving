@@ -1,8 +1,8 @@
 # GLM-5.3-Flash W8A8 on 8x MetaX C550, rerun, 22 November 2026
 
-> Ran before the 22 November graph fix, with vLLM deriving the CUDA graph capture list from `MAX_NUM_SEQS`. The profile now pins `cudagraph_capture_sizes` to 10 entries, which changes batch-1 decode, startup time and KV capacity: see [glm53-flash-batch1-diagnosis-20261122](../glm53-flash-batch1-diagnosis-20261122/README.md). The server settings recorded here are superseded.
+> Ran before the 22 November graph fix, with vLLM deriving the CUDA graph capture list from `MAX_NUM_SEQS`. The profile now pins `cudagraph_capture_sizes` to 10 entries, which changes batch-1 decode, startup time and KV capacity: see [glm53-flash-batch1-diagnosis-20261122](../20261122-c550-glm-5.3-flash-vllm-batch1-diagnosis/README.md). The server settings recorded here are superseded.
 
-This run repeats two earlier benchmarks on a new instance (SSH port 32453, `inference-next-metax8--d0c50449cef2`): the 13 November context × concurrency matrix ([glm53-flash-tp8-20261113](../glm53-flash-tp8-20261113/README.md)) and the 14 November config A sweep ([glm53-flash-profile-sweep-20261114](../glm53-flash-profile-sweep-20261114/README.md)). Both reproduce. The batch-1 slowdown under `MAX_NUM_SEQS=384` (92 ms against 27 ms per token) comes back on fresh hardware, so the configuration causes it, not the 14 November instance.
+This run repeats two earlier benchmarks on a new instance (SSH port 32453, `inference-next-metax8--d0c50449cef2`): the 13 November context × concurrency matrix ([glm53-flash-tp8-20261113](../20261113-c550-glm-5.3-flash-vllm-tp8/README.md)) and the 14 November config A sweep ([glm53-flash-profile-sweep-20261114](../20261114-c550-glm-5.3-flash-vllm-profile-sweep/README.md)). Both reproduce. The batch-1 slowdown under `MAX_NUM_SEQS=384` (92 ms against 27 ms per token) comes back on fresh hardware, so the configuration causes it, not the 14 November instance.
 
 Same checkpoint (`T-HEAD/GLM-5.3-Flash-Quant-W-INT8-PerChannel-A-INT8-PerToken`, revision `9f7ff65f…`), runtime pins, profile and benchmark tools as before. Hardware: 8 C550 (64 GiB each), MACA 3.8.2.6, KMD 3.8.30, 224 CPUs, 2 TB RAM.
 
@@ -76,7 +76,7 @@ Times are server clock (UTC+8).
 Tool SHA-256:
 - `glm-bench.sh` (run from [../glm53-flash-tp8-20261113/glm-bench.sh](https://github.com/eric15342335/metax-thead-llm-serving/blob/123f5b7096f126271d7955f92fb338673468bf77/projects/glm/evidence/glm53-flash-tp8-20261113/glm-bench.sh)): `1ad5e7eba1c44c6302a06b7f52f99596ac583dc847b11e5b2b5b163e46d2eb6f`
 - `serving_sweep.py`: `349583266d746a8a8b61575f818d0a36530ba76afeaaaf42df5c750ddf96b78b`
-- `sweep.sh` ([../../../deepseek/results/20261113-0731-throughput-tuning/runs/sweep.sh](../../../../results/20261113-c550-deepseek-v4-flash-0731-throughput-tuning/runs/sweep.sh)): `1bcda6bc6567c0ed29c06548db9ca86dac6b956ea81d5b8f49bdd6401ca0e107`
+- `sweep.sh` ([../../../deepseek/results/20261113-0731-throughput-tuning/runs/sweep.sh](../20261113-c550-deepseek-v4-flash-0731-throughput-tuning/runs/sweep.sh)): `1bcda6bc6567c0ed29c06548db9ca86dac6b956ea81d5b8f49bdd6401ca0e107`
 - `tput-512.jsonl`: `91aa08d4c28b808cb62eb82cd769410ce0ac8be9bf054f297deb940cec05b9ed`
 - `rfc9293.txt`: `6d9ac8be4b0286f8c3d337addf442b2eb6a9b14e1366594ea7fbc273f93dc2d9`
 - `prepare_context_cases.py`: `a3fd6a38657c92186a761abeaaa4382f8b43abaedd9324b48c7ba53d2b0de441`. This is the working copy; it differs from the 13 November `39946c10…` only by an `--exact-chat` option that `glm-bench.sh` does not pass.

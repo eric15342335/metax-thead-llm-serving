@@ -1,6 +1,6 @@
 # GLM-5.3-Flash W8A8 on PPU
 
-24 November C550 near-256K prefill memory measurement and 0.85 budget decision: [evidence](evidence/20261124-c550-prefill-memory/README.md).
+24 November C550 near-256K prefill memory measurement and 0.85 budget decision: [evidence](../../results/20261124-c550-glm-5.3-flash-prefill-memory/README.md).
 
 **Start here: [server runbook](../../serve/ppu-zw810/README.md).**
 
@@ -19,17 +19,17 @@ The same checkpoint also runs on 8 MetaX C550 GPUs (13 November 2026): the
 shared C550 controller, `dsctl.sh`, serves it with profile `glm-5.3-flash-w8a8` on the runtime that
 [install-glm-runtime.sh](../../serve/c550/runtimes/glm-runtime/install-glm-runtime.sh) builds. Steps are in the
 GLM sections of the [C550 model server runbook](../../serve/c550/README.md); benchmarks and
-acceptance are in [evidence/glm53-flash-tp8-20261113/](evidence/glm53-flash-tp8-20261113/README.md).
+acceptance are in [evidence/glm53-flash-tp8-20261113/](../../results/20261113-c550-glm-5.3-flash-vllm-tp8/README.md).
 A rerun on a new instance (22 November) reproduced it and the 384-sequence sweep, including
 the 3x batch-1 slowdown under `MAX_NUM_SEQS=384`:
-[evidence/glm53-flash-c550-rerun-20261122/](evidence/glm53-flash-c550-rerun-20261122/README.md).
+[evidence/glm53-flash-c550-rerun-20261122/](../../results/20261122-c550-glm-5.3-flash-vllm-rerun/README.md).
 That slowdown is now diagnosed: it comes from the number of breakable piecewise CUDA graph capture
 sizes, which vLLM derives from `MAX_NUM_SEQS`, not from the concurrency limit itself. Holding
 `MAX_NUM_SEQS=384` and changing only the graph configuration moves batch-1 decode from 90 ms to
 26.8 ms per token:
-[evidence/glm53-flash-batch1-diagnosis-20261122/](evidence/glm53-flash-batch1-diagnosis-20261122/README.md).
+[evidence/glm53-flash-batch1-diagnosis-20261122/](../../results/20261122-c550-glm-5.3-flash-vllm-batch1-diagnosis/README.md).
 The `glm-5.3-flash-w8a8` profile now pins the capture list, and the full benchmark of that configuration
-is in [evidence/glm53-flash-graphfix-bench-20261122/](evidence/glm53-flash-graphfix-bench-20261122/README.md):
+is in [evidence/glm53-flash-graphfix-bench-20261122/](../../results/20261122-c550-glm-5.3-flash-vllm-graphfix-bench/README.md):
 36 output tok/s at batch 1 against 12 before, peaking at 1,791 tok/s with 256 clients, which is why the
 profile's `MAX_NUM_SEQS` default is 256.
 Speculative decoding (`NextN`/MTP/EAGLE) remains `[UNTESTED]` on C550: `sglang_0.5.19` (`512ddff883`) bundles `Glm5NextForConditionalGenerationNextN` (keep `MX_ENABLE_KDA_PROJECTION_FUSION=0` initially and test both C1 and C8 against the PPU 24-vs-8 shape crash), while `vllm-metax_0.30.0` (`fa7ea7`) comments out `Glm5NextMTP` ([tarball audit](../metax-runtime/tarball-audit.md)).

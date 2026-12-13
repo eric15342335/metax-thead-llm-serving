@@ -1,6 +1,6 @@
 # Batch-1 slowdown under MAX_NUM_SEQS=384 diagnosed, 22 November 2026
 
-The [22 November rerun](../glm53-flash-c550-rerun-20261122/README.md) reproduced a 3.4x single-stream
+The [22 November rerun](../20261122-c550-glm-5.3-flash-vllm-rerun/README.md) reproduced a 3.4x single-stream
 decode slowdown that appeared only from the configured concurrency limit: 27.1 ms per output token at
 `MAX_NUM_SEQS=4` against 92.2 ms at `MAX_NUM_SEQS=384`, same instance, same day, same RAM copy, batch of
 1 live in both. This run found the cause.

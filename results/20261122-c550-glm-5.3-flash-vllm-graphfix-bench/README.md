@@ -1,6 +1,6 @@
 # GLM-5.3-Flash W8A8 full benchmark with the pinned CUDA graph capture list, 22 November 2026
 
-First full benchmark of the configuration the [batch-1 diagnosis](../glm53-flash-batch1-diagnosis-20261122/README.md)
+First full benchmark of the configuration the [batch-1 diagnosis](../20261122-c550-glm-5.3-flash-vllm-batch1-diagnosis/README.md)
 recommended and `projects/deepseek/server/models/glm-5.3-flash-w8a8.env` now sets by default:
 `cudagraph_mode` `FULL_AND_PIECEWISE` with `cudagraph_capture_sizes` pinned to
 `[1,2,4,8,16,32,64,128,256,384]`, instead of the 51 sizes vLLM generates on its own: `[1,2,4]`, every
@@ -74,7 +74,7 @@ during inference, which vLLM itself flags as a latency spike.
 ### Against the pre-fix sweep
 
 Same `MAX_NUM_SEQS=384` and 131,072 context, measured on 14 November with vLLM deriving the capture list
-([profile sweep](../glm53-flash-profile-sweep-20261114/README.md), config A). The capture list is the
+([profile sweep](../20261114-c550-glm-5.3-flash-vllm-profile-sweep/README.md), config A). The capture list is the
 only launch flag that differs between the two.
 
 | Clients | 14 Nov tok/s | 22 Nov tok/s | Change |

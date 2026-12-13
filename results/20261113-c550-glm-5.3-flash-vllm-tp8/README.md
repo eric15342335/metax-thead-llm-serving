@@ -1,6 +1,6 @@
 # GLM-5.3-Flash W8A8 on 8x MetaX C550, 13 November 2026
 
-> Ran before the 22 November graph fix, with vLLM deriving the CUDA graph capture list from `MAX_NUM_SEQS`. The profile now pins `cudagraph_capture_sizes` to 10 entries, which changes batch-1 decode, startup time and KV capacity: see [glm53-flash-batch1-diagnosis-20261122](../glm53-flash-batch1-diagnosis-20261122/README.md). The server settings recorded here are superseded.
+> Ran before the 22 November graph fix, with vLLM deriving the CUDA graph capture list from `MAX_NUM_SEQS`. The profile now pins `cudagraph_capture_sizes` to 10 entries, which changes batch-1 decode, startup time and KV capacity: see [glm53-flash-batch1-diagnosis-20261122](../20261122-c550-glm-5.3-flash-vllm-batch1-diagnosis/README.md). The server settings recorded here are superseded.
 
 T-Head checkpoint `T-HEAD/GLM-5.3-Flash-Quant-W-INT8-PerChannel-A-INT8-PerToken` at revision `9f7ff65f…`, served from a RAM copy by `projects/deepseek/server/dsctl.sh` with profile `models/glm-5.3-flash-w8a8.env`. The runtime is Foretoken's patched vLLM 0.30.0.dev0 / vLLM-MetaX 0.29.0.dev0 in `/root/glm53-runtime` (`runtime/` holds its lock, manifest and install log). The instance was on SSH port 31468: 8 C550 GPUs (64 GiB each), MACA 3.8.2.6.
 

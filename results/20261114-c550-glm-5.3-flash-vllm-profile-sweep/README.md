@@ -1,6 +1,6 @@
 # GLM-5.3-Flash W8A8 profile and sweep, 14 November 2026
 
-> Ran before the 22 November graph fix, with vLLM deriving the CUDA graph capture list from `MAX_NUM_SEQS`. The profile now pins `cudagraph_capture_sizes` to 10 entries, which changes batch-1 decode, startup time and KV capacity: see [glm53-flash-batch1-diagnosis-20261122](../glm53-flash-batch1-diagnosis-20261122/README.md). The server settings recorded here are superseded.
+> Ran before the 22 November graph fix, with vLLM deriving the CUDA graph capture list from `MAX_NUM_SEQS`. The profile now pins `cudagraph_capture_sizes` to 10 entries, which changes batch-1 decode, startup time and KV capacity: see [glm53-flash-batch1-diagnosis-20261122](../20261122-c550-glm-5.3-flash-vllm-batch1-diagnosis/README.md). The server settings recorded here are superseded.
 
 **Final state:** The profiler stalled. Config A completed concurrency 1–384, including the already-running 384 wave during closeout. Configurations B and C were not run, by the user’s decision.
 
