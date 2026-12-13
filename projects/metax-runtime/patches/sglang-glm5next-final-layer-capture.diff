@@ -1,0 +1,125 @@
+Capture the output of GLM-5.3-Flash's last layer, so a DSpark or DFLASH draft that
+asks for it gets a feature instead of nothing.
+
+sglang-version: 0.5.21
+
+set_dflash_layers_to_capture stores [id + 1 for id in layer_ids], because in SGLang
+capture index i means "at the input of layer i", which is the completed output of
+layer i-1. The decoder loop is range(start_layer, end_layer), so index end_layer is
+one past it and is silently dropped. The published GLM-5.3-Flash DSpark draft asks
+for aux_hidden_state_layer_ids (20, 28, 32, 36, 40, 44); 44 is the last layer of 45,
+so it becomes index 45 and never fires. Five of six features arrive and the draft
+rejects the result:
+
+    ValueError: DFLASH target_hidden feature dim mismatch. Expected shape
+    [N, 24576] (num_context_features=6, hidden_size=4096), but got
+    shape=(34, 20480).
+
+Nine models in this tree already carry the missing post-loop capture; glm5_next.py,
+llama.py, qwen2.py, qwen3.py and deepseek_v2.py do not. This follows gpt_oss.py:728-748,
+the one that drives the same residual_batch.norm helper glm5_next.py uses. The value
+handed to a norm_output callback is `residual`, the updated pre-norm sum the fused
+add+norm kernel consumed, not the norm's output (access.py:106-120) - the same value
+the in-loop captures take from stream.residual (stage.py:340-354). Matching that
+convention is what keeps the draft's accept rate meaningful; a post-norm capture
+would be silently wrong rather than loudly broken.
+
+Why the closure moved out of the loop: the post-loop capture needs the same ownership
+and all-gather handling, and AGENTS.md forbids copying it. Hoisting it into a factory
+parameterised by the layer index lets both call sites share one body; the factory
+argument replaces the `i` the old closure captured from the enclosing loop scope.
+
+The two sites do differ in one respect, measured. With the post-loop capture firing but
+still contracting, the draft reported shape=(34, 21504) where it wanted 24576: five
+features of 4096 plus one of 1024, so the sixth had been divided by hc_mult a second
+time. hc_contract (mhc.py:1928) is x.unflatten(-1, (n, -1)).mean(dim=-2), and in the
+loop it takes a residual carrying four mhc streams from 16384 down to 4096. By the
+final norm the streams are already contracted, so contract=False skips it there.
+Skipping it also drops the ownership claim _prepare_aux_hidden_state justified: without
+a fresh tensor from hc_contract, the residual is borrowed storage and
+AuxHiddenStateList.capture must clone it (aux_hidden_states.py:15-23).
+
+Two behaviours deliberately left alone: the TBO shrink at glm5_next.py:1548 is already
+bypassed whenever dflash_capture is set, so normal_end_layer equals self.end_layer in
+every capturing run, and non-last pipeline ranks still return early because
+set_dflash_layers_to_capture leaves layers_to_capture empty there.
+
+--- a/sglang/srt/models/glm5_next.py
++++ b/sglang/srt/models/glm5_next.py
+@@ -1558,6 +1558,20 @@
+         fuse_mhc_attn_input = (
+             self.config.mhc and envs.MX_ENABLE_GLM5_NEXT_MEGA_MHC_ATTN_INPUT.get()
+         )
++
++        def make_capture_output(layer_index, *, contract=True):
++            def capture_output(aux_hidden_state, *, owned=False):
++                if contract:
++                    aux_hidden_state = self._prepare_aux_hidden_state(aux_hidden_state)
++                    owned = owned or (self.dflash_capture and self.config.mhc)
++                if self.enable_a2a_moe and layer_index > self.first_k_dense_replace:
++                    group = get_parallel().attn_tp_group
++                    aux_hidden_state = group.all_gather(aux_hidden_state, dim=0)
++                    owned = owned or group.world_size > 1
++                aux_hidden_states.capture(aux_hidden_state, owned=owned)
++
++            return capture_output
++
+         for i in range(normal_start_layer, normal_end_layer):
+             # NOTE: torch dynamo does not support graph break in context manager
+             ctx = (
+@@ -1566,16 +1580,6 @@
+                 else get_global_expert_distribution_recorder().with_current_layer(i)
+             )
+             with ctx:
+-
+-                def capture_output(aux_hidden_state, *, owned=False):
+-                    aux_hidden_state = self._prepare_aux_hidden_state(aux_hidden_state)
+-                    owned = owned or (self.dflash_capture and self.config.mhc)
+-                    if self.enable_a2a_moe and i > self.first_k_dense_replace:
+-                        group = get_parallel().attn_tp_group
+-                        aux_hidden_state = group.all_gather(aux_hidden_state, dim=0)
+-                        owned = owned or group.world_size > 1
+-                    aux_hidden_states.capture(aux_hidden_state, owned=owned)
+-
+                 layer = self.layers[i]
+                 (hidden_states, topk_indices) = layer(
+                     positions,
+@@ -1589,7 +1593,7 @@
+                         if fuse_mhc_attn_input and i + 1 < normal_end_layer
+                         else None
+                     ),
+-                    capture_output=capture_output
++                    capture_output=make_capture_output(i)
+                     if i in self.layers_to_capture
+                     else None,
+                 )
+@@ -1610,10 +1614,28 @@
+             return residual_batch.to_pp(hidden_states, forward_batch)
+         else:
+             hidden_states = residual_batch.complete_output(hidden_states, forward_batch)
++            # A draft asking for the output of the last layer maps to capture index
++            # end_layer, one past the loop above, so the loop drops it. The final norm
++            # hands its callback the same pre-norm residual the loop captures, except
++            # that the mhc streams have already been contracted to hidden_size by then;
++            # contract=False stops hc_contract dividing the width by hc_mult a second
++            # time, and leaves the capture to clone the borrowed residual storage.
++            capture_final = (
++                make_capture_output(self.end_layer, contract=False)
++                if self.end_layer in self.layers_to_capture
++                else None
++            )
+             if not forward_batch.forward_mode.is_idle():
+                 hidden_states = residual_batch.norm(
+-                    hidden_states, forward_batch, self.norm
++                    hidden_states,
++                    forward_batch,
++                    self.norm,
++                    capture_output=capture_final,
+                 )
++            elif capture_final is not None:
++                # An idle batch never reaches the norm, but the draft still expects one
++                # feature per requested layer, so capture the empty snapshot.
++                capture_final(residual_batch.snapshot(hidden_states, forward_batch))
+ 
+         if len(aux_hidden_states) == 0:
+             return hidden_states
