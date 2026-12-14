@@ -211,6 +211,9 @@ l3_budget() {
                 b=$(src_bytes "$src" "$(tr '\0' '\n' 2>/dev/null < "/proc/$pid/cmdline" | grep -x -- --recursive || true)")
             fi
             if [ "$b" = 0 ]; then
+                # A copy that is live but reads as 0 bytes (an unmounted share leaves an empty
+                # mountpoint) would oversize L3 by its whole size and the cgroup would OOM later.
+                [ "$pid" = - ] || die "RAM keeper PID $pid holds $src, whose size reads as 0: the L3 budget would be too large. Set L3_GIB"
                 log "WARNING: no files in $src, so the L3 budget counts no RAM copy of it"
                 continue
             fi
