@@ -1,0 +1,21 @@
+Count the allocator's reserved-but-unused memory in the DSA indexer's logits budget.
+
+mqa_logits_budget_bytes sizes the fp32 logits scratch from torch.cuda.mem_get_info() alone, which
+reports only memory free to the driver. Everything the PyTorch caching allocator holds reserved but
+unused is invisible to it, even though the scratch allocation comes out of exactly that pool. With
+several long-context requests in flight the budget fell to about one row, so the indexer ran 4096
+one-row chunks per layer and a 4096-token prefill chunk took 20 s instead of 0.6 s.
+
+Upstream sgl-project/sglang main has the same code.
+
+sglang-version: 0.5.21
+--- a/sglang/srt/layers/attention/mqa_logits_utils.py
++++ b/sglang/srt/layers/attention/mqa_logits_utils.py
+@@ -62,6 +62,7 @@
+     budget = mqa_logits_static_budget_bytes(device_index=device_index)
+     if allow_sync and not is_xpu():
+         free_mem, _ = torch.cuda.mem_get_info(device_index)
++        free_mem += torch.cuda.memory_reserved(device_index) - torch.cuda.memory_allocated(device_index)
+         budget = min(int(free_mem * mqa_logits_free_mem_fraction()), budget)
+     if is_hip():
+         budget = min(budget, MQA_LOGITS_MAX_BYTES_ROCM)
