@@ -37,7 +37,8 @@ embed_start() {
         log "Starting llama-server with $t threads from $dir (log $out)"
         launch "$MODEL" "$out" env OMP_NUM_THREADS="$t" "$LLAMA" -m "$dir/embeddinggemma-2-Q8_0.gguf" \
             --mmproj "$dir/mmproj-embeddinggemma-2-Q8_0.gguf" --image-max-tokens 280 --embeddings \
-            --host 127.0.0.1 --port "$PORT" -a "$MODEL" -t "$t" -tb "$t" -np 1 -c 8192 -ub 8192 -b 8192
+            --host 127.0.0.1 --port "$PORT" -a "$MODEL" -t "$t" -tb "$t" -np 1 -c 8192 -ub 8192 -b 8192 \
+            --metrics
         until api /health > /dev/null 2>&1; do
             if ! running "$MODEL"; then
                 tail -n 20 "$out" >&2
