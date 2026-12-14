@@ -68,7 +68,10 @@ if [ -n "$pid" ]; then
     # The interpreter's path is left out: it comes from the shell's PATH, not from the profile.
     differ=''
     [ "$(printf '%s\n' "${want[@]:i+1}" | words)" = "$(printf '%s\n' "${have[@]:1}" | words)" ] || differ=' command line'
-    for e in "${envs[@]}"; do
+    # A profile that sources another and overrides a variable lists it twice; env keeps the last.
+    declare -A last=()
+    for e in "${envs[@]}"; do last[${e%%=*}]=$e; done
+    for e in "${last[@]}"; do
         grep -qzxF -- "$e" "$x/proc/$pid/environ" || differ+=" ${e%%=*}"
     done
     if [ -n "$differ" ]; then

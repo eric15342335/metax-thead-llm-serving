@@ -44,7 +44,7 @@ args=(-m sglang.launch_server --model-path /root/deepseek-w8a8/model-ram-1
 case "$1 ${3:-}" in
     "start --dry-run")
         echo "2026-12-13 00:00:00 WARNING: not tested through dsctl.sh yet"
-        printf '%q ' env NO_PROXY=127.0.0.1,localhost SGLANG_X=1 /opt/conda/bin/python "${args[@]}" \
+        printf '%q ' env NO_PROXY=127.0.0.1,localhost SGLANG_X=0 SGLANG_X=1 /opt/conda/bin/python "${args[@]}" \
             /root/deepseek-w8a8/logs/requests/20261213-000000
         echo
         ;;
