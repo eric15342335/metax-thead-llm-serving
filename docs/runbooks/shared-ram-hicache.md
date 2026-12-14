@@ -52,9 +52,11 @@ Flags from [`glm-5.3-flash-w8a8-int8-v3-sglang.env`](../../serve/c550/models/glm
 ```bash
 --enable-hierarchical-cache
 --hicache-storage-backend dynamic
---hicache-storage-backend-extra-config '{"backend_name":"shared_ram_hicache.SharedRAMHiCache","module_path":"shared_ram_hicache","class_name":"SharedRAMHiCache","interface_v1":1,"max_memory_gb":230,"extra_shared_memory_gb":57,"rank_local_memory_gb":33,"num_workers":8,"shm_dir":"/dev/shm/hicache-l3-shm"}'
+--hicache-storage-backend-extra-config '{"backend_name":"shared_ram_hicache.SharedRAMHiCache","module_path":"shared_ram_hicache","class_name":"SharedRAMHiCache","interface_v1":1,@L3_SIZES@,"num_workers":8,"shm_dir":"/dev/shm/hicache-l3-shm"}'
 --hicache-storage-prefetch-policy timeout
 ```
+
+`dsctl.sh start` replaces `@L3_SIZES@` with the three size keys below, computed when the server starts (see [Size it](#3-size-it)).
 
 Keys SGLang reads:
 
@@ -87,7 +89,30 @@ host RAM   >= that, minus what is already written to /dev/shm,
               + TP size × rank_local_memory_gb                  (Mamba, one copy per rank)
 ```
 
-With the production settings on TP8, L3 budgets 230 + 57 = 287 GiB in `/dev/shm` and 8 × 33 = 264 GiB of process memory, for 551 GiB total. That comes from the 1,399 GiB cgroup limit minus 50 GiB headroom, the 306 GiB staged checkpoint and 492 GiB for L2 and processes. L3 sits on top of L2 (`--hicache-size 60` is 60 GB per rank, 480 GB on TP8) and everything else on the host. Check before starting:
+`dsctl.sh start` computes the L3 total in whole GiB, so that about 50 GiB of the cgroup's `memory.max` stays free once the RAM copies are staged and L2 and L3 are full:
+
+```
+L3 = memory.max                          (cgroup v2, /sys/fs/cgroup/memory.max)
+   - L3_HEADROOM_GIB                     (50)
+   - every RAM copy that stays resident  (each live ram_stage.py keeper, plus the profile's SRC and
+                                          STAGED_BESIDE folders that are not staged yet)
+   - L2                                  (--hicache-size GB per rank x NUM_GPUS; GB is 10^9 bytes)
+   - L3_PROCESS_GIB                      (the server's RAM beyond L2; 45 in the profile)
+```
+
+A READY copy counts the bytes its `RAM_STAGE_READY.json` lists; a copy not staged yet counts the sizes of the files `ram_stage.py` will copy. Both give the same figure, so a `start --dry-run` before staging (which `deploy.sh` compares with a running server) and the start itself agree. The profile lists the embedding server's GGUF in `STAGED_BESIDE`, because `deploy.sh` stages it beside GLM. Only the file sizes are read; the model files are not checked.
+
+The total is split in the proportions of the earlier fixed sizes, 230 : 57 : 33 per rank: `rank_local_memory_gb` = total × 33 / (287 + 33 × TP) and `extra_shared_memory_gb` = total × 57 / (287 + 33 × TP), each rounded down, and `max_memory_gb` gets the rest. On 14 December 2026 that gave:
+
+```
+L3 budget: memory.max 1399.0 - headroom 50 - 2 RAM copies 306.9 - L2 447.0 (60 GB x 8) - processes 45 GiB = 550 GiB: "max_memory_gb":238,"extra_shared_memory_gb":56,"rank_local_memory_gb":32
+```
+
+The RAM copies are the GLM checkpoint (306.1 GiB) and the embedding GGUF (0.8 GiB). `start` logs this line, writes it at the top of the server log, and `deploy.sh` repeats it in its summary. It refuses to start when the total is below `L3_MIN_GIB` (64), when `memory.max` is `max`, or when the profile has no `--hicache-size`: with `--hicache-ratio` alone, L2 follows the GPU KV pool, which is known only after startup. `L3_GIB=551 ./dsctl.sh start ...` fixes the total instead and gives the earlier 230, 57 and 33.
+
+`L3_PROCESS_GIB` comes from the earlier fixed budget, which counted 492 GiB for L2 and processes: 492 GiB less L2's 480 GB (447 GiB) is 45 GiB. The startup log shows that the DSA indexer's host pool, 7.24 GB per rank (54 GiB on TP8), comes on top of `--hicache-size`, so measure `memory.stat` on a server with full L2 and L3 before raising L3 further.
+
+Check before starting:
 
 ```bash
 df -h /dev/shm
@@ -106,7 +131,7 @@ The files are sparse and only use RAM as pages are written. The backend runs its
 In the server log, each rank should print:
 
 ```
-Initialized SharedRAMHiCache (<prefix>:tp0): max_kv_gb=230.0, extra_shared_gb=57.0, rank_local_gb=33.0, workers=8, shm_dir=/dev/shm/hicache-l3-shm
+Initialized SharedRAMHiCache (<prefix>:tp0): max_kv_gb=238.0, extra_shared_gb=56.0, rank_local_gb=32.0, workers=8, shm_dir=/dev/shm/hicache-l3-shm
 SharedRAMHiCache(tp0): pool <pool> needs ... GiB shared + 0.0 GiB local; totals ...
 ```
 
@@ -125,7 +150,8 @@ The files survive a restart and are reused if their size and header still match,
 
 | What you see | Meaning | What to do |
 |---|---|---|
-| Startup fails with `SharedRAMHiCache: ... needs N GiB but only M GiB is available; lower <key>` | `/dev/shm` or RAM cannot back the budgets | Lower the named key, or free `/dev/shm` |
+| Startup fails with `SharedRAMHiCache: ... needs N GiB but only M GiB is available; lower <key>` | `/dev/shm` or RAM cannot back the budgets | Free `/dev/shm`, or set a smaller `L3_GIB` |
+| `dsctl.sh start` fails with `L3 budget ... below L3_MIN_GIB` | Too little of `memory.max` is left after the RAM copies, L2 and processes | Stop RAM copies that are not needed (`./dsctl.sh status` lists them), or set `L3_GIB` |
 | `SharedRAMHiCache(tpN): read of N kv pages failed; reporting misses` with a traceback | A storage call raised an exception; the backend reported a miss and kept the rank running | Read the traceback; serving continues without those L3 hits |
 | All schedulers at ~99% CPU, GPUs idle, no responses | The 12 December hang | Capture `py-spy dump --native --pid <PID>` for every scheduler before restarting, then fall back to the `-nol3` profile |
 | L3 hit counters stay at 0 | Pages were never written, or were evicted before reuse | Check that `du` on `shm_dir` grows, and check the write policy |

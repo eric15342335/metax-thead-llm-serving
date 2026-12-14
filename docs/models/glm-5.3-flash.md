@@ -60,7 +60,7 @@ Measured production capacity at the default memory fraction:
 | L2 host, `hicache-ratio` 7 | 4,568,064 KV tokens | 28.94 GB KV, 31.06 GB Mamba, 7.24 GB indexer per rank |
 | L3 shared RAM | 62.0 M KV tokens | 969,136 pages in 366 GiB KV and 91 GiB indexer arenas |
 
-Keep roughly 50 GiB of container cgroup `memory.max` free once the staged checkpoint, L2, and L3 are full, and allocate the remainder to L3. From a 1,399 GiB cgroup limit, subtracting that reserve, the 306 GiB checkpoint, and 492 GiB of L2 and process overhead leaves 551 GiB for L3: 287 GiB in shared memory and 264 GiB across rank processes.
+Keep roughly 50 GiB of container cgroup `memory.max` free once the staged checkpoint, L2, and L3 are full, and allocate the remainder to L3. `dsctl.sh start` computes L3 at each start as `memory.max` less that reserve, every RAM copy that stays resident, L2 (`--hicache-size` × TP), and the profile's `L3_PROCESS_GIB` of process memory ([how](../runbooks/shared-ram-hicache.md#3-size-it)). On 14 December 2026, 1,399 GiB less 50 GiB, the 306.1 GiB checkpoint, the 0.8 GiB embedding GGUF, 447 GiB of L2, and 45 GiB of processes left 550 GiB: 238 + 56 = 294 GiB in shared memory and 8 × 32 = 256 GiB across rank processes. `L3_GIB` fixes the total instead; `L3_GIB=551` gives the earlier 230 + 57 + 8 × 33.
 
 Startup checks both limits and aborts if either falls short: `/dev/shm` must fit `max_memory_gb` plus `extra_shared_memory_gb`, and host RAM must fit that sum plus ranks times `rank_local_memory_gb`. Arena files are sparse, consume RAM only as written, and survive restarts when size and header match.
 
