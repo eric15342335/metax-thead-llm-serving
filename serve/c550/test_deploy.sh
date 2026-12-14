@@ -39,8 +39,11 @@ printf '#!/usr/bin/env bash\necho '\''{"hicache_ratio": 7.0, "hicache_storage_ba
 cat > "$r/fake/dsctl.sh" << 'EOF'
 #!/usr/bin/env bash
 echo "dsctl $*" >> "$FAKE_FS/calls"
+# dsctl.sh computes the L3 sizes at each start, so the dry run's differ from the running server's.
+case "$1 ${3:-}" in "start --dry-run") l3=238 ;; *) l3=230 ;; esac
 args=(-m sglang.launch_server --model-path /root/deepseek-w8a8/model-ram-1
-    --hicache-storage-backend-extra-config '{"a": 1}' --log-requests-target)
+    --hicache-storage-backend-extra-config "{\"max_memory_gb\":$l3,\"rank_local_memory_gb\":33}"
+    --log-requests-target)
 case "$1 ${3:-}" in
     "start --dry-run")
         echo "2026-12-13 00:00:00 WARNING: not tested through dsctl.sh yet"
@@ -121,7 +124,7 @@ check "a failed GLM test stops at step 4 with exit 14" \
     "$rc $(grep -c '^STEP 4 GLM: FAIL' <<< "$sum") $(grep -c '^STEP 5' <<< "$sum") $(tail -n 1 <<< "$sum")" "14 1 0 EXIT=14"
 rm "$fs/test-fails"
 deploy
-check "the rerun keeps the server the first run started and finishes" \
+check "the rerun keeps the server the first run started, L3 sizes aside, and finishes" \
     "$rc $(calls 'dsctl start glm-5.3-flash-w8a8-int8-v3-sglang-nol3') $(grep -c 'with the same command line and environment; kept' <<< "$out")" "0 1 1"
 
 fresh other-command

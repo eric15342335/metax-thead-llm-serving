@@ -51,8 +51,12 @@ GLM=$(
 set -euo pipefail
 x=${1:-}
 cd "$x/root/deepseek-w8a8"
-# One word per line, with the request-log folder (new on every start) blanked.
-words() { awk 'p { $0 = "DIR"; p = 0 } $0 == "--log-requests-target" { p = 1 } 1'; }
+# One word per line, with the request-log folder (new on every start) and the L3 sizes (computed
+# from the RAM in use at each start) blanked.
+words() {
+    awk 'p { $0 = "DIR"; p = 0 } $0 == "--log-requests-target" { p = 1 }
+        { gsub(/"(max|extra_shared|rank_local)_memory_gb":[0-9]+/, "SIZE") } 1'
+}
 pid=$(pgrep -f ' -m sglang\.launch_server ' | head -n 1 || true)
 if [ -n "$pid" ]; then
     w=$(./dsctl.sh start "$p" --dry-run | tail -n 1)
