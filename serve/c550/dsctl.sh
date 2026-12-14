@@ -173,7 +173,8 @@ src_bytes() {
 # its source folder) plus SRC and STAGED_BESIDE when no keeper holds them yet, so a dry run before
 # staging and a start after it give the same sizes. L3_GIB fixes the total instead. The total is
 # split 230:57:33 per rank (max_memory_gb, extra_shared_memory_gb, rank_local_memory_gb), each
-# rounded down, and what rounding leaves goes to max_memory_gb.
+# rounded down, and what rounding leaves goes to max_memory_gb. A draft model staged in RAM needs no
+# term of its own: L3_HEADROOM_GIB absorbs it.
 l3_budget() {
     local max pid dir src b v staged=0 n=0 seen=' ' l2='' i total why rank extra
     local a=("${SGLANG_ARGS[@]}")

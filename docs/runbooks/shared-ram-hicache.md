@@ -93,7 +93,7 @@ host RAM   >= that, minus what is already written to /dev/shm,
 
 ```
 L3 = memory.max                          (cgroup v2, /sys/fs/cgroup/memory.max)
-   - L3_HEADROOM_GIB                     (50)
+   - L3_HEADROOM_GIB                     (50; also absorbs a draft model staged in RAM)
    - every RAM copy that stays resident  (each live ram_stage.py keeper, plus the profile's SRC and
                                           STAGED_BESIDE folders that are not staged yet)
    - L2                                  (--hicache-size GB per rank x NUM_GPUS; GB is 10^9 bytes)
