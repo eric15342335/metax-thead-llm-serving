@@ -159,7 +159,9 @@ ready_stage() {
 src_bytes() {
     local depth=(-maxdepth 1)
     [ -z "${2:-}" ] || depth=()
-    find -L "$1" "${depth[@]}" -type f -printf '%s\n' 2>/dev/null | awk '{ s += $1 } END { printf "%.0f\n", s }'
+    # A folder that cannot be read counts as 0 bytes; find's failure must not end the start.
+    { find -L "$1" "${depth[@]}" -type f -printf '%s\n' 2>/dev/null || true; } |
+        awk '{ s += $1 } END { printf "%.0f\n", s }'
 }
 
 # Sizes the SharedRAMHiCache L3 so that, with every RAM copy staged and L2 and L3 full, about

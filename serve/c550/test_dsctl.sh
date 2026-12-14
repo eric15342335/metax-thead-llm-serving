@@ -284,6 +284,8 @@ check "the same L3 before the embedding server's copy is staged" \
     "$(l3 'keepers() { glm_keeper; } && src_bytes() { src_sizes "$1"; }')" "$today"
 check "the same L3 in a dry run with nothing staged" \
     "$(l3 'keepers() { :; } && ready_stage() { return 1; } && src_bytes() { src_sizes "$1"; } && DRY_RUN=1')" "$today"
+check "a RAM source that cannot be read is counted as 0, and the start goes on" \
+    "$(l3 'STAGED_BESIDE=(/no/such/folder)')" "$today"
 check "L3_GIB fixes the total: 551 gives the earlier 230, 57 and 8 x 33" \
     "$(l3 L3_GIB=551)" '"max_memory_gb":230,"extra_shared_memory_gb":57,"rank_local_memory_gb":33'
 check "the last --hicache-size sets L2" "$(l3 "EXTRA_ARGS='--hicache-size 30'")" \
