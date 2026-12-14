@@ -53,6 +53,8 @@ case "$1 ${3:-}" in
         mkdir -p "$FAKE_FS/proc/4242"
         printf '%s\0' python "${args[@]}" /root/deepseek-w8a8/logs/requests/20261213-010101 > "$FAKE_FS/proc/4242/cmdline"
         printf '%s\0' PATH=/usr/bin NO_PROXY=127.0.0.1,localhost SGLANG_X=1 > "$FAKE_FS/proc/4242/environ"
+        mkdir -p logs
+        printf '# 2026-12-13 command\n# L3 budget: fake = 550 GiB\n' > logs/sglang-20261213-010101.log
         echo "READY"
         ;;
     "test ") if [ -e "$FAKE_FS/test-fails" ]; then echo "ERROR: Unexpected answer"; exit 1; fi; echo PASS ;;
@@ -108,6 +110,7 @@ check "it bootstraps, starts and tests the profile, archives and starts the embe
 check "preflight prints the resolved checkpoint" "$(grep -c 'Checkpoint (SRC of the profile): /store/glm-5.3-flash-w8a8-int8-v2$' <<< "$out")" 1
 check "the summary holds the HiCache settings and the progress log the same steps" \
     "$(grep -c '"hicache_ratio": 7.0' <<< "$sum") $(grep -c 'STEP [1-6] [a-zA-Z-]*: OK' "$w"/.cache/deploy/2*.log)" "1 6"
+check "the summary holds the L3 budget from the top of the server log" "$(grep -c '^== L3 budget: fake = 550 GiB$' <<< "$sum")" 1
 deploy wait
 check "wait after the end prints the summary and its code" "$rc $(tail -n 1 <<< "$out")" "0 EXIT=0"
 

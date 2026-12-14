@@ -104,6 +104,10 @@ echo "== /dev/shm: $(df -h "$x/dev/shm" | tail -n 1)"
 echo "== HiCache settings of the GLM server"
 curl --noproxy '*' -fsS --max-time 5 http://127.0.0.1:8000/get_server_info |
     grep -oE '"hicache_[a-z_]+": *("[^"]*"|[^,}]*)' || echo "no answer from /get_server_info"
+# dsctl.sh start writes the L3 sizes it computed at the top of the server log.
+l3=$(grep -m 1 '^# L3 budget' "$(ls -t logs/sglang-*.log 2> /dev/null | head -n 1)" 2> /dev/null) ||
+    l3='# L3 budget: none in the newest server log (its profile has no SharedRAMHiCache)'
+echo "== ${l3#\# }"
 echo "== Request logs of this start: $(ls -d logs/requests/*/ 2> /dev/null | tail -n 1)"
 EOF
 )
