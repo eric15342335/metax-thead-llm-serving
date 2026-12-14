@@ -388,6 +388,13 @@ cmd_start() {
         ! PYTHON=$PYTHON bash "$BASE/patches/apply.sh" --check sglang-dcp-norope-kv.diff > /dev/null 2>&1; then
         die "DCP_SIZE needs sglang-dcp-norope-kv.diff applied. Next: bash $BASE/patches/apply.sh sglang-dcp-norope-kv.diff"
     fi
+    # Without this one the DSA indexer sizes its logits scratch from the driver's free memory alone
+    # and chunks a long prefill one row at a time. apply.sh is a no-op when the patch is in place and
+    # refuses any build but the 0.5.21 it was cut against.
+    if [ "$ENGINE" = sglang ] && [ -z "$DRY_RUN" ]; then
+        PYTHON=$PYTHON bash "$BASE/patches/apply.sh" sglang-mqa-logits-cached-free-mem.diff ||
+            log "Skipped sglang-mqa-logits-cached-free-mem.diff (see above)"
+    fi
     # With LOG_ARCHIVE_KEY set, the request logs must be encrypted: check the archiver can do it first.
     if [ "$ENGINE" = sglang ] && [ "$REQUEST_LOG" != 0 ] && [ -n "${LOG_ARCHIVE_KEY:-}" ] && [ -z "$DRY_RUN" ] &&
         ! env LOG_ARCHIVE_KEY="$LOG_ARCHIVE_KEY" LOG_ARCHIVE_PUBKEY="$BASE/log-archive.pub.asc" \
