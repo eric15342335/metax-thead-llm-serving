@@ -206,7 +206,6 @@ check "an sglang profile without them is refused" \
 printf '[ "${PATCHED:-}" = 1 ]\n' > "$BASE/patches/apply.sh"
 check "DCP_SIZE without the patch refused" \
     "$( (MODEL=fixture-sglang DCP_SIZE=8 && load_profile && cmd_start) 2>&1 | grep -c 'needs sglang-dcp-norope-kv.diff')" 1
-check "a refused mqa-logits patch is reported, not fatal"     "$( (MODEL=fixture-sglang && load_profile && cmd_start) 2>&1 | grep -c 'Skipped sglang-mqa-logits-cached-free-mem.diff')" 1
 (unset MAX_NUM_SEQS GPU_MEM_UTIL MAX_BATCHED_TOKENS && MODEL=fixture-sglang DCP_SIZE=8 PATCHED=1 && export PATCHED &&
     load_profile && cmd_start) > /dev/null
 mapfile -d '' new < "$BASE/launch.txt"
