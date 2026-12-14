@@ -22,5 +22,5 @@ FROM=("$here/glmctl.sh" "$ws/server.env" "$ws/lib/server-packages.sh" "$here/../
 TO=("$d/glmctl.sh" "$d/server.env" "$d/server-packages.sh" "$d/README.md" "$d/launch_from_ram.py" "$d/ram_stage.py" "$d/tunnel-key.sh")
 list_sources
 copy_all || die 'Transfer incomplete; no launch attempted'
-# Missing apt tools first (glmctl needs curl), the gateway's tunnel key, then the RAM-first start.
-on server 'bash /root/glm-ppu-validation/server-packages.sh && bash /root/glm-ppu-validation/tunnel-key.sh /root/glm-ppu-validation/server.env && API_PORT=$1 bash /root/glm-ppu-validation/glmctl.sh start' "$api_port" < /dev/null
+# Missing apt tools first (glmctl needs curl), the gateway's tunnel key and LOGIN_KEY, then the RAM-first start.
+on server 'bash /root/glm-ppu-validation/server-packages.sh && bash /root/glm-ppu-validation/tunnel-key.sh /root/glm-ppu-validation/server.env && bash /root/glm-ppu-validation/tunnel-key.sh --login /root/glm-ppu-validation/server.env && API_PORT=$1 bash /root/glm-ppu-validation/glmctl.sh start' "$api_port" < /dev/null

@@ -17,7 +17,7 @@
 #   may also set LOCAL_SETUP with commands that run on the server after the setup below
 # A server file that differs stops the copy; --update renames it to NAME.old-STAMP and copies.
 # Then one SSH call: install missing apt tools (curl and others, see server-packages.sh), let
-# TUNNEL_KEY forward to this server's ports (see tunnel-key.sh), make the tools
+# TUNNEL_KEY forward to this server's ports and LOGIN_KEY log in (see tunnel-key.sh), make the tools
 # executable, create logs/ and control.json (inference on) if missing, show ./dsctl.sh status, and
 # run LOCAL_SETUP.
 # About 4 SSH connections, through Windows OpenSSH (see xfer.sh).
@@ -33,6 +33,7 @@ r=${1:-/root}
 cd "$r/deepseek-w8a8"
 bash scripts/server-packages.sh
 bash scripts/tunnel-key.sh server.env
+bash scripts/tunnel-key.sh --login server.env
 chmod 755 dsctl.sh
 mkdir -p logs
 if [ ! -e control.json ]; then
