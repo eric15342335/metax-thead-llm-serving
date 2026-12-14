@@ -247,6 +247,60 @@ check "a failing archive self-test stops an SGLang start" \
     passed=started || passed=refused
 check "a passing archive self-test lets SGLang start" "$passed" started
 
+# SharedRAMHiCache L3 sized at start from memory.max, with the numbers of 14 December 2026: a
+# 1,399 GiB limit, the GLM checkpoint and the embedding GGUF in RAM, --hicache-size 60 on TP8.
+CGROUP=$BASE/cgroup
+command mkdir -p "$CGROUP" "$BASE/ram-glm" "$BASE/ram-embed" "$BASE/src/sub"
+echo 1502164811776 > "$CGROUP/memory.max"
+printf '{\n  "pid": 11,\n  "files": [\n    {"name": "a", "bytes": 328697316000},\n    {"name": "b", "bytes": 40}\n  ]\n}\n' \
+    > "$BASE/ram-glm/RAM_STAGE_READY.json"
+printf '{\n  "pid": 12,\n  "files": [\n    {"name": "e", "bytes": 864676512}\n  ]\n}\n' > "$BASE/ram-embed/RAM_STAGE_READY.json"
+glm_keeper() { echo "11 $BASE/ram-glm $SRC"; } # the profile's SRC, read once it is loaded
+# Before a source is staged its size comes from its files, as ram_stage.py will copy them.
+src_sizes() {
+    case $1 in
+        */embeddinggemma-2-GGUF) echo 864676512 ;;
+        "$SRC") echo 328697316040 ;;
+        *) echo 0 ;;
+    esac
+}
+# l3 SETUP: start (or with DRY_RUN=1 in SETUP, dry-run) the L3 profile after running SETUP; prints
+# the three sizes it passes to SGLang, or the error that refused the start.
+l3() {
+    local out
+    echo none > "$BASE/launch.txt"
+    out=$( (keepers() { glm_keeper && echo "12 $BASE/ram-embed /store/embeddinggemma-2-GGUF"; } &&
+        MODEL=glm-5.3-flash-w8a8-int8-v3-sglang && load_profile && eval "$1" && cmd_start) 2>&1) || true
+    printf '%s\n%s\n' "$(tr '\0' '\n' < "$BASE/launch.txt")" "$out" |
+        grep -oE '"max_memory_gb":[0-9]+,"extra_shared_memory_gb":[0-9]+,"rank_local_memory_gb":[0-9]+|ERROR: .{0,40}' | head -n 1
+}
+today='"max_memory_gb":238,"extra_shared_memory_gb":56,"rank_local_memory_gb":32'
+check "L3 from memory.max less 50 GiB, both RAM copies, L2 and processes" "$(l3 :)" "$today"
+check "the budget line is in start's output and at the top of the server log" \
+    "$( (keepers() { glm_keeper && echo "12 $BASE/ram-embed /store/embeddinggemma-2-GGUF"; } &&
+        MODEL=glm-5.3-flash-w8a8-int8-v3-sglang && load_profile && cmd_start) 2>&1 | grep -c 'L3 budget: memory.max 1399.0 - headroom 50 - 2 RAM copies 306.9 - L2 447.0 (60 GB x 8) - processes 45 GiB = 550 GiB') $(grep -c '^# L3 budget: .* = 550 GiB' "$(ls -t "$BASE"/logs/sglang-*.log | head -n 1)")" \
+    "1 1"
+check "the same L3 before the embedding server's copy is staged" \
+    "$(l3 'keepers() { glm_keeper; } && src_bytes() { src_sizes "$1"; }')" "$today"
+check "the same L3 in a dry run with nothing staged" \
+    "$(l3 'keepers() { :; } && ready_stage() { return 1; } && src_bytes() { src_sizes "$1"; } && DRY_RUN=1')" "$today"
+check "L3_GIB fixes the total: 551 gives the earlier 230, 57 and 8 x 33" \
+    "$(l3 L3_GIB=551)" '"max_memory_gb":230,"extra_shared_memory_gb":57,"rank_local_memory_gb":33'
+check "the last --hicache-size sets L2" "$(l3 "EXTRA_ARGS='--hicache-size 30'")" \
+    '"max_memory_gb":326,"extra_shared_memory_gb":79,"rank_local_memory_gb":46'
+check "L3 below L3_MIN_GIB refused" "$(l3 'echo 966367641600 > "$CGROUP/memory.max"')" \
+    "ERROR: L3 budget memory.max 900.0 - headroom 50"
+echo 1502164811776 > "$CGROUP/memory.max"
+check "no memory limit or no --hicache-size refused" \
+    "$(l3 'echo max > "$CGROUP/memory.max"' | cut -c1-30) $(echo 1502164811776 > "$CGROUP/memory.max" &&
+        l3 "EXTRA_ARGS='--hicache-size 0'" | cut -c1-30)" \
+    "ERROR: memory.max is max, so L ERROR: No --hicache-size in th"
+echo 1502164811776 > "$CGROUP/memory.max"
+printf abc > "$BASE/src/a"
+printf abcde > "$BASE/src/b"
+printf abcdefg > "$BASE/src/sub/c"
+check "src_bytes counts the files ram_stage.py copies" "$(src_bytes "$BASE/src") $(src_bytes "$BASE/src" 1)" "8 15"
+
 # An ENGINE=diffusion profile: the video entry point, served through the LINK_NAME symlink so
 # SGLang's registry recognizes the folder name, with NUM_GPUS reaching both the flag and the profile.
 (

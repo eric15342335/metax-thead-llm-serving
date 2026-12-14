@@ -17,6 +17,7 @@ if [ -r "$SERVER_ENV" ]; then . "$SERVER_ENV"; fi
 FORBIDDEN=${FORBIDDEN:-}
 MODEL=${MODEL:-${DEFAULT_MODEL:-}}
 DRY_RUN=${DRY_RUN:-} # set by start --dry-run
+CGROUP=${CGROUP:-/sys/fs/cgroup} # the container's cgroup v2 folder; tests point it at fake files
 
 log() { printf '%s %s\n' "$(date '+%F %T')" "$*"; }
 die() { log "ERROR: $*" >&2; exit 1; }
@@ -61,6 +62,8 @@ listening() {
 # LINK_NAME is the folder name a diffusion server sees: SGLang picks the pipeline from the model
 # path's basename, so the RAM copy is served through a symlink called LINK_NAME.
 # OUTPUT_PATH is where a diffusion server writes its clips.
+# With @L3_SIZES@ in SGLANG_ARGS, start sizes the SharedRAMHiCache L3 (l3_budget below) and needs
+# L3_PROCESS_GIB; STAGED_BESIDE lists the source folders of other RAM copies that run beside it.
 # A profile sets its own default as VAR=${VAR:-value}, so VAR=... on the command line still wins.
 load_profile() {
     local profile=$BASE/models/$MODEL.env
@@ -78,6 +81,7 @@ load_profile() {
     # The refreshed MACA image leaves conda off a detached process's PATH, where bare python fails.
     PYTHON=$(command -v python 2>/dev/null || echo /opt/conda/bin/python)
     INCLUDE=()
+    STAGED_BESIDE=()
     VLLM_ENV=()
     VLLM_ARGS=()
     SGLANG_ENV=()
@@ -103,6 +107,7 @@ load_profile() {
     : "${GPU_MEM_UTIL:=0.85}" "${PORT:=8000}" "${EXTRA_ARGS:=}" "${EXTRA_ENV:=}" "${START_TIMEOUT:=1200}"
     : "${REVISION:=}" "${DOWNLOAD_ROUNDS:=20}"
     : "${REQUEST_LOG:=3}"
+    : "${L3_GIB:=}" "${L3_HEADROOM_GIB:=50}" "${L3_MIN_GIB:=64}" "${L3_PROCESS_GIB:=}"
     [[ $REQUEST_LOG =~ ^[0-3]$ ]] || die "REQUEST_LOG must be 0 (off) to 3, got $REQUEST_LOG"
     : "${NUM_GPUS:=8}" "${OUTPUT_PATH:=/root/$MODEL-out}"
     : "${TEST_SHORT_EDGE:=768}" "${TEST_DURATION:=4.0}" "${GEN_TIMEOUT:=3600}"
@@ -147,6 +152,80 @@ ready_stage() {
         if [ "$src" = "$SRC" ] && stage_ok "$pid" "$dir"; then echo "$dir"; return 0; fi
     done < <(keepers)
     return 1
+}
+
+# Bytes ram_stage.py copies from source folder DIR: the files in it, or with RECURSIVE set, every
+# file below it. Sizes only; the files are not read. Usage: src_bytes DIR [RECURSIVE]
+src_bytes() {
+    local depth=(-maxdepth 1)
+    [ -z "${2:-}" ] || depth=()
+    find -L "$1" "${depth[@]}" -type f -printf '%s\n' 2>/dev/null | awk '{ s += $1 } END { printf "%.0f\n", s }'
+}
+
+# Sizes the SharedRAMHiCache L3 so that, with every RAM copy staged and L2 and L3 full, about
+# L3_HEADROOM_GIB of the cgroup's memory.max stays free (AGENTS.md). Sets L3_SIZES, the three
+# keys for @L3_SIZES@, and L3_LINE, the budget, in whole GiB:
+#   L3 = memory.max - L3_HEADROOM_GIB - RAM copies - L2 (--hicache-size GB per rank x NUM_GPUS)
+#        - L3_PROCESS_GIB
+# RAM copies are every live keeper (READY: the bytes its RAM_STAGE_READY.json lists; still copying:
+# its source folder) plus SRC and STAGED_BESIDE when no keeper holds them yet, so a dry run before
+# staging and a start after it give the same sizes. L3_GIB fixes the total instead. The total is
+# split 230:57:33 per rank (max_memory_gb, extra_shared_memory_gb, rank_local_memory_gb), each
+# rounded down, and what rounding leaves goes to max_memory_gb.
+l3_budget() {
+    local max pid dir src b v staged=0 n=0 seen=' ' l2='' i total why rank extra
+    local a=("${SGLANG_ARGS[@]}")
+    # shellcheck disable=SC2206  # EXTRA_ARGS is split into separate flags on purpose
+    a+=($EXTRA_ARGS)
+    for v in L3_HEADROOM_GIB L3_MIN_GIB; do
+        [[ ${!v} =~ ^[0-9]+$ ]] || die "$v must be a whole number of GiB, got ${!v}"
+    done
+    if [ -n "$L3_GIB" ]; then
+        [[ $L3_GIB =~ ^[0-9]+$ ]] || die "L3_GIB must be a whole number of GiB, got $L3_GIB"
+        total=$L3_GIB
+        why="fixed by L3_GIB"
+    else
+        [[ $L3_PROCESS_GIB =~ ^[0-9]+$ ]] || die "$MODEL.env must set L3_PROCESS_GIB, the server's RAM beyond L2 in whole GiB, got '$L3_PROCESS_GIB'"
+        max=$(cat "$CGROUP/memory.max") || die "Cannot read $CGROUP/memory.max"
+        [[ $max =~ ^[0-9]+$ ]] || die "memory.max is $max, so L3 has no limit to fit under: set L3_GIB"
+        # SGLang keeps a flag's last value, and a --hicache-size above 0 overrides --hicache-ratio.
+        for i in "${!a[@]}"; do
+            case ${a[i]} in
+                --hicache-size) l2=${a[i + 1]:-} ;;
+                --hicache-size=*) l2=${a[i]#*=} ;;
+            esac
+        done
+        awk -v x="$l2" 'BEGIN { exit !(x + 0 > 0) }' ||
+            die "No --hicache-size in the profile: with --hicache-ratio alone L2 follows the GPU KV pool, known only after startup. Set --hicache-size or L3_GIB"
+        l2=$(awk -v x="$l2" -v tp="$NUM_GPUS" 'BEGIN { printf "%.0f\n", x * 1e9 * tp }')
+        while read -r pid dir src; do
+            case $seen in *" $src "*) continue ;; esac
+            seen+="$src "
+            if [ "$pid" != - ] && stage_ok "$pid" "$dir"; then
+                b=$(grep -oE '"bytes": [0-9]+' "$dir/RAM_STAGE_READY.json" | awk '{ s += $2 } END { printf "%.0f\n", s }')
+            elif [ "$pid" = - ] && [ "$src" = "$SRC" ]; then
+                b=$(src_bytes "$src" "$RECURSIVE")
+            else
+                b=$(src_bytes "$src" "$(tr '\0' '\n' 2>/dev/null < "/proc/$pid/cmdline" | grep -x -- --recursive || true)")
+            fi
+            if [ "$b" = 0 ]; then
+                log "WARNING: no files in $src, so the L3 budget counts no RAM copy of it"
+                continue
+            fi
+            staged=$((staged + b))
+            n=$((n + 1))
+        done < <(keepers; printf -- '- - %s\n' "$SRC" "${STAGED_BESIDE[@]}")
+        total=$(((max - staged - l2) / 2**30 - L3_HEADROOM_GIB - L3_PROCESS_GIB))
+        why=$(awk -v m="$max" -v h="$L3_HEADROOM_GIB" -v n="$n" -v s="$staged" -v l="$l2" -v tp="$NUM_GPUS" -v p="$L3_PROCESS_GIB" \
+            'BEGIN { g = 2^30; printf "memory.max %.1f - headroom %d - %d RAM copies %.1f - L2 %.1f (%g GB x %d) - processes %d GiB", m / g, h, n, s / g, l / g, l / 1e9 / tp, tp, p }')
+    fi
+    [ "$total" -ge "$L3_MIN_GIB" ] ||
+        die "L3 budget $why = $total GiB, below L3_MIN_GIB=$L3_MIN_GIB. Free RAM (./dsctl.sh status lists the RAM copies), or set L3_GIB"
+    rank=$((total * 33 / (287 + 33 * NUM_GPUS)))
+    extra=$((total * 57 / (287 + 33 * NUM_GPUS)))
+    L3_SIZES="\"max_memory_gb\":$((total - extra - NUM_GPUS * rank)),\"extra_shared_memory_gb\":$extra,\"rank_local_memory_gb\":$rank"
+    L3_LINE="L3 budget: $why = $total GiB: $L3_SIZES"
+    log "$L3_LINE"
 }
 
 served_model() { api /v1/models 2>/dev/null | grep -oE '"id":"[^"]*"' | head -n 1 | cut -d'"' -f4 || true; }
@@ -360,7 +439,7 @@ served_want() {
 }
 
 cmd_start() {
-    local dir vlog served args senv run waited=0 stamp reqdir=''
+    local dir vlog served args senv run waited=0 stamp reqdir='' L3_SIZES='' L3_LINE=''
     [ "$STATUS" != download-only ] || die "$MODEL is download-only: it has no tested serving settings. Profiles: ./dsctl.sh list"
     [ "$STATUS" != experimental ] || log "WARNING: $MODEL has not been started and tested through dsctl.sh yet"
     [ -r "$BASE/control.json" ] || die "Missing $BASE/control.json; run bootstrap.sh from the PC"
@@ -437,6 +516,10 @@ cmd_start() {
             args+=(--log-requests --log-requests-level "$REQUEST_LOG" --log-requests-format json
                 --log-requests-target "$reqdir")
         fi
+        if [[ ${SGLANG_ARGS[*]} == *@L3_SIZES@* ]]; then
+            l3_budget
+            SGLANG_ARGS=("${SGLANG_ARGS[@]//@L3_SIZES@/$L3_SIZES}")
+        fi
         # shellcheck disable=SC2206  # EXTRA_ARGS is split into separate flags on purpose
         args+=("${SGLANG_ARGS[@]//@MODEL_DIR@/$dir}" $EXTRA_ARGS)
         senv=("${SGLANG_ENV[@]}")
@@ -461,6 +544,7 @@ cmd_start() {
     if [ -n "$RUNTIME" ]; then run=(bash -c '. "$0/activate" && exec "$@"' "$RUNTIME" "${run[@]}"); fi
     if [ -n "$DRY_RUN" ]; then printf '%q ' "${run[@]}"; echo; return 0; fi
     echo "# $(date -Is) $(printf '%q ' "${run[@]}")" > "$vlog"
+    if [ -n "$L3_LINE" ]; then echo "# $L3_LINE" >> "$vlog"; fi
     log "Starting $ENGINE for $MODEL from RAM stage $dir (about 2 min; log $vlog)"
     launch "$SESSION" "$vlog" "${run[@]}"
     if [ -n "$reqdir" ]; then start_archiver "$reqdir" "$(cat "$BASE/logs/$SESSION.pid")"; fi
@@ -641,6 +725,7 @@ Model:    NAME, or MODEL=NAME in front, reads models/NAME.env; without either, D
 Settings: MAX_MODEL_LEN MAX_NUM_SEQS=4 MAX_BATCHED_TOKENS=4096 GPU_MEM_UTIL=0.85 PORT=8000 EXTRA_ARGS= EXTRA_ENV=
           NUM_GPUS=8 REVISION (download) DOWNLOAD_ROUNDS=20
 SGLang:   REQUEST_LOG=3 (0 = off; encrypted when server.env sets LOG_ARCHIVE_KEY)
+          L3_GIB (fixed L3 total; default computed from memory.max) L3_HEADROOM_GIB=50 L3_MIN_GIB=64
 Video:    OUTPUT_PATH TEST_SHORT_EDGE=768 TEST_DURATION=4.0
 Example:  MAX_NUM_SEQS=32 ./dsctl.sh start deepseek-v4-flash-0731-w8a8
           NUM_GPUS=4 ./dsctl.sh start minimax-h3-fl2va && ./dsctl.sh test minimax-h3-fl2va
