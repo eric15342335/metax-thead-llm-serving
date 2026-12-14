@@ -2,7 +2,7 @@
 
 Serve GLM-5.3-Flash on eight MetaX C550 cards under SGLang 0.5.21 using profile `glm-5.3-flash-w8a8-int8-v3-sglang-nol3`. Every v3 profile still carries `STATUS=experimental`. Follow [the deployment runbook](../runbooks/deploy-glm.md) to launch `serve/c550/deploy.sh`, or set `PROFILE=NAME` to select another definition from `serve/c550/models/`.
 
-The default profile runs tensor parallel 8 with `KV_DTYPE=int8`, `GPU_MEM_UTIL=0.82`, `MAX_MAMBA=320`, `CONTEXT_LEN=262144`, `SPEC=1`, `--mamba-max-states-per-path 2`, and high reasoning effort. It leaves DCP off and disables L3 storage.
+The default profile runs tensor parallel 8 with `KV_DTYPE=int8`, `GPU_MEM_UTIL=0.81`, `MAX_MAMBA=320`, `CONTEXT_LEN=262144`, `SPEC=1`, `--mamba-max-states-per-path 2`, and high reasoning effort. It leaves DCP off and disables L3 storage.
 
 * Leave `MACA_DIRECT_DISPATCH=1` unset. Inheriting it from a base image crashes CUDA graph warmup with an illegal memory access.
 * Omit `MACA_GRAPH_LAUNCH_MODE=5`, which changed temperature-0 output.
