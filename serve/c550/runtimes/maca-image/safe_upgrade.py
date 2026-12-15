@@ -64,6 +64,21 @@ COUPLED_SONAMES = (
 # Upgrading these breaks the compiled extensions of everything else in the image.
 ABI_FROZEN = frozenset({"numpy"})
 
+# Upstream packages the namespace rule over-pins: nvidia-cutlass-dsl is a
+# pure-Python DSL with no vendor marker or MACA linkage, but the nvidia-* name
+# rule pins it, and its version-locked libs payload then pins with it. sglang
+# 1.0.0 declares quack-kernels==0.6.5, which needs nvidia-cutlass-dsl>=4.7, so
+# holding the family at the installed 4.6.2 makes the graph unsatisfiable.
+# Members resolve fresh and pip still keeps the family internally consistent.
+EXEMPT = frozenset(
+    {
+        "nvidia-cutlass-dsl",
+        "nvidia-cutlass-dsl-libs-base",
+        "nvidia-cutlass-dsl-libs-core",
+        "nvidia-cutlass-dsl-libs-cu12",
+    }
+)
+
 # conda manages /opt/conda; pip-upgrading its own stack breaks the environment manager.
 CONDA_STACK = frozenset(
     {
@@ -139,6 +154,10 @@ NAME_SETS = (("ABI frozen", ABI_FROZEN), ("conda toolchain", CONDA_STACK))
 
 def _verdict(name: str, version: str, refs: set[str]) -> tuple[str, ...]:
     """Return the reasons this package is pinned, empty when it may be upgraded."""
+    canonical = name.lower().replace("_", "-")
+    if canonical in EXEMPT:
+        # Allowlisted upstream family: not held even when its own libs link CUDA.
+        return ()
     reasons = []
     if VENDOR_VERSION.search(version):
         reasons.append("vendor version")
@@ -149,7 +168,6 @@ def _verdict(name: str, version: str, refs: set[str]) -> tuple[str, ...]:
         for reason, prefixes in SONAME_GROUPS
         if any(ref.startswith(prefixes) for ref in refs)
     )
-    canonical = name.lower().replace("_", "-")
     reasons.extend(reason for reason, names in NAME_SETS if canonical in names)
     return tuple(reasons)
 
@@ -194,16 +212,19 @@ def _requirements(dist_name: str) -> list[Requirement]:
     return parsed
 
 
-def _declared_bounds() -> dict[str, set[str]]:
-    """Return every version bound the installed distributions declare, by package.
+def _declared_bounds(held: set[str]) -> dict[str, set[str]]:
+    """Return version bounds declared by distributions that stay installed, by package.
 
     Upper bounds matter as much as `==` pins: a vendor wheel that cannot move, such
     as `lmcache` or `tilelang`, caps packages that otherwise look free to upgrade.
+    Bounds from unpinned packages this pass is upgrading are omitted so outgoing
+    pins (e.g. old `quack-kernels` pinning `nvidia-cutlass-dsl==4.6.2`) do not
+    block the incoming versions.
     """
     bounds: dict[str, set[str]] = {}
     for dist in md.distributions():
         name = dist.metadata["Name"]
-        if not name:
+        if not name or name.lower().replace("_", "-") not in held:
             continue
         for requirement in _requirements(name):
             specifier = str(requirement.specifier)
@@ -225,7 +246,7 @@ def _constraints(packages: list[Package]) -> list[str]:
         f"{package.name}=={package.version}" for package in packages if package.pinned
     ]
     held = _held(packages)
-    for name, specifiers in sorted(_declared_bounds().items()):
+    for name, specifiers in sorted(_declared_bounds(held).items()):
         # A pinned package keeps its version even when something declares otherwise;
         # that disagreement is reported by `verify`, not resolved by downgrading.
         if name not in held and name not in SELF:
