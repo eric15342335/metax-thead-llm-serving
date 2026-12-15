@@ -10,6 +10,7 @@ import argparse
 import concurrent.futures
 import functools
 import json
+import os
 import shutil
 import subprocess
 import threading
@@ -20,7 +21,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, TextIO
 
-BASE = "http://127.0.0.1:8000"
+BASE = os.environ.get("SERVING_BASE_URL", "http://127.0.0.1:8000")
 HTTP = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 DEVICE_QUERIES = (
     ["mx-smi"],
