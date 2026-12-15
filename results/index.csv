@@ -82,3 +82,10 @@ run,date,gpu,cards,model,engine,version,kind,status,speculative,title
 20261213-c550-glm-5.3-flash-spec-compare-b124,2026-12-13,c550,8,glm-5.3-flash,sglang,0.5.21,comparison,historical,none,"GLM-5.3-Flash: speculative modes, batch 1 to 4 repeat"
 20261213-c550-glm-5.3-flash-traffic-agentic-4way,2026-12-13,c550,8,glm-5.3-flash,sglang,0.5.21,comparison,current,none,GLM-5.3-Flash: four speculative modes under agentic traffic
 20261213-c550-glm-5.3-flash-traffic-coding-4way,2026-12-13,c550,8,glm-5.3-flash,sglang,0.5.21,comparison,current,none,GLM-5.3-Flash: four speculative modes under coding traffic
+20261215-c550-glm-5.3-flash-tp8-sglang100,2026-12-15,c550,8,glm-5.3-flash,sglang,1.0.0,benchmark,current,none,GLM-5.3-Flash TP8 benchmark on SGLang 1.0.0
+20261215-c550-glm-5.3-flash-tp8-sglang100-int8-l2,2026-12-15,c550,8,glm-5.3-flash,sglang,1.0.0,benchmark,current,none,GLM-5.3-Flash TP8 int8 KV with L2 HiCache on SGLang 1.0.0
+20261215-c550-qwen4-35b-a3b-w8a8-tp1-sglang100,2026-12-15,c550,1,qwen4-35b-a3b,sglang,1.0.0,benchmark,current,none,Qwen4-35B-A3B TP1 (no MTP) benchmark on SGLang 1.0.0
+20261215-c550-qwen4-35b-a3b-w8a8-tp1-sglang100-mtp,2026-12-15,c550,1,qwen4-35b-a3b,sglang,1.0.0,benchmark,current,NEXTN (EAGLE) over the checkpoint's built-in MTP head,Qwen4-35B-A3B TP1 benchmark on SGLang 1.0.0 with MTP speculative decoding
+20261215-c550-qwen4-35b-a3b-w8a8-tp2-sglang100,2026-12-15,c550,2,qwen4-35b-a3b,sglang,1.0.0,benchmark,current,none,Qwen4-35B-A3B TP2 benchmark on SGLang 1.0.0
+20261215-c550-qwen4-35b-a3b-w8a8-tp2-sglang100-mtp,2026-12-15,c550,2,qwen4-35b-a3b,sglang,1.0.0,benchmark,current,"MTP (NEXTN), static, 3 steps, 4 draft tokens","Qwen4-35B-A3B TP2 on SGLang 1.0.0, MTP (NEXTN) speculative decoding"
+20261215-c550-qwen4-35b-a3b-w8a8-tp8-sglang100,2026-12-15,c550,8,qwen4-35b-a3b,sglang,1.0.0,benchmark,current,none,Qwen4-35B-A3B TP8 benchmark on SGLang 1.0.0

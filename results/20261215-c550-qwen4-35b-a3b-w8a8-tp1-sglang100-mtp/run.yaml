@@ -1,0 +1,34 @@
+schema: 1
+title: "Qwen4-35B-A3B TP1 benchmark on SGLang 1.0.0 with MTP speculative decoding"
+date: 2026-12-15
+gpu:
+  name: c550
+  cards: 1
+model: "qwen4-35b-a3b"
+engine:
+  name: "sglang"
+  version: "1.0.0"
+kind: benchmark
+status: current
+source:
+  tool: "lib/bench_matrix.py"
+  arguments: "--output /root/qwen4-mtp/results/20261215-c550-qwen4-35b-a3b-w8a8-tp1-sglang100-mtp --short-levels 1,2,4,8,16,32,64 --context-source rfc9293.txt --context-targets 32000 --context-levels 1,2,4 --context-requests 4"
+  tool_commit: "eb9a51bafd6a0412539c2b18a0fa234fa0c34c0a"
+series:
+  - label: "qwen4-35b-a3b-tp1-mtp-sglang100"
+    format: bench_matrix
+    file: "manifest.json"
+checkpoint: "qwen4-35b-a3b-w8a8-int8"
+quantization: "w8a8 weights (compressed-tensors), bfloat16 KV cache"
+parallelism:
+  tp_size: 1
+  ep_size: 1
+speculative:
+  method: "NEXTN (EAGLE) over the checkpoint's built-in MTP head"
+  steps: 2
+  topk: 1
+  draft_tokens: 3
+workload:
+  profile: "essay"
+  short_max_output: 512
+  context_target_tokens: 32000

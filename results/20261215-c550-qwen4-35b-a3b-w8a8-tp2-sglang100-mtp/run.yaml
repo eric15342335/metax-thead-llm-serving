@@ -1,0 +1,35 @@
+schema: 1
+title: "Qwen4-35B-A3B TP2 on SGLang 1.0.0, MTP (NEXTN) speculative decoding"
+date: 2026-12-15
+gpu:
+  name: c550
+  cards: 2
+model: "qwen4-35b-a3b"
+engine:
+  name: "sglang"
+  version: "1.0.0"
+kind: benchmark
+status: current
+source:
+  tool: "lib/bench_matrix.py"
+  arguments: "--output /root/deepseek-w8a8/results/20261215-c550-qwen4-35b-a3b-w8a8-tp2-sglang100-mtp --short-levels 1,2,4,8,16,32,64 --context-source rfc9293.txt --context-targets 32000 --context-levels 1,2,4 --context-requests 4"
+  tool_commit: "eb9a51bafd6a0412539c2b18a0fa234fa0c34c0a"
+series:
+  - label: "qwen4-35b-a3b-tp2-sglang100-mtp"
+    format: bench_matrix
+    file: "manifest.json"
+checkpoint: "qwen4-35b-a3b-w8a8-int8"
+quantization: "w8a8 weights (compressed-tensors), bfloat16 KV cache"
+parallelism:
+  tp_size: 2
+  ep_size: 1
+speculative:
+  method: "MTP (NEXTN), static, 3 steps, 4 draft tokens"
+workload:
+  profile: "essay"
+  short_max_output: 512
+  context_target_tokens: 32000
+profile: "serve/c550/models/qwen4-35b-a3b-w8a8-sglang.env"
+extra:
+  benchmark_environment: "SERVING_BASE_URL=http://127.0.0.1:31004"
+  server_launch: "python -m sglang.launch_server with the profile's SGLANG_ENV and SGLANG_ARGS minus --enable-linear-replayssm, plus CUDA_VISIBLE_DEVICES=4,5, --model-path /root/deepseek-w8a8/model-ram-qwen4-35b-a3b-w8a8-sglang-20261215-121718 --served-model-name qwen4-tp2-mtp --tp 2 --mem-fraction-static $GPU_MEM_UTIL --max-running-requests 128 --chunked-prefill-size 4096 --host 127.0.0.1 --port 31004 --speculative-algorithm NEXTN --speculative-draft-model-path <same model path> --speculative-num-steps 3 --speculative-eagle-topk 1 --speculative-num-draft-tokens 4 --enable-linear-replayssm-spec --linear-replayssm-cache-len 16"

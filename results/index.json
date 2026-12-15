@@ -8059,6 +8059,1048 @@
    "workload": {
     "name": "coding"
    }
+  },
+  {
+   "checkpoint": "glm-5.3-flash-w8a8-int8-v2",
+   "date": "2026-12-15",
+   "engine": {
+    "name": "sglang",
+    "version": "1.0.0"
+   },
+   "gpu": {
+    "cards": 8,
+    "name": "c550"
+   },
+   "kind": "benchmark",
+   "model": "glm-5.3-flash",
+   "parallelism": {
+    "ep_size": 1,
+    "tp_size": 8
+   },
+   "quantization": "w8a8 weights, bfloat16 KV cache",
+   "run": "20261215-c550-glm-5.3-flash-tp8-sglang100",
+   "schema": 1,
+   "series": [
+    {
+     "context": [
+      {
+       "concurrency": 1,
+       "input_tok_s": 5756.742923958774,
+       "latency_p50_s": 5.641586323035881,
+       "output_tok_s": 11.15020497611509,
+       "stage": "ctx-32000",
+       "tpot_p50_s": 0.020475477198711955,
+       "ttft_p50_s": 4.272554830065928,
+       "ttft_p95_s": 4.290448826295323
+      },
+      {
+       "concurrency": 2,
+       "input_tok_s": 6379.143797898722,
+       "latency_p50_s": 10.026357899070717,
+       "output_tok_s": 13.15287381010046,
+       "stage": "ctx-32000",
+       "tpot_p50_s": 0.049752213915165225,
+       "ttft_p50_s": 6.744440653943457,
+       "ttft_p95_s": 8.639063203264959
+      },
+      {
+       "concurrency": 4,
+       "input_tok_s": 6898.364435187511,
+       "latency_p50_s": 18.460602066013962,
+       "output_tok_s": 15.085457996348822,
+       "stage": "ctx-32000",
+       "tpot_p50_s": 0.10725436581863489,
+       "ttft_p50_s": 11.151202989392914,
+       "ttft_p95_s": 16.269753570645115
+      }
+     ],
+     "file": "manifest.json",
+     "format": "bench_matrix",
+     "label": "glm-5.3-flash-tp8-sglang100",
+     "short": [
+      {
+       "concurrency": 1,
+       "input_tok_s": 3.61080237044914,
+       "latency_p50_s": 9.345443351892754,
+       "output_tok_s": 53.7615647483782,
+       "stage": "short",
+       "tpot_p50_s": 0.018174947079074244,
+       "ttft_p50_s": 0.05675131035968661,
+       "ttft_p95_s": 0.7624231561203487
+      },
+      {
+       "concurrency": 2,
+       "input_tok_s": 6.369460168276609,
+       "latency_p50_s": 10.25035869050771,
+       "output_tok_s": 94.87021399731269,
+       "stage": "short",
+       "tpot_p50_s": 0.01989468927891586,
+       "ttft_p50_s": 0.09059202007483691,
+       "ttft_p95_s": 1.6438941308879294
+      },
+      {
+       "concurrency": 4,
+       "input_tok_s": 12.150697312078,
+       "latency_p50_s": 11.252315386547707,
+       "output_tok_s": 180.97911341916904,
+       "stage": "short",
+       "tpot_p50_s": 0.02185019220447864,
+       "ttft_p50_s": 0.10525366861838847,
+       "ttft_p95_s": 0.28532714751781896
+      },
+      {
+       "concurrency": 8,
+       "input_tok_s": 22.741486861495517,
+       "latency_p50_s": 12.089938565390185,
+       "output_tok_s": 338.72410976249324,
+       "stage": "short",
+       "tpot_p50_s": 0.023457693345452897,
+       "ttft_p50_s": 0.13062815403100103,
+       "ttft_p95_s": 0.1330984704545699
+      },
+      {
+       "concurrency": 16,
+       "input_tok_s": 37.115615885701814,
+       "latency_p50_s": 14.812681032461114,
+       "output_tok_s": 552.820227883035,
+       "stage": "short",
+       "tpot_p50_s": 0.028164750386536153,
+       "ttft_p50_s": 0.42021986248437315,
+       "ttft_p95_s": 0.44889013103675096
+      },
+      {
+       "concurrency": 32,
+       "input_tok_s": 64.69400728651789,
+       "latency_p50_s": 16.98940181802027,
+       "output_tok_s": 963.5878321657356,
+       "stage": "short",
+       "tpot_p50_s": 0.03254452935504725,
+       "ttft_p50_s": 0.3078434405615553,
+       "ttft_p95_s": 0.5197922265855596
+      },
+      {
+       "concurrency": 64,
+       "input_tok_s": 65.75001407174612,
+       "latency_p50_s": 31.968801147071645,
+       "output_tok_s": 979.3165732286259,
+       "stage": "short",
+       "tpot_p50_s": 0.033595390727200386,
+       "ttft_p50_s": 17.450143009540625,
+       "ttft_p95_s": 17.66803052366013
+      }
+     ]
+    }
+   ],
+   "source": {
+    "arguments": "--output /root/deepseek-w8a8/results/20261215-c550-glm-5.3-flash-tp8-sglang100 --short-levels 1,2,4,8,16,32,64 --context-source rfc9293.txt --context-targets 32000 --context-levels 1,2,4 --context-requests 4",
+    "tool": "lib/bench_matrix.py",
+    "tool_commit": "eb9a51bafd6a0412539c2b18a0fa234fa0c34c0a"
+   },
+   "speculative": {
+    "method": "none"
+   },
+   "status": "current",
+   "title": "GLM-5.3-Flash TP8 benchmark on SGLang 1.0.0",
+   "workload": {
+    "context_target_tokens": 32000,
+    "profile": "essay",
+    "short_max_output": 512
+   }
+  },
+  {
+   "checkpoint": "glm-5.3-flash-w8a8-int8-v2",
+   "date": "2026-12-15",
+   "engine": {
+    "name": "sglang",
+    "version": "1.0.0"
+   },
+   "gpu": {
+    "cards": 8,
+    "name": "c550"
+   },
+   "kind": "benchmark",
+   "model": "glm-5.3-flash",
+   "parallelism": {
+    "ep_size": 1,
+    "tp_size": 8
+   },
+   "quantization": "w8a8 weights, int8 KV cache (850,688 tokens, 4.89 GB/rank), L2 HiCache 60 GB/rank (write_through, direct IO)",
+   "run": "20261215-c550-glm-5.3-flash-tp8-sglang100-int8-l2",
+   "schema": 1,
+   "series": [
+    {
+     "context": [
+      {
+       "concurrency": 1,
+       "input_tok_s": 5610.193100336948,
+       "latency_p50_s": 5.770749268936925,
+       "output_tok_s": 10.910169337581225,
+       "stage": "ctx-32000",
+       "tpot_p50_s": 0.018972090760675762,
+       "ttft_p50_s": 4.507515563396737,
+       "ttft_p95_s": 4.517064342007506
+      },
+      {
+       "concurrency": 2,
+       "input_tok_s": 6219.36110367672,
+       "latency_p50_s": 10.291665687924251,
+       "output_tok_s": 11.36621757466692,
+       "stage": "ctx-32000",
+       "tpot_p50_s": 0.07888323821988424,
+       "ttft_p50_s": 4.831480668974109,
+       "ttft_p95_s": 8.403383020253385
+      },
+      {
+       "concurrency": 4,
+       "input_tok_s": 6401.362745597074,
+       "latency_p50_s": 19.974792530061677,
+       "output_tok_s": 13.19868607339603,
+       "stage": "ctx-32000",
+       "tpot_p50_s": 0.12516960198453697,
+       "ttft_p50_s": 11.764536251546815,
+       "ttft_p95_s": 17.67113054357469
+      }
+     ],
+     "file": "manifest.json",
+     "format": "bench_matrix",
+     "label": "glm-5.3-flash-tp8-sglang100-int8-l2",
+     "short": [
+      {
+       "concurrency": 1,
+       "input_tok_s": 3.5122517206345365,
+       "latency_p50_s": 9.60395261249505,
+       "output_tok_s": 52.313392900796586,
+       "stage": "short",
+       "tpot_p50_s": 0.018388782330577256,
+       "ttft_p50_s": 0.20560440293047577,
+       "ttft_p95_s": 0.9112334715900943
+      },
+      {
+       "concurrency": 2,
+       "input_tok_s": 6.217240424027788,
+       "latency_p50_s": 10.704908548039384,
+       "output_tok_s": 92.60297009751935,
+       "stage": "short",
+       "tpot_p50_s": 0.020369352889702874,
+       "ttft_p50_s": 0.3070577580947429,
+       "ttft_p95_s": 1.0972251786733977
+      },
+      {
+       "concurrency": 4,
+       "input_tok_s": 11.29213966434408,
+       "latency_p50_s": 12.18211091903504,
+       "output_tok_s": 168.19128750964856,
+       "stage": "short",
+       "tpot_p50_s": 0.023033280771019744,
+       "ttft_p50_s": 0.4085388829698786,
+       "ttft_p95_s": 0.41964873258257285
+      },
+      {
+       "concurrency": 8,
+       "input_tok_s": 20.25431406449186,
+       "latency_p50_s": 13.573358238907531,
+       "output_tok_s": 301.6788014842133,
+       "stage": "short",
+       "tpot_p50_s": 0.025787661937174775,
+       "ttft_p50_s": 0.39475640864111483,
+       "ttft_p95_s": 0.4052654564147815
+      },
+      {
+       "concurrency": 16,
+       "input_tok_s": 32.15864818190334,
+       "latency_p50_s": 17.095492789521813,
+       "output_tok_s": 478.9884471020948,
+       "stage": "short",
+       "tpot_p50_s": 0.03238186195680467,
+       "ttft_p50_s": 0.547091304557398,
+       "ttft_p95_s": 0.6722926098504104
+      },
+      {
+       "concurrency": 32,
+       "input_tok_s": 50.97351277155998,
+       "latency_p50_s": 21.5659929754911,
+       "output_tok_s": 758.6712282690727,
+       "stage": "short",
+       "tpot_p50_s": 0.041294605382800165,
+       "ttft_p50_s": 0.4841300279367715,
+       "ttft_p95_s": 0.6227762159425765
+      },
+      {
+       "concurrency": 64,
+       "input_tok_s": 75.84435017434849,
+       "latency_p50_s": 28.981479664565995,
+       "output_tok_s": 1129.667121142296,
+       "stage": "short",
+       "tpot_p50_s": 0.054749095447246654,
+       "ttft_p50_s": 0.8475059131160378,
+       "ttft_p95_s": 1.2914915155153721
+      }
+     ]
+    }
+   ],
+   "source": {
+    "arguments": "--output /root/deepseek-w8a8/results/20261215-c550-glm-5.3-flash-tp8-sglang100-int8-l2 --short-levels 1,2,4,8,16,32,64 --context-source rfc9293.txt --context-targets 32000 --context-levels 1,2,4 --context-requests 4",
+    "tool": "lib/bench_matrix.py",
+    "tool_commit": "eb9a51bafd6a0412539c2b18a0fa234fa0c34c0a"
+   },
+   "speculative": {
+    "method": "none"
+   },
+   "status": "current",
+   "title": "GLM-5.3-Flash TP8 int8 KV with L2 HiCache on SGLang 1.0.0",
+   "workload": {
+    "context_target_tokens": 32000,
+    "profile": "essay",
+    "short_max_output": 512
+   }
+  },
+  {
+   "checkpoint": "qwen4-35b-a3b-w8a8-int8",
+   "date": "2026-12-15",
+   "engine": {
+    "name": "sglang",
+    "version": "1.0.0"
+   },
+   "gpu": {
+    "cards": 1,
+    "name": "c550"
+   },
+   "kind": "benchmark",
+   "model": "qwen4-35b-a3b",
+   "parallelism": {
+    "ep_size": 1,
+    "tp_size": 1
+   },
+   "quantization": "w8a8 weights (compressed-tensors), bfloat16 KV cache",
+   "run": "20261215-c550-qwen4-35b-a3b-w8a8-tp1-sglang100",
+   "schema": 1,
+   "series": [
+    {
+     "context": [
+      {
+       "concurrency": 1,
+       "input_tok_s": 3623.848508731246,
+       "latency_p50_s": 6.9915302894078195,
+       "output_tok_s": 10.648049758392583,
+       "stage": "ctx-32000",
+       "tpot_p50_s": 0.014609814456273471,
+       "ttft_p50_s": 5.600546502042562,
+       "ttft_p95_s": 11.840032318630254
+      },
+      {
+       "concurrency": 2,
+       "input_tok_s": 4114.989850306268,
+       "latency_p50_s": 15.440886393538676,
+       "output_tok_s": 11.608822293461932,
+       "stage": "ctx-32000",
+       "tpot_p50_s": 0.04697128096766512,
+       "ttft_p50_s": 5.955074748606421,
+       "ttft_p95_s": 15.236043197440445
+      },
+      {
+       "concurrency": 4,
+       "input_tok_s": 4318.319838659007,
+       "latency_p50_s": 29.419499214040115,
+       "output_tok_s": 10.360134025728447,
+       "stage": "ctx-32000",
+       "tpot_p50_s": 0.1806428022417087,
+       "ttft_p50_s": 14.80353810149245,
+       "ttft_p95_s": 26.352762635645917
+      }
+     ],
+     "file": "manifest.json",
+     "format": "bench_matrix",
+     "label": "qwen4-35b-a3b-tp1-sglang100",
+     "short": [
+      {
+       "concurrency": 1,
+       "input_tok_s": 6.2998885408657666,
+       "latency_p50_s": 7.588358931127004,
+       "output_tok_s": 67.46233585199002,
+       "stage": "short",
+       "tpot_p50_s": 0.01449567855471552,
+       "ttft_p50_s": 0.17222004919312894,
+       "ttft_p95_s": 0.19502167962491512
+      },
+      {
+       "concurrency": 2,
+       "input_tok_s": 10.871499916190631,
+       "latency_p50_s": 8.792801654431969,
+       "output_tok_s": 116.41742132474985,
+       "stage": "short",
+       "tpot_p50_s": 0.016592573228933705,
+       "ttft_p50_s": 0.3138609725283459,
+       "ttft_p95_s": 0.3199972175061703
+      },
+      {
+       "concurrency": 4,
+       "input_tok_s": 19.925395995878635,
+       "latency_p50_s": 9.576192580512725,
+       "output_tok_s": 213.37103790619318,
+       "stage": "short",
+       "tpot_p50_s": 0.018126167531477,
+       "ttft_p50_s": 0.3166709755314514,
+       "ttft_p95_s": 0.3293068535858765
+      },
+      {
+       "concurrency": 8,
+       "input_tok_s": 32.8732241115456,
+       "latency_p50_s": 11.511795984464698,
+       "output_tok_s": 350.2180085086231,
+       "stage": "short",
+       "tpot_p50_s": 0.021862693187026987,
+       "ttft_p50_s": 0.3431745069101453,
+       "ttft_p95_s": 0.3482246257481165
+      },
+      {
+       "concurrency": 16,
+       "input_tok_s": 57.0162136685934,
+       "latency_p50_s": 13.771389059955254,
+       "output_tok_s": 594.6235803604292,
+       "stage": "short",
+       "tpot_p50_s": 0.026278095803298276,
+       "ttft_p50_s": 0.3434987210202962,
+       "ttft_p95_s": 0.35077025084756314
+      },
+      {
+       "concurrency": 32,
+       "input_tok_s": 89.20621225709907,
+       "latency_p50_s": 17.649983351002447,
+       "output_tok_s": 927.6766624057831,
+       "stage": "short",
+       "tpot_p50_s": 0.03384854999227803,
+       "ttft_p50_s": 0.35142555995844305,
+       "ttft_p95_s": 0.36501817271346226
+      },
+      {
+       "concurrency": 64,
+       "input_tok_s": 128.17873783471555,
+       "latency_p50_s": 25.20357504754793,
+       "output_tok_s": 1298.7510455683237,
+       "stage": "short",
+       "tpot_p50_s": 0.04834870157632139,
+       "ttft_p50_s": 0.47504095849581063,
+       "ttft_p95_s": 0.5858986111590638
+      }
+     ]
+    }
+   ],
+   "source": {
+    "arguments": "--output /root/qwen4-tp1-nospec/bench-out/qwen4-tp1-sglang100-full --short-levels 1,2,4,8,16,32,64 --context-source rfc9293.txt --context-targets 32000 --context-levels 1,2,4 --context-requests 4",
+    "tool": "lib/bench_matrix.py",
+    "tool_commit": "eb9a51bafd6a0412539c2b18a0fa234fa0c34c0a"
+   },
+   "speculative": {
+    "method": "none"
+   },
+   "status": "current",
+   "title": "Qwen4-35B-A3B TP1 (no MTP) benchmark on SGLang 1.0.0",
+   "workload": {
+    "context_target_tokens": 32000,
+    "profile": "essay",
+    "short_max_output": 512
+   }
+  },
+  {
+   "checkpoint": "qwen4-35b-a3b-w8a8-int8",
+   "date": "2026-12-15",
+   "engine": {
+    "name": "sglang",
+    "version": "1.0.0"
+   },
+   "gpu": {
+    "cards": 1,
+    "name": "c550"
+   },
+   "kind": "benchmark",
+   "model": "qwen4-35b-a3b",
+   "parallelism": {
+    "ep_size": 1,
+    "tp_size": 1
+   },
+   "quantization": "w8a8 weights (compressed-tensors), bfloat16 KV cache",
+   "run": "20261215-c550-qwen4-35b-a3b-w8a8-tp1-sglang100-mtp",
+   "schema": 1,
+   "series": [
+    {
+     "context": [
+      {
+       "concurrency": 1,
+       "input_tok_s": 3859.535462901608,
+       "latency_p50_s": 6.531207897001877,
+       "output_tok_s": 10.616708472237239,
+       "stage": "ctx-32000",
+       "tpot_p50_s": 0.005808320882234482,
+       "ttft_p50_s": 5.975443496950902,
+       "ttft_p95_s": 12.073338209255596
+      },
+      {
+       "concurrency": 2,
+       "input_tok_s": 4153.4432771848205,
+       "latency_p50_s": 15.402127559878863,
+       "output_tok_s": 12.334003667673969,
+       "stage": "ctx-32000",
+       "tpot_p50_s": 0.035366284979813145,
+       "ttft_p50_s": 9.3297979850322,
+       "ttft_p95_s": 16.77084666582523
+      },
+      {
+       "concurrency": 4,
+       "input_tok_s": 4238.893338383735,
+       "latency_p50_s": 30.180363066960126,
+       "output_tok_s": 12.554629233592538,
+       "stage": "ctx-32000",
+       "tpot_p50_s": 0.15816207091496648,
+       "ttft_p50_s": 15.868267424404621,
+       "ttft_p95_s": 27.91606215670472
+      }
+     ],
+     "file": "manifest.json",
+     "format": "bench_matrix",
+     "label": "qwen4-35b-a3b-tp1-mtp-sglang100",
+     "short": [
+      {
+       "concurrency": 1,
+       "input_tok_s": 8.971785931963343,
+       "latency_p50_s": 4.537475625518709,
+       "output_tok_s": 96.07434033286759,
+       "stage": "short",
+       "tpot_p50_s": 0.008478255615544135,
+       "ttft_p50_s": 0.18807707645464689,
+       "ttft_p95_s": 4.066722997114994
+      },
+      {
+       "concurrency": 2,
+       "input_tok_s": 17.200649298580615,
+       "latency_p50_s": 5.205301205045544,
+       "output_tok_s": 184.19309680257828,
+       "stage": "short",
+       "tpot_p50_s": 0.00968665275071181,
+       "ttft_p50_s": 0.19983891840092838,
+       "ttft_p95_s": 1.240576465264894
+      },
+      {
+       "concurrency": 4,
+       "input_tok_s": 29.13222337755827,
+       "latency_p50_s": 6.043856232892722,
+       "output_tok_s": 311.96231883523836,
+       "stage": "short",
+       "tpot_p50_s": 0.011432354866778533,
+       "ttft_p50_s": 0.21702529198955745,
+       "ttft_p95_s": 1.7020815013092943
+      },
+      {
+       "concurrency": 8,
+       "input_tok_s": 49.252524539984186,
+       "latency_p50_s": 7.598791499505751,
+       "output_tok_s": 524.8452026796746,
+       "stage": "short",
+       "tpot_p50_s": 0.013317565429580276,
+       "ttft_p50_s": 0.622410896467045,
+       "ttft_p95_s": 0.918277928547468
+      },
+      {
+       "concurrency": 16,
+       "input_tok_s": 65.74070976327539,
+       "latency_p50_s": 11.22481621755287,
+       "output_tok_s": 685.4023457751035,
+       "stage": "short",
+       "tpot_p50_s": 0.018201251591942153,
+       "ttft_p50_s": 1.6584637981140986,
+       "ttft_p95_s": 4.09993349033175
+      },
+      {
+       "concurrency": 32,
+       "input_tok_s": 113.96762881380837,
+       "latency_p50_s": 13.215591023559682,
+       "output_tok_s": 1185.176534741629,
+       "stage": "short",
+       "tpot_p50_s": 0.02315441193355251,
+       "ttft_p50_s": 1.2733053020201623,
+       "ttft_p95_s": 2.3785083795432
+      },
+      {
+       "concurrency": 64,
+       "input_tok_s": 173.34202419121024,
+       "latency_p50_s": 18.044457859941758,
+       "output_tok_s": 1756.3609921761217,
+       "stage": "short",
+       "tpot_p50_s": 0.03358354366524783,
+       "ttft_p50_s": 0.8880147701129317,
+       "ttft_p95_s": 1.3666068023652769
+      }
+     ]
+    }
+   ],
+   "source": {
+    "arguments": "--output /root/qwen4-mtp/results/20261215-c550-qwen4-35b-a3b-w8a8-tp1-sglang100-mtp --short-levels 1,2,4,8,16,32,64 --context-source rfc9293.txt --context-targets 32000 --context-levels 1,2,4 --context-requests 4",
+    "tool": "lib/bench_matrix.py",
+    "tool_commit": "eb9a51bafd6a0412539c2b18a0fa234fa0c34c0a"
+   },
+   "speculative": {
+    "draft_tokens": 3,
+    "method": "NEXTN (EAGLE) over the checkpoint's built-in MTP head",
+    "steps": 2,
+    "topk": 1
+   },
+   "status": "current",
+   "title": "Qwen4-35B-A3B TP1 benchmark on SGLang 1.0.0 with MTP speculative decoding",
+   "workload": {
+    "context_target_tokens": 32000,
+    "profile": "essay",
+    "short_max_output": 512
+   }
+  },
+  {
+   "checkpoint": "qwen4-35b-a3b-w8a8-int8",
+   "date": "2026-12-15",
+   "engine": {
+    "name": "sglang",
+    "version": "1.0.0"
+   },
+   "extra": {
+    "benchmark_environment": "SERVING_BASE_URL=http://127.0.0.1:31003",
+    "server_launch": "python -m sglang.launch_server with the profile's SGLANG_ENV and SGLANG_ARGS, plus CUDA_VISIBLE_DEVICES=2,3, --model-path /root/deepseek-w8a8/model-ram-qwen4-35b-a3b-w8a8-sglang-20261215-121718 --served-model-name qwen4-tp2-nospec --tp 2 --mem-fraction-static $GPU_MEM_UTIL --max-running-requests 128 --chunked-prefill-size 4096 --host 127.0.0.1 --port 31003"
+   },
+   "gpu": {
+    "cards": 2,
+    "name": "c550"
+   },
+   "kind": "benchmark",
+   "model": "qwen4-35b-a3b",
+   "parallelism": {
+    "ep_size": 1,
+    "tp_size": 2
+   },
+   "profile": "serve/c550/models/qwen4-35b-a3b-w8a8-sglang.env",
+   "quantization": "w8a8 weights (compressed-tensors), bfloat16 KV cache",
+   "run": "20261215-c550-qwen4-35b-a3b-w8a8-tp2-sglang100",
+   "schema": 1,
+   "series": [
+    {
+     "context": [
+      {
+       "concurrency": 1,
+       "input_tok_s": 5984.651492973761,
+       "latency_p50_s": 5.1025219794828445,
+       "output_tok_s": 17.58485950234546,
+       "stage": "ctx-32000",
+       "tpot_p50_s": 0.015294336140536333,
+       "ttft_p50_s": 3.657914455514401,
+       "ttft_p95_s": 4.492256290535442
+      },
+      {
+       "concurrency": 2,
+       "input_tok_s": 7209.4944476323735,
+       "latency_p50_s": 8.872362439520657,
+       "output_tok_s": 21.521888023159377,
+       "stage": "ctx-32000",
+       "tpot_p50_s": 0.03215912739081735,
+       "ttft_p50_s": 5.60685849795118,
+       "ttft_p95_s": 7.397109636559617
+      },
+      {
+       "concurrency": 4,
+       "input_tok_s": 7752.929109906275,
+       "latency_p50_s": 16.4719915620517,
+       "output_tok_s": 23.0229835091462,
+       "stage": "ctx-32000",
+       "tpot_p50_s": 0.07174169651930726,
+       "ttft_p50_s": 9.67910956358537,
+       "ttft_p95_s": 14.262660799943841
+      }
+     ],
+     "file": "manifest.json",
+     "format": "bench_matrix",
+     "label": "qwen4-35b-a3b-tp2-sglang100",
+     "short": [
+      {
+       "concurrency": 1,
+       "input_tok_s": 6.016591192048639,
+       "latency_p50_s": 7.948001387994736,
+       "output_tok_s": 64.42864711799012,
+       "stage": "short",
+       "tpot_p50_s": 0.015185666684044885,
+       "ttft_p50_s": 0.186792760505341,
+       "ttft_p95_s": 0.19934383523650467
+      },
+      {
+       "concurrency": 2,
+       "input_tok_s": 11.555264433120113,
+       "latency_p50_s": 8.269385626073927,
+       "output_tok_s": 123.73951141976467,
+       "stage": "short",
+       "tpot_p50_s": 0.01549130766524946,
+       "ttft_p50_s": 0.35534999251831323,
+       "ttft_p95_s": 0.37546129600377753
+      },
+      {
+       "concurrency": 4,
+       "input_tok_s": 19.647629432741528,
+       "latency_p50_s": 9.73703620559536,
+       "output_tok_s": 210.39657557257334,
+       "stage": "short",
+       "tpot_p50_s": 0.01834912954669249,
+       "ttft_p50_s": 0.3631004160270095,
+       "ttft_p95_s": 0.3658268362050876
+      },
+      {
+       "concurrency": 8,
+       "input_tok_s": 38.52610475941696,
+       "latency_p50_s": 9.925821124576032,
+       "output_tok_s": 412.5566669139134,
+       "stage": "short",
+       "tpot_p50_s": 0.018712846727207043,
+       "ttft_p50_s": 0.3617223199689761,
+       "ttft_p95_s": 0.36527124483836815
+      },
+      {
+       "concurrency": 16,
+       "input_tok_s": 63.036953575652795,
+       "latency_p50_s": 12.454990946571343,
+       "output_tok_s": 657.4140339805826,
+       "stage": "short",
+       "tpot_p50_s": 0.0236260889452534,
+       "ttft_p50_s": 0.38008279202040285,
+       "ttft_p95_s": 0.38778568715788425
+      },
+      {
+       "concurrency": 32,
+       "input_tok_s": 108.57223531493513,
+       "latency_p50_s": 14.488570390851237,
+       "output_tok_s": 1128.7584438851031,
+       "stage": "short",
+       "tpot_p50_s": 0.027625292412929398,
+       "ttft_p50_s": 0.37721633806359023,
+       "ttft_p95_s": 0.3869777756044641
+      },
+      {
+       "concurrency": 64,
+       "input_tok_s": 160.02254005305727,
+       "latency_p50_s": 20.146009960910305,
+       "output_tok_s": 1620.6611794550972,
+       "stage": "short",
+       "tpot_p50_s": 0.03866062352070202,
+       "ttft_p50_s": 0.4241456495365128,
+       "ttft_p95_s": 0.45261334426468236
+      }
+     ]
+    }
+   ],
+   "source": {
+    "arguments": "--output /root/deepseek-w8a8/results/20261215-c550-qwen4-35b-a3b-w8a8-tp2-sglang100 --short-levels 1,2,4,8,16,32,64 --context-source rfc9293.txt --context-targets 32000 --context-levels 1,2,4 --context-requests 4",
+    "tool": "lib/bench_matrix.py",
+    "tool_commit": "eb9a51bafd6a0412539c2b18a0fa234fa0c34c0a"
+   },
+   "speculative": {
+    "method": "none"
+   },
+   "status": "current",
+   "title": "Qwen4-35B-A3B TP2 benchmark on SGLang 1.0.0",
+   "workload": {
+    "context_target_tokens": 32000,
+    "profile": "essay",
+    "short_max_output": 512
+   }
+  },
+  {
+   "checkpoint": "qwen4-35b-a3b-w8a8-int8",
+   "date": "2026-12-15",
+   "engine": {
+    "name": "sglang",
+    "version": "1.0.0"
+   },
+   "extra": {
+    "benchmark_environment": "SERVING_BASE_URL=http://127.0.0.1:31004",
+    "server_launch": "python -m sglang.launch_server with the profile's SGLANG_ENV and SGLANG_ARGS minus --enable-linear-replayssm, plus CUDA_VISIBLE_DEVICES=4,5, --model-path /root/deepseek-w8a8/model-ram-qwen4-35b-a3b-w8a8-sglang-20261215-121718 --served-model-name qwen4-tp2-mtp --tp 2 --mem-fraction-static $GPU_MEM_UTIL --max-running-requests 128 --chunked-prefill-size 4096 --host 127.0.0.1 --port 31004 --speculative-algorithm NEXTN --speculative-draft-model-path <same model path> --speculative-num-steps 3 --speculative-eagle-topk 1 --speculative-num-draft-tokens 4 --enable-linear-replayssm-spec --linear-replayssm-cache-len 16"
+   },
+   "gpu": {
+    "cards": 2,
+    "name": "c550"
+   },
+   "kind": "benchmark",
+   "model": "qwen4-35b-a3b",
+   "parallelism": {
+    "ep_size": 1,
+    "tp_size": 2
+   },
+   "profile": "serve/c550/models/qwen4-35b-a3b-w8a8-sglang.env",
+   "quantization": "w8a8 weights (compressed-tensors), bfloat16 KV cache",
+   "run": "20261215-c550-qwen4-35b-a3b-w8a8-tp2-sglang100-mtp",
+   "schema": 1,
+   "series": [
+    {
+     "context": [
+      {
+       "concurrency": 1,
+       "input_tok_s": 7385.726930654501,
+       "latency_p50_s": 4.331809735042043,
+       "output_tok_s": 17.834622406084844,
+       "stage": "ctx-32000",
+       "tpot_p50_s": 0.004820681174433875,
+       "ttft_p50_s": 3.8977827705675736,
+       "ttft_p95_s": 4.078222876263316
+      },
+      {
+       "concurrency": 2,
+       "input_tok_s": 7700.985021683441,
+       "latency_p50_s": 8.306291020358913,
+       "output_tok_s": 18.415346633702704,
+       "stage": "ctx-32000",
+       "tpot_p50_s": 0.0463556550276625,
+       "ttft_p50_s": 4.1647137380205095,
+       "ttft_p95_s": 7.416077161137945
+      },
+      {
+       "concurrency": 4,
+       "input_tok_s": 7870.897187996665,
+       "latency_p50_s": 16.234149549971335,
+       "output_tok_s": 23.00424766583377,
+       "stage": "ctx-32000",
+       "tpot_p50_s": 0.06229340542115331,
+       "ttft_p50_s": 10.328570104436949,
+       "ttft_p95_s": 15.199033823725767
+      }
+     ],
+     "file": "manifest.json",
+     "format": "bench_matrix",
+     "label": "qwen4-35b-a3b-tp2-sglang100-mtp",
+     "short": [
+      {
+       "concurrency": 1,
+       "input_tok_s": 11.144039461279606,
+       "latency_p50_s": 4.271701520890929,
+       "output_tok_s": 119.33591015268304,
+       "stage": "short",
+       "tpot_p50_s": 0.007956711508182411,
+       "ttft_p50_s": 0.2059408969944343,
+       "ttft_p95_s": 0.2171138220001012
+      },
+      {
+       "concurrency": 2,
+       "input_tok_s": 20.67600180329916,
+       "latency_p50_s": 4.525364484055899,
+       "output_tok_s": 221.40889774199573,
+       "stage": "short",
+       "tpot_p50_s": 0.008427754355277393,
+       "ttft_p50_s": 0.21796168852597475,
+       "ttft_p95_s": 0.23389145417604595
+      },
+      {
+       "concurrency": 4,
+       "input_tok_s": 33.73124452227837,
+       "latency_p50_s": 5.495226647472009,
+       "output_tok_s": 361.2109217339926,
+       "stage": "short",
+       "tpot_p50_s": 0.010299425581269651,
+       "ttft_p50_s": 0.23508061747998,
+       "ttft_p95_s": 0.37642738490831107
+      },
+      {
+       "concurrency": 8,
+       "input_tok_s": 57.52510266101562,
+       "latency_p50_s": 6.164087385055609,
+       "output_tok_s": 616.0073738549543,
+       "stage": "short",
+       "tpot_p50_s": 0.011466077351195415,
+       "ttft_p50_s": 0.30542174144648015,
+       "ttft_p95_s": 0.38771325565176085
+      },
+      {
+       "concurrency": 16,
+       "input_tok_s": 90.99515452151272,
+       "latency_p50_s": 8.443016388453543,
+       "output_tok_s": 948.9908412988316,
+       "stage": "short",
+       "tpot_p50_s": 0.01587830138175863,
+       "ttft_p50_s": 0.31717207399196923,
+       "ttft_p95_s": 0.39292466405313464
+      },
+      {
+       "concurrency": 32,
+       "input_tok_s": 138.2819297027812,
+       "latency_p50_s": 10.704474199563265,
+       "output_tok_s": 1427.0554713027736,
+       "stage": "short",
+       "tpot_p50_s": 0.020170032627217165,
+       "ttft_p50_s": 0.4155007235240191,
+       "ttft_p95_s": 0.5690869380137883
+      },
+      {
+       "concurrency": 64,
+       "input_tok_s": 188.36602682054647,
+       "latency_p50_s": 16.425522192032076,
+       "output_tok_s": 1905.4440944364121,
+       "stage": "short",
+       "tpot_p50_s": 0.03154816563125452,
+       "ttft_p50_s": 0.4584054209990427,
+       "ttft_p95_s": 0.5813797801849432
+      }
+     ]
+    }
+   ],
+   "source": {
+    "arguments": "--output /root/deepseek-w8a8/results/20261215-c550-qwen4-35b-a3b-w8a8-tp2-sglang100-mtp --short-levels 1,2,4,8,16,32,64 --context-source rfc9293.txt --context-targets 32000 --context-levels 1,2,4 --context-requests 4",
+    "tool": "lib/bench_matrix.py",
+    "tool_commit": "eb9a51bafd6a0412539c2b18a0fa234fa0c34c0a"
+   },
+   "speculative": {
+    "method": "MTP (NEXTN), static, 3 steps, 4 draft tokens"
+   },
+   "status": "current",
+   "title": "Qwen4-35B-A3B TP2 on SGLang 1.0.0, MTP (NEXTN) speculative decoding",
+   "workload": {
+    "context_target_tokens": 32000,
+    "profile": "essay",
+    "short_max_output": 512
+   }
+  },
+  {
+   "checkpoint": "qwen4-35b-a3b-w8a8-int8",
+   "date": "2026-12-15",
+   "engine": {
+    "name": "sglang",
+    "version": "1.0.0"
+   },
+   "gpu": {
+    "cards": 8,
+    "name": "c550"
+   },
+   "kind": "benchmark",
+   "model": "qwen4-35b-a3b",
+   "parallelism": {
+    "ep_size": 1,
+    "tp_size": 8
+   },
+   "quantization": "w8a8 weights (compressed-tensors), bfloat16 KV cache",
+   "run": "20261215-c550-qwen4-35b-a3b-w8a8-tp8-sglang100",
+   "schema": 1,
+   "series": [
+    {
+     "context": [
+      {
+       "concurrency": 1,
+       "input_tok_s": 4907.227941931905,
+       "latency_p50_s": 4.715729138930328,
+       "output_tok_s": 13.882158380320634,
+       "stage": "ctx-32000",
+       "tpot_p50_s": 0.015047737835866895,
+       "ttft_p50_s": 3.2790277609601617,
+       "ttft_p95_s": 9.603970208170356
+      },
+      {
+       "concurrency": 2,
+       "input_tok_s": 5851.66006109539,
+       "latency_p50_s": 10.93067971803248,
+       "output_tok_s": 16.59961084506288,
+       "stage": "ctx-32000",
+       "tpot_p50_s": 0.029800436838830956,
+       "ttft_p50_s": 5.082003680523485,
+       "ttft_p95_s": 11.572212861897421
+      },
+      {
+       "concurrency": 4,
+       "input_tok_s": 6209.001222135015,
+       "latency_p50_s": 20.48640355700627,
+       "output_tok_s": 14.993133831700476,
+       "stage": "ctx-32000",
+       "tpot_p50_s": 0.12862048868680753,
+       "ttft_p50_s": 8.598465919145383,
+       "ttft_p95_s": 17.511436192400286
+      }
+     ],
+     "file": "manifest.json",
+     "format": "bench_matrix",
+     "label": "qwen4-35b-a3b-tp8-sglang100",
+     "short": [
+      {
+       "concurrency": 1,
+       "input_tok_s": 6.054721546072988,
+       "latency_p50_s": 7.825783888110891,
+       "output_tok_s": 64.83696588945088,
+       "stage": "short",
+       "tpot_p50_s": 0.014892932799200067,
+       "ttft_p50_s": 0.1999355519656092,
+       "ttft_p95_s": 0.5287853532936424
+      },
+      {
+       "concurrency": 2,
+       "input_tok_s": 11.152517567018613,
+       "latency_p50_s": 7.980587038095109,
+       "output_tok_s": 119.42669792028299,
+       "stage": "short",
+       "tpot_p50_s": 0.014840231299146994,
+       "ttft_p50_s": 0.37575541401747614,
+       "ttft_p95_s": 2.1108336771139875
+      },
+      {
+       "concurrency": 4,
+       "input_tok_s": 20.78898329274904,
+       "latency_p50_s": 9.215788294561207,
+       "output_tok_s": 222.61875965254922,
+       "stage": "short",
+       "tpot_p50_s": 0.01704243477411138,
+       "ttft_p50_s": 0.393913215957582,
+       "ttft_p95_s": 0.6279544508433901
+      },
+      {
+       "concurrency": 8,
+       "input_tok_s": 41.41361470367029,
+       "latency_p50_s": 9.232138382969424,
+       "output_tok_s": 443.4775577156432,
+       "stage": "short",
+       "tpot_p50_s": 0.017011118493245186,
+       "ttft_p50_s": 0.5388947804458439,
+       "ttft_p95_s": 0.6716452123364434
+      },
+      {
+       "concurrency": 16,
+       "input_tok_s": 66.23697401426867,
+       "latency_p50_s": 11.853738274541683,
+       "output_tok_s": 690.7871306491267,
+       "stage": "short",
+       "tpot_p50_s": 0.020211497627457498,
+       "ttft_p50_s": 1.4020078554749489,
+       "ttft_p95_s": 2.6511693853070026
+      },
+      {
+       "concurrency": 32,
+       "input_tok_s": 120.06376109693548,
+       "latency_p50_s": 13.111045015510172,
+       "output_tok_s": 1248.5716672879662,
+       "stage": "short",
+       "tpot_p50_s": 0.02323975152843641,
+       "ttft_p50_s": 1.228729335591197,
+       "ttft_p95_s": 2.049930211622268
+      },
+      {
+       "concurrency": 64,
+       "input_tok_s": 178.66666334134763,
+       "latency_p50_s": 18.075574136455543,
+       "output_tok_s": 1804.5940707215368,
+       "stage": "short",
+       "tpot_p50_s": 0.030319147534375014,
+       "ttft_p50_s": 2.2558602534700185,
+       "ttft_p95_s": 4.0468016606057065
+      }
+     ]
+    }
+   ],
+   "source": {
+    "arguments": "--output /root/deepseek-w8a8/results/20261215-c550-qwen4-35b-a3b-w8a8-tp8-sglang100 --short-levels 1,2,4,8,16,32,64 --context-source rfc9293.txt --context-targets 32000 --context-levels 1,2,4 --context-requests 4",
+    "tool": "lib/bench_matrix.py",
+    "tool_commit": "eb9a51bafd6a0412539c2b18a0fa234fa0c34c0a"
+   },
+   "speculative": {
+    "method": "none"
+   },
+   "status": "current",
+   "title": "Qwen4-35B-A3B TP8 benchmark on SGLang 1.0.0",
+   "workload": {
+    "context_target_tokens": 32000,
+    "profile": "essay",
+    "short_max_output": 512
+   }
   }
  ],
  "schema": 1

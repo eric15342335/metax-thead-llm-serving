@@ -30,6 +30,13 @@ Runs with status `current` in `results/index.json`:
 | [20261213-c550-glm-5.3-flash-spec-compare-4way](results/20261213-c550-glm-5.3-flash-spec-compare-4way/README.md) | glm-5.3-flash | 8 x c550 | sglang 0.5.21 | comparison |
 | [20261213-c550-glm-5.3-flash-traffic-agentic-4way](results/20261213-c550-glm-5.3-flash-traffic-agentic-4way/README.md) | glm-5.3-flash | 8 x c550 | sglang 0.5.21 | comparison |
 | [20261213-c550-glm-5.3-flash-traffic-coding-4way](results/20261213-c550-glm-5.3-flash-traffic-coding-4way/README.md) | glm-5.3-flash | 8 x c550 | sglang 0.5.21 | comparison |
+| [20261215-c550-glm-5.3-flash-tp8-sglang100](results/20261215-c550-glm-5.3-flash-tp8-sglang100/README.md) | glm-5.3-flash | 8 x c550 | sglang 1.0.0 | benchmark |
+| [20261215-c550-glm-5.3-flash-tp8-sglang100-int8-l2](results/20261215-c550-glm-5.3-flash-tp8-sglang100-int8-l2/README.md) | glm-5.3-flash | 8 x c550 | sglang 1.0.0 | benchmark |
+| [20261215-c550-qwen4-35b-a3b-w8a8-tp1-sglang100](results/20261215-c550-qwen4-35b-a3b-w8a8-tp1-sglang100/README.md) | qwen4-35b-a3b | 1 x c550 | sglang 1.0.0 | benchmark |
+| [20261215-c550-qwen4-35b-a3b-w8a8-tp1-sglang100-mtp](results/20261215-c550-qwen4-35b-a3b-w8a8-tp1-sglang100-mtp/README.md) | qwen4-35b-a3b | 1 x c550 | sglang 1.0.0 | benchmark |
+| [20261215-c550-qwen4-35b-a3b-w8a8-tp2-sglang100](results/20261215-c550-qwen4-35b-a3b-w8a8-tp2-sglang100/README.md) | qwen4-35b-a3b | 2 x c550 | sglang 1.0.0 | benchmark |
+| [20261215-c550-qwen4-35b-a3b-w8a8-tp2-sglang100-mtp](results/20261215-c550-qwen4-35b-a3b-w8a8-tp2-sglang100-mtp/README.md) | qwen4-35b-a3b | 2 x c550 | sglang 1.0.0 | benchmark |
+| [20261215-c550-qwen4-35b-a3b-w8a8-tp8-sglang100](results/20261215-c550-qwen4-35b-a3b-w8a8-tp8-sglang100/README.md) | qwen4-35b-a3b | 8 x c550 | sglang 1.0.0 | benchmark |
 <!-- /current-runs -->
 
 ## Layout
