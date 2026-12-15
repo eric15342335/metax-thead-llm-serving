@@ -3,7 +3,7 @@
 # in Git Bash, once, then wait once; every step is idempotent, so a rerun continues:
 #   PORT=<ssh-port> serve/c550/deploy.sh [--no-embed]
 #   serve/c550/deploy.sh wait     blocks up to 9 min until the deploy ends, then prints its summary
-# Steps: 1 preflight (SSH with the agent's key, SGLang 0.5.21 in /opt/conda, the profile's checkpoint
+# Steps: 1 preflight (SSH with the agent's key, SGLang 0.5.21 or 1.0.0 in /opt/conda, the profile's checkpoint
 # SRC exists, is not empty and is not under FORBIDDEN), 2 bootstrap.sh --update, 3 the request-log
 # archiver's self-test, 4 GLM (a running server with the same command line and environment is kept,
 # a different one stops the deploy; else dsctl.sh start; then dsctl.sh test and the archiver),
@@ -26,8 +26,8 @@ set -euo pipefail
 x=${1:-}
 v=$("$x/opt/conda/bin/python" -c 'import importlib.metadata as m; print(m.version("sglang"))' 2> /dev/null) || v=none
 case $v in
-    0.5.21*) echo "SGLang $v in /opt/conda" ;;
-    *) echo "SGLang in /opt/conda is $v, not 0.5.21: boot the instance from the 0.5.21 image"; exit 1 ;;
+    0.5.21* | 1.0.0*) echo "SGLang $v in /opt/conda" ;;
+    *) echo "SGLang in /opt/conda is $v, not 0.5.21 or 1.0.0: boot the instance from the 0.5.21 or 1.0.0 image"; exit 1 ;;
 esac
 s=$(realpath -e -- "$x$src" 2> /dev/null) && [ -n "$(ls -A -- "$s")" ] ||
     { echo "The checkpoint folder $src is missing or empty"; exit 1; }

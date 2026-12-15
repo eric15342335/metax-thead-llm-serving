@@ -1,12 +1,12 @@
 # Deploy GLM-5.3-Flash on a C550 server
 
-One command sets up the standard GLM-5.3-Flash server (profile `glm-5.3-flash-w8a8-int8-v3-sglang-nol3`, SGLang 0.5.21 on 8x MetaX C550) and the EmbeddingGemma 2 server beside it. This page covers everything you need. To serve another profile, set `PROFILE=NAME` to a profile in `serve/c550/models/`.
+One command sets up the standard GLM-5.3-Flash server (profile `glm-5.3-flash-w8a8-int8-v3-sglang-nol3`, validated on SGLang 0.5.21 only, on 8x MetaX C550) and the EmbeddingGemma 2 server beside it. This page covers everything you need. To serve another profile, set `PROFILE=NAME` to a profile in `serve/c550/models/`.
 
 ## Before you start
 
 - The owner has unlocked the SSH key in an ephemeral `ssh-agent`, and your shell has `SSH_AUTH_SOCK` set. `deploy.sh` never asks for a passphrase and stops at step 1 without a key in the agent.
 - `server.env` at the workspace root (copied from `server.env.example`) sets `SERVER`, `MODEL_STORE`, `TUNNEL_KEY`, and `LOG_ARCHIVE_KEY`. `log-archive.pub.asc` is also at the workspace root.
-- The instance runs the SGLang 0.5.21 image.
+- The instance runs the SGLang 0.5.21 or 1.0.0 image (the default `glm-5.3-flash-w8a8-int8-v3-sglang-nol3` profile was validated on 0.5.21 only).
 - You have the instance's current SSH port, which changes whenever the instance restarts.
 
 ## Run it
@@ -26,7 +26,7 @@ Run it once and wait once. Start it in the background and wait for your runtime'
 
 | Step | What it does | Expected time |
 | --- | --- | --- |
-| 1 preflight | SSH answers with the agent's key; `/opt/conda` has SGLang 0.5.21; the profile's checkpoint folder `SRC` exists, is not empty, and is not under `FORBIDDEN`. Prints `SRC`. | seconds |
+| 1 preflight | SSH answers with the agent's key; `/opt/conda` has SGLang 0.5.21 or 1.0.0; the profile's checkpoint folder `SRC` exists, is not empty, and is not under `FORBIDDEN`. Prints `SRC`. | seconds |
 | 2 bootstrap | `bootstrap.sh --update`: copies the server tools, profiles, `server.env`, the HiCache backend, and the embedding scripts; installs missing apt tools; adds the tunnel key | about 4 SSH connections; longer when files changed |
 | 3 archive-check | `log-archive.sh --self-test`: `LOG_ARCHIVE_KEY` is set, the key imports and can encrypt, and `gpg` and `zstd` work. Inference does not start without it. | seconds |
 | 4 GLM | Keeps a running server with the same command line and environment; stops the deploy if a different one is running. Otherwise runs `dsctl.sh start`, which reuses a READY RAM copy or makes one, then waits for `/health`. `dsctl.sh test` must pass and the request-log archiver must run. | RAM copy about 10 min per 300 GB; start about 2 min; test under 1 min |
