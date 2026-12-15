@@ -245,6 +245,25 @@ def _mem_available_bytes() -> int:
     raise RuntimeError("MemAvailable is missing from /proc/meminfo")
 
 
+def _cgroup_free_bytes() -> int | None:
+    """Return cgroup v2 non-reclaimable free bytes, or ``None`` if unavailable."""
+    try:
+        with open("/sys/fs/cgroup/memory.max", encoding="ascii") as max_file:
+            raw_limit = max_file.read().strip()
+        if raw_limit == "max":
+            return None
+        limit = int(raw_limit)
+        used = 0
+        with open("/sys/fs/cgroup/memory.stat", encoding="ascii") as stat_file:
+            for line in stat_file:
+                parts = line.split()
+                if len(parts) == 2 and parts[0] in {"anon", "shmem", "slab"}:
+                    used += int(parts[1])
+    except OSError:
+        return None
+    return max(0, limit - used)
+
+
 def _check_capacity(what: str, need: int, available: int, config_key: str) -> None:
     """Raise ``RuntimeError`` if ``need`` bytes do not fit in ``available`` bytes."""
     if need > available:
@@ -701,10 +720,22 @@ class SharedRAMHiCache(HiCacheStorage):  # type: ignore[misc]  # pylint: disable
                 config_key = "max_memory_gb"
             else:
                 config_key = "extra_shared_memory_gb"
+            cgroup_free = _cgroup_free_bytes()
+            mem_avail = _mem_available_bytes()
+            logger.info(
+                "SharedRAMHiCache(tp%d): pool %s host MemAvailable=%.1f GiB"
+                " (cgroup free=%s)",
+                self._config.tp_rank,
+                pool_name,
+                mem_avail / _GIB_BYTES,
+                f"{cgroup_free / _GIB_BYTES:.1f} GiB"
+                if cgroup_free is not None
+                else "unavailable",
+            )
             _check_capacity(
                 f"host RAM for pool {pool_name}",
                 need,
-                _mem_available_bytes(),
+                mem_avail if cgroup_free is None else cgroup_free,
                 config_key,
             )
         self._shared_unbacked_bytes = shared_total
