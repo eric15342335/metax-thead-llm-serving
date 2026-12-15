@@ -274,11 +274,11 @@ l3() {
     printf '%s\n%s\n' "$(tr '\0' '\n' < "$BASE/launch.txt")" "$out" |
         grep -oE '"max_memory_gb":[0-9]+,"extra_shared_memory_gb":[0-9]+,"rank_local_memory_gb":[0-9]+|ERROR: .{0,40}' | head -n 1
 }
-today='"max_memory_gb":238,"extra_shared_memory_gb":56,"rank_local_memory_gb":32'
+today='"max_memory_gb":201,"extra_shared_memory_gb":49,"rank_local_memory_gb":28'
 check "L3 from memory.max less 50 GiB, both RAM copies, L2 and processes" "$(l3 :)" "$today"
 check "the budget line is in start's output and at the top of the server log" \
     "$( (keepers() { glm_keeper && echo "12 $BASE/ram-embed /store/embeddinggemma-2-GGUF"; } &&
-        MODEL=glm-5.3-flash-w8a8-int8-v3-sglang && load_profile && cmd_start) 2>&1 | grep -c 'L3 budget: memory.max 1399.0 - headroom 50 - 2 RAM copies 306.9 - L2 447.0 (60 GB x 8) - processes 45 GiB = 550 GiB') $(grep -c '^# L3 budget: .* = 550 GiB' "$(ls -t "$BASE"/logs/sglang-*.log | head -n 1)")" \
+        MODEL=glm-5.3-flash-w8a8-int8-v3-sglang && load_profile && cmd_start) 2>&1 | grep -c 'L3 budget: memory.max 1399.0 - headroom 50 - 2 RAM copies 306.9 - L2 522.4 (70.11 GB x 8) - processes 45 GiB = 474 GiB') $(grep -c '^# L3 budget: .* = 474 GiB' "$(ls -t "$BASE"/logs/sglang-*.log | head -n 1)")" \
     "1 1"
 check "the same L3 before the embedding server's copy is staged" \
     "$(l3 'keepers() { glm_keeper; } && src_bytes() { src_sizes "$1"; }')" "$today"
@@ -291,9 +291,13 @@ check "a RAM copy in progress whose source reads as 0 refuses the start" \
 check "L3_GIB fixes the total: 551 gives the earlier 230, 57 and 8 x 33" \
     "$(l3 L3_GIB=551)" '"max_memory_gb":230,"extra_shared_memory_gb":57,"rank_local_memory_gb":33'
 check "the last --hicache-size sets L2" "$(l3 "EXTRA_ARGS='--hicache-size 30'")" \
-    '"max_memory_gb":326,"extra_shared_memory_gb":79,"rank_local_memory_gb":46'
-check "L3 below L3_MIN_GIB refused" "$(l3 'echo 966367641600 > "$CGROUP/memory.max"')" \
-    "ERROR: L3 budget memory.max 900.0 - headroom 50"
+    '"max_memory_gb":298,"extra_shared_memory_gb":72,"rank_local_memory_gb":41'
+check "L3 below L3_MIN_GIB refused" "$(l3 'echo 1030792151040 > "$CGROUP/memory.max"')" \
+    "ERROR: L3 budget memory.max 960.0 - headroom 50"
+check "L3 that overflows memory.max refused" "$(l3 'echo 966367641600 > "$CGROUP/memory.max"')" \
+    "ERROR: L3 budget overflow: memory.max 900.0 - h"
+check "a non-numeric L2_INDEXER_GB refused" "$(l3 "L2_INDEXER_GB=abc")" \
+    "ERROR: L2_INDEXER_GB must be a non-negative num"
 echo 1502164811776 > "$CGROUP/memory.max"
 check "no memory limit or no --hicache-size refused" \
     "$(l3 'echo max > "$CGROUP/memory.max"' | cut -c1-30) $(echo 1502164811776 > "$CGROUP/memory.max" &&

@@ -167,7 +167,7 @@ src_bytes() {
 # Sizes the SharedRAMHiCache L3 so that, with every RAM copy staged and L2 and L3 full, about
 # L3_HEADROOM_GIB of the cgroup's memory.max stays free (AGENTS.md). Sets L3_SIZES, the three
 # keys for @L3_SIZES@, and L3_LINE, the budget, in whole GiB:
-#   L3 = memory.max - L3_HEADROOM_GIB - RAM copies - L2 (--hicache-size GB per rank x NUM_GPUS)
+#   L3 = memory.max - L3_HEADROOM_GIB - RAM copies - L2 ((--hicache-size + L2_INDEXER_GB) GB per rank x NUM_GPUS)
 #        - L3_PROCESS_GIB
 # RAM copies are every live keeper (READY: the bytes its RAM_STAGE_READY.json lists; still copying:
 # its source folder) plus SRC and STAGED_BESIDE when no keeper holds them yet, so a dry run before
@@ -176,7 +176,7 @@ src_bytes() {
 # rounded down, and what rounding leaves goes to max_memory_gb. A draft model staged in RAM needs no
 # term of its own: L3_HEADROOM_GIB absorbs it.
 l3_budget() {
-    local max pid dir src b v staged=0 n=0 seen=' ' l2='' i total why rank extra
+    local max pid dir src b v staged=0 n=0 seen=' ' l2='' idx=${L2_INDEXER_GB:-0} i total why rank extra
     local a=("${SGLANG_ARGS[@]}")
     # shellcheck disable=SC2206  # EXTRA_ARGS is split into separate flags on purpose
     a+=($EXTRA_ARGS)
@@ -189,6 +189,7 @@ l3_budget() {
         why="fixed by L3_GIB"
     else
         [[ $L3_PROCESS_GIB =~ ^[0-9]+$ ]] || die "$MODEL.env must set L3_PROCESS_GIB, the server's RAM beyond L2 in whole GiB, got '$L3_PROCESS_GIB'"
+        [[ $idx =~ ^[0-9]+(\.[0-9]+)?$ ]] || die "L2_INDEXER_GB must be a non-negative number in GB, got '$idx'"
         max=$(cat "$CGROUP/memory.max") || die "Cannot read $CGROUP/memory.max"
         [[ $max =~ ^[0-9]+$ ]] || die "memory.max is $max, so L3 has no limit to fit under: set L3_GIB"
         # SGLang keeps a flag's last value, and a --hicache-size above 0 overrides --hicache-ratio.
@@ -200,7 +201,7 @@ l3_budget() {
         done
         awk -v x="$l2" 'BEGIN { exit !(x + 0 > 0) }' ||
             die "No --hicache-size in the profile: with --hicache-ratio alone L2 follows the GPU KV pool, known only after startup. Set --hicache-size or L3_GIB"
-        l2=$(awk -v x="$l2" -v tp="$NUM_GPUS" 'BEGIN { printf "%.0f\n", x * 1e9 * tp }')
+        l2=$(awk -v x="$l2" -v idx="$idx" -v tp="$NUM_GPUS" 'BEGIN { printf "%.0f\n", (x + idx) * 1e9 * tp }')
         while read -r pid dir src; do
             case $seen in *" $src "*) continue ;; esac
             seen+="$src "
@@ -224,6 +225,8 @@ l3_budget() {
         total=$(((max - staged - l2) / 2**30 - L3_HEADROOM_GIB - L3_PROCESS_GIB))
         why=$(awk -v m="$max" -v h="$L3_HEADROOM_GIB" -v n="$n" -v s="$staged" -v l="$l2" -v tp="$NUM_GPUS" -v p="$L3_PROCESS_GIB" \
             'BEGIN { g = 2^30; printf "memory.max %.1f - headroom %d - %d RAM copies %.1f - L2 %.1f (%g GB x %d) - processes %d GiB", m / g, h, n, s / g, l / g, l / 1e9 / tp, tp, p }')
+        [ "$total" -ge 0 ] ||
+            die "L3 budget overflow: $why = $total GiB, so L2, RAM copies and processes use up the ${L3_HEADROOM_GIB} GiB headroom; lower --hicache-size or L2_INDEXER_GB, or free RAM"
     fi
     [ "$total" -ge "$L3_MIN_GIB" ] ||
         die "L3 budget $why = $total GiB, below L3_MIN_GIB=$L3_MIN_GIB. Free RAM (./dsctl.sh status lists the RAM copies), or set L3_GIB"
@@ -445,7 +448,7 @@ served_want() {
 }
 
 cmd_start() {
-    local dir vlog served args senv run waited=0 stamp reqdir='' L3_SIZES='' L3_LINE=''
+    local dir vlog served args senv run waited=0 stamp reqdir='' L3_SIZES='' L3_LINE='' cmax='' ccur=''
     [ "$STATUS" != download-only ] || die "$MODEL is download-only: it has no tested serving settings. Profiles: ./dsctl.sh list"
     [ "$STATUS" != experimental ] || log "WARNING: $MODEL has not been started and tested through dsctl.sh yet"
     [ -r "$BASE/control.json" ] || die "Missing $BASE/control.json; run bootstrap.sh from the PC"
@@ -568,6 +571,13 @@ cmd_start() {
         waited=$((waited + 5))
     done
     log "READY after ${waited}s: http://127.0.0.1:$PORT/v1  model=$SERVED  max_model_len=${MAX_MODEL_LEN:-model default}  max_num_seqs=$MAX_NUM_SEQS"
+    cmax=$(cat "$CGROUP/memory.max" 2>/dev/null || true)
+    ccur=$(cat "$CGROUP/memory.current" 2>/dev/null || true)
+    if [[ $cmax =~ ^[0-9]+$ ]] && [[ $ccur =~ ^[0-9]+$ ]] && [[ $L3_HEADROOM_GIB =~ ^[0-9]+$ ]] &&
+        [ "$((cmax - ccur))" -lt "$((L3_HEADROOM_GIB * 2**30))" ]; then
+        log "WARNING: $(awk -v f="$((cmax - ccur))" -v h="$L3_HEADROOM_GIB" \
+            'BEGIN { printf "container RAM headroom %.1f GiB is below %d GiB (memory.max - memory.current)", f / 2^30, h }')"
+    fi
     log "Next: ./dsctl.sh test $MODEL"
 }
 
