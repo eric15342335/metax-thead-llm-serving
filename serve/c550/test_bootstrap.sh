@@ -37,6 +37,8 @@ cp -r "$here/bootstrap.sh" "$here/dsctl.sh" "$here/README.md" "$here/models" "$h
     "$w/serve/c550/"
 cp "$here"/runtimes/*.env "$w/serve/c550/runtimes/"
 cp "$here/runtimes/glm-runtime/install-glm-runtime.sh" "$w/serve/c550/runtimes/glm-runtime/"
+mkdir -p "$w/serve/c550/runtimes/glm-runtime/sources"
+echo x > "$w/serve/c550/runtimes/glm-runtime/sources/fake.tar.gz"
 printf 'SERVER=root@test\nFORBIDDEN=/staff\n' > "$w/server.env"
 cat > "$r/bin/sftp" << 'EOF'
 #!/usr/bin/env bash
@@ -70,5 +72,19 @@ if [ $code = 0 ] && grep -qxF "/root/deepseek-w8a8/shared_ram_hicache.py	$w/lib/
     echo "ok   bootstrap copies the HiCache backend and the embedding scripts; files in $r"
 else
     echo "FAIL bootstrap copy check (exit $code); files in $r"
+    exit 1
+fi
+
+# The vLLM runtime bundle goes only with no PROFILE or a profile that sets RUNTIME=.
+bundle() {
+    : > "$r/sent-$1.tsv"
+    FAKE_SENT=$r/sent-$1.tsv PATH=$r/bin:$PATH SSH=ssh PORT=1 PROFILE=$1 bash "$w/serve/c550/bootstrap.sh" > /dev/null 2>&1
+    grep -c '/root/glm53-cache/sources/fake.tar.gz' "$r/sent-$1.tsv" || true
+}
+if [ "$(grep -c glm53-cache/sources/fake.tar.gz "$r/sent.tsv")" = 1 ] &&
+    [ "$(bundle glm-5.3-flash-w8a8-int8-v2)" = 1 ] && [ "$(bundle glm-5.3-flash-w8a8-int8-v3-sglang)" = 0 ]; then
+    echo "ok   the runtime bundle goes only to profiles that set RUNTIME="
+else
+    echo "FAIL runtime bundle check; files in $r"
     exit 1
 fi

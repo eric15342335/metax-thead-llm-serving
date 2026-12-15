@@ -152,7 +152,7 @@ preflight() {
     return "$rc"
 }
 
-bootstrap() { bash "$here/bootstrap.sh" --update < /dev/null; }
+bootstrap() { PROFILE=$PROFILE bash "$here/bootstrap.sh" --update < /dev/null; }
 
 summary() { remote "p=$(printf %q "$PROFILE")"$'\n'"$SUMMARY" | tee -a "$latest"; }
 

@@ -11,7 +11,7 @@
 #                                        -> /root/deepseek-w8a8/scripts/
 #   serve/c550/patches/{apply.sh,*.diff} -> /root/deepseek-w8a8/patches/
 #     (copied, not applied; dsctl.sh refuses a DCP start until it is)
-#   serve/c550/runtimes/glm-runtime/{sources/*.tar.gz,vendor-wheels/*.whl} -> /root/glm53-cache/
+#   serve/c550/runtimes/glm-runtime/{sources/*.tar.gz,vendor-wheels/*.whl} -> /root/glm53-cache/ (not when PROFILE has no RUNTIME=)
 #     (pinned archives and MetaX wheels the instance cannot download; about 90 min at 0.5 Mbit/s)
 #   anything added to FROM and TO by bootstrap.local.sh (git-ignored, at the workspace root); it
 #   may also set LOCAL_SETUP with commands that run on the server after the setup below
@@ -74,6 +74,8 @@ for f in "$here"/patches/apply.sh "$here"/patches/*.diff; do
 done
 for f in "$rt"/{glm-runtime.lock,sources/*.tar.gz,vendor-wheels/*.whl}; do
     [ -e "$f" ] || continue
+    # The bundle feeds only profiles with RUNTIME= (vLLM venvs); a deploy of another PROFILE skips it.
+    [[ $f == *.lock ]] || [ -z "${PROFILE:-}" ] || grep -q '^RUNTIME=' "$here/models/$PROFILE.env" || continue
     FROM+=("$f")
     case $f in
         *.lock) TO+=("$d/scripts/${f##*/}") ;;
