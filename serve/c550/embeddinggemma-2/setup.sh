@@ -22,7 +22,8 @@ fetch_from_mirror() {
     file=$(grep -o "$2" <<<"$page" | sort -uV | tail -1)
     href=$(grep -o "[^\"]*$file" <<<"$page" | head -1)
     case $href in http*) ;; *) href=http://mirrors.aliyun.com/pypi/${href#../../} ;; esac
-    curl -sSfL -o "$3" "$href"
+    # The mirror sometimes stalls mid-file; abort below 1 KiB/s for 60 s and retry.
+    curl -sSfL --speed-limit 1024 --speed-time 60 --retry 3 -o "$3" "$href"
 }
 
 if [ ! -x "$UV_DIR/uv" ]; then
