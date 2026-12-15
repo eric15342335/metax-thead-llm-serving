@@ -1,12 +1,12 @@
 # Deploy GLM-5.3-Flash on a C550 server
 
-One command sets up the standard GLM-5.3-Flash server (profile `glm-5.3-flash-w8a8-int8-v3-sglang-nol3`, validated on SGLang 0.5.21 only, on 8x MetaX C550) and the EmbeddingGemma 2 server beside it. This page covers everything you need. To serve another profile, set `PROFILE=NAME` to a profile in `serve/c550/models/`.
+One command sets up the standard GLM-5.3-Flash server (profile `glm-5.3-flash-w8a8-int8-v3-sglang`, with the L3 HiCache tier, marked experimental, on 8x MetaX C550) and the EmbeddingGemma 2 server beside it. This page covers everything you need. To serve another profile, set `PROFILE=NAME` to a profile in `serve/c550/models/`.
 
 ## Before you start
 
 - The owner has unlocked the SSH key in an ephemeral `ssh-agent`, and your shell has `SSH_AUTH_SOCK` set. `deploy.sh` never asks for a passphrase and stops at step 1 without a key in the agent.
 - `server.env` at the workspace root (copied from `server.env.example`) sets `SERVER`, `MODEL_STORE`, `TUNNEL_KEY`, and `LOG_ARCHIVE_KEY`. `log-archive.pub.asc` is also at the workspace root.
-- The instance runs the SGLang 0.5.21 or 1.0.0 image (the default `glm-5.3-flash-w8a8-int8-v3-sglang-nol3` profile was validated on 0.5.21 only).
+- The instance runs the SGLang 0.5.21 or 1.0.0 image (on 1.0.0 the default profile turns prefill CUDA graphs off).
 - You have the instance's current SSH port, which changes whenever the instance restarts.
 
 ## Run it

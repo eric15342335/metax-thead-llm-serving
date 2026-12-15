@@ -108,7 +108,7 @@ deploy
 check "a fresh deploy passes every step and exits 0" \
     "$rc $(grep -c '^STEP [1-6] [a-zA-Z-]*: OK (' <<< "$sum") $(tail -n 1 <<< "$sum")" "0 6 EXIT=0"
 check "it bootstraps, starts and tests the profile, archives and starts the embedding" \
-    "$(calls 'bootstrap --update') $(calls 'dsctl start glm-5.3-flash-w8a8-int8-v3-sglang-nol3') $(calls 'dsctl test glm-5.3-flash-w8a8-int8-v3-sglang-nol3') $(calls 'embed start')" \
+    "$(calls 'bootstrap --update') $(calls 'dsctl start glm-5.3-flash-w8a8-int8-v3-sglang') $(calls 'dsctl test glm-5.3-flash-w8a8-int8-v3-sglang') $(calls 'embed start')" \
     "1 1 1 1"
 check "preflight prints the resolved checkpoint" "$(grep -c 'Checkpoint (SRC of the profile): /store/glm-5.3-flash-w8a8-int8-v2$' <<< "$out")" 1
 check "the summary holds the HiCache settings and the progress log the same steps" \
@@ -125,7 +125,7 @@ check "a failed GLM test stops at step 4 with exit 14" \
 rm "$fs/test-fails"
 deploy
 check "the rerun keeps the server the first run started, L3 sizes aside, and finishes" \
-    "$rc $(calls 'dsctl start glm-5.3-flash-w8a8-int8-v3-sglang-nol3') $(grep -c 'with the same command line and environment; kept' <<< "$out")" "0 1 1"
+    "$rc $(calls 'dsctl start glm-5.3-flash-w8a8-int8-v3-sglang') $(grep -c 'with the same command line and environment; kept' <<< "$out")" "0 1 1"
 
 fresh other-command
 FAKE_FS=$fs bash "$fs/root/deepseek-w8a8/dsctl.sh" start x > /dev/null
@@ -133,7 +133,7 @@ printf '%s\0' --tp 4 >> "$fs/proc/4242/cmdline"
 : > "$fs/calls"
 deploy
 check "a server with another command line stops the deploy at step 4" \
-    "$rc $(grep -c 'differs in: command line).*Stop it first' <<< "$out") $(calls 'dsctl start glm-5.3-flash-w8a8-int8-v3-sglang-nol3') $(calls 'dsctl test glm-5.3-flash-w8a8-int8-v3-sglang-nol3')" \
+    "$rc $(grep -c 'differs in: command line).*Stop it first' <<< "$out") $(calls 'dsctl start glm-5.3-flash-w8a8-int8-v3-sglang') $(calls 'dsctl test glm-5.3-flash-w8a8-int8-v3-sglang')" \
     "14 1 0 0"
 
 fresh other-environment
