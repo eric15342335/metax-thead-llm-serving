@@ -422,6 +422,9 @@ def _offline(
 ) -> Iterator[Path]:
     """Point the script at the fakes, as Colab would run it."""
     hub, ms = FakeHub(source), FakeModelScope(reference, target)
+    # SCHEME and DST are computed from MODEL at import, so patching MODEL alone
+    # would convert a W4A8 reference and label the result W8A8.
+    scheme = conv.REFERENCES[model].scheme
     with (
         tempfile.TemporaryDirectory() as work,
         mock.patch.multiple(
@@ -430,6 +433,8 @@ def _offline(
             ModelScopeBackend=lambda token: ms,
             sync_repositories=lambda **_: [],
             MODEL=model,
+            SCHEME=scheme,
+            DST=f"u/{Path(source).name}-{scheme}",
             WORK_DIR=Path(work) / "sync",
             psutil=SimpleNamespace(
                 virtual_memory=lambda: SimpleNamespace(available=TERABYTE)
@@ -444,13 +449,33 @@ def _offline(
         yield Path(work)
 
 
+def _v41_plan() -> conv.Plan:
+    """A plan for the engram shard of _v41_source, as load_plan would build it."""
+    tensors = {
+        f"{ENGRAM}.embed.weight": _info("F8_E4M3", [400, 64], 400 * 64),
+        f"{ENGRAM}.embed.scale": _info("F8_E8M0", [400, 2], 800),
+        f"{ENGRAM}.wkv.weight": _info("F8_E4M3", [64, 32], 2048),
+        f"{ENGRAM}.wkv.scale": _info("F8_E8M0", [2, 1], 2),
+        f"{ENGRAM}.k_weight": _info("BF16", [4, 8], 64),
+    }
+    scales = {
+        f"{ENGRAM}.embed.weight": f"{ENGRAM}.embed.scale",
+        f"{ENGRAM}.wkv.weight": f"{ENGRAM}.wkv.scale",
+    }
+    return _plan(
+        tensors,
+        quantized=frozenset(scales),
+        scales=scales,
+    )
+
+
 def _no_quantizer() -> conv.Quantizers:
     """Quantizers whose use is a test failure, for a refusal that comes first."""
 
     def refuse(_: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, float]:
         raise AssertionError("the quantizer was called")
 
-    return conv.Quantizers(refuse)
+    return conv.Quantizers(refuse, refuse)
 
 
 def _info(dtype: Any, shape: list[int], size: int = 0) -> TensorInfo:
@@ -544,16 +569,25 @@ class PackTests(unittest.TestCase):
         self.assertEqual(words, [0x743210F9, 0x80000007])
 
     def test_scale_and_rounding(self) -> None:
-        """The scale is the clipped row maximum over 7, and rounding is BF16."""
+        """The stored FP16 scale is the row maximum over 7, and rounding is BF16."""
         weight = (torch.randn(8, 32) * 0.02).bfloat16()
-        weight[3] = 0
+        weight[3] = 0  # a row MetaX's exporter gives a zero scale as well
         packed, scale, error = conv.pack_int4(weight, clips=(1.0,))
-        expected = (
-            weight.abs().amax(dim=1, keepdim=True).clamp_min(1e-12) / 7
-        ).bfloat16()
-        self.assertTrue(torch.equal(scale, expected))
-        rounded = torch.round(weight / expected).clamp(-7, 7)
+        expected = (weight.abs().amax(dim=1, keepdim=True) / 7).bfloat16()
+        self.assertEqual(scale.dtype, torch.float16)
+        self.assertTrue(torch.equal(scale, expected.to(torch.float16)))
+        rounded = torch.round(weight / expected).clamp(-7, 7).nan_to_num()
         self.assertTrue(torch.equal(packed, conv._pack_words(rounded.to(torch.int32))))  # pylint: disable=protected-access
+        self.assertEqual(int(packed[3].abs().sum()), 0)
+        self.assertLess(error, 0.2)
+
+    def test_scale_out_of_fp16_range(self) -> None:
+        """A row whose scale FP16 cannot hold is refused, not written as zero."""
+        with self.assertRaisesRegex(ValueError, "rows have no FP16 scale"):
+            conv.pack_int4(torch.full((1, 32), 2.0**-23).bfloat16())
+        # A row that overflows at clip 1.0 still has usable clips below it.
+        _, scale, error = conv.pack_int4(torch.full((1, 32), 2.0**19).bfloat16())
+        self.assertTrue(bool(scale.float().isfinite().all()))
         self.assertLess(error, 0.2)
 
     def test_clip_lowers_the_error(self) -> None:
@@ -569,6 +603,26 @@ class PackTests(unittest.TestCase):
         with mock.patch.object(conv, "MAX_ERROR", 0.001):
             with self.assertRaisesRegex(ValueError, "rounding error"):
                 conv.pack_int4(torch.randn(4, 8).bfloat16())
+
+    def test_group_refusals(self) -> None:
+        """A reference needs an INT8 group, and this script writes only INT4 or INT8."""
+        packed_only = {"group_1": dict(V41_GROUPS["group_1"])}
+        with self.assertRaisesRegex(ValueError, "no weight to INT8"):
+            conv.make_quantizers({"compression_config": {"config_groups": packed_only}})
+        weights = dict(V41_GROUPS["group_0"]["weights"], num_bits=16)
+        wide = {"group_0": {"weights": weights}}
+        with self.assertRaisesRegex(ValueError, "Expected INT4 or INT8"):
+            conv.make_quantizers({"compression_config": {"config_groups": wide}})
+
+    def test_groups(self) -> None:
+        """The reference's two groups give a packed quantizer and a plain one."""
+        quantizers = conv.make_quantizers(V41_REFERENCE_CONFIG)
+        self.assertIs(quantizers.packed, conv.pack_int4)
+        plan = _plan(
+            {"w.weight": _info("BF16", [4, 8])}, packed=frozenset({"w.weight"})
+        )
+        self.assertIs(quantizers.of("w.weight", plan), conv.pack_int4)
+        self.assertIs(quantizers.of("other.weight", plan), quantizers.plain)
 
 
 class WriteTests(unittest.TestCase):
@@ -627,26 +681,6 @@ class WriteTests(unittest.TestCase):
                     lambda name: iter([self.TENSORS[name][:1]]),
                 )
 
-    def test_group_refusals(self) -> None:
-        """A reference needs an INT8 group, and this script writes only INT4 or INT8."""
-        packed_only = {"group_1": dict(V41_GROUPS["group_1"])}
-        with self.assertRaisesRegex(ValueError, "no weight to INT8"):
-            conv.make_quantizers({"compression_config": {"config_groups": packed_only}})
-        weights = dict(V41_GROUPS["group_0"]["weights"], num_bits=16)
-        wide = {"group_0": {"weights": weights}}
-        with self.assertRaisesRegex(ValueError, "Expected INT4 or INT8"):
-            conv.make_quantizers({"compression_config": {"config_groups": wide}})
-
-    def test_groups(self) -> None:
-        """The reference's two groups give a packed quantizer and a plain one."""
-        quantizers = conv.make_quantizers(V41_REFERENCE_CONFIG)
-        self.assertIs(quantizers.packed, conv.pack_int4)
-        plan = _plan(
-            {"w.weight": _info("BF16", [4, 8])}, packed=frozenset({"w.weight"})
-        )
-        self.assertIs(quantizers.of("w.weight", plan), conv.pack_int4)
-        self.assertIs(quantizers.of("other.weight", plan), quantizers.plain)
-
 
 class ConfigTests(unittest.TestCase):
     """Copy the reference's description of the quantization into the source's."""
@@ -681,7 +715,7 @@ class ConfigTests(unittest.TestCase):
         self.assertIn("['rope_theta']", out.getvalue())
 
 
-class PlanTests(unittest.TestCase):
+class PlanTests(unittest.TestCase):  # pylint: disable=too-many-public-methods
     """Refuse sources that the script cannot convert like the reference."""
 
     def test_unknown_model(self) -> None:
@@ -705,13 +739,56 @@ class PlanTests(unittest.TestCase):
             packed=frozenset({"w.weight"}),
         )
         with self.assertRaisesRegex(ValueError, "Cannot pack w.weight, 12 columns"):
-            conv._check_decodable(plan)  # pylint: disable=protected-access
+            conv._check_writable(plan)  # pylint: disable=protected-access
         with mock.patch.dict(conv.GROUPED, {"w": 32}):
             plan = _plan(
                 {"w.weight": _info("BF16", [4, 40])}, quantized=frozenset({"w.weight"})
             )
             with self.assertRaisesRegex(ValueError, "in groups of 32"):
-                conv._check_decodable(plan)  # pylint: disable=protected-access
+                conv._check_writable(plan)  # pylint: disable=protected-access
+
+    def test_source_collisions(self) -> None:
+        """A source that already holds a converted name, or lacks one, is refused."""
+        cases = {
+            "already holds tensors this script writes": (
+                {"a.weight", "a.weight_scale"},
+                {"a.weight", "a.weight_scale"},
+            ),
+            # REFERENCE_ONLY drops the draft model's copy of the embedding but not
+            # a scale beside it, so the source is asked for a weight it has not got.
+            "quantizes weights .* does not have": (
+                set(),
+                {"mtp.0.embed.weight", "mtp.0.embed.weight_scale"},
+            ),
+        }
+        for message, (source, reference) in cases.items():
+            with self.assertRaisesRegex(ValueError, message):
+                conv._to_quantize(source, reference, "ref")  # pylint: disable=protected-access
+
+    def test_quantized_shape(self) -> None:
+        """A quantized weight that is not a matrix is refused."""
+        plan = _plan(
+            {"w.weight": _info("BF16", [2, 8, 16])}, quantized=frozenset({"w.weight"})
+        )
+        with self.assertRaisesRegex(ValueError, r"Cannot quantize w.weight, a \[2, 8"):
+            conv._check_writable(plan)  # pylint: disable=protected-access
+
+    def test_undecoded_copy(self) -> None:
+        """An FP8 weight the reference keeps unquantized needs its source scale."""
+        plan = _plan({"w.weight": _info("F8_E4M3", [8, 8])})
+        with self.assertRaisesRegex(ValueError, "Cannot copy w.weight, a F8_E4M3"):
+            conv._check_decodable(plan, _no_quantizer())  # pylint: disable=protected-access
+
+    def test_packed_without_quantizer(self) -> None:
+        """A reference that packs weights its config says nothing about is refused."""
+        plan = _plan(
+            {"w.weight": _info("BF16", [8, 8])},
+            quantized=frozenset({"w.weight"}),
+            packed=frozenset({"w.weight"}),
+        )
+        plain = conv.make_quantizers({"quantization_config": QUANTIZATION})
+        with self.assertRaisesRegex(ValueError, "no 4-bit group"):
+            conv._check_decodable(plan, plain)  # pylint: disable=protected-access
 
     def test_reference_only_tensors(self) -> None:
         """The reference's rotations and draft copies are not expected of the source."""
@@ -790,10 +867,10 @@ class PlanTests(unittest.TestCase):
         for message, tensors in cases.items():
             plan = _plan(tensors, scales={"w.weight": "w.scale"})
             with self.assertRaisesRegex(ValueError, message):
-                conv._check_decodable(plan)  # pylint: disable=protected-access
+                conv._check_decodable(plan, _no_quantizer())  # pylint: disable=protected-access
         plan = _plan({"w.weight": _info("I32", [4, 4])}, quantized={"w.weight"})
         with self.assertRaisesRegex(ValueError, "Cannot quantize w.weight, a I32"):
-            conv._check_decodable(plan)  # pylint: disable=protected-access
+            conv._check_decodable(plan, _no_quantizer())  # pylint: disable=protected-access
 
     def test_capacity_fp4(self) -> None:
         """An FP4 shard's output is about twice its size on disk and in RAM."""
@@ -956,6 +1033,28 @@ class PlanTests(unittest.TestCase):
                     conv.convert_shard(
                         "s", source, Path(tmp) / "out.st", plan, _no_quantizer()
                     )
+
+    def test_streamed_matches_whole(self) -> None:
+        """A shard written in blocks holds the tensors the whole-shard path writes."""
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            source = work / "src.safetensors"
+            save_file(_v41_source()[1], source)
+            plan = _v41_plan()
+            quantizers = conv.make_quantizers(V41_REFERENCE_CONFIG)
+            outputs: dict[int, dict[str, torch.Tensor]] = {}
+            for stream_bytes in (1 << 40, 1):
+                target = work / f"out-{stream_bytes}.safetensors"
+                with mock.patch.multiple(
+                    conv, STREAM_BYTES=stream_bytes, BLOCK_VALUES=512
+                ):
+                    self.assertEqual(plan.streamed("s"), stream_bytes == 1)
+                    conv.convert_shard("s", source, target, plan, quantizers)
+                outputs[stream_bytes] = _tensors(target)
+            whole, streamed = outputs[1 << 40], outputs[1]
+            self.assertEqual(set(whole), set(streamed))
+            for key, tensor in whole.items():
+                self.assertTrue(torch.equal(tensor, streamed[key]), key)
 
     def test_downloaded_shard_differs(self) -> None:
         """convert_shard refuses a shard that does not hold the planned tensors."""
@@ -1166,7 +1265,12 @@ class RunTests(unittest.TestCase):
         self.assertEqual(index, expected)
         self.assertEqual(set(outputs), set(index))
         self.assertNotIn("online_rotation", json.loads(target[conv.CONFIG]))
-        self.assertIn(b"int32 word", target[conv.README])
+        # Written on Windows, where every newline of the card is translated.
+        card = target[conv.README].decode().replace("\r", "")
+        self.assertIn("> **W4A8.** This is", card)
+        self.assertIn("\n- int8\n- int4\n- w4a8\n- compressed-tensors\n", card)
+        self.assertIn("the expert weights, are INT4 instead", card)
+        self.assertIn("engram tables keep one scale per 32 columns", card)
         self._check_v41_experts(outputs, shards[0])
         self._check_v41_engram(outputs, shards[1])
 
@@ -1232,7 +1336,7 @@ class RunTests(unittest.TestCase):
         self.assertEqual(output["l.q.weight"].dtype, torch.int8)
         card = target[conv.README].decode().replace("\r", "")
         self.assertNotIn("decoded first", card)
-        self.assertIn("Of the 3 tensors here besides the scales, 2,", card)
+        self.assertIn("Of the 3 tensors here besides the scales, 2 are", card)
         self.assertIn("- chat\n- int8\n- w8a8\n- compressed-tensors\n", card)
         self.assertNotIn("BF16\n", card.split("---")[1])
 

@@ -8,8 +8,9 @@ run resumes where it stopped, as hf2ms does. It trusts those shards by name, so 
 changed SRC_REVISION or a changed script needs a new DST.
 
 The output has the layout of a published quantized checkpoint of the same model,
-chosen by MODEL in REFERENCES. vLLM and SGLang load it as compressed-tensors. The
-reference's index says what each weight becomes. A weight the reference stores as
+chosen by MODEL in REFERENCES. vLLM and SGLang load the INT8 scheme as
+compressed-tensors; the INT4 one is MetaX's, whose runtime reads the packing below.
+The reference's index says what each weight becomes. A weight the reference stores as
 weight_packed becomes INT4, packed eight values to an int32 word; every other weight
 with a weight_scale becomes INT8. Both are symmetric and have one scale per output
 row, shape [out, 1], except the engram tables of GROUPED, which the reference
@@ -137,8 +138,9 @@ REFERENCES = {
 SCHEME = REFERENCES[MODEL].scheme if MODEL in REFERENCES else "W8A8-INT8"
 DST = f"{MS_USER}/{re.sub(f'-{FORMAT}$', '', SRC.replace('/', '-'))}-{SCHEME}"
 # compressed-tensors 0.13.0 wrote T-HEAD's quantization_configs and 0.18.0 wrote
-# Apsara-Stack's; MetaX's names no version. All of them describe the same int-quantized
-# per-channel INT8 weights, which make_quantizers checks. safetensors 0.8 writes
+# Apsara-Stack's; MetaX's names no version. They describe per-channel int-quantized
+# weights, INT8 and, for MetaX's W4A8 references, INT4, which make_quantizers
+# checks. safetensors 0.8 writes
 # tensors straight from memory; older versions copy each shard to bytes first. ms2hf
 # accepts any modelscope from 1.9 and any huggingface_hub from 0.20, so they are
 # pinned here as well; TensorInfo and get_safetensors_metadata come from the latter.
@@ -190,17 +192,20 @@ DOWNLOADS = 8
 # hf-xet keeps at least 1 GB prefetched for each file it downloads, plus a buffer
 # per file. Its high-performance mode doubles the buffers and crashed a Colab run.
 DOWNLOAD_BYTES = 2_000_000_000
-# INT4 values per int32 word, and the largest magnitude a symmetric nibble holds.
-# MetaX's runtime reads a word as eight two's-complement nibbles, lowest first, so
-# -8 never appears; see CompressedTensorsW4A8Int4MoEMethod in vllm-metax.
+# INT4 values per int32 word, and the largest magnitude this scheme stores. MetaX's
+# runtime reads a word as eight two's-complement nibbles, lowest first; a symmetric
+# scale leaves -8, which two's complement could hold, unused. See
+# CompressedTensorsW4A8Int4MoEMethod in vllm-metax.
 VALUES_PER_WORD = 8
 INT4_MAX = 7
 # Candidate clips of each row's largest magnitude, searched per row for the smallest
 # squared error. Plain INT4 round-to-nearest (a clip of 1.0, which reproduces MetaX's
-# own RTN export byte for byte) leaves a relative error of 0.17 on DeepSeek V4.1's
-# experts; the search leaves 0.08, matching what a scale per 32 columns would give
+# own RTN export byte for byte) leaves a relative error of 0.171 on DeepSeek V4.1's
+# experts; this grid leaves 0.079, matching what a scale per 32 columns would give
 # without its extra scales. The optimum sits near 0.6, so the grid starts below it.
-INT4_CLIPS = tuple(clip / 100 for clip in range(50, 101))
+# A step of 0.01 instead reaches 0.0788 against 0.0790, which is not worth five times
+# the search: the expert weights alone are 557 billion values, 5 hours of this grid.
+INT4_CLIPS = tuple(clip / 100 for clip in range(50, 101, 5))
 # Modules the reference quantizes in groups of this many columns instead of per
 # output row: DeepSeek V4.1's engram tables, whose rows are 256 columns wide and
 # carry 8 scales. MacaInt8EngramEmbedding registers dim // 32 scale columns.
@@ -226,7 +231,11 @@ if "google.colab" in sys.modules:
 import psutil
 import torch
 from compressed_tensors.compressors import BaseCompressor, NaiveQuantizationCompressor
-from compressed_tensors.quantization import QuantizationArgs, QuantizationStrategy
+from compressed_tensors.quantization import (
+    QuantizationArgs,
+    QuantizationStrategy,
+    QuantizationType,
+)
 from compressed_tensors.quantization.utils import calculate_qparams
 from huggingface_hub import ModelCard, RepoFile
 from huggingface_hub.errors import RevisionNotFoundError
@@ -288,8 +297,10 @@ class Need(NamedTuple):
     ram: int
 
 
+# Every derived size the run needs belongs to the plan, so that a dry run reports
+# the same numbers a conversion uses; hence the many small methods.
 @dataclass(frozen=True)
-class Plan:  # pylint: disable=too-many-instance-attributes
+class Plan:  # pylint: disable=too-many-instance-attributes,too-many-public-methods
     """The source's tensors and files, which weights to quantize, and their config.
 
     weight_map holds the tensors that the output holds, by source shard: the source's
@@ -347,7 +358,9 @@ class Plan:  # pylint: disable=too-many-instance-attributes
         On disk the source file and then the output, unless the source is the
         output. In RAM, while it converts, the output, the workspace of its largest
         decoded or quantized weight and its largest fused expert tensor. An FP4
-        source makes an output about twice its size.
+        source makes an INT8 output about twice its size and an INT4 one slightly
+        smaller than itself. A streamed shard holds every output but the blocked weights
+        themselves, which it writes as it converts them.
         """
         if not self.converted(shard):
             return Need(self.files[shard], 0)
@@ -363,13 +376,15 @@ class Plan:  # pylint: disable=too-many-instance-attributes
         )
         output = self.output_bytes(shard)
         if self.streamed(shard):
-            # The weights are written as they are converted, so only one block of
-            # rows and the scales of the whole shard are in RAM.
+            blocked = self.blocked(shard)
+            held = output - sum(self.weight_bytes(key) for key in blocked)
+            block = max(
+                (self.block_step(key) * self.shape(key)[1] for key in blocked),
+                default=0,
+            )
             return Need(
                 self.files[shard] + output,
-                self.scale_bytes(shard)
-                + WORKSPACE_PER_ELEMENT * min(largest, BLOCK_VALUES)
-                + fused,
+                held + WORKSPACE_PER_ELEMENT * block + fused,
             )
         return Need(
             self.files[shard] + output,
@@ -391,26 +406,49 @@ class Plan:  # pylint: disable=too-many-instance-attributes
         return f"{key}_packed" if key in self.packed else key
 
     def shape(self, key: str) -> list[int]:
-        """The shape of a weight as the output holds it."""
+        """A weight's shape in values, which an INT4 output holds eight to a word."""
         info = self.tensors[key]
         if key in self.scales:
             return [info.shape[0], VALUES_PER_ELEMENT[info.dtype] * info.shape[1]]
         return info.shape
 
     def output_bytes(self, shard: str) -> int:
-        """The size of a shard's output, from the source's headers."""
-        total = self.scale_bytes(shard)
-        for key in self.weights_in(shard):
-            elements = math.prod(self.shape(key))
-            if key in self.packed:
-                total += elements // 2  # eight values to a four-byte word
-            elif key in self.quantized:
-                total += elements
-            elif key in self.scales:
-                total += 2 * elements
-            else:
-                total += _size(self.tensors[key])
-        return total
+        """The size of a shard's output, from the source's headers.
+
+        The safetensors header is left out: it is a few bytes for each tensor.
+        """
+        return self.scale_bytes(shard) + sum(
+            self.weight_bytes(key) for key in self.weights_in(shard)
+        )
+
+    def weight_bytes(self, key: str) -> int:
+        """The bytes a weight takes in the output, without its scales."""
+        elements = math.prod(self.shape(key))
+        if key in self.packed:
+            return elements // 2  # eight values to a four-byte word
+        if key in self.quantized:
+            return elements
+        if key in self.scales:
+            return 2 * elements  # decoded to BF16
+        return _size(self.tensors[key])
+
+    def blocked(self, shard: str) -> list[str]:
+        """The weights of a streamed shard written a block of rows at a time."""
+        keys = self.weights_in(shard)
+        return sorted(key for key in keys if math.prod(self.shape(key)) > BLOCK_VALUES)
+
+    def block_step(self, key: str) -> int:
+        """The rows one block of a weight holds: whole rows of its source scales."""
+        columns = self.shape(key)[1]
+        height = self.scale_height(key)
+        return max(1, BLOCK_VALUES // columns // height) * height
+
+    def scale_height(self, key: str) -> int:
+        """The rows of a weight one source scale row covers; 1 without scales."""
+        scale = self.scales.get(key)
+        if scale is None:
+            return 1
+        return _block(self.shape(key)[0], self.tensors[scale].shape[0])
 
     def scale_bytes(self, shard: str) -> int:
         """The bytes a shard's output scales take."""
@@ -419,12 +457,66 @@ class Plan:  # pylint: disable=too-many-instance-attributes
             for key in self.weights_in(shard) & self.quantized
         )
 
+    def output_header(self, shard: str) -> dict[str, tuple[torch.dtype, list[int]]]:
+        """Every output tensor of a shard, in the order a streamed one writes them.
+
+        A blocked weight comes before its own scale, because the scales are only
+        complete once its blocks are written. The rest follow widest dtype first,
+        as safetensors' own writer orders them, which keeps them aligned.
+        """
+        blocked = self.blocked(shard)
+        header: dict[str, tuple[torch.dtype, list[int]]] = {}
+        for key in blocked:
+            header |= self.output_tensors(key)
+        rest: dict[str, tuple[torch.dtype, list[int]]] = {}
+        for key in self.weights_in(shard) - set(blocked):
+            rest |= self.output_tensors(key)
+
+        def widest(name: str) -> tuple[int, str]:
+            return (-int(rest[name][0].itemsize), name)  # pylint: disable=no-member
+
+        for name in sorted(rest, key=widest):
+            header[name] = rest[name]
+        return header
+
+    def output_tensors(self, key: str) -> dict[str, tuple[torch.dtype, list[int]]]:
+        """The dtype and the shape of each output tensor one source weight becomes."""
+        shape = self.shape(key)
+        if key not in self.quantized:
+            dtype = torch.bfloat16 if key in self.scales else self.dtype(key)
+            return {key: (dtype, shape)}
+        rows, columns = shape
+        packed = key in self.packed
+        return {
+            self.output_name(key): (
+                torch.int32 if packed else torch.int8,
+                [rows, columns // VALUES_PER_WORD if packed else columns],
+            ),
+            f"{key}_scale": (self.scale_dtype(key), [rows, self.scale_columns(key)]),
+        }
+
+    def dtype(self, key: str) -> torch.dtype:
+        """The torch dtype of a tensor the output copies unchanged."""
+        name = self.tensors[key].dtype
+        if name not in DTYPES:
+            raise ValueError(f"Cannot copy {key}, a {name}")
+        return DTYPES[name]
+
     def scale_columns(self, key: str) -> int:
         """The scales one output row of a quantized weight holds."""
+        group = self.group(key)
+        return self.shape(key)[1] // group if group else 1
+
+    def group(self, key: str) -> int | None:
+        """The columns one scale of a weight covers, where the reference groups them.
+
+        The module has to be the weight's own, so that a sibling whose name starts
+        the same way, such as engram.embed_proj beside engram.embed, is not grouped.
+        """
         for module, columns in GROUPED.items():
-            if module in key:
-                return self.shape(key)[1] // columns
-        return 1
+            if key.endswith(f"{module}.weight"):
+                return columns
+        return None
 
     def scale_dtype(self, key: str) -> torch.dtype:
         """The dtype the reference stores a scale in, smaller where it stores many.
@@ -434,8 +526,8 @@ class Plan:  # pylint: disable=too-many-instance-attributes
         its own parameter, which is FP32 throughout vllm-metax.
         """
         if key in self.packed:
-            return torch.float16
-        return torch.bfloat16 if self.scale_columns(key) > 1 else torch.float32
+            return torch.float16  # pack_int4 already rounds to it
+        return torch.bfloat16 if self.group(key) else torch.float32
 
     def scale_itemsize(self, key: str) -> int:
         """The bytes one of a weight's scales takes."""
@@ -483,7 +575,8 @@ def load_plan(hf: HuggingFaceBackend, ms: ModelScopeBackend, meta_dir: Path) -> 
     )
     for shard, file in headers.files_metadata.items():
         plan.check_shard(shard, set(file.tensors))
-    _check_decodable(plan)
+    _check_decodable(plan, make_quantizers(plan.config))
+    _check_writable(plan)
     _print_plan(plan)
     return plan
 
@@ -558,20 +651,42 @@ def _to_quantize(
 
     The reference names a packed weight X.weight_packed and holds no X.weight.
     """
-    quantized = _suffixed(reference, "_scale")
-    packed = _suffixed(reference, "_packed")
+    kept = {key for key in reference if not re.search(REFERENCE_ONLY, key)}
+    quantized = _suffixed(kept, "_scale")
+    packed = _suffixed(kept, "_packed")
     named = {f"{key}_packed" if key in packed else key for key in source}
     expected = named | {f"{key}_scale" for key in quantized}
-    kept = {key for key in reference if not re.search(REFERENCE_ONLY, key)}
     if expected != kept:
         raise ValueError(
             f"{SRC} does not have the tensors of {repo}: "
             f"missing {sorted(kept - expected)[:3]}, "
             f"extra {sorted(expected - kept)[:3]}"
         )
+    _check_producers(source, quantized, packed, repo)
+    return quantized, packed
+
+
+def _check_producers(
+    source: set[str], quantized: frozenset[str], packed: frozenset[str], repo: str
+) -> None:
+    """Refuse a reference and a source that cannot produce each quantized weight."""
     if not packed <= quantized:
         raise ValueError(f"{repo} packs weights with no scale: {sorted(packed)[:3]}")
-    return quantized, packed
+    if not quantized <= source:
+        raise ValueError(
+            f"{repo} quantizes weights {SRC} does not have: "
+            f"{sorted(quantized - source)[:3]}"
+        )
+    # Names this script writes itself; a source that holds one would overwrite the
+    # converted tensor, because convert_shard copies it unchanged.
+    written = {f"{key}_scale" for key in quantized} | {
+        f"{key}_packed" for key in packed
+    }
+    if written & source:
+        raise ValueError(
+            f"{SRC} already holds tensors this script writes: "
+            f"{sorted(written & source)[:3]}"
+        )
 
 
 def _stored_scales(weight_map: Mapping[str, str]) -> dict[str, str]:
@@ -636,24 +751,23 @@ def _check_layout(shapes: Mapping[str, Mapping[str, list[int]]]) -> None:
             )
 
 
-def _check_decodable(plan: Plan) -> None:
-    """Refuse a weight that convert_shard cannot read, in the dry run already."""
+def _check_decodable(plan: Plan, quantizers: "Quantizers") -> None:
+    """Refuse what convert_shard cannot write, in the dry run already."""
+    if plan.packed and quantizers.packed is None:
+        raise ValueError(
+            f"The reference packs {len(plan.packed)} weights but its config has no "
+            "4-bit group"
+        )
     for key in plan.quantized - plan.scales.keys():
         if plan.tensors[key].dtype not in {"BF16", "F16", "F32"}:
             raise ValueError(f"Cannot quantize {key}, a {plan.tensors[key].dtype}")
-    for key in plan.quantized:
-        columns = plan.shape(key)[1]
-        if key in plan.packed and columns % VALUES_PER_WORD:
+    # A weight the source stores with scales and the reference does not quantize is
+    # decoded to BF16; without them its codes would be copied as they are.
+    for key in plan.weight_map.keys() - plan.quantized - plan.scales.keys():
+        if plan.tensors[key].dtype in VALUES_PER_ELEMENT:
             raise ValueError(
-                f"Cannot pack {key}, {columns} columns wide, into "
-                f"{VALUES_PER_WORD}-value words"
+                f"Cannot copy {key}, a {plan.tensors[key].dtype} with no scale"
             )
-        for module, group in GROUPED.items():
-            if module in key and columns % group:
-                raise ValueError(
-                    f"Cannot quantize {key}, {columns} columns wide, in groups "
-                    f"of {group}"
-                )
     # check_shard has placed each scale in its weight's shard, and decode multiplies
     # by any floating-point scale.
     for key, scale in plan.scales.items():
@@ -671,6 +785,32 @@ def _check_decodable(plan: Plan) -> None:
                 f"Cannot decode {key}, a {weight.dtype} {weight.shape}, "
                 f"with {scale}, a {blocks.dtype} {blocks.shape}"
             )
+
+
+def _check_writable(plan: Plan) -> None:
+    """Refuse an output shape or order this script cannot write."""
+    for key in plan.quantized:
+        if len(plan.shape(key)) != 2:
+            raise ValueError(
+                f"Cannot quantize {key}, a {plan.shape(key)}: a quantized weight has "
+                "rows and columns"
+            )
+        columns = plan.shape(key)[1]
+        if key in plan.packed and columns % VALUES_PER_WORD:
+            raise ValueError(
+                f"Cannot pack {key}, {columns} columns wide, into "
+                f"{VALUES_PER_WORD}-value words"
+            )
+        for module, group in GROUPED.items():
+            if module in key and columns % group:
+                raise ValueError(
+                    f"Cannot quantize {key}, {columns} columns wide, in groups "
+                    f"of {group}"
+                )
+    # A streamed shard is written by hand, so its order has to align every tensor.
+    for shard in plan.shards:
+        if plan.streamed(shard):
+            header_offsets(plan.output_header(shard))
 
 
 def merge_config(
@@ -735,39 +875,57 @@ def pack_int4(
     exactly; the arithmetic is kept here so that a clipped scale rounds the same way.
     """
     exact = weight.bfloat16()
-    amax = exact.abs().amax(dim=1, keepdim=True).clamp_min(1e-12)
+    reference = exact.float()  # once, not inside the search
+    amax = exact.abs().amax(dim=1, keepdim=True)
     best = torch.zeros_like(exact)
-    scale = torch.zeros_like(amax)
+    scale = torch.zeros(amax.shape, dtype=torch.float16)
     worst = torch.full(amax.shape, torch.inf)
     for clip in clips:
-        candidate = (clip * amax / INT4_MAX).bfloat16()
-        rounded = torch.round(exact / candidate).clamp(-INT4_MAX, INT4_MAX)
-        error = _squared_error(rounded, candidate, exact)
+        # The scale the file will hold, so that the error below is the one a
+        # reader sees: a scale FP16 cannot hold becomes zero or infinity here,
+        # not silently after the check. A BF16 value inside FP16's normal range
+        # survives both casts, which is what keeps MetaX's rounding. A row of
+        # zeros divides 0 by 0, so nothing is ever closer than the zeros best
+        # and scale start as, which is what MetaX's exporter writes for it.
+        candidate = (clip * amax / INT4_MAX).bfloat16().to(torch.float16)
+        rounded = torch.round(exact / candidate.bfloat16()).clamp(-INT4_MAX, INT4_MAX)
+        error = _squared_error(rounded, candidate, reference)
         closer = error < worst
         best = torch.where(closer, rounded, best)
         scale = torch.where(closer, candidate, scale)
         worst = torch.where(closer, error, worst)
-    relative = float(worst.sum().sqrt() / exact.float().norm().clamp_min(1e-12))
+    unusable = ((scale == 0) & (amax > 0)) | ~scale.float().isfinite()
+    if bool(unusable.any()):
+        raise ValueError(
+            f"{int(unusable.sum())} of {len(amax)} rows have no FP16 scale: their "
+            f"largest magnitudes run from {float(amax[unusable].min()):.3e} to "
+            f"{float(amax[unusable].max()):.3e}"
+        )
+    # Of the stored scales, not of the BF16 candidates the search compared.
+    error = _squared_error(best, scale, reference).sum().sqrt()
+    relative = float(error / reference.norm().clamp_min(1e-12))
     return _pack_words(best.to(torch.int32)), scale, _check_error(relative)
 
 
 def _squared_error(
-    rounded: torch.Tensor, scale: torch.Tensor, exact: torch.Tensor
+    rounded: torch.Tensor, scale: torch.Tensor, reference: torch.Tensor
 ) -> torch.Tensor:
-    """Each row's squared rounding error, in FP32 so that the clips compare fairly."""
-    difference = rounded.float() * scale.float() - exact.float()
+    """Each row's squared rounding error against an FP32 copy of the weight."""
+    difference = rounded.float() * scale.float() - reference
     return difference.pow(2).sum(dim=1, keepdim=True)
 
 
 def _pack_words(values: torch.Tensor) -> torch.Tensor:
     """Pack INT4 values into int32 words, eight columns to a word, lowest first."""
-    rows = values.shape[0]
-    nibbles = (values & 0xF).reshape(rows, -1, VALUES_PER_WORD)
-    shifts = 4 * torch.arange(VALUES_PER_WORD, dtype=torch.int64)
-    # In int64, because the top nibble of a word overflows a signed int32.
-    words = (nibbles.long() << shifts).sum(dim=2)
-    wrapped: torch.Tensor = words - (words >= 2**31) * 2**32
-    return wrapped.to(torch.int32)
+    rows, columns = values.shape
+    # In int64, because the top nibble of a word overflows a signed int32, and a
+    # nibble at a time, so that the widened copy is an eighth of the weight.
+    words = torch.zeros(rows, columns // VALUES_PER_WORD, dtype=torch.int64)
+    for shift in range(VALUES_PER_WORD):
+        nibbles = values[:, shift::VALUES_PER_WORD] & 0xF
+        words |= nibbles.long() << (4 * shift)
+    words -= (words >= 2**31) * 2**32
+    return words.to(torch.int32)
 
 
 Quantize = Callable[[torch.Tensor], tuple[torch.Tensor, torch.Tensor, float]]
@@ -783,7 +941,7 @@ class Quantizers(NamedTuple):
         """The quantizer for one weight."""
         if key not in plan.packed:
             return self.plain
-        assert self.packed is not None  # _to_quantize checked the reference's groups
+        assert self.packed is not None  # _check_decodable refused a plan without it
         return self.packed
 
 
@@ -805,12 +963,14 @@ def make_quantizers(config: Mapping[str, Any]) -> Quantizers:
         # only a symmetric one needs no stored zero point.
         if args.strategy != QuantizationStrategy.CHANNEL or not args.symmetric:
             raise ValueError(f"Expected symmetric per-channel weights, got {args}")
+        if args.type != QuantizationType.INT or args.num_bits not in (4, 8):
+            raise ValueError(f"Expected INT4 or INT8 weights, got {args}")
         if args.num_bits == 4:
             packed = pack_int4
-        elif args.pytorch_dtype() == torch.int8:
-            plain = _int8_quantizer(args, quantization_config["format"])
         else:
-            raise ValueError(f"Expected INT4 or INT8 weights, got {args}")
+            if plain is not None:
+                raise ValueError("The reference has more than one INT8 group")
+            plain = _int8_quantizer(args, quantization_config["format"])
     if plain is None:
         raise ValueError("The reference quantizes no weight to INT8")
     return Quantizers(plain, packed)
@@ -869,7 +1029,8 @@ def _read_weight(
         if part.source not in fused:
             fused.clear()
             fused[part.source] = tensors.get_tensor(part.source)
-        return fused[part.source][part.expert, part.rows]
+        expert = fused[part.source][part.expert, part.rows]
+        return expert if rows is None else expert[rows]
     tensor: torch.Tensor = (
         tensors.get_tensor(key) if rows is None else tensors.get_slice(key)[rows]
     )
@@ -878,19 +1039,11 @@ def _read_weight(
     scale = plan.scales[key]
     if rows is None:
         return decode(tensor, tensors.get_tensor(scale))
-    height = _scale_height(key, plan)
+    height = plan.scale_height(key)
     if rows.start % height:
         raise ValueError(f"{key}: a block of rows starts at {rows.start}, mid-scale")
     blocks = slice(rows.start // height, -(-rows.stop // height))
     return decode(tensor, tensors.get_slice(scale)[blocks])
-
-
-def _scale_height(key: str, plan: Plan) -> int:
-    """The rows of a weight one row of its source scales covers; 1 without scales."""
-    scale = plan.scales.get(key)
-    if scale is None:
-        return 1
-    return _block(plan.shape(key)[0], plan.tensors[scale].shape[0])
 
 
 def _convert_weight(
@@ -947,7 +1100,7 @@ def stream_shard(
     with safe_open(source, framework="pt") as tensors:
         plan.check_shard(shard, set(tensors.keys()))
         keys = sorted(plan.weights_in(shard), key=plan.stored_as)
-        large = [key for key in keys if math.prod(plan.shape(key)) > BLOCK_VALUES]
+        large = plan.blocked(shard)
         unquantized = [key for key in large if key not in plan.quantized]
         if unquantized:
             raise ValueError(
@@ -956,7 +1109,7 @@ def stream_shard(
             )
         streamer = _Streamer(plan, quantizers, tensors)
         output = streamer.convert([key for key in keys if key not in large])
-        header = _output_header(plan, large, output)
+        header = plan.output_header(shard)
         write_safetensors(target, header, streamer.reader(large, output))
     return streamer.worst
 
@@ -988,10 +1141,8 @@ class _Streamer:
 
     def blocks(self, key: str) -> Iterator[torch.Tensor]:
         """One weight's blocks of converted rows, keeping their scales."""
-        rows, columns = self.plan.shape(key)
-        # Whole rows of the source's block scales, so that each block decodes.
-        height = _scale_height(key, self.plan)
-        step = max(1, BLOCK_VALUES // columns // height) * height
+        rows = self.plan.shape(key)[0]
+        step = self.plan.block_step(key)
         self.scales[key] = []
         for start in range(0, rows, step):
             block = _read_weight(
@@ -1017,45 +1168,58 @@ class _Streamer:
             if name in weights:
                 yield from self.blocks(weights[name])
             elif name in scales:
-                yield torch.cat(self.scales[scales[name]])
+                # Handed over piece by piece and dropped, so that the shard never
+                # holds a second copy of an engram table's six gigabytes of scales.
+                yield from self.scales.pop(scales[name])
             else:
                 yield output[name]
 
         return read
 
 
-def _output_header(
-    plan: Plan, large: list[str], output: Mapping[str, torch.Tensor]
-) -> dict[str, tuple[torch.dtype, list[int]]]:
-    """Every output tensor of a streamed shard, each large weight before its scale."""
-    header: dict[str, tuple[torch.dtype, list[int]]] = {}
-    for key in large:
-        rows, columns = plan.shape(key)
-        packed = key in plan.packed
-        header[plan.output_name(key)] = (
-            torch.int32 if packed else torch.int8,
-            [rows, columns // VALUES_PER_WORD if packed else columns],
-        )
-        header[f"{key}_scale"] = (
-            plan.scale_dtype(key),
-            [rows, plan.scale_columns(key)],
-        )
-    for name in sorted(output, key=lambda name: (-output[name].dtype.itemsize, name)):
-        header[name] = (output[name].dtype, list(output[name].shape))
-    return header
-
-
-# safetensors' own names for the dtypes this script writes and reads.
+# safetensors' own names for the dtypes a checkpoint holds, so that a streamed
+# shard can carry an untouched tensor of any of them.
 DTYPE_NAMES = {
-    torch.int8: "I8",
-    torch.int32: "I32",
+    torch.bool: "BOOL",
     torch.uint8: "U8",
+    torch.int8: "I8",
+    torch.int16: "I16",
+    torch.int32: "I32",
+    torch.int64: "I64",
     torch.float16: "F16",
     torch.bfloat16: "BF16",
     torch.float32: "F32",
+    torch.float64: "F64",
     torch.float8_e4m3fn: "F8_E4M3",
+    torch.float8_e5m2: "F8_E5M2",
     torch.float8_e8m0fnu: "F8_E8M0",
 }
+DTYPES = {name: dtype for dtype, name in DTYPE_NAMES.items()}
+
+
+def header_offsets(
+    header: Mapping[str, tuple[torch.dtype, list[int]]],
+) -> dict[str, Any]:
+    """The safetensors header of these tensors in this order, offsets and all.
+
+    Refuses an order that would start a tensor off a multiple of its element size,
+    which safetensors has no padding to repair; load_plan checks every streamed
+    shard with this, so that a shard is refused before it is downloaded.
+    """
+    offsets: dict[str, Any] = {"__metadata__": {"format": "pt"}}
+    start = 0
+    for name, (dtype, shape) in header.items():
+        itemsize = int(dtype.itemsize)  # pylint: disable=no-member
+        if start % itemsize:
+            raise ValueError(f"{name} would start at byte {start}, not aligned")
+        end = start + itemsize * math.prod(shape)
+        offsets[name] = {
+            "dtype": DTYPE_NAMES[dtype],
+            "shape": shape,
+            "data_offsets": [start, end],
+        }
+        start = end
+    return offsets
 
 
 def write_safetensors(
@@ -1070,37 +1234,30 @@ def write_safetensors(
     put a streamed weight before its scale, and refuses an order that would leave a
     tensor unaligned.
     """
-    offsets: dict[str, Any] = {"__metadata__": {"format": "pt"}}
-    start = 0
-    for name, (dtype, shape) in header.items():
-        if start % dtype.itemsize:
-            raise ValueError(f"{name} would start at byte {start}, not aligned")
-        end = start + dtype.itemsize * math.prod(shape)
-        offsets[name] = {
-            "dtype": DTYPE_NAMES[dtype],
-            "shape": shape,
-            "data_offsets": [start, end],
-        }
-        start = end
+    offsets = header_offsets(header)
     blob = json.dumps(offsets, separators=(",", ":")).encode()
     blob += b" " * (-len(blob) % 8)  # the data begins at a multiple of eight
     with target.open("wb") as file:
         file.write(struct.pack("<Q", len(blob)))
         file.write(blob)
-        for name in header:
+        for name, (dtype, shape) in header.items():
             written = 0
             for piece in pieces(name):
+                if piece.dtype != dtype or list(piece.shape[1:]) != shape[1:]:
+                    raise ValueError(
+                        f"{name}: a {piece.dtype} {list(piece.shape)} piece does not "
+                        f"belong in a {dtype} {shape}"
+                    )
                 written += file.write(_raw(piece))
-            expected = offsets[name]["data_offsets"]
-            if written != expected[1] - expected[0]:
-                raise ValueError(
-                    f"{name}: wrote {written} bytes, not {expected[1] - expected[0]}"
-                )
+            start, end = offsets[name]["data_offsets"]
+            if written != end - start:
+                raise ValueError(f"{name}: wrote {written} bytes, not {end - start}")
 
 
 def _raw(tensor: torch.Tensor) -> memoryview:
     """A tensor's bytes, without copying them."""
-    return memoryview(tensor.contiguous().view(torch.uint8).numpy())
+    # Flattened, because a zero-dimensional tensor cannot be viewed as bytes.
+    return memoryview(tensor.contiguous().reshape(-1).view(torch.uint8).numpy())
 
 
 @dataclass(frozen=True)
@@ -1354,22 +1511,29 @@ def _model_card(hf: HuggingFaceBackend, plan: Plan, meta_dir: Path) -> str:
         else ""
     )
     packed = (
-        f"Of those, {len(plan.packed)}, the expert weights, are INT4 instead, packed "
-        "eight values to an int32 word as MetaX's runtime reads them, with a scale "
-        "clipped per row to the smallest squared error. "
+        f"{len(plan.packed)} of them, the expert weights, are INT4 instead, packed "
+        "eight values to an int32 word as MetaX's runtime reads them, each row's "
+        "scale clipped to the smallest squared error in that row. "
         if plan.packed
+        else ""
+    )
+    grouped = sorted(key for key in plan.quantized if plan.group(key))
+    groups = (
+        f"The engram tables keep one scale per {plan.group(grouped[0])} columns "
+        "instead, as the source stores them. "
+        if grouped
         else ""
     )
     card.text = (
         f"> **{SCHEME}.** This is {SRC} at revision {SRC_REVISION[:7]}. "
         f"Of the {len(plan.weight_map)} tensors here besides the scales, "
-        f"{len(plan.quantized)}, the weights that {ref} quantizes, are INT8, rounded "
-        "to nearest from the source weights with one scale per output row, and "
-        f"activations are quantized to INT8 per token at run time. {packed}"
-        f"{decoded}{split}The other tensors keep their source types. The files besides "
-        "README.md, config.json and the weights are copied unchanged and may describe "
-        "the source's format. The original card follows; where it describes the "
-        "weights' format, it describes the source model.\n\n"
+        f"{len(plan.quantized)} are quantized: the weights that {ref} quantizes, "
+        "rounded to nearest from the source weights with one scale per output row, "
+        f"and activations are quantized to INT8 per token at run time. {packed}"
+        f"{groups}{decoded}{split}The other tensors keep their source types. The files "
+        "besides README.md, config.json and the weights are copied unchanged and may "
+        "describe the source's format. The original card follows; where it describes "
+        "the weights' format, it describes the source model.\n\n"
     ) + card.text
     return str(card)
 
