@@ -62,8 +62,7 @@ listening() {
 # LINK_NAME is the folder name a diffusion server sees: SGLang picks the pipeline from the model
 # path's basename, so the RAM copy is served through a symlink called LINK_NAME.
 # OUTPUT_PATH is where a diffusion server writes its clips.
-# With @L3_SIZES@ in SGLANG_ARGS, start sizes the SharedRAMHiCache L3 (l3_budget below) and needs
-# L3_PROCESS_GIB; STAGED_BESIDE lists the source folders of other RAM copies that run beside it.
+# With @L3_SIZES@ in SGLANG_ARGS, start fills in the SharedRAMHiCache L3 settings (l3_budget below).
 # A profile sets its own default as VAR=${VAR:-value}, so VAR=... on the command line still wins.
 load_profile() {
     local profile=$BASE/models/$MODEL.env
@@ -81,7 +80,6 @@ load_profile() {
     # The refreshed MACA image leaves conda off a detached process's PATH, where bare python fails.
     PYTHON=$(command -v python 2>/dev/null || echo /opt/conda/bin/python)
     INCLUDE=()
-    STAGED_BESIDE=()
     VLLM_ENV=()
     VLLM_ARGS=()
     SGLANG_ENV=()
@@ -107,7 +105,7 @@ load_profile() {
     : "${GPU_MEM_UTIL:=0.85}" "${PORT:=8000}" "${EXTRA_ARGS:=}" "${EXTRA_ENV:=}" "${START_TIMEOUT:=1200}"
     : "${REVISION:=}" "${DOWNLOAD_ROUNDS:=20}"
     : "${REQUEST_LOG:=3}"
-    : "${L3_GIB:=}" "${L3_HEADROOM_GIB:=50}" "${L3_MIN_GIB:=64}" "${L3_PROCESS_GIB:=}"
+    : "${L3_GIB:=}" "${L3_HEADROOM_GIB:=50}" "${L3_MIN_GIB:=64}" "${L3_GROWTH_GIB:=16}" "${L3_STEP_GIB:=16}"
     [[ $REQUEST_LOG =~ ^[0-3]$ ]] || die "REQUEST_LOG must be 0 (off) to 3, got $REQUEST_LOG"
     : "${NUM_GPUS:=8}" "${OUTPUT_PATH:=/root/$MODEL-out}"
     : "${TEST_SHORT_EDGE:=768}" "${TEST_DURATION:=4.0}" "${GEN_TIMEOUT:=3600}"
@@ -154,33 +152,17 @@ ready_stage() {
     return 1
 }
 
-# Bytes ram_stage.py copies from source folder DIR: the files in it, or with RECURSIVE set, every
-# file below it. Sizes only; the files are not read. Usage: src_bytes DIR [RECURSIVE]
-src_bytes() {
-    local depth=(-maxdepth 1)
-    [ -z "${2:-}" ] || depth=()
-    # A folder that cannot be read counts as 0 bytes; find's failure must not end the start.
-    { find -L "$1" "${depth[@]}" -type f -printf '%s\n' 2>/dev/null || true; } |
-        awk '{ s += $1 } END { printf "%.0f\n", s }'
-}
-
 # Sizes the SharedRAMHiCache L3 so that, with every RAM copy staged and L2 and L3 full, about
-# L3_HEADROOM_GIB of the cgroup's memory.max stays free (AGENTS.md). Sets L3_SIZES, the three
-# keys for @L3_SIZES@, and L3_LINE, the budget, in whole GiB:
-#   L3 = memory.max - L3_HEADROOM_GIB - RAM copies - L2 ((--hicache-size + L2_INDEXER_GB) GB per rank x NUM_GPUS)
-#        - L3_PROCESS_GIB
-# RAM copies are every live keeper (READY: the bytes its RAM_STAGE_READY.json lists; still copying:
-# its source folder) plus SRC and STAGED_BESIDE when no keeper holds them yet, so a dry run before
-# staging and a start after it give the same sizes. L3_GIB fixes the total instead. The total is
+# L3_HEADROOM_GIB of the cgroup's memory.max stays free (AGENTS.md). Sets L3_SIZES, the keys for
+# @L3_SIZES@, and L3_LINE. By default the plugin sizes L3 itself once SGLang has loaded, logging
+# "L3 sized at", from the cgroup's free memory, in whole GiB:
+#   L3 = floor((free - L3_HEADROOM_GIB - L3_GROWTH_GIB) / L3_STEP_GIB) * L3_STEP_GIB
+# run_id is this start's stamp. L3_GIB fixes the total instead. The total is
 # split 230:57:33 per rank (max_memory_gb, extra_shared_memory_gb, rank_local_memory_gb), each
-# rounded down, and what rounding leaves goes to max_memory_gb. A draft model staged in RAM needs no
-# term of its own: L3_HEADROOM_GIB absorbs it.
+# rounded down, and what rounding leaves goes to max_memory_gb.
 l3_budget() {
-    local max pid dir src b v staged=0 n=0 seen=' ' l2='' idx=${L2_INDEXER_GB:-0} i total why rank extra
-    local a=("${SGLANG_ARGS[@]}")
-    # shellcheck disable=SC2206  # EXTRA_ARGS is split into separate flags on purpose
-    a+=($EXTRA_ARGS)
-    for v in L3_HEADROOM_GIB L3_MIN_GIB; do
+    local max v total why rank extra
+    for v in L3_HEADROOM_GIB L3_MIN_GIB L3_GROWTH_GIB L3_STEP_GIB; do
         [[ ${!v} =~ ^[0-9]+$ ]] || die "$v must be a whole number of GiB, got ${!v}"
     done
     if [ -n "$L3_GIB" ]; then
@@ -188,51 +170,18 @@ l3_budget() {
         total=$L3_GIB
         why="fixed by L3_GIB"
     else
-        [[ $L3_PROCESS_GIB =~ ^[0-9]+$ ]] || die "$MODEL.env must set L3_PROCESS_GIB, the server's RAM beyond L2 in whole GiB, got '$L3_PROCESS_GIB'"
-        [[ $idx =~ ^[0-9]+(\.[0-9]+)?$ ]] || die "L2_INDEXER_GB must be a non-negative number in GB, got '$idx'"
         max=$(cat "$CGROUP/memory.max") || die "Cannot read $CGROUP/memory.max"
         [[ $max =~ ^[0-9]+$ ]] || die "memory.max is $max, so L3 has no limit to fit under: set L3_GIB"
-        # SGLang keeps a flag's last value, and a --hicache-size above 0 overrides --hicache-ratio.
-        for i in "${!a[@]}"; do
-            case ${a[i]} in
-                --hicache-size) l2=${a[i + 1]:-} ;;
-                --hicache-size=*) l2=${a[i]#*=} ;;
-            esac
-        done
-        awk -v x="$l2" 'BEGIN { exit !(x + 0 > 0) }' ||
-            die "No --hicache-size in the profile: with --hicache-ratio alone L2 follows the GPU KV pool, known only after startup. Set --hicache-size or L3_GIB"
-        l2=$(awk -v x="$l2" -v idx="$idx" -v tp="$NUM_GPUS" 'BEGIN { printf "%.0f\n", (x + idx) * 1e9 * tp }')
-        while read -r pid dir src; do
-            case $seen in *" $src "*) continue ;; esac
-            seen+="$src "
-            if [ "$pid" != - ] && stage_ok "$pid" "$dir"; then
-                b=$(grep -oE '"bytes": [0-9]+' "$dir/RAM_STAGE_READY.json" | awk '{ s += $2 } END { printf "%.0f\n", s }')
-            elif [ "$pid" = - ] && [ "$src" = "$SRC" ]; then
-                b=$(src_bytes "$src" "$RECURSIVE")
-            else
-                b=$(src_bytes "$src" "$(tr '\0' '\n' 2>/dev/null < "/proc/$pid/cmdline" | grep -x -- --recursive || true)")
-            fi
-            if [ "$b" = 0 ]; then
-                # A copy that is live but reads as 0 bytes (an unmounted share leaves an empty
-                # mountpoint) would oversize L3 by its whole size and the cgroup would OOM later.
-                [ "$pid" = - ] || die "RAM keeper PID $pid holds $src, whose size reads as 0: the L3 budget would be too large. Set L3_GIB"
-                log "WARNING: no files in $src, so the L3 budget counts no RAM copy of it"
-                continue
-            fi
-            staged=$((staged + b))
-            n=$((n + 1))
-        done < <(keepers; printf -- '- - %s\n' "$SRC" "${STAGED_BESIDE[@]}")
-        total=$(((max - staged - l2) / 2**30 - L3_HEADROOM_GIB - L3_PROCESS_GIB))
-        why=$(awk -v m="$max" -v h="$L3_HEADROOM_GIB" -v n="$n" -v s="$staged" -v l="$l2" -v tp="$NUM_GPUS" -v p="$L3_PROCESS_GIB" \
-            'BEGIN { g = 2^30; printf "memory.max %.1f - headroom %d - %d RAM copies %.1f - L2 %.1f (%g GB x %d) - processes %d GiB", m / g, h, n, s / g, l / g, l / 1e9 / tp, tp, p }')
-        [ "$total" -ge 0 ] ||
-            die "L3 budget overflow: $why = $total GiB, so L2, RAM copies and processes use up the ${L3_HEADROOM_GIB} GiB headroom; lower --hicache-size or L2_INDEXER_GB, or free RAM"
+        L3_SIZES="\"l3_auto\":{\"headroom_gb\":$L3_HEADROOM_GIB,\"growth_gb\":$L3_GROWTH_GIB,\"step_gb\":$L3_STEP_GIB,\"min_gb\":$L3_MIN_GIB,\"run_id\":\"$stamp\"}"
+        L3_LINE="L3 budget: sized at runtime: free RAM - headroom $L3_HEADROOM_GIB - growth $L3_GROWTH_GIB GiB, in $L3_STEP_GIB GiB steps"
+        log "$L3_LINE"
+        return 0
     fi
     [ "$total" -ge "$L3_MIN_GIB" ] ||
-        die "L3 budget $why = $total GiB, below L3_MIN_GIB=$L3_MIN_GIB. Free RAM (./dsctl.sh status lists the RAM copies), or set L3_GIB"
+        die "L3 budget $why = $total GiB, below L3_MIN_GIB=$L3_MIN_GIB. Raise L3_GIB"
     rank=$((total * 33 / (287 + 33 * NUM_GPUS)))
     extra=$((total * 57 / (287 + 33 * NUM_GPUS)))
-    L3_SIZES="\"max_memory_gb\":$((total - extra - NUM_GPUS * rank)),\"extra_shared_memory_gb\":$extra,\"rank_local_memory_gb\":$rank"
+    L3_SIZES="\"max_memory_gb\":$((total - extra - NUM_GPUS * rank)),\"extra_shared_memory_gb\":$extra,\"rank_local_memory_gb\":$rank,\"headroom_gb\":$L3_HEADROOM_GIB"
     L3_LINE="L3 budget: $why = $total GiB: $L3_SIZES"
     log "$L3_LINE"
 }
@@ -741,7 +690,8 @@ Model:    NAME, or MODEL=NAME in front, reads models/NAME.env; without either, D
 Settings: MAX_MODEL_LEN MAX_NUM_SEQS=4 MAX_BATCHED_TOKENS=4096 GPU_MEM_UTIL=0.85 PORT=8000 EXTRA_ARGS= EXTRA_ENV=
           NUM_GPUS=8 REVISION (download) DOWNLOAD_ROUNDS=20
 SGLang:   REQUEST_LOG=3 (0 = off; encrypted when server.env sets LOG_ARCHIVE_KEY)
-          L3_GIB (fixed L3 total; default computed from memory.max) L3_HEADROOM_GIB=50 L3_MIN_GIB=64
+          L3_GIB (fixed L3 total; default sized at runtime from free RAM) L3_HEADROOM_GIB=50 L3_MIN_GIB=64
+          L3_GROWTH_GIB=16 L3_STEP_GIB=16
 Video:    OUTPUT_PATH TEST_SHORT_EDGE=768 TEST_DURATION=4.0
 Example:  MAX_NUM_SEQS=32 ./dsctl.sh start deepseek-v4-flash-0731-w8a8
           NUM_GPUS=4 ./dsctl.sh start minimax-h3-fl2va && ./dsctl.sh test minimax-h3-fl2va

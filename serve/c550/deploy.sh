@@ -51,11 +51,11 @@ GLM=$(
 set -euo pipefail
 x=${1:-}
 cd "$x/root/deepseek-w8a8"
-# One word per line, with the request-log folder (new on every start) and the L3 sizes (computed
-# from the RAM in use at each start) blanked.
+# One word per line, with the request-log folder and the L3 run id (both new on every start) and
+# fixed L3 sizes blanked.
 words() {
     awk 'p { $0 = "DIR"; p = 0 } $0 == "--log-requests-target" { p = 1 }
-        { gsub(/"(max|extra_shared|rank_local)_memory_gb":[0-9]+/, "SIZE") } 1'
+        { gsub(/"(max|extra_shared|rank_local)_memory_gb":[0-9]+|"run_id":"[^"]*"/, "SIZE") } 1'
 }
 pid=$(pgrep -f ' -m sglang\.launch_server ' | head -n 1 || true)
 if [ -n "$pid" ]; then
@@ -112,6 +112,10 @@ curl --noproxy '*' -fsS --max-time 5 http://127.0.0.1:8000/get_server_info |
 l3=$(grep -m 1 '^# L3 budget' "$(ls -t logs/sglang-*.log 2> /dev/null | head -n 1)" 2> /dev/null) ||
     l3='# L3 budget: none in the newest server log (its profile has no SharedRAMHiCache)'
 echo "== ${l3#\# }"
+# The plugin logs the size it chose at runtime.
+l3=$(grep -m 1 'L3 sized at' "$(ls -t logs/sglang-*.log 2> /dev/null | head -n 1)" 2> /dev/null) ||
+    l3='none in the newest server log'
+echo "== L3 sized at runtime: $l3"
 echo "== Request logs of this start: $(ls -d logs/requests/*/ 2> /dev/null | tail -n 1)"
 EOF
 )

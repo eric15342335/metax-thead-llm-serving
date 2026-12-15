@@ -39,10 +39,10 @@ printf '#!/usr/bin/env bash\necho '\''{"hicache_ratio": 7.0, "hicache_storage_ba
 cat > "$r/fake/dsctl.sh" << 'EOF'
 #!/usr/bin/env bash
 echo "dsctl $*" >> "$FAKE_FS/calls"
-# dsctl.sh computes the L3 sizes at each start, so the dry run's differ from the running server's.
+# dsctl.sh gives L3 a new run id at each start, so the dry run's differs from the running server's.
 case "$1 ${3:-}" in "start --dry-run") l3=238 ;; *) l3=230 ;; esac
 args=(-m sglang.launch_server --model-path /root/deepseek-w8a8/model-ram-1
-    --hicache-storage-backend-extra-config "{\"max_memory_gb\":$l3,\"rank_local_memory_gb\":33}"
+    --hicache-storage-backend-extra-config "{\"max_memory_gb\":$l3,\"rank_local_memory_gb\":33,\"run_id\":\"$l3\"}"
     --log-requests-target)
 case "$1 ${3:-}" in
     "start --dry-run")
@@ -57,7 +57,7 @@ case "$1 ${3:-}" in
         printf '%s\0' python "${args[@]}" /root/deepseek-w8a8/logs/requests/20261213-010101 > "$FAKE_FS/proc/4242/cmdline"
         printf '%s\0' PATH=/usr/bin NO_PROXY=127.0.0.1,localhost SGLANG_X=1 > "$FAKE_FS/proc/4242/environ"
         mkdir -p logs
-        printf '# 2026-12-13 command\n# L3 budget: fake = 550 GiB\n' > logs/sglang-20261213-010101.log
+        printf '# 2026-12-13 command\n# L3 budget: fake = 550 GiB\nTP0 L3 sized at 448 GiB\n' > logs/sglang-20261213-010101.log
         echo "READY"
         ;;
     "test ") if [ -e "$FAKE_FS/test-fails" ]; then echo "ERROR: Unexpected answer"; exit 1; fi; echo PASS ;;
@@ -113,7 +113,8 @@ check "it bootstraps, starts and tests the profile, archives and starts the embe
 check "preflight prints the resolved checkpoint" "$(grep -c 'Checkpoint (SRC of the profile): /store/glm-5.3-flash-w8a8-int8-v2$' <<< "$out")" 1
 check "the summary holds the HiCache settings and the progress log the same steps" \
     "$(grep -c '"hicache_ratio": 7.0' <<< "$sum") $(grep -c 'STEP [1-6] [a-zA-Z-]*: OK' "$w"/.cache/deploy/1/2*.log)" "1 6"
-check "the summary holds the L3 budget from the top of the server log" "$(grep -c '^== L3 budget: fake = 550 GiB$' <<< "$sum")" 1
+check "the summary holds the L3 budget from the top of the server log and the plugin's size" \
+    "$(grep -c '^== L3 budget: fake = 550 GiB$' <<< "$sum") $(grep -c '^== L3 sized at runtime: TP0 L3 sized at 448 GiB$' <<< "$sum")" "1 1"
 deploy wait
 check "wait after the end prints the summary and its code" "$rc $(tail -n 1 <<< "$out")" "0 EXIT=0"
 
