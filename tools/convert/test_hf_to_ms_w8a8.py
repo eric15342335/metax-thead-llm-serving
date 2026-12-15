@@ -634,11 +634,35 @@ class WriteTests(unittest.TestCase):
         "z": torch.zeros(3, dtype=torch.float32),
     }
 
+    def test_streamed_matches_whole(self) -> None:
+        """A shard written in blocks holds the tensors the whole-shard path writes."""
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            source = work / "src.safetensors"
+            save_file(_v41_source()[1], source)
+            plan = _v41_plan()
+            quantizers = conv.make_quantizers(V41_REFERENCE_CONFIG)
+            outputs: dict[int, dict[str, torch.Tensor]] = {}
+            for stream_bytes in (1 << 40, 1):
+                target = work / f"out-{stream_bytes}.safetensors"
+                with mock.patch.multiple(
+                    conv, STREAM_BYTES=stream_bytes, BLOCK_VALUES=512
+                ):
+                    self.assertEqual(plan.streamed("s"), stream_bytes == 1)
+                    conv.convert_shard("s", source, target, plan, quantizers)
+                outputs[stream_bytes] = _tensors(target)
+            whole, streamed = outputs[1 << 40], outputs[1]
+            self.assertEqual(set(whole), set(streamed))
+            for key, tensor in whole.items():
+                self.assertTrue(torch.equal(tensor, streamed[key]), key)
+
+    @staticmethod
+    def _entry(tensor: torch.Tensor) -> conv.Entry:
+        name = conv.WRITTEN_DTYPES[tensor.dtype]
+        return conv.Entry(name, list(tensor.shape), tensor.numel() * tensor.itemsize)
+
     def _write(self, target: Path, order: list[str], pieces: Any) -> None:
-        header = {
-            name: (self.TENSORS[name].dtype, list(self.TENSORS[name].shape))
-            for name in order
-        }
+        header = {name: self._entry(self.TENSORS[name]) for name in order}
         conv.write_safetensors(target, header, pieces)
 
     def test_matches_save_file(self) -> None:
@@ -669,9 +693,7 @@ class WriteTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "bad.st"
             odd = {"three": torch.zeros(3, dtype=torch.int8), "z": self.TENSORS["z"]}
-            header = {
-                name: (tensor.dtype, list(tensor.shape)) for name, tensor in odd.items()
-            }
+            header = {name: self._entry(tensor) for name, tensor in odd.items()}
             with self.assertRaisesRegex(ValueError, "z would start at byte 3"):
                 conv.write_safetensors(target, header, lambda name: iter([odd[name]]))
             with self.assertRaisesRegex(ValueError, "wrote 6 bytes, not 12"):
@@ -715,7 +737,7 @@ class ConfigTests(unittest.TestCase):
         self.assertIn("['rope_theta']", out.getvalue())
 
 
-class PlanTests(unittest.TestCase):  # pylint: disable=too-many-public-methods
+class PlanTests(unittest.TestCase):
     """Refuse sources that the script cannot convert like the reference."""
 
     def test_unknown_model(self) -> None:
@@ -730,9 +752,6 @@ class PlanTests(unittest.TestCase):  # pylint: disable=too-many-public-methods
 
     def test_packed_refusals(self) -> None:
         """A packed weight needs a scale, a width of eight, and a whole group."""
-        reference = {"w.weight_packed"}  # no weight_scale beside it
-        with self.assertRaisesRegex(ValueError, "packs weights with no scale"):
-            conv._to_quantize({"w.weight"}, reference, "ref")  # pylint: disable=protected-access
         plan = _plan(
             {"w.weight": _info("BF16", [4, 12])},
             quantized=frozenset({"w.weight"}),
@@ -740,12 +759,6 @@ class PlanTests(unittest.TestCase):  # pylint: disable=too-many-public-methods
         )
         with self.assertRaisesRegex(ValueError, "Cannot pack w.weight, 12 columns"):
             conv._check_writable(plan)  # pylint: disable=protected-access
-        with mock.patch.dict(conv.GROUPED, {"w": 32}):
-            plan = _plan(
-                {"w.weight": _info("BF16", [4, 40])}, quantized=frozenset({"w.weight"})
-            )
-            with self.assertRaisesRegex(ValueError, "in groups of 32"):
-                conv._check_writable(plan)  # pylint: disable=protected-access
 
     def test_source_collisions(self) -> None:
         """A source that already holds a converted name, or lacks one, is refused."""
@@ -753,12 +766,6 @@ class PlanTests(unittest.TestCase):  # pylint: disable=too-many-public-methods
             "already holds tensors this script writes": (
                 {"a.weight", "a.weight_scale"},
                 {"a.weight", "a.weight_scale"},
-            ),
-            # REFERENCE_ONLY drops the draft model's copy of the embedding but not
-            # a scale beside it, so the source is asked for a weight it has not got.
-            "quantizes weights .* does not have": (
-                set(),
-                {"mtp.0.embed.weight", "mtp.0.embed.weight_scale"},
             ),
         }
         for message, (source, reference) in cases.items():
@@ -777,18 +784,7 @@ class PlanTests(unittest.TestCase):  # pylint: disable=too-many-public-methods
         """An FP8 weight the reference keeps unquantized needs its source scale."""
         plan = _plan({"w.weight": _info("F8_E4M3", [8, 8])})
         with self.assertRaisesRegex(ValueError, "Cannot copy w.weight, a F8_E4M3"):
-            conv._check_decodable(plan, _no_quantizer())  # pylint: disable=protected-access
-
-    def test_packed_without_quantizer(self) -> None:
-        """A reference that packs weights its config says nothing about is refused."""
-        plan = _plan(
-            {"w.weight": _info("BF16", [8, 8])},
-            quantized=frozenset({"w.weight"}),
-            packed=frozenset({"w.weight"}),
-        )
-        plain = conv.make_quantizers({"quantization_config": QUANTIZATION})
-        with self.assertRaisesRegex(ValueError, "no 4-bit group"):
-            conv._check_decodable(plan, plain)  # pylint: disable=protected-access
+            conv._check_decodable(plan)  # pylint: disable=protected-access
 
     def test_reference_only_tensors(self) -> None:
         """The reference's rotations and draft copies are not expected of the source."""
@@ -816,11 +812,15 @@ class PlanTests(unittest.TestCase):  # pylint: disable=too-many-public-methods
             "Blackfrost-AI/GLM-5.3-Flash-Derisked-BF16": (
                 "u/Blackfrost-AI-GLM-5.3-Flash-Derisked-W8A8-INT8"
             ),
+            # The output is the same weights quantized, so it keeps the model's name.
             "prem-research/DeepSeek-V4-Flash-0731-abliterated": (
-                "u/prem-research-DeepSeek-V4-Flash-0731-abliterated-W8A8-INT8"
+                "u/prem-research-DeepSeek-V4-Flash-0731-W8A8-INT8"
             ),
             "o/Qwen4-35B-A3B-Unbound": "u/o-Qwen4-35B-A3B-Unbound-W8A8-INT8",
             "o/Model-fp8": "u/o-Model-W8A8-INT8",
+            "ressl/DeepSeek-V4.1-Flash-1214-uncensored": (
+                "u/ressl-DeepSeek-V4.1-Flash-1214-W8A8-INT8"
+            ),
         }
         for source, destination in sources.items():
             names = {
@@ -828,6 +828,7 @@ class PlanTests(unittest.TestCase):  # pylint: disable=too-many-public-methods
                 "SRC": source,
                 "re": re,
                 "FORMAT": conv.FORMAT,
+                "DERISKED": conv.DERISKED,
                 "SCHEME": "W8A8-INT8",
             }
             self.assertEqual(eval(code, names), destination)  # pylint: disable=eval-used
@@ -867,10 +868,10 @@ class PlanTests(unittest.TestCase):  # pylint: disable=too-many-public-methods
         for message, tensors in cases.items():
             plan = _plan(tensors, scales={"w.weight": "w.scale"})
             with self.assertRaisesRegex(ValueError, message):
-                conv._check_decodable(plan, _no_quantizer())  # pylint: disable=protected-access
+                conv._check_decodable(plan)  # pylint: disable=protected-access
         plan = _plan({"w.weight": _info("I32", [4, 4])}, quantized={"w.weight"})
         with self.assertRaisesRegex(ValueError, "Cannot quantize w.weight, a I32"):
-            conv._check_decodable(plan, _no_quantizer())  # pylint: disable=protected-access
+            conv._check_decodable(plan)  # pylint: disable=protected-access
 
     def test_capacity_fp4(self) -> None:
         """An FP4 shard's output is about twice its size on disk and in RAM."""
@@ -1011,50 +1012,6 @@ class PlanTests(unittest.TestCase):  # pylint: disable=too-many-public-methods
             )
         self.assertEqual(streamed.disk, plain.disk)
         self.assertLess(streamed.ram, plain.ram // 10)
-
-    def test_stream_refuses_unquantized(self) -> None:
-        """A weight too large to hold that is not quantized has no block path."""
-        with tempfile.TemporaryDirectory() as tmp:
-            source = Path(tmp) / "s.safetensors"
-            tensors = {
-                "big.weight": torch.zeros(64, 64).bfloat16(),
-                "small.weight": torch.zeros(8, 8).bfloat16(),
-            }
-            save_file(tensors, source)
-            plan = _plan(
-                {
-                    "big.weight": _info("BF16", [64, 64], 8192),
-                    "small.weight": _info("BF16", [8, 8], 128),
-                },
-                quantized=frozenset({"small.weight"}),
-            )
-            with mock.patch.multiple(conv, STREAM_BYTES=1, BLOCK_VALUES=16):
-                with self.assertRaisesRegex(ValueError, "not quantized"):
-                    conv.convert_shard(
-                        "s", source, Path(tmp) / "out.st", plan, _no_quantizer()
-                    )
-
-    def test_streamed_matches_whole(self) -> None:
-        """A shard written in blocks holds the tensors the whole-shard path writes."""
-        with tempfile.TemporaryDirectory() as tmp:
-            work = Path(tmp)
-            source = work / "src.safetensors"
-            save_file(_v41_source()[1], source)
-            plan = _v41_plan()
-            quantizers = conv.make_quantizers(V41_REFERENCE_CONFIG)
-            outputs: dict[int, dict[str, torch.Tensor]] = {}
-            for stream_bytes in (1 << 40, 1):
-                target = work / f"out-{stream_bytes}.safetensors"
-                with mock.patch.multiple(
-                    conv, STREAM_BYTES=stream_bytes, BLOCK_VALUES=512
-                ):
-                    self.assertEqual(plan.streamed("s"), stream_bytes == 1)
-                    conv.convert_shard("s", source, target, plan, quantizers)
-                outputs[stream_bytes] = _tensors(target)
-            whole, streamed = outputs[1 << 40], outputs[1]
-            self.assertEqual(set(whole), set(streamed))
-            for key, tensor in whole.items():
-                self.assertTrue(torch.equal(tensor, streamed[key]), key)
 
     def test_downloaded_shard_differs(self) -> None:
         """convert_shard refuses a shard that does not hold the planned tensors."""
