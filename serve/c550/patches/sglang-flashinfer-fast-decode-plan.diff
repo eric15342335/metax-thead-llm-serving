@@ -1,0 +1,396 @@
+Make the FlashInfer backend importable on the MetaX wheel, so NEXTN draft
+workers can construct again.
+
+sglang-version: 1.0.0
+
+Enabling NEXTN (--speculative-algorithm NEXTN, as the
+glm-5.3-flash-w8a8-int8-v2-sglang profile does) kills all 8 ranks at draft
+worker construction, before any weight is read:
+
+    spec_info.py:361 imports EAGLEWorkerV2
+    eagle_worker_v2.py:15 imports FlashInferAttnBackend
+    flashinfer_backend.py:92   from flashinfer import (..., fast_decode_plan,)
+    ImportError: cannot import name 'fast_decode_plan' from 'flashinfer'
+
+fast_decode_plan has existed in FlashInfer only since v0.4.0, which is also
+when sglang's own helper was ported into flashinfer (flashinfer-ai/flashinfer
+#1745, merged to maintain it "at flashinfer side"). The MetaX index
+(repos.metax-tech.com/r/maca-pypi/simple) tops out at 0.2.6 and no newer MACA
+build exists, and upstream flashinfer-python is not an option on this stack:
+its wheels ship CUDA kernels for NVIDIA hardware, which an mxcGPU C550 cannot
+run. There is no upgrade path, so the import has to tolerate the wheel we
+have.
+
+The defect is a regression against the fork's own 0.5.21, which solved this
+same problem (metax/release/v0.5.21, b657b99027 + f3a0575410): an `_is_maca`
+guard on the import and a `_maca_fast_decode_plan` shim standing in for
+fast_decode_plan,
+because FlashInferMultiStepDraftBackend's per-step decode replays otherwise
+pay plan()'s blocking device-to-host reads. 1.0.0 (6cbf08f) dropped both and
+imports unconditionally; origin/main and metax/main carry the same
+unconditional import, so no upstream fix exists to port instead.
+
+This patch restores the 0.5.21 solution on the restructured 1.0.0 file:
+
+- `_is_maca = is_maca()` beside the flashinfer import, and the import guard;
+  on MACA the module-bottom assignment `fast_decode_plan =
+  _maca_fast_decode_plan` (ported from 0.5.21, ABI-checked against the 0.2.6
+  wheel's 15-argument decode plan) makes the cuda-graph replay install at
+  init_forward_metadata_out_graph and the `wrapper_uses_fast_decode_plan`
+  check in call_begin_forward work unchanged.
+- `BatchDecodeWithPagedKVCacheWrapper(backend=...)`: the MetaX decode wrapper
+  has no backend selector parameter (0.5.21 withheld the kwarg the same way);
+  the prefill wrappers do accept one, so only the two decode construction
+  sites are gated.
+- call_begin_forward's plain-plan branch: the MetaX decode plan() signature
+  (flashinfer/decode.py:792 in the 0.2.6 wheel) takes neither
+  fixed_split_size nor disable_split_kv, so passing them dies with TypeError
+  at the first decode plan, capture included. Note that a bare tolerant
+  import does NOT avoid this: with fast_decode_plan absent the check falls to
+  the plain-plan branch, which 1.0.0 passes the split kwargs through
+  unconditionally. The kwargs are withheld on MACA, as 0.5.21's
+  `if not _is_maca: plan_kwargs = ...` did.
+- the paged prefill plan call: the MetaX prefill plan() also takes neither
+  fixed_split_size nor the multi-item scoring pointers (uniform_q_len is
+  already safe: _plan_supports_uniform_q_len probes the signature and 0.2.6
+  does not have it); passing any non-None multi-item scoring pointer on MACA
+  raises NotImplementedError instead of silently dropping it.
+- the three fast_prefill_plan install sites are gated off on MACA:
+  fast_prefill_plan drives the upstream `_cached_module.plan` ABI directly
+  (21 positional args, with an argc-retry that assumes argument positions
+  line up), which the 0.2.6 JIT module does not expose; 0.5.21 gated its
+  installs the same way.
+
+On the GLM-5.3-Flash NEXTN path only the import is load-bearing: the draft
+factory (DraftBackendFactory in draft_utils.py) falls back to the configured
+backend, which GLM-5.3-Flash forces to dsa, so no FlashInferAttnBackend is
+constructed and the decode/prefill hunks serve the flashinfer backend on MACA
+generally, as on 0.5.21. Off MACA every hunk is a no-op.
+
+--- a/sglang/srt/layers/attention/flashinfer_backend.py
++++ b/sglang/srt/layers/attention/flashinfer_backend.py
+@@ -74,7 +74,12 @@ from sglang.srt.speculative.spec_utils import (
+     fill_draft_window_rail,
+     resolve_draft_decode_window,
+ )
+-from sglang.srt.utils import get_int_env_var, is_flashinfer_available, next_power_of_2
++from sglang.srt.utils import (
++    get_int_env_var,
++    is_flashinfer_available,
++    is_maca,
++    next_power_of_2,
++)
+ 
+ if TYPE_CHECKING:
+     from sglang.srt.layers.radix_attention import RadixAttention
+@@ -83,6 +88,12 @@ if TYPE_CHECKING:
+ 
+ logger = logging.getLogger(__name__)
+ 
++# The MetaX FlashInfer build (0.2.6) predates fast_decode_plan and the
++# split-kv plan kwargs; _is_maca gates every use below, and on MACA the
++# _maca_fast_decode_plan stand-in at the bottom of this file replaces
++# fast_decode_plan.
++_is_maca = is_maca()
++
+ if envs.SGLANG_ENABLE_TORCH_COMPILE.get():
+     torch._logging.set_logs(dynamo=logging.ERROR)
+     torch._dynamo.config.suppress_errors = True
+@@ -93,8 +104,11 @@ if is_flashinfer_available():
+         BatchDecodeWithPagedKVCacheWrapper,
+         BatchPrefillWithPagedKVCacheWrapper,
+         BatchPrefillWithRaggedKVCacheWrapper,
+-        fast_decode_plan,
+     )
++
++    if not _is_maca:
++        from flashinfer import fast_decode_plan
++
+     from flashinfer.cascade import merge_state
+ 
+     from sglang.kernels.ops.attention.merge_state import merge_state_triton
+@@ -644,7 +658,9 @@ class FlashInferAttnBackend(AttentionBackend):
+                 BatchDecodeWithPagedKVCacheWrapper(
+                     self.workspace_buffer,
+                     "NHD",
+-                    backend=self.decode_backend,
++                    # The MetaX decode wrapper has no backend selector (0.5.21
++                    # withheld the kwarg on MACA the same way).
++                    **({} if _is_maca else {"backend": self.decode_backend}),
+                     use_tensor_cores=self.decode_use_tensor_cores,
+                 )
+             )
+@@ -1019,6 +1035,7 @@ class FlashInferAttnBackend(AttentionBackend):
+ 
+         if (
+             in_capture
++            and not _is_maca
+             and forward_mode.is_draft_extend_v2()
+             and self.prefill_backend == "fa2"
+             # Host-rebuilt layout only matches full attention (single wrapper);
+@@ -1033,6 +1050,7 @@ class FlashInferAttnBackend(AttentionBackend):
+ 
+         if (
+             in_capture
++            and not _is_maca
+             and forward_mode.is_target_verify()
+             and spec_info is not None
+             and spec_info.spec_input_type == SpecInputType.DFLASH_VERIFY
+@@ -1059,6 +1077,7 @@ class FlashInferAttnBackend(AttentionBackend):
+ 
+         if (
+             in_capture
++            and not _is_maca
+             and envs.SGLANG_OPT_FLASHINFER_VERIFY_HOST_PLAN.get()
+             and forward_mode.is_target_verify()
+             and spec_info is not None
+@@ -1331,7 +1350,7 @@ class FlashInferAttnBackend(AttentionBackend):
+             BatchDecodeWithPagedKVCacheWrapper(
+                 self.workspace_buffer,
+                 "NHD",
+-                backend=self.decode_backend,
++                **({} if _is_maca else {"backend": self.decode_backend}),
+                 use_cuda_graph=True,
+                 use_tensor_cores=self.decode_use_tensor_cores,
+                 paged_kv_indptr_buffer=self.kv_indptr[i][: num_tokens + 1],
+@@ -2117,9 +2136,17 @@ class FlashInferIndicesUpdaterDecode:
+                 data_type=self.data_type,
+                 q_data_type=self.q_data_type,
+                 non_blocking=True,
+-                fixed_split_size=fixed_split_size,
+-                disable_split_kv=(
+-                    disable_split_kv if disable_split_kv is not None else False
++                # The MetaX plan() predates the split-kv kwargs (0.5.21
++                # withheld them on MACA the same way).
++                **(
++                    {}
++                    if _is_maca
++                    else {
++                        "fixed_split_size": fixed_split_size,
++                        "disable_split_kv": (
++                            disable_split_kv if disable_split_kv is not None else False
++                        ),
++                    }
+                 ),
+             )
+ 
+@@ -2639,6 +2666,30 @@ class FlashInferIndicesUpdaterPrefill:
+         if uniform_q_len is not None and _plan_supports_uniform_q_len():
+             paged_plan_kwargs["uniform_q_len"] = uniform_q_len
+ 
++        # The MetaX prefill plan() takes neither the split-kv hint nor the
++        # multi-item scoring pointers (0.5.21 withheld fixed_split_size on
++        # MACA too); multi-item scoring stays an upstream-CUDA feature.
++        if not _is_maca:
++            paged_plan_kwargs.update(
++                fixed_split_size=fixed_split_size,
++                prefix_len_ptr=prefix_len_ptr,
++                token_pos_in_items_ptr=token_pos_in_items_ptr,
++                token_pos_in_items_len=token_pos_in_items_len,
++                max_item_len_ptr=max_item_len_ptr,
++            )
++        elif any(
++            arg is not None
++            for arg in (
++                prefix_len_ptr,
++                token_pos_in_items_ptr,
++                token_pos_in_items_len,
++                max_item_len_ptr,
++            )
++        ):
++            raise NotImplementedError(
++                "Multi-item scoring prefill pointers are not supported by the MetaX FlashInfer wheel"
++            )
++
+         wrapper_paged.begin_forward(
+             qo_indptr,
+             kv_indptr,
+@@ -2652,11 +2703,6 @@ class FlashInferIndicesUpdaterPrefill:
+             kv_data_type=self.data_type,
+             custom_mask=use_custom_mask,
+             non_blocking=True,
+-            fixed_split_size=fixed_split_size,
+-            prefix_len_ptr=prefix_len_ptr,
+-            token_pos_in_items_ptr=token_pos_in_items_ptr,
+-            token_pos_in_items_len=token_pos_in_items_len,
+-            max_item_len_ptr=max_item_len_ptr,
+             **paged_plan_kwargs,
+         )
+ 
+@@ -3082,3 +3128,176 @@ def should_use_tensor_core(
+         return gqa_group_size >= 4
+     else:
+         return False
++
++
++def _maca_fast_decode_plan(
++    self,
++    indptr: torch.Tensor,
++    indices: torch.Tensor,
++    last_page_len: torch.Tensor,
++    num_qo_heads: int,
++    num_kv_heads: int,
++    head_dim: int,
++    page_size: int,
++    pos_encoding_mode: str = "NONE",
++    window_left: int = -1,
++    logits_soft_cap: Optional[float] = None,
++    q_data_type: Optional[Union[str, torch.dtype]] = None,
++    kv_data_type: Optional[Union[str, torch.dtype]] = None,
++    data_type: Optional[Union[str, torch.dtype]] = None,
++    sm_scale: Optional[float] = None,
++    rope_scale: Optional[float] = None,
++    rope_theta: Optional[float] = None,
++    non_blocking: bool = True,
++    fixed_split_size: Optional[int] = None,
++    disable_split_kv: bool = False,
++    global_override_indptr_cpu: Optional[torch.Tensor] = None,
++) -> None:
++    """
++    A faster version of BatchDecodeWithPagedKVCacheWrapper::plan used for the
++    multi-step draft decode replays. Ported from metax/release/v0.5.21
++    (b657b99027, PAE-16123, plus f3a0575410, PAE-16486), where it served
++    the same wheel generation; sglang 1.0.0
++    (6cbf08f) dropped it and with it all NEXTN speculation on MetaX. See
++    flashinfer#1745 for the upstream function this stand-in replaces.
++
++    Modifications against plan():
++    - Remove unnecessary device-to-device copy for the cuda graph buffers.
++    - Remove unnecessary host-to-device copy for the metadata buffers.
++    """
++    from flashinfer.decode import _get_range_buf, get_seq_lens
++
++    batch_size = len(last_page_len)
++    if logits_soft_cap is None:
++        logits_soft_cap = 0.0
++
++    # Handle data types consistently
++    if data_type is not None:
++        if q_data_type is None:
++            q_data_type = data_type
++        if kv_data_type is None:
++            kv_data_type = data_type
++    elif q_data_type is None:
++        q_data_type = "float16"
++
++    if kv_data_type is None:
++        kv_data_type = q_data_type
++
++    if self.use_tensor_cores:
++        qo_indptr_host = _get_range_buf(batch_size + 1, "cpu")
++        # Here we set fixed_split_size to -1 to avoid the assertion error in
++        # flashinfer's plan function
++        if fixed_split_size is None:
++            fixed_split_size = -1
++
++    if self.is_cuda_graph_enabled:
++        if batch_size != self._fixed_batch_size:
++            raise ValueError(
++                "The batch size should be fixed in cudagraph mode, the runtime batch size {} "
++                " mismatches the batch size set during initialization {}".format(
++                    batch_size, self._fixed_batch_size
++                )
++            )
++        if len(indices) > len(self._paged_kv_indices_buf):
++            raise ValueError(
++                "The size of indices should be less than or equal to the allocated buffer"
++            )
++    else:
++        self._paged_kv_indptr_buf = indptr
++        self._paged_kv_indices_buf = indices
++        self._paged_kv_last_page_len_buf = last_page_len
++        if self.use_tensor_cores:
++            self._qo_indptr_buf = qo_indptr_host.to(
++                self.device, non_blocking=non_blocking
++            )
++
++    # Create empty tensors for dtype info if needed
++    empty_q_data = torch.empty(
++        0,
++        dtype=(
++            getattr(torch, q_data_type) if isinstance(q_data_type, str) else q_data_type
++        ),
++        device=self.device,
++    )
++
++    empty_kv_cache = torch.empty(
++        0,
++        dtype=(
++            getattr(torch, kv_data_type) if isinstance(kv_data_type, str) else kv_data_type
++        ),
++        device=self.device,
++    )
++
++    indptr_host = (
++        global_override_indptr_cpu
++        if global_override_indptr_cpu is not None
++        else indptr.cpu()
++    )
++
++    with torch.cuda.device(self.device):
++        if self.use_tensor_cores:
++            # ALSO convert last_page_len to CPU
++            if page_size == 1:
++                # When page size is 1, last_page_len is always 1.
++                # Directly construct the host tensor rather than executing a device-to-host copy.
++                last_page_len_host = torch.ones(
++                    (batch_size,), dtype=torch.int32, device="cpu"
++                )
++            else:
++                last_page_len_host = last_page_len.cpu()
++
++            kv_lens_arr_host = get_seq_lens(indptr_host, last_page_len_host, page_size)
++
++            plan_args = [
++                self._float_workspace_buffer,
++                self._int_workspace_buffer,
++                self._pin_memory_int_workspace_buffer,
++                qo_indptr_host,
++                indptr_host,
++                kv_lens_arr_host,
++                batch_size,  # total_num_rows
++                batch_size,
++                num_qo_heads,
++                num_kv_heads,
++                page_size,
++                self.is_cuda_graph_enabled,
++                head_dim,
++                head_dim,
++                False,  # causal
++            ]
++            # Legacy MACA wrappers have no backend selector and use the 15-arg ABI.
++            if getattr(self, "_backend", None) == "fa2":
++                # Keep the MACA fast path aligned with FlashInfer's FA2 plan ABI.
++                plan_args.extend(
++                    [window_left, fixed_split_size, disable_split_kv, 0, 0]
++                )  # num_colocated_ctas=0, uniform_q_len=0 for single-token decode
++            self._plan_info = self._cached_module.plan(*plan_args)
++        else:
++            self._plan_info = self._cached_module.plan(
++                self._float_workspace_buffer,
++                self._int_workspace_buffer,
++                self._pin_memory_int_workspace_buffer,
++                indptr_host,
++                batch_size,
++                num_qo_heads,
++                num_kv_heads,
++                page_size,
++                self.is_cuda_graph_enabled,
++                window_left,
++                logits_soft_cap,
++                head_dim,
++                head_dim,
++                empty_q_data,
++                empty_kv_cache,
++            )
++
++    self._pos_encoding_mode = pos_encoding_mode
++    self._window_left = window_left
++    self._logits_soft_cap = logits_soft_cap
++    self._sm_scale = sm_scale
++    self._rope_scale = rope_scale
++    self._rope_theta = rope_theta
++
++
++if _is_maca:
++    fast_decode_plan = _maca_fast_decode_plan

@@ -1,0 +1,55 @@
+Pass a real fp32 bias tensor to the MACA moe_fused_gate, so the softmax branch
+of fused_topk stops handing the vendor kernel a None it asserts on.
+
+sglang-version: 0.5.21
+
+Cut against the 0.5.21 editable tree (/root/maca-refresh/sglang-src/python).
+The same softmax branch in the 1.0.0 tree still passes None
+(python/sglang/srt/layers/moe/topk.py, the `elif _is_cuda or use_rocm_triton:`
+arm of fused_topk); check the kernel contract before porting there.
+
+First launch of an MoE checkpoint on the MACA path died at the first MoE
+layer: the softmax branch of fused_topk calls the MetaX vendor kernel
+mcoplib.triton_sglang_moe_fused_gate.moe_fused_gate with None as the bias,
+and the vendor kernel asserts bias.dtype == torch.float32 unconditionally
+(~mcoplib/triton_sglang_moe_fused_gate.py:300-340), so the call raises instead
+of routing. Upstream sgl-project/sglang passes None too (topk.py) and does not
+hit this, because its own kernel treats a missing bias as HAS_BIAS=False and
+builds an in-register zero; the MetaX fork's kernel has no such branch, and no
+upstream commit fixes a crash upstream never reaches.
+
+The fix copies the pattern the same function's sigmoid branch already uses
+three lines of the same file away, gated to MACA (`is_maca()`): build bias_fp32
+from correction_bias when present, else a zeros tensor of
+gating_output.shape[1], while non-MACA keeps passing None. A zero bias is a
+no-op for softmax routing (scores + 0.0), so the softmax path keeps its
+semantics; the kernel gets a real fp32 tensor as its contract demands.
+
+Applied remotely on 2026-12-14 against the 0.5.21 editable install; the
+Qwen4-35B-A3B TP=2 profile that crashed at startup served correctly after it
+(/health 200, generation correct, cuda graphs on).
+
+--- a/sglang/srt/layers/moe/topk.py
++++ b/sglang/srt/layers/moe/topk.py
+@@ -1094,9 +1094,20 @@
+                     moe_fused_gate as _jit_moe_fused_gate,
+                 )
+ 
++            bias_fp32 = None
++            if is_maca():
++                bias_fp32 = (
++                    correction_bias.to(torch.float32)
++                    if correction_bias is not None
++                    else torch.zeros(
++                        gating_output.shape[1],
++                        dtype=torch.float32,
++                        device=gating_output.device,
++                    )
++                )
+             topk_weights, topk_ids = _jit_moe_fused_gate(
+                 gating_output,
+-                None,
++                bias_fp32,
+                 topk,
+                 scoring_func="softmax",
+                 renormalize=renormalize,

@@ -1,0 +1,116 @@
+Keep the original ignore names when the weight-name mapper rewrites them, so a
+module built under the HF attach path is still recognized as ignored.
+
+sglang-version: 1.0.0
+
+glm5_next.py builds its quant prefixes from the module tree it constructs:
+add_prefix("language_model", "model") puts every text layer at
+model.language_model.layers.N.* and the vision tower at model.visual.*
+(glm5_next.py:1384 and 1427). The loader hands the checkpoint's
+quantization_config.ignore to CompressedTensorsConfig.apply_weight_name_mapper,
+which rewrites the list with the model's hf_to_sglang_mapper, the same mapper
+that maps read weight names onto the attach path (orig_to_new_prefix
+"model.language_model." -> "model.", orig_to_new_substr "model.visual" ->
+"visual", orig_to_new_suffix ".attn.qkv" -> ".attn.qkv_proj"). A replaced list
+then names only the attach path, no construction prefix matches, and
+should_ignore_layer never fires: all 676 ignored modules of the
+glm-5.3-flash-w8a8-int8-v2 checkpoint (every attention linear of the 45 text
+layers, lm_head, embed_tokens, eh_proj, the MoE gates, indexer, visual tower)
+get a compressed-tensors int8 param, and the first bf16 weight dies in weight
+load:
+
+    ValueError: Unsupported copy between dtypes: target.dtype=torch.int8,
+    loaded_weight.dtype=torch.bfloat16
+    at glm5_next.py:2024, first failing weight
+    model.layers.0.self_attn.b_proj.weight
+
+Keeping the original names beside the rewritten ones lets an ignored module
+match either spelling. WeightsMapper._map_name returns an entry it does not
+rule on unchanged, so names outside the rewrite appear in both lists; the
+merge dedupes. self.ignore is only ever iterated for matching
+(should_ignore_layer and the _is_... helpers), so order carries no meaning and
+a duplicate would have been harmless anyway.
+
+The suffix-only variant is needed because glm5_next loads the checkpoint's
+fused visual attention tensor "attn.qkv" into a qkv_proj module (glm5_next.py
+replaces "attn.qkv." with "attn.qkv_proj." while reading) while keeping the
+model.visual prefix, and the full mapper drops that prefix through its
+substr rule. Without it the 24 visual attn.qkv_proj modules stay quantized
+and the load crashes on them the same way once the text layers pass.
+
+The same defect exists in sparsity_ignore_list and is fixed the same way
+(including None filtering); both expansions are gated to MACA (`is_maca()`), so
+non-MACA keeps the upstream replacing form. No shipped GLM checkpoint ships a
+sparsity config, so nothing observable changes there.
+
+Upstream sgl-project/sglang carries the replacing form through main
+(compressed_tensors.py, checked December 2026), and no commit on any ref in
+the scratch clone changes it, so this is a local patch, not a port. The
+validated 0.5.19 profile predates the remap and never hit this.
+
+--- a/sglang/srt/layers/quantization/compressed_tensors/compressed_tensors.py
++++ b/sglang/srt/layers/quantization/compressed_tensors/compressed_tensors.py
+@@ -228,13 +228,59 @@
+ 
+     def apply_weight_name_mapper(self, hf_to_sglang_mapper: WeightsMapper):
+         self.target_scheme_map = hf_to_sglang_mapper.apply_dict(self.target_scheme_map)
+-        self.ignore = hf_to_sglang_mapper.apply_list(self.ignore)
++        from sglang.srt.utils import is_maca
++
++        if is_maca():
++            # The mapper rewrites each name the way a loaded weight is renamed,
++            # from the HF name to the attach path (glm5_next: model.language_model.*
++            # becomes model.*, model.visual.* becomes visual.*), but the modules
++            # are built under the HF name and get_quant_method is asked for that
++            # construction prefix, so a replaced list matches nothing: every entry
++            # the checkpoint ignores is built quantized and its bf16 weight dies in
++            # load. Keep the original names and add the rewritten ones, plus each
++            # name with only the suffix rules applied, because the model renames a
++            # fused tensor (glm5_next's visual attn.qkv becomes qkv_proj) without
++            # dropping the model. prefix a substr rule would strip.
++            merged = list(self.ignore)
++
++            def _extra(candidates):
++                for name in candidates:
++                    if name is not None and name not in merged:
++                        merged.append(name)
++
++            _extra(hf_to_sglang_mapper.apply_list(self.ignore))
++            suffix_rules = sorted(
++                getattr(hf_to_sglang_mapper, "orig_to_new_suffix", {}).items(),
++                key=lambda rule: len(rule[0]),
++                reverse=True,
++            )
++            for name in self.ignore:
++                key = name
++                for suffix, new_key in suffix_rules:
++                    if key.endswith(suffix) and new_key is not None:
++                        key = new_key.join(key.rsplit(suffix, 1))
++                        break
++                _extra([key])
++            self.ignore = merged
++        else:
++            self.ignore = hf_to_sglang_mapper.apply_list(self.ignore)
+         self.sparsity_scheme_map = hf_to_sglang_mapper.apply_dict(
+             self.sparsity_scheme_map
+         )
+-        self.sparsity_ignore_list = hf_to_sglang_mapper.apply_list(
+-            self.sparsity_ignore_list
+-        )
++        if is_maca():
++            remapped_sparsity = hf_to_sglang_mapper.apply_list(
++                self.sparsity_ignore_list
++            )
++            merged_sparsity = self.sparsity_ignore_list + [
++                n
++                for n in remapped_sparsity
++                if n is not None and n not in self.sparsity_ignore_list
++            ]
++            self.sparsity_ignore_list = merged_sparsity
++        else:
++            self.sparsity_ignore_list = hf_to_sglang_mapper.apply_list(
++                self.sparsity_ignore_list
++            )
+         # kv_cache_scheme is deliberately not remapped: it holds schema fields
+         # (type/num_bits/strategy), never module names, and apply_dict drops
+         # keys a mapper deletion rule happens to match.

@@ -1,0 +1,364 @@
+Alias qwen4 / qwen4_moe checkpoints onto the Qwen4-Exp config classes, so the
+Qwen4-35B-A3B checkpoint serves on the fork's qwen3_5 model stack.
+
+sglang-version: 0.5.21
+
+Model-support addition, not a defect fix: whether the wheel patch set should
+carry a new model alias is the maintainer's call. It is what let the
+Qwen4-35B-A3B (qwen4_moe) checkpoint serve at all on this image, and it is
+included because the results/ run set for it exists. What it does:
+
+- configs/qwen4_exp.py: Qwen4ExpTextConfig gains source_model_type and
+  counts "indexed_attention" as an attention layer; Qwen4ExpConfig gains
+  normalize_qwen4_config_dict plus two AutoConfig alias classes,
+  Qwen4MoeConfig ("qwen4_moe") and Qwen4Config ("qwen4"), which normalize a
+  checkpoint's config dict (model_type, architectures, nested or flat
+  text_config) into a Qwen4ExpConfig.
+- arg_groups/model_overrides/qwen4_exp.py: dense-Qwen4-Exp now rejects
+  --enable-layernorm-sp explicitly, reading enable_layernorm_sp defensively
+  while reading text_config.num_experts directly (safe because the alias path
+  sets num_experts=None when missing).
+- models/qwen3_5.py: the MoE/dense layer-type dispatch moves from exact
+  model_type equality to _qwen3_5_is_moe/_qwen3_5_is_dense helpers, which
+  route the aliased qwen4_exp_text configs by num_experts instead.
+- utils/hf_transformers/common.py and config.py: register the two alias
+  config classes with AutoConfig beside the existing registrations, and the
+  hf config parser reads config.json once, tries the longcat, raw-mamba and
+  new qwen4 loaders against that single dict, and rebuilds the normalized
+  config when the checkpoint's model_type is a qwen4 alias.
+
+The normalize helper stamps text_config.source_model_type with the original
+model_type, so downstream code can tell what the checkpoint declared; the
+fork's MoE/dense dispatch tests text_config.model_type, which the legacy
+flat-export path re-stamps deliberately (the comment in the patch explains).
+
+Verified serving on the 0.5.21 image with this patch applied: TP=2 launch,
+/health 200, /generate answers correctly with cuda graphs on.
+
+--- a/sglang/srt/arg_groups/model_overrides/qwen4_exp.py
++++ b/sglang/srt/arg_groups/model_overrides/qwen4_exp.py
+@@ -48,10 +48,13 @@ def _qwen4_exp_overrides(server_args: Any, hf_config: Any) -> dict:
+         )
+ 
+     text_config = getattr(hf_config, "text_config", hf_config)
+-    if (
+-        getattr(text_config, "num_experts", None) is not None
+-        and cfg.moe_dense_tp_size == 1
+-    ):
++    # getattr: older fork ServerArgs builds may not declare enable_layernorm_sp
++    # yet (the field exists upstream; the 0.5.21 MetaX fork snapshot does not
++    # dump it); text_config.num_experts is read directly below because the
++    # alias path sets num_experts=None when missing.
++    if getattr(cfg, "enable_layernorm_sp", False) and text_config.num_experts is None:
++        raise ValueError("--enable-layernorm-sp does not support dense Qwen4-Exp yet")
++    if text_config.num_experts is not None and cfg.moe_dense_tp_size == 1:
+         overrides["moe_dense_tp_size"] = None
+ 
+     if get_platform().is_sm100 and cfg.attention_backend is None:
+diff --git a/sglang/srt/configs/qwen4_exp.py b/sglang/srt/configs/qwen4_exp.py
+--- a/sglang/srt/configs/qwen4_exp.py
++++ b/sglang/srt/configs/qwen4_exp.py
+@@ -1,3 +1,6 @@
++import copy
++from typing import Optional
++
+ from transformers import PretrainedConfig
+ 
+ from sglang.srt.configs.qwen3_next import Qwen3NextConfig
+@@ -35,6 +38,7 @@ class Qwen4ExpTextConfig(Qwen3NextConfig):
+         ple_offload_dir=None,
+         ple_embedding_dtype=None,
+         index_share_for_mtp_iteration=True,
++        source_model_type=None,
+         rope_parameters=None,
+         layer_types=None,
+         **kwargs,
+@@ -78,6 +82,7 @@ class Qwen4ExpTextConfig(Qwen3NextConfig):
+         self.ple_embedding_dtype = ple_embedding_dtype
+         # Draft decode steps reuse the draft-extend indexer top-k (IndexShare).
+         self.index_share_for_mtp_iteration = index_share_for_mtp_iteration
++        self.source_model_type = source_model_type
+ 
+     @property
+     def layers_block_type(self):
+@@ -85,7 +90,8 @@ class Qwen4ExpTextConfig(Qwen3NextConfig):
+             return [
+                 (
+                     "attention"
+-                    if layer_type in ("full_attention", "qwen_sparse_attention")
++                    if layer_type
++                    in ("full_attention", "qwen_sparse_attention", "indexed_attention")
+                     else layer_type
+                 )
+                 for layer_type in self.layer_types
+@@ -169,3 +175,62 @@ class Qwen4ExpConfig(PretrainedConfig):
+             self.text_config, "rope_parameters", {}
+         )
+         super().__init__(**kwargs, tie_word_embeddings=tie_word_embeddings)
++
++
++class _Qwen4ConfigAlias(Qwen4ExpConfig):
++    @classmethod
++    def from_dict(cls, config_dict, **kwargs):
++        normalized = normalize_qwen4_config_dict(
++            {**config_dict, "model_type": cls.model_type}
++        )
++        return Qwen4ExpConfig.from_dict(normalized, **kwargs)
++
++
++class Qwen4MoeConfig(_Qwen4ConfigAlias):
++    model_type = "qwen4_moe"
++
++
++class Qwen4Config(_Qwen4ConfigAlias):
++    model_type = "qwen4"
++
++
++QWEN4_MODEL_TYPES = (Qwen4MoeConfig.model_type, Qwen4Config.model_type)
++_QWEN4_ARCHITECTURES = {
++    "Qwen4MoeForConditionalGeneration": "Qwen4ExpForConditionalGeneration",
++    "Qwen4ForConditionalGeneration": "Qwen4ExpForConditionalGeneration",
++}
++
++
++def normalize_qwen4_config_dict(config_dict: dict) -> Optional[dict]:
++    model_type = config_dict.get("model_type")
++    if model_type not in QWEN4_MODEL_TYPES:
++        return None
++    normalized = copy.deepcopy(config_dict)
++    normalized["model_type"] = Qwen4ExpConfig.model_type
++    normalized["architectures"] = [
++        _QWEN4_ARCHITECTURES.get(arch, arch)
++        for arch in normalized.get("architectures") or []
++    ]
++    text_config = normalized.get("text_config")
++    if isinstance(text_config, dict):
++        text_config["model_type"] = Qwen4ExpTextConfig.model_type
++    else:
++        # Legacy flat export: the text attrs live at the top level with no
++        # text_config key. Wrap them as a real nested text_config stamped
++        # with the text model type — leaving model_type "qwen4_exp" on the
++        # dict that becomes the text config would shadow
++        # Qwen4ExpTextConfig.model_type ("qwen4_exp_text") as an instance
++        # attribute and break the fork's MoE/dense dispatch, which tests
++        # text_config.model_type.
++        text_config = {
++            **{k: v for k, v in normalized.items() if k not in ("vision_config",)},
++            "model_type": Qwen4ExpTextConfig.model_type,
++        }
++        normalized["text_config"] = text_config
++    text_config["source_model_type"] = model_type
++    if model_type == "qwen4" and not text_config.get("num_experts"):
++        text_config["num_experts"] = None
++    vision_config = normalized.get("vision_config")
++    if isinstance(vision_config, dict):
++        vision_config["model_type"] = Qwen4ExpVisionConfig.model_type
++    return normalized
+diff --git a/sglang/srt/models/qwen3_5.py b/sglang/srt/models/qwen3_5.py
+--- a/sglang/srt/models/qwen3_5.py
++++ b/sglang/srt/models/qwen3_5.py
+@@ -231,6 +231,20 @@ def _layer_fusions(config: Qwen3_5TextConfig, is_nextn: bool):
+     return None
+ 
+ 
++def _qwen3_5_is_moe(config: Qwen3_5TextConfig) -> bool:
++    """Whether the model's layers run sparse MoE blocks rather than dense MLPs:
++    every layer of either kind alike."""
++    if config.model_type == "qwen4_exp_text":
++        return config.num_experts is not None
++    return config.model_type in _QWEN3_5_MOE_TEXT_MODEL_TYPES
++
++
++def _qwen3_5_is_dense(config: Qwen3_5TextConfig) -> bool:
++    if config.model_type == "qwen4_exp_text":
++        return config.num_experts is None
++    return config.model_type == "qwen3_5_text"
++
++
+ if _is_cuda:
+     from sglang.kernels.ops.attention.fused_qk_rmsnorm_rope_gate import (
+         fused_qk_gemma_rmsnorm_rope_gate,
+@@ -1057,7 +1071,7 @@ class Qwen3_5LinearDecoderLayer(nn.Module):
+ 
+         # NOTE: Determine the MLP type based on the model type
+         # Qwen3.5 use all layers for MLP / Qwen3.5-MoE use sparse MoE blocks
+-        if config.model_type in _QWEN3_5_MOE_TEXT_MODEL_TYPES:
++        if _qwen3_5_is_moe(config):
+             self.mlp = Qwen2MoeSparseMoeBlock(
+                 layer_id=layer_id,
+                 config=config,
+@@ -1074,7 +1088,7 @@ class Qwen3_5LinearDecoderLayer(nn.Module):
+             is_layer_sparse = True
+             is_previous_layer_sparse = True
+             is_next_layer_sparse = True
+-        elif config.model_type == "qwen3_5_text":
++        elif _qwen3_5_is_dense(config):
+             self.mlp = Qwen2MoeMLP(
+                 hidden_size=config.hidden_size,
+                 intermediate_size=config.intermediate_size,
+@@ -1261,7 +1275,7 @@ class Qwen3_5AttentionDecoderLayer(nn.Module):
+         )
+ 
+         # Dense MLP for non-MoE variant
+-        if config.model_type == "qwen3_5_text":
++        if _qwen3_5_is_dense(config):
+             self.mlp = Qwen2MoeMLP(
+                 hidden_size=config.hidden_size,
+                 intermediate_size=config.intermediate_size,
+@@ -1272,7 +1286,7 @@ class Qwen3_5AttentionDecoderLayer(nn.Module):
+             is_layer_sparse = False
+             is_previous_layer_sparse = False
+             is_next_layer_sparse = False
+-        elif config.model_type in _QWEN3_5_MOE_TEXT_MODEL_TYPES:
++        elif _qwen3_5_is_moe(config):
+             self.mlp = Qwen2MoeSparseMoeBlock(
+                 layer_id=layer_id,
+                 config=config,
+@@ -1632,14 +1646,14 @@ class Qwen3_5ForCausalLM(nn.Module):
+         elif module_name == "gate_up_proj":
+             # MoE: shared expert uses shared_expert_intermediate_size
+             # Dense: regular MLP uses intermediate_size
+-            is_moe = config.model_type in _QWEN3_5_MOE_TEXT_MODEL_TYPES
++            is_moe = _qwen3_5_is_moe(config)
+             if is_moe:
+                 inter = config.shared_expert_intermediate_size
+             else:
+                 inter = config.intermediate_size
+             return config.hidden_size, inter * 2
+         elif module_name == "down_proj":
+-            is_moe = config.model_type in _QWEN3_5_MOE_TEXT_MODEL_TYPES
++            is_moe = _qwen3_5_is_moe(config)
+             if is_moe:
+                 inter = config.shared_expert_intermediate_size
+             else:
+@@ -2822,7 +2836,7 @@ def _qwen3_5_shared_experts_fusion_disable_reason(hf_config, quant_config):
+     if not _is_hip:
+         return None
+     text_config = getattr(hf_config, "text_config", hf_config)
+-    if text_config.model_type not in _QWEN3_5_MOE_TEXT_MODEL_TYPES:
++    if not _qwen3_5_is_moe(text_config):
+         return None
+     if can_fuse_shared_expert(text_config, quant_config):
+         return None
+diff --git a/sglang/srt/utils/hf_transformers/common.py b/sglang/srt/utils/hf_transformers/common.py
+--- a/sglang/srt/utils/hf_transformers/common.py
++++ b/sglang/srt/utils/hf_transformers/common.py
+@@ -98,6 +98,7 @@ from sglang.srt.configs import (
+ from sglang.srt.configs.deepseek_ocr import DeepseekVLV2Config
+ from sglang.srt.configs.deepseek_v41 import DEEPSEEK_V41_CONFIG_CLASSES
+ from sglang.srt.configs.internvl import InternVLChatConfig
++from sglang.srt.configs.qwen4_exp import Qwen4Config, Qwen4MoeConfig
+ from sglang.srt.utils import get_bool_env_var, logger, lru_cache_frozenset
+ from sglang.srt.utils.runai_utils import ObjectStorageModel, is_runai_obj_uri
+ 
+@@ -281,6 +282,16 @@ for name, cls in _CONFIG_REGISTRY.items():
+         if "already registered" not in err and "already used" not in err:
+             logger.warning("Failed to register config %s: %s", name, e)
+ 
++for _qwen4_config_cls in (Qwen4MoeConfig, Qwen4Config):
++    try:
++        AutoConfig.register(_qwen4_config_cls.model_type, _qwen4_config_cls)
++    except ValueError as e:
++        err = str(e).lower()
++        if "already registered" not in err and "already used" not in err:
++            logger.warning(
++                "Failed to register config %s: %s", _qwen4_config_cls.model_type, e
++            )
++
+ # Cosmos3 (understanding tower) reuses the Qwen3-VL config schema. Register it
+ # with AutoConfig only (not `_CONFIG_REGISTRY`), so the nested `text_config` is
+ # flattened onto the top-level config in `get_config` — the same path the base
+diff --git a/sglang/srt/utils/hf_transformers/config.py b/sglang/srt/utils/hf_transformers/config.py
+--- a/sglang/srt/utils/hf_transformers/config.py
++++ b/sglang/srt/utils/hf_transformers/config.py
+@@ -28,6 +28,11 @@ from sglang.srt.configs.model_config_parser_registry import (
+     get_model_config_parser,
+     register_model_config_parser,
+ )
++from sglang.srt.configs.qwen4_exp import (
++    QWEN4_MODEL_TYPES,
++    Qwen4ExpConfig,
++    normalize_qwen4_config_dict,
++)
+ from sglang.srt.connector import create_remote_connector
+ from sglang.srt.utils import is_remote_url, lru_cache_frozenset
+ 
+@@ -65,10 +70,12 @@ _LONGCAT_ARCHS = {
+ }
+ 
+ 
+-def _try_load_longcat_config(model, revision: Optional[str], **kwargs):
+-    config_dict, _ = PretrainedConfig.get_config_dict(
+-        model, revision=revision, **kwargs
+-    )
++def _try_load_longcat_config(
++    model, revision: Optional[str], config_dict: dict, **kwargs
++):
++    # config_dict comes from the single get_config_dict read at the top of
++    # parse (upstream 16f6c248 shares the read the same way), so this loader
++    # adds no config.json re-read.
+     architectures = config_dict.get("architectures") or []
+     if not any(arch in _LONGCAT_ARCHS for arch in architectures):
+         return None
+@@ -119,6 +126,22 @@ def _try_load_raw_mamba_config(model, revision: Optional[str], **kwargs):
+     )
+ 
+ 
++def _try_load_qwen4_config(model, config_dict, unused_kwargs):
++    """Load qwen4 / qwen4_moe checkpoints as Qwen4-Exp config aliases.
++
++    Mirrors upstream's helper: ``config_dict`` comes from the single
++    ``get_config_dict`` read at the top of ``parse``. Non-qwen4 checkpoints
++    skip fast: the ``model_type`` check in ``normalize_qwen4_config_dict``
++    rejects everything that is not one of ``QWEN4_MODEL_TYPES``.
++    """
++    normalized = normalize_qwen4_config_dict(config_dict)
++    if normalized is None:
++        return None
++    config = Qwen4ExpConfig.from_dict(normalized, **unused_kwargs)
++    config._name_or_path = str(model)
++    return config
++
++
+ @register_model_config_parser("hf")
+ class HfModelConfigParser(ModelConfigParserBase):
+     def parse(
+@@ -128,9 +151,20 @@ class HfModelConfigParser(ModelConfigParserBase):
+         revision: Optional[str] = None,
+         **kwargs,
+     ):
+-        config = _try_load_longcat_config(model, revision, **kwargs)
++        # config.json is read once at the top of parse (like upstream
++        # 16f6c248) and the dict is threaded into the longcat loader; the
++        # raw-mamba helper still does its own second get_config_dict read
++        # (upstream keeps that one too), so a parse costs 2 reads, not 3.
++        config_dict, unused_kwargs = PretrainedConfig.get_config_dict(
++            model, revision=revision, **kwargs
++        )
++        config = _try_load_longcat_config(
++            model, revision, config_dict=config_dict, **kwargs
++        )
+         if config is None:
+             config = _try_load_raw_mamba_config(model, revision, **kwargs)
++        if config is None:
++            config = _try_load_qwen4_config(model, config_dict, unused_kwargs)
+         if config is None:
+             config = AutoConfig.from_pretrained(
+                 model,
+@@ -196,7 +230,15 @@ class HfModelConfigParser(ModelConfigParserBase):
+             from sglang.srt.configs.mamba import FalconMambaConfig, MambaConfig
+             from sglang.srt.configs.mamba2 import Mamba2Config
+ 
+-            if not isinstance(config, (Mamba2Config, MambaConfig, FalconMambaConfig)):
++            if config_dict.get("model_type") in QWEN4_MODEL_TYPES:
++                # qwen4 / qwen4_moe checkpoints resolve through the alias
++                # classes; rebuild the normalized Qwen4-Exp config from the
++                # raw checkpoint dict (testing the dict, not config.model_type,
++                # which has already been normalized to qwen4_exp by the
++                # try-loader above — upstream tests the raw dict for the same
++                # reason).
++                config = _try_load_qwen4_config(model, config_dict, unused_kwargs)
++            elif not isinstance(config, (Mamba2Config, MambaConfig, FalconMambaConfig)):
+                 config = _CONFIG_REGISTRY[model_type].from_pretrained(
+                     model, revision=revision
+                 )

@@ -1,0 +1,36 @@
+Admit MACA into the TileLang MQA prefill stage-count ladder, so the QSA
+indexer's prefill kernels compile on the C550.
+
+sglang-version: 1.0.0
+
+_prefill_num_stages (python/sglang/srt/layers/attention/qsa/mqa.py) picks the
+deepest TileLang pipeline depth whose shared-memory footprint,
+(block_q * heads + stages * block_n) * head_dim * itemsize bytes, fits
+gfx942's 64 KiB LDS; every non-gfx942 device gets the default 3 stages. MACA
+on the C550 enforces the same 64 KiB per-workgroup shared-memory limit as
+gfx942's LDS, so at head_dim 128 in bf16 the default 3 stages request 81920 B
+against 65536 B and the TileLang compile of the QSA indexer's prefill kernel
+fails on an MCR shared-memory over-request. The fix admits is_maca() into the
+existing ladder instead of giving MACA its own rule, so the wheel's own
+fallback walk (3, 2, 1) picks the depth that fits, exactly as it does for
+gfx942. The file already imports is_maca (line 11) and uses it for the decode
+head alignment (line 628), so this is the third caller of an existing test,
+not a new platform hook.
+
+Applied to the sglang 1.0.0 source tree before the wheel installed into
+/opt/conda was cut, so the wheel already carries it and `apply.sh` reports
+APPLIED on a 1.0.0 install (the reverse dry-run succeeds).
+
+--- a/sglang/srt/layers/attention/qsa/mqa.py
++++ b/sglang/srt/layers/attention/qsa/mqa.py
+@@ -129,7 +129,9 @@
+     """Pipeline depth for the prefill kernels. The default 3 stages need
+     (block_q * heads + 3 * block_n) * head_dim elements of shared memory, which
+     overflows gfx942's LDS for bf16 at head_dim 128; use the deepest that fits."""
+-    if not is_gfx942_supported():
++    # MACA C550 has the same 64 KiB shared-memory limit as gfx942 LDS;
++    # without this the default 3 stages over-request 81920 B vs 65536 (MCR error).
++    if not (is_gfx942_supported() or is_maca()):
+         return 3
+     itemsize = torch.empty((), dtype=dtype).element_size()
+     for stages in (3, 2, 1):
