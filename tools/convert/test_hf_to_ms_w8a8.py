@@ -1,4 +1,7 @@
-"""Test the W8A8 converter offline, with fake hubs serving small local checkpoints."""
+"""Test the converter offline, with fake hubs serving small local checkpoints."""
+
+# The script under test is one file, so its tests are too.
+# pylint: disable=too-many-lines
 
 import ast
 import contextlib
@@ -189,6 +192,107 @@ def _deepseek_reference_map() -> dict[str, str]:
     }
 
 
+# DeepSeek V4.1's layout: INT4 experts, INT8 attention, and engram tables whose
+# scales cover 32 columns. The engram shard is converted a block of rows at a time.
+V41_GROUPS: dict[str, Any] = {
+    "group_0": {
+        "targets": ["Linear"],
+        "weights": {
+            "num_bits": 8,
+            "type": "int",
+            "symmetric": True,
+            "strategy": "channel",
+            "dynamic": False,
+        },
+    },
+    "group_1": {
+        "targets": ["FusedMoE"],
+        "weights": {
+            "num_bits": 4,
+            "type": "int",
+            "symmetric": True,
+            "strategy": "channel",
+            "dynamic": False,
+        },
+    },
+}
+V41_SOURCE_CONFIG = {
+    "model_type": "deepseek_v41",
+    "quantization_config": {
+        "quant_method": "fp8",
+        "weight_block_size": [32, 32],
+        "expert_dtype": "fp4",
+    },
+}
+V41_REFERENCE_CONFIG = {
+    "model_type": "deepseek_v41",
+    # The runtime builds no rotation when config.json describes none, so the
+    # reference's own rotation must not reach the output.
+    "online_rotation": {"modules": {"model.layers.1.engram.global_rotation": {}}},
+    "compression_config": {
+        "quant_method": "compressed-tensors",
+        "format": "int-quantized",
+        "config_groups": V41_GROUPS,
+        "ignore": ["layers.0.attn.wo_a", "layers.0.ffn.gate", "head"],
+    },
+}
+ENGRAM = "layers.1.engram"
+
+
+def _v41_source() -> list[dict[str, torch.Tensor]]:
+    """One tensor of each kind: FP4 experts, FP8 linears, and an FP8 engram table."""
+    torch.manual_seed(3)
+    fp8 = torch.float8_e4m3fn
+    return [
+        {
+            "embed.weight": torch.randn(16, 8).bfloat16(),
+            "head.weight": torch.randn(16, 8).bfloat16(),
+            "layers.0.attn.wq_a.weight": torch.randn(64, 64).to(fp8),
+            "layers.0.attn.wq_a.scale": _e8m0([[124, 125]] * 2),
+            "layers.0.attn.wo_a.weight": torch.randn(32, 32).to(fp8),
+            "layers.0.attn.wo_a.scale": _e8m0([[126]]),
+            "layers.0.ffn.gate.weight": torch.randn(4, 8).bfloat16(),
+            "layers.0.ffn.experts.0.w1.weight": torch.randint(
+                -128, 128, (24, 8), dtype=torch.int8
+            ),
+            "layers.0.ffn.experts.0.w1.scale": _e8m0([[124]] * 24),
+        },
+        {
+            # 64 columns and two scales a row, so the output has one scale per 32.
+            f"{ENGRAM}.embed.weight": torch.randn(400, 64).to(fp8),
+            f"{ENGRAM}.embed.scale": _e8m0([[125, 124]] * 400),
+            # Scales that span 32 rows, so a block has to start on one of them.
+            f"{ENGRAM}.wkv.weight": torch.randn(64, 32).to(fp8),
+            f"{ENGRAM}.wkv.scale": _e8m0([[126]] * 2),
+            f"{ENGRAM}.k_weight": torch.randn(4, 8).bfloat16(),
+        },
+    ]
+
+
+def _v41_reference_map() -> dict[str, str]:
+    """INT4 experts are weight_packed; the rotation and draft copies are not here."""
+    first, second = SHARDS
+    return {
+        "embed.weight": first,
+        "head.weight": first,
+        "layers.0.attn.wq_a.weight": first,
+        "layers.0.attn.wq_a.weight_scale": first,
+        "layers.0.attn.wo_a.weight": first,
+        "layers.0.ffn.gate.weight": first,
+        "layers.0.ffn.experts.0.w1.weight_packed": first,
+        "layers.0.ffn.experts.0.w1.weight_scale": first,
+        f"{ENGRAM}.embed.weight": second,
+        f"{ENGRAM}.embed.weight_scale": second,
+        f"{ENGRAM}.wkv.weight": second,
+        f"{ENGRAM}.wkv.weight_scale": second,
+        f"{ENGRAM}.k_weight": second,
+        f"{ENGRAM}.global_rotation.hk": second,
+        f"{ENGRAM}.global_rotation.sign": second,
+        "mtp.0.embed.weight": first,
+        "mtp.2.head.weight": first,
+    }
+
+
 LM, MTP = "model.language_model.layers.0.mlp.experts", "mtp.layers.0.mlp.experts"
 
 
@@ -340,6 +444,15 @@ def _offline(
         yield Path(work)
 
 
+def _no_quantizer() -> conv.Quantizers:
+    """Quantizers whose use is a test failure, for a refusal that comes first."""
+
+    def refuse(_: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, float]:
+        raise AssertionError("the quantizer was called")
+
+    return conv.Quantizers(refuse)
+
+
 def _info(dtype: Any, shape: list[int], size: int = 0) -> TensorInfo:
     return TensorInfo(dtype, shape, (0, size))
 
@@ -399,7 +512,7 @@ class QuantizeTests(unittest.TestCase):
 
     def test_matches_absmax(self) -> None:
         """INT8 weights and FP32 [out, 1] scales equal absmax / 127.5 rounding."""
-        quantize = conv.make_quantizer({"quantization_config": QUANTIZATION})
+        quantize = conv.make_quantizers({"quantization_config": QUANTIZATION}).plain
         weight = (torch.randn(300, 260) * 0.02).bfloat16()
         weight[11] = 0
         packed, scale, error = quantize(weight)
@@ -413,10 +526,126 @@ class QuantizeTests(unittest.TestCase):
     def test_config_styles(self) -> None:
         """Either key describes the quantization, but exactly one must."""
         for key in ("quantization_config", "compression_config"):
-            conv.make_quantizer({key: QUANTIZATION})
+            conv.make_quantizers({key: QUANTIZATION})
         for config in ({}, dict.fromkeys(conv.QUANTIZATION_KEYS[:2], QUANTIZATION)):
             with self.assertRaisesRegex(ValueError, "Expected one of"):
-                conv.make_quantizer(config)
+                conv.make_quantizers(config)
+
+
+class PackTests(unittest.TestCase):
+    """Pack INT4 weights as MetaX's runtime reads them."""
+
+    def test_words(self) -> None:
+        """Eight columns to a word, lowest first, in two's complement."""
+        values = torch.tensor([[-7, -1, 0, 1, 2, 3, 4, 7], [7, 0, 0, 0, 0, 0, 0, -8]])
+        packed = conv._pack_words(values.to(torch.int32))  # pylint: disable=protected-access
+        self.assertEqual(packed.dtype, torch.int32)
+        words = [int(word) & 0xFFFFFFFF for word in packed.flatten()]
+        self.assertEqual(words, [0x743210F9, 0x80000007])
+
+    def test_scale_and_rounding(self) -> None:
+        """The scale is the clipped row maximum over 7, and rounding is BF16."""
+        weight = (torch.randn(8, 32) * 0.02).bfloat16()
+        weight[3] = 0
+        packed, scale, error = conv.pack_int4(weight, clips=(1.0,))
+        expected = (
+            weight.abs().amax(dim=1, keepdim=True).clamp_min(1e-12) / 7
+        ).bfloat16()
+        self.assertTrue(torch.equal(scale, expected))
+        rounded = torch.round(weight / expected).clamp(-7, 7)
+        self.assertTrue(torch.equal(packed, conv._pack_words(rounded.to(torch.int32))))  # pylint: disable=protected-access
+        self.assertLess(error, 0.2)
+
+    def test_clip_lowers_the_error(self) -> None:
+        """Searching the clip beats the row maximum, and keeps the scale below it."""
+        weight = (torch.randn(16, 256) * 0.02).bfloat16()
+        _, plain, rounded = conv.pack_int4(weight, clips=(1.0,))
+        _, clipped, searched = conv.pack_int4(weight)
+        self.assertLess(searched, rounded)
+        self.assertTrue(bool((clipped <= plain).all()))
+
+    def test_error_refused(self) -> None:
+        """A weight whose rounding error is too large is refused."""
+        with mock.patch.object(conv, "MAX_ERROR", 0.001):
+            with self.assertRaisesRegex(ValueError, "rounding error"):
+                conv.pack_int4(torch.randn(4, 8).bfloat16())
+
+
+class WriteTests(unittest.TestCase):
+    """Write a safetensors file whose tensors arrive piece by piece."""
+
+    TENSORS = {
+        "a.weight": torch.arange(12, dtype=torch.int8).reshape(2, 6),
+        "a.weight_scale": torch.ones(2, 1, dtype=torch.bfloat16),
+        "z": torch.zeros(3, dtype=torch.float32),
+    }
+
+    def _write(self, target: Path, order: list[str], pieces: Any) -> None:
+        header = {
+            name: (self.TENSORS[name].dtype, list(self.TENSORS[name].shape))
+            for name in order
+        }
+        conv.write_safetensors(target, header, pieces)
+
+    def test_matches_save_file(self) -> None:
+        """Written in safetensors' own order, the bytes are safetensors' own."""
+        order = ["z", "a.weight_scale", "a.weight"]  # widest dtype first
+        with tempfile.TemporaryDirectory() as tmp:
+            mine, theirs = Path(tmp) / "mine.st", Path(tmp) / "theirs.st"
+            self._write(mine, order, lambda name: iter([self.TENSORS[name]]))
+            save_file(dict(self.TENSORS), theirs, metadata={"format": "pt"})
+            self.assertEqual(mine.read_bytes(), theirs.read_bytes())
+
+    def test_pieces(self) -> None:
+        """A tensor written in pieces reads back whole."""
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "pieces.st"
+            self._write(
+                target,
+                ["a.weight", "a.weight_scale", "z"],
+                lambda name: iter(list(torch.split(self.TENSORS[name], 1))),
+            )
+            self.assertEqual(
+                {key: value.tolist() for key, value in _tensors(target).items()},
+                {key: value.tolist() for key, value in self.TENSORS.items()},
+            )
+
+    def test_refusals(self) -> None:
+        """An order that leaves a tensor unaligned, and a short tensor, are refused."""
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "bad.st"
+            odd = {"three": torch.zeros(3, dtype=torch.int8), "z": self.TENSORS["z"]}
+            header = {
+                name: (tensor.dtype, list(tensor.shape)) for name, tensor in odd.items()
+            }
+            with self.assertRaisesRegex(ValueError, "z would start at byte 3"):
+                conv.write_safetensors(target, header, lambda name: iter([odd[name]]))
+            with self.assertRaisesRegex(ValueError, "wrote 6 bytes, not 12"):
+                self._write(
+                    target,
+                    ["a.weight"],
+                    lambda name: iter([self.TENSORS[name][:1]]),
+                )
+
+    def test_group_refusals(self) -> None:
+        """A reference needs an INT8 group, and this script writes only INT4 or INT8."""
+        packed_only = {"group_1": dict(V41_GROUPS["group_1"])}
+        with self.assertRaisesRegex(ValueError, "no weight to INT8"):
+            conv.make_quantizers({"compression_config": {"config_groups": packed_only}})
+        weights = dict(V41_GROUPS["group_0"]["weights"], num_bits=16)
+        wide = {"group_0": {"weights": weights}}
+        with self.assertRaisesRegex(ValueError, "Expected INT4 or INT8"):
+            conv.make_quantizers({"compression_config": {"config_groups": wide}})
+
+    def test_groups(self) -> None:
+        """The reference's two groups give a packed quantizer and a plain one."""
+        quantizers = conv.make_quantizers(V41_REFERENCE_CONFIG)
+        self.assertIs(quantizers.packed, conv.pack_int4)
+        plan = _plan(
+            {"w.weight": _info("BF16", [4, 8])}, packed=frozenset({"w.weight"})
+        )
+        self.assertIs(quantizers.of("w.weight", plan), conv.pack_int4)
+        self.assertIs(quantizers.of("other.weight", plan), quantizers.plain)
 
 
 class ConfigTests(unittest.TestCase):
@@ -460,10 +689,41 @@ class PlanTests(unittest.TestCase):
         with mock.patch.object(conv, "MODEL", "Qwen"):
             with self.assertRaisesRegex(
                 ValueError,
-                r"\['DeepSeek-V4-Flash-0731', 'GLM-5.3-Flash', 'Qwen3.8-Flash-Next', "
-                r"'Qwen4-35B-A3B'\]",
+                r"\['DeepSeek-V4-Flash-0731', 'DeepSeek-V4.1-Flash-1214', "
+                r"'GLM-5.3-Flash', 'Qwen3.8-Flash-Next', 'Qwen4-35B-A3B'\]",
             ):
                 conv.load_plan(cast(Any, FakeHub(Path())), cast(Any, None), Path())
+
+    def test_packed_refusals(self) -> None:
+        """A packed weight needs a scale, a width of eight, and a whole group."""
+        reference = {"w.weight_packed"}  # no weight_scale beside it
+        with self.assertRaisesRegex(ValueError, "packs weights with no scale"):
+            conv._to_quantize({"w.weight"}, reference, "ref")  # pylint: disable=protected-access
+        plan = _plan(
+            {"w.weight": _info("BF16", [4, 12])},
+            quantized=frozenset({"w.weight"}),
+            packed=frozenset({"w.weight"}),
+        )
+        with self.assertRaisesRegex(ValueError, "Cannot pack w.weight, 12 columns"):
+            conv._check_decodable(plan)  # pylint: disable=protected-access
+        with mock.patch.dict(conv.GROUPED, {"w": 32}):
+            plan = _plan(
+                {"w.weight": _info("BF16", [4, 40])}, quantized=frozenset({"w.weight"})
+            )
+            with self.assertRaisesRegex(ValueError, "in groups of 32"):
+                conv._check_decodable(plan)  # pylint: disable=protected-access
+
+    def test_reference_only_tensors(self) -> None:
+        """The reference's rotations and draft copies are not expected of the source."""
+        reference = {
+            "w.weight",
+            "layers.1.engram.global_rotation.hk",
+            "layers.1.engram.global_rotation.sign",
+            "mtp.0.embed.weight",
+            "mtp.2.head.weight",
+        }
+        quantized, packed = conv._to_quantize({"w.weight"}, reference, "ref")  # pylint: disable=protected-access
+        self.assertEqual((quantized, packed), (frozenset(), frozenset()))
 
     def test_default_destination(self) -> None:
         """DST names the source, without a number format suffix."""
@@ -486,7 +746,13 @@ class PlanTests(unittest.TestCase):
             "o/Model-fp8": "u/o-Model-W8A8-INT8",
         }
         for source, destination in sources.items():
-            names = {"MS_USER": "u", "SRC": source, "re": re, "FORMAT": conv.FORMAT}
+            names = {
+                "MS_USER": "u",
+                "SRC": source,
+                "re": re,
+                "FORMAT": conv.FORMAT,
+                "SCHEME": "W8A8-INT8",
+            }
             self.assertEqual(eval(code, names), destination)  # pylint: disable=eval-used
 
     def test_key_mismatch(self) -> None:
@@ -642,6 +908,54 @@ class PlanTests(unittest.TestCase):
                         conv.capacity(plan, ["s"])
                 else:
                     self.assertEqual(conv.capacity(plan, ["s"]), limits)
+
+    def test_need_streamed(self) -> None:
+        """A streamed shard holds its scales and one block, not its whole output."""
+        tensors = {
+            "t.engram.embed.weight": _info("F8_E4M3", [1 << 20, 256], 1 << 28),
+            "t.engram.embed.scale": _info("F8_E8M0", [1 << 20, 8], 1 << 23),
+        }
+        plan = _plan(
+            tensors,
+            quantized=frozenset({"t.engram.embed.weight"}),
+            scales={"t.engram.embed.weight": "t.engram.embed.scale"},
+        )
+        plain = plan.need("s")
+        with mock.patch.multiple(conv, STREAM_BYTES=1 << 20, BLOCK_VALUES=1 << 16):
+            streamed = plan.need("s")
+            self.assertTrue(plan.streamed("s"))
+            scales = 2 * (1 << 20) * 8  # BF16, one per 32 columns
+            self.assertEqual(
+                streamed,
+                conv.Need(
+                    plan.files["s"] + plan.output_bytes("s"),
+                    scales + conv.WORKSPACE_PER_ELEMENT * (1 << 16),
+                ),
+            )
+        self.assertEqual(streamed.disk, plain.disk)
+        self.assertLess(streamed.ram, plain.ram // 10)
+
+    def test_stream_refuses_unquantized(self) -> None:
+        """A weight too large to hold that is not quantized has no block path."""
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "s.safetensors"
+            tensors = {
+                "big.weight": torch.zeros(64, 64).bfloat16(),
+                "small.weight": torch.zeros(8, 8).bfloat16(),
+            }
+            save_file(tensors, source)
+            plan = _plan(
+                {
+                    "big.weight": _info("BF16", [64, 64], 8192),
+                    "small.weight": _info("BF16", [8, 8], 128),
+                },
+                quantized=frozenset({"small.weight"}),
+            )
+            with mock.patch.multiple(conv, STREAM_BYTES=1, BLOCK_VALUES=16):
+                with self.assertRaisesRegex(ValueError, "not quantized"):
+                    conv.convert_shard(
+                        "s", source, Path(tmp) / "out.st", plan, _no_quantizer()
+                    )
 
     def test_downloaded_shard_differs(self) -> None:
         """convert_shard refuses a shard that does not hold the planned tensors."""
@@ -824,6 +1138,76 @@ class RunTests(unittest.TestCase):
             error = (packed.float() * scale - exact).norm() / exact.norm()
             self.assertLess(float(error), 0.02, key)
 
+    def test_deepseek_v41(self) -> None:
+        """INT4 experts, INT8 linears, and an engram shard written in blocks."""
+        with tempfile.TemporaryDirectory() as tmp:
+            shards = _v41_source()
+            source = _write_source(Path(tmp) / "src", shards, V41_SOURCE_CONFIG)
+            reference = _write_reference(
+                Path(tmp) / "ref", _v41_reference_map(), V41_REFERENCE_CONFIG
+            )
+            target: dict[str, bytes] = {}
+            with (
+                _offline(source, reference, target, "DeepSeek-V4.1-Flash-1214") as work,
+                mock.patch.object(conv, "DRY_RUN", False),
+                # Small enough that the engram shard streams, in blocks of rows.
+                mock.patch.multiple(conv, STREAM_BYTES=20_000, BLOCK_VALUES=512),
+            ):
+                conv._run(work / "real")  # pylint: disable=protected-access
+                for shard in SHARDS:
+                    (work / shard).write_bytes(target[shard])
+                outputs = {**_tensors(work / SHARDS[0]), **_tensors(work / SHARDS[1])}
+        index = json.loads(target[conv.INDEX])["weight_map"]
+        expected = {
+            key: shard
+            for key, shard in _v41_reference_map().items()
+            if not re.search(conv.REFERENCE_ONLY, key)
+        }
+        self.assertEqual(index, expected)
+        self.assertEqual(set(outputs), set(index))
+        self.assertNotIn("online_rotation", json.loads(target[conv.CONFIG]))
+        self.assertIn(b"int32 word", target[conv.README])
+        self._check_v41_experts(outputs, shards[0])
+        self._check_v41_engram(outputs, shards[1])
+
+    def _check_v41_experts(
+        self, outputs: dict[str, torch.Tensor], first: dict[str, torch.Tensor]
+    ) -> None:
+        """The expert weight is INT4 words with one FP16 scale per row."""
+        key = "layers.0.ffn.experts.0.w1"
+        exact = conv.decode(first[f"{key}.weight"], first[f"{key}.scale"])
+        words, scale = outputs[f"{key}.weight_packed"], outputs[f"{key}.weight_scale"]
+        self.assertEqual(words.dtype, torch.int32)
+        self.assertEqual(tuple(words.shape), (24, exact.shape[1] // 8))
+        self.assertEqual((scale.dtype, tuple(scale.shape)), (torch.float16, (24, 1)))
+        nibbles = torch.stack(
+            [(words.long() >> (4 * shift)) & 0xF for shift in range(8)], -1
+        ).flatten(1)
+        values = torch.where(nibbles >= 8, nibbles - 16, nibbles)
+        error = (values * scale.float() - exact).norm() / exact.norm()
+        self.assertLess(float(error), 0.2)
+        wo_a = conv.decode(
+            first["layers.0.attn.wo_a.weight"], first["layers.0.attn.wo_a.scale"]
+        )
+        self.assertTrue(
+            torch.equal(outputs["layers.0.attn.wo_a.weight"], wo_a.bfloat16())
+        )
+
+    def _check_v41_engram(
+        self, outputs: dict[str, torch.Tensor], second: dict[str, torch.Tensor]
+    ) -> None:
+        """The engram table keeps one scale per 32 of its 64 columns."""
+        table = conv.decode(
+            second[f"{ENGRAM}.embed.weight"], second[f"{ENGRAM}.embed.scale"]
+        )
+        weight = outputs[f"{ENGRAM}.embed.weight"]
+        scale = outputs[f"{ENGRAM}.embed.weight_scale"]
+        self.assertEqual((weight.dtype, tuple(weight.shape)), (torch.int8, (400, 64)))
+        self.assertEqual((scale.dtype, tuple(scale.shape)), (torch.bfloat16, (400, 2)))
+        grouped = scale.float().repeat_interleave(32, dim=1)
+        error = (weight.float() * grouped - table).norm() / table.norm()
+        self.assertLess(float(error), 0.02)
+
     def test_glm(self) -> None:
         """A BF16 source converts as before: no decoding, the config gains one key."""
         shards, reference_map = _glm_source(), _glm_reference_map()
@@ -848,7 +1232,7 @@ class RunTests(unittest.TestCase):
         self.assertEqual(output["l.q.weight"].dtype, torch.int8)
         card = target[conv.README].decode().replace("\r", "")
         self.assertNotIn("decoded first", card)
-        self.assertIn("Of the 3 tensors here besides the INT8 scales, 2,", card)
+        self.assertIn("Of the 3 tensors here besides the scales, 2,", card)
         self.assertIn("- chat\n- int8\n- w8a8\n- compressed-tensors\n", card)
         self.assertNotIn("BF16\n", card.split("---")[1])
 
