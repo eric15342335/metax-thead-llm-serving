@@ -78,6 +78,7 @@ Every profile in `models/` (`./dsctl.sh list` shows each one's STATUS and engine
 | `orca-qwen3.8-flash-next` | Download profile for `eric310/Qwen3.8-Flash-Next`. |
 | `qwen3.8-27b` | Qwen3.8-27B BF16 under SGLang 0.5.19 (MACA 3.10.1) on 4x MetaX C550, tensor parallel 4, with images and MTP speculative decoding. The flags were chosen from the image's own code and the SGLang cookbook. |
 | `qwen3.8-flash-next-w8a8` | Download profile; C550 inference has not been validated. |
+| `qwen4-35b-a3b-w8a8-sglang` | Qwen4-35B-A3B W8A8 under SGLang 1.0.0 (MACA 3.10.1) on 8x MetaX C550, TP8. The 1.0.0 wheel serves the checkpoint's native qwen4_moe type, so no alias patch is needed; the checkpoint's hybrid MTP head is left off. Clients send the checkpoint's name, `qwen4-35b-a3b-w8a8-int8`. |
 
 ## Settings
 
