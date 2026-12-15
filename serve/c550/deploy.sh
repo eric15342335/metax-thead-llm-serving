@@ -2,21 +2,21 @@
 # Deploy the standard GLM-5.3-Flash server and the embedding server on a C550 instance. Run on the PC
 # in Git Bash, once, then wait once; every step is idempotent, so a rerun continues:
 #   PORT=<ssh-port> serve/c550/deploy.sh [--no-embed]
-#   serve/c550/deploy.sh wait     blocks up to 9 min until the deploy ends, then prints its summary
+#   PORT=<ssh-port> serve/c550/deploy.sh wait   blocks up to 9 min until the deploy ends, then prints its summary
 # Steps: 1 preflight (SSH with the agent's key, SGLang 0.5.21 or 1.0.0 in /opt/conda, the profile's checkpoint
 # SRC exists, is not empty and is not under FORBIDDEN), 2 bootstrap.sh --update, 3 the request-log
 # archiver's self-test, 4 GLM (a running server with the same command line and environment is kept,
 # a different one stops the deploy; else dsctl.sh start; then dsctl.sh test and the archiver),
 # 5 embed.sh start, 6 summary. Each step prints "STEP n name: OK (seconds)" or "FAIL" with what to
-# read, and a failed step exits 10 + n. Progress: .cache/deploy/<time>.log; summary:
-# .cache/deploy/latest.txt, ending with EXIT=<code>. Runbook: docs/runbooks/deploy-glm.md.
+# read, and a failed step exits 10 + n; one deploy per port runs at a time. Progress and summary:
+# .cache/deploy/<port>/<time>.log and latest.txt (ends EXIT=<code>). Runbook: docs/runbooks/deploy-glm.md.
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 ws=$(cd "$here/../.." && pwd)
 # shellcheck source=../../lib/xfer.sh
 . "$ws/lib/xfer.sh"
 PROFILE=${PROFILE:-glm-5.3-flash-w8a8-int8-v3-sglang-nol3}
-out=$ws/.cache/deploy
+out=$ws/.cache/deploy/${PORT:-}
 latest=$out/latest.txt
 
 # Server-side steps. $1 is empty on the server; tests pass a fake filesystem root.
@@ -159,6 +159,7 @@ summary() { remote "p=$(printf %q "$PROFILE")"$'\n'"$SUMMARY" | tee -a "$latest"
 # Wait for the running or last deploy to end (up to 9 min), print its summary and exit with its code.
 cmd_wait() {
     local i pid
+    [[ ${PORT:-} =~ ^[0-9]+$ ]] || die "Set PORT to the SSH port of the deploy to wait for"
     [ -r "$latest" ] || die "No deploy has run here yet: PORT=<ssh-port> serve/c550/deploy.sh"
     for ((i = 0; i < 540; i += 3)); do
         if grep -q '^EXIT=' "$latest"; then
@@ -173,7 +174,7 @@ cmd_wait() {
         fi
         sleep 3
     done
-    echo "Still running after 9 min: run serve/c550/deploy.sh wait again; do not start a second deploy"
+    echo "Still running after 9 min: run PORT=$PORT serve/c550/deploy.sh wait again; do not start a second deploy"
     return 1
 }
 
@@ -196,7 +197,7 @@ esac
 mkdir -p "$out"
 pid=$(sed -n '1s/^RUNNING pid=\([0-9]*\).*/\1/p' "$latest" 2> /dev/null || true)
 if [ -n "$pid" ] && ! grep -q '^EXIT=' "$latest" && kill -0 "$pid" 2> /dev/null; then
-    die "A deploy is already running (PID $pid). Wait for it: serve/c550/deploy.sh wait"
+    die "A deploy is already running (PID $pid). Wait for it: PORT=$PORT serve/c550/deploy.sh wait"
 fi
 progress=$out/$(date +%Y%m%d-%H%M%S).log
 echo "RUNNING pid=$$ log=$progress" > "$latest"

@@ -99,7 +99,7 @@ deploy() {
     (cd "$w" && FAKE_FS=$fs PATH=$r/bin:$PATH SSH=ssh PORT=1 bash serve/c550/deploy.sh "$@") > "$w/out.txt" 2>&1 || rc=$?
     sleep 1 # the progress log's tee may still be writing
     out=$(cat "$w/out.txt")
-    sum=$(cat "$w/.cache/deploy/latest.txt")
+    sum=$(cat "$w/.cache/deploy/1/latest.txt")
 }
 calls() { grep -c "^$1\$" "$fs/calls" || true; }
 
@@ -112,7 +112,7 @@ check "it bootstraps, starts and tests the profile, archives and starts the embe
     "1 1 1 1"
 check "preflight prints the resolved checkpoint" "$(grep -c 'Checkpoint (SRC of the profile): /store/glm-5.3-flash-w8a8-int8-v2$' <<< "$out")" 1
 check "the summary holds the HiCache settings and the progress log the same steps" \
-    "$(grep -c '"hicache_ratio": 7.0' <<< "$sum") $(grep -c 'STEP [1-6] [a-zA-Z-]*: OK' "$w"/.cache/deploy/2*.log)" "1 6"
+    "$(grep -c '"hicache_ratio": 7.0' <<< "$sum") $(grep -c 'STEP [1-6] [a-zA-Z-]*: OK' "$w"/.cache/deploy/1/2*.log)" "1 6"
 check "the summary holds the L3 budget from the top of the server log" "$(grep -c '^== L3 budget: fake = 550 GiB$' <<< "$sum")" 1
 deploy wait
 check "wait after the end prints the summary and its code" "$rc $(tail -n 1 <<< "$out")" "0 EXIT=0"
@@ -166,6 +166,8 @@ sleep 2
 second=0
 (cd "$w" && FAKE_FS=$fs PATH=$r/bin:$PATH SSH=ssh PORT=1 bash serve/c550/deploy.sh) > "$w/second.txt" 2>&1 || second=$?
 check "a second deploy is refused while one runs" "$second $(grep -c 'already running' "$w/second.txt")" "1 1"
+(cd "$w" && FAKE_FS=$fs PATH=$r/bin:$PATH SSH=ssh PORT=2 bash serve/c550/deploy.sh --no-embed) > "$w/other.txt" 2>&1 || true
+check "a deploy to another port is not refused" "$(grep -c 'already running' "$w/other.txt")" 0
 t=$SECONDS
 deploy wait
 check "wait blocks until the slow deploy ends, then prints its summary" \

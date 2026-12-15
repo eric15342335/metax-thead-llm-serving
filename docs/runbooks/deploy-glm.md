@@ -15,12 +15,12 @@ In Git Bash, from the workspace root:
 
 ```bash
 PORT=<ssh-port> serve/c550/deploy.sh               # add --no-embed to skip the embedding server
-serve/c550/deploy.sh wait                          # blocks up to 9 min, then prints the summary
+PORT=<ssh-port> serve/c550/deploy.sh wait          # blocks up to 9 min, then prints the summary
 ```
 
 From PowerShell, in the workspace root, call Git's bash: `& "$env:ProgramFiles\Git\bin\bash.exe" -c 'PORT=<ssh-port> serve/c550/deploy.sh'`.
 
-Run it once and wait once. Start it in the background and wait for your runtime's exit notification. Without one, call `deploy.sh wait`, and call it again if it reports the deploy is still running. Do not poll, tail the log, or start a second copy; a second copy refuses to start while one runs. Every step skips work that is already done, so after a failure, fix the cause and run the same command again.
+Run it once and wait once. Start it in the background and wait for your runtime's exit notification. Without one, call `deploy.sh wait`, and call it again if it reports the deploy is still running. Do not poll, tail the log, or start a second copy; a second copy for the same port refuses to start while one runs. Deploys to different ports run side by side. Every step skips work that is already done, so after a failure, fix the cause and run the same command again.
 
 ## Steps
 
@@ -33,7 +33,7 @@ Run it once and wait once. Start it in the background and wait for your runtime'
 | 5 embedding | `embed.sh start`: reuses a READY RAM copy of the GGUF, or runs `setup.sh` (skipping the venv, download, and build when present) and copies it into RAM; starts `llama-server`; checks that one embedding has 768 dimensions | seconds when set up; the first build takes longer |
 | 6 summary | `dsctl.sh status`, `embed.sh status`, the CPU quota, `/dev/shm`, the HiCache settings, and the request-log folder | seconds |
 
-Each step prints `STEP n name: OK (seconds)` or `STEP n name: FAIL (seconds); read ...`, naming what to read. A failed step exits with `10 + n`. Full output goes to `.cache/deploy/<time>.log`. Step lines and the summary go to `.cache/deploy/latest.txt`, which ends with `EXIT=<code>`.
+Each step prints `STEP n name: OK (seconds)` or `STEP n name: FAIL (seconds); read ...`, naming what to read. A failed step exits with `10 + n`. Full output goes to `.cache/deploy/<port>/<time>.log`. Step lines and the summary go to `.cache/deploy/<port>/latest.txt`, which ends with `EXIT=<code>`.
 
 ## Reading a failure
 
