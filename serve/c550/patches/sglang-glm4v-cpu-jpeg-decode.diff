@@ -1,0 +1,37 @@
+Decode JPEGs for GLM-V on the CPU, so image requests do not wedge on the C550.
+
+sglang-version: 1.0.0
+
+load_image (python/sglang/srt/multimodal/media_io.py) hands JPEG bytes to
+torchvision's decode_jpeg(device="cuda") whenever the processor's
+gpu_image_decode attribute is true, which multimodal_processor_mixin.py sets
+to True for every processor that does not override it. On the C550 that call
+enters MACA's nvjpeg shim (the wheel logs decode_jpegs_cuda.cpp's CUDA < 11.6
+warning), and after the first JPEG request every later image request on the
+server hangs: the request never reaches the scheduler, nothing is logged, and
+the two multimodal preprocessing worker threads stay idle (31070 at
+2026-12-16 00:04:17, 31009 at 01:24:39; both then timed out on a 1x1 PNG while
+text requests answered in 0.32 s).
+
+Glm4vImageProcessor serves Glm5NextForConditionalGeneration, the model this
+workspace runs, and takes that default. Eleven processors in the same folder
+already opt out the same way (deepseek_v41.py:34, internvl.py:29,
+minicpm.py:20, minimax_m3_vl.py:477, lfm3_vl.py:44 and others), so this is the
+wheel's own per-model pattern, not a new hook. PIL decodes on the CPU instead;
+the GLM processor's own resize already runs there under
+--image-processor-backend pil.
+
+Applied to the sglang 1.0.0 source tree installed into
+/opt/conda/lib/python3.12/site-packages.
+
+--- a/sglang/srt/multimodal/processors/glm4v.py
++++ b/sglang/srt/multimodal/processors/glm4v.py
+@@ -507,6 +507,8 @@
+ 
+ class Glm4vImageProcessor(SGLangBaseProcessor):
+     smart_rgb_conversion = True
++    # MACA's nvjpeg shim wedges the preprocessing threads; decode with PIL instead.
++    gpu_image_decode = False
+     video_preprocessing_device = "cpu"
+     models = [
+         m
