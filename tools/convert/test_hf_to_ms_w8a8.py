@@ -1026,13 +1026,15 @@ class PlanTests(unittest.TestCase):
                 )
 
     def test_exclude(self) -> None:
-        """hf2ms skips the files this script writes and the source's checksums."""
+        """hf2ms skips the files this script writes and the source's checksums and
+        refusal directions."""
         written = [
             "model-00001-of-00002.safetensors",
             "config.json",
             "model.safetensors.index.json",
             "README.md",
             "SHA256SUMS",
+            "abliteration/ablation_directions.pt",
         ]
         for name in written:
             self.assertTrue(re.search(conv.EXCLUDE, name), name)

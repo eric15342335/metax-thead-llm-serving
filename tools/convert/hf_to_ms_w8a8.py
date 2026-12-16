@@ -166,6 +166,9 @@ README = "README.md"
 EXCLUDE = (
     r"\.safetensors$|^config\.json$|^model\.safetensors\.index\.json$|^README\.md$"
     r"|SHA256SUMS"
+    # The refusal directions an abliterated source was made with: no runtime reads
+    # them, and ModelScope's content review resets the file.
+    r"|^abliteration/"
 )
 ATTEMPTS = 3
 RETRY_SLEEP = 10.0
