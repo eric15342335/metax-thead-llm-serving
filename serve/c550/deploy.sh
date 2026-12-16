@@ -89,6 +89,14 @@ fi
 ./dsctl.sh test "$p"
 ./dsctl.sh status "$p" | grep -E 'archivers running: [1-9]' ||
     { echo "The request-log archiver is not running; read logs/log-archive-*.log"; exit 1; }
+# Not pgrep -f: this script's own shell has "dsctl.sh watch" in its command line.
+if [ -r logs/watch.pid ] && kill -0 "$(cat logs/watch.pid)" 2> /dev/null; then
+    echo "Auto-restart watch kept (it was running); log logs/watch.log"
+else
+    setsid nohup ./dsctl.sh watch "$p" >> logs/watch.log 2>&1 < /dev/null &
+    echo $! > logs/watch.pid
+    echo "Auto-restart watch started; log logs/watch.log"
+fi
 EOF
 )
 EMBED=$(
