@@ -434,6 +434,24 @@ check "complete download left alone" "$(cmd_download | grep -c 'Already complete
     exit "$fails"
 ) || fails=$((fails + $?))
 
+# watch: a dead server is restarted after WATCH_FAILS checks, logs/stopped ends it, and a fourth
+# restart within an hour is refused.
+(
+    fails=0
+    WATCH_SECS=0 WATCH_FAILS=3 MODEL=fixture-sglang ENGINE=sglang
+    api() { [ -e "$BASE/healthy" ]; }
+    cmd_stop() { echo stop >> "$BASE/watch-calls"; }
+    cmd_start() { echo start >> "$BASE/watch-calls"; touch "$BASE/logs/stopped"; }
+    rm -f "$BASE/watch-calls" "$BASE/healthy"
+    cmd_watch > /dev/null
+    check "watch restarts once, then ends on logs/stopped" "$(tr '\n' ' ' < "$BASE/watch-calls")" "stop start "
+    cmd_start() { echo start >> "$BASE/watch-calls"; }
+    rm -f "$BASE/watch-calls"
+    (cmd_watch) > /dev/null 2>&1 && code=0 || code=$?
+    check "watch gives up after 3 restarts in an hour" "$code $(grep -c start "$BASE/watch-calls")" "1 3"
+    exit "$fails"
+) || fails=$((fails + $?))
+
 if [ "$fails" -ne 0 ]; then
     echo "$fails check(s) failed; files in $BASE"
     exit 1

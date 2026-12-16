@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # RAM-first vLLM or SGLang control for 8x MetaX C550, one profile per model in models/NAME.env.
-# Usage: ./dsctl.sh list|status|download|stage|start|stop|test|logs [NAME]   (walkthrough: README.md)
+# Usage: ./dsctl.sh list|status|download|stage|start|stop|test|watch|logs [NAME]   (walkthrough: README.md)
 set -euo pipefail
 
 BASE=/root/deepseek-w8a8
@@ -17,6 +17,8 @@ if [ -r "$SERVER_ENV" ]; then . "$SERVER_ENV"; fi
 FORBIDDEN=${FORBIDDEN:-}
 MODEL=${MODEL:-${DEFAULT_MODEL:-}}
 DRY_RUN=${DRY_RUN:-} # set by start --dry-run
+WATCH_SECS=${WATCH_SECS:-30}
+WATCH_FAILS=${WATCH_FAILS:-3}
 CGROUP=${CGROUP:-/sys/fs/cgroup} # the container's cgroup v2 folder; tests point it at fake files
 
 log() { printf '%s %s\n' "$(date '+%F %T')" "$*"; }
@@ -534,6 +536,30 @@ cmd_stop() {
     if pgrep -f '/log-archive\.sh ' > /dev/null; then log "Request-log archivers encrypt the last files in the background; see ./dsctl.sh status"; fi
 }
 
+# Restart the server after WATCH_FAILS failed /health checks in a row, WATCH_SECS apart. It ends when
+# ./dsctl.sh stop writes logs/stopped, and refuses a fourth restart within an hour (a crash loop).
+cmd_watch() {
+    local fails=0 now t restarts=() kept=()
+    rm -f "$BASE/logs/stopped"
+    log "Watching $MODEL on port $PORT every ${WATCH_SECS}s"
+    while sleep "$WATCH_SECS"; do
+        if [ -e "$BASE/logs/stopped" ]; then log "Stopped by ./dsctl.sh stop; watch ends"; return 0; fi
+        if api /health >/dev/null 2>&1; then fails=0; continue; fi
+        fails=$((fails + 1))
+        [ "$fails" -ge "$WATCH_FAILS" ] || continue
+        fails=0
+        now=$(date +%s)
+        kept=()
+        for t in "${restarts[@]}"; do [ $((now - t)) -ge 3600 ] || kept+=("$t"); done
+        restarts=("${kept[@]}")
+        [ "${#restarts[@]}" -lt 3 ] || die "3 restarts within an hour; not restarting. Read the newest logs/$ENGINE-*.log"
+        restarts+=("$now")
+        log "Unhealthy; restarting. Crashed server's log: $(ls -t "$BASE"/logs/"$ENGINE"-*.log 2>/dev/null | head -n 1)"
+        # Subshells: both end in die on failure, which would end the watch.
+        (cmd_stop) && (cmd_start) || log "Restart failed; the next checks retry"
+    done
+}
+
 # Inspect a generated clip. sglang #34227 exited cleanly while writing dark frames and noise audio,
 # so a completed status is not a result: decode both streams and measure them.
 verify_clip() {
@@ -657,8 +683,9 @@ for arg in "${@:2}"; do
 done
 case ${1:-} in
     status) if [ -n "$MODEL" ]; then load_profile; else PORT=${PORT:-8000}; fi; mkdir -p "$BASE/logs"; cmd_status ;;
-    download | fetch | stage | start | test) load_profile; mkdir -p "$BASE/logs"; "cmd_$1" ;;
-    list | stop | logs) "cmd_$1" ;;
+    download | fetch | stage | start | test | watch) load_profile; mkdir -p "$BASE/logs"; "cmd_$1" ;;
+    stop) mkdir -p "$BASE/logs"; touch "$BASE/logs/stopped"; cmd_stop ;;
+    list | logs) "cmd_$1" ;;
     *)
         cat <<'EOF'
 Usage: ./dsctl.sh COMMAND [NAME]
@@ -670,7 +697,9 @@ Usage: ./dsctl.sh COMMAND [NAME]
   start     stage if needed, then start the profile's engine from RAM and wait until healthy (about 2 min);
             refuses a download-only profile. start NAME --dry-run prints the command instead and runs nothing
   test     one short chat request (expects 258), or for a video model one clip, decoded and measured
-  stop      stop every vLLM or SGLang process gracefully; keeps the RAM copy
+  stop      stop every vLLM or SGLang process gracefully; keeps the RAM copy; ends watch
+  watch     restart the server when /health fails WATCH_FAILS=3 checks in a row, WATCH_SECS=30 apart;
+            at most 3 restarts an hour (deploy.sh runs it in the background)
   logs      follow the newest server log
 Model:    NAME, or MODEL=NAME in front, reads models/NAME.env; without either, DEFAULT_MODEL from server.env
 Settings: MAX_MODEL_LEN MAX_NUM_SEQS=4 MAX_BATCHED_TOKENS=4096 GPU_MEM_UTIL=0.85 PORT=8000 EXTRA_ARGS= EXTRA_ENV=
