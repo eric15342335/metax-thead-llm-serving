@@ -170,9 +170,10 @@ EXCLUDE = (
 ATTEMPTS = 3
 RETRY_SLEEP = 10.0
 # A tensor's relative rounding error stays near 1% for an INT8 weight and near 8% for
-# an INT4 one. A quarter means the scale or the packing is wrong, not that the tensor
-# is hard to quantize.
-MAX_ERROR = 0.25
+# an INT4 one. Half means the scale or the packing is wrong, not that the tensor is
+# hard to quantize: DeepSeek V4.1's sparsest experts (layers.39.ffn.experts.7.w2)
+# reach 31% with one INT4 scale per row, against 45% unclipped.
+MAX_ERROR = 0.5
 # Peak RAM per element of the largest decoded or quantized weight, above its inputs,
 # measured on a 4096 x 16384 weight: 17 bytes from FP4 to INT8 (the .long() index
 # into FP4_VALUES), 13 from BF16 to INT8, 12 from FP8 to INT8, 8 from FP8 to BF16.
