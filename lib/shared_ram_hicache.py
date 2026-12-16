@@ -17,9 +17,7 @@ TP0..TPN-1 to read concurrently with zero per-page file syscalls.
 from __future__ import annotations
 
 import ctypes
-import dataclasses
 import hashlib
-import json
 import logging
 import mmap
 import os
@@ -85,17 +83,6 @@ class _HostMemPoolProtocol(Protocol):  # pylint: disable=too-few-public-methods
 
 
 @dataclass(frozen=True, slots=True)
-class _AutoSizing:
-    """``l3_auto`` settings: size L3 from cgroup free RAM at the first pool."""
-
-    headroom_gb: int
-    growth_gb: int
-    step_gb: int
-    min_gb: int
-    run_id: str
-
-
-@dataclass(frozen=True, slots=True)
 class _BackendOptions:  # pylint: disable=too-many-instance-attributes
     """Validated runtime configuration parsed from ``extra_config``."""
 
@@ -107,8 +94,6 @@ class _BackendOptions:  # pylint: disable=too-many-instance-attributes
     allow_any_layout: bool
     key_prefix: str
     headroom_bytes: int = 0
-    # Set until the first pool sizes L3; the sizes above are 0 until then.
-    auto: _AutoSizing | None = None
 
 
 @dataclass(slots=True)
@@ -222,10 +207,9 @@ def _resolve_pool_meta(
     ]
 
 
-def _parse_positive_gib(raw: Any, default_gib: float) -> int:
+def _parse_positive_gib(raw: Any) -> int:
     """Parse a positive GiB configuration value into bytes."""
-    val = float(default_gib if raw is None else raw)
-    return max(0, int(val * _GIB_BYTES))
+    return max(0, int(float(raw) * _GIB_BYTES))
 
 
 def _parse_options(storage_config: HiCacheStorageConfig) -> _BackendOptions:
@@ -233,17 +217,20 @@ def _parse_options(storage_config: HiCacheStorageConfig) -> _BackendOptions:
     extra = storage_config.extra_config or {}
     if not isinstance(extra, Mapping):
         raise TypeError("extra_config must be a mapping.")
-    auto = _parse_auto(extra.get("l3_auto"))
-    # With l3_auto the size keys are absent and the first pool sets the sizes.
-    fixed = 0.0 if auto else 1.0
-    max_memory_bytes = _parse_positive_gib(extra.get("max_memory_gb"), 300.0 * fixed)
-    extra_shared_bytes = _parse_positive_gib(
-        extra.get("extra_shared_memory_gb"), 60.0 * fixed
-    )
-    rank_local_bytes = _parse_positive_gib(
-        extra.get("rank_local_memory_gb"), 10.0 * fixed
-    )
-    headroom_gb = auto.headroom_gb if auto else extra.get("headroom_gb")
+    missing = [
+        k
+        for k in ("max_memory_gb", "extra_shared_memory_gb", "rank_local_memory_gb")
+        if k not in extra
+    ]
+    if missing:
+        raise KeyError(
+            f"extra_config needs the L3 sizes {', '.join(missing)}; dsctl.sh "
+            "fills them in from the profile's L3_GIB."
+        )
+    max_memory_bytes = _parse_positive_gib(extra["max_memory_gb"])
+    extra_shared_bytes = _parse_positive_gib(extra["extra_shared_memory_gb"])
+    rank_local_bytes = _parse_positive_gib(extra["rank_local_memory_gb"])
+    headroom_gb = extra.get("headroom_gb")
     num_workers = max(1, int(extra.get("num_workers", 8)))
     shm_dir = str(extra.get("shm_dir", "/dev/shm/hicache-l3-shm"))
     allow_any_layout = bool(extra.get("allow_any_layout", False))
@@ -257,116 +244,8 @@ def _parse_options(storage_config: HiCacheStorageConfig) -> _BackendOptions:
         shm_dir=shm_dir,
         allow_any_layout=allow_any_layout,
         key_prefix=key_prefix,
-        headroom_bytes=_parse_positive_gib(headroom_gb, 0.0),
-        auto=auto,
+        headroom_bytes=_parse_positive_gib(0.0 if headroom_gb is None else headroom_gb),
     )
-
-
-def _parse_auto(raw: Any) -> _AutoSizing | None:
-    """Parse the optional ``l3_auto`` mapping."""
-    if raw is None:
-        return None
-    if not isinstance(raw, Mapping):
-        raise TypeError("l3_auto must be a mapping.")
-    return _AutoSizing(
-        headroom_gb=int(raw["headroom_gb"]),
-        growth_gb=int(raw["growth_gb"]),
-        step_gb=max(1, int(raw["step_gb"])),
-        min_gb=int(raw["min_gb"]),
-        run_id=str(raw["run_id"]),
-    )
-
-
-def _split_l3_gib(total_gib: int, tp_size: int) -> tuple[int, int, int]:
-    """Split ``total_gib`` 230 : 57 : 33 per rank into (kv, extra, rank) GiB."""
-    rank_gib = total_gib * 33 // (287 + 33 * tp_size)
-    extra_gib = total_gib * 57 // (287 + 33 * tp_size)
-    return total_gib - extra_gib - tp_size * rank_gib, extra_gib, rank_gib
-
-
-def _l3_bound_gib(free_bytes: int, auto: _AutoSizing) -> int:
-    """Return the largest L3 total, in whole steps, that keeps the headroom."""
-    spare_gib = (free_bytes - (auto.headroom_gb + auto.growth_gb) * _GIB_BYTES) // (
-        _GIB_BYTES
-    )
-    return spare_gib // auto.step_gb * auto.step_gb
-
-
-def _arena_backed_bytes(shm_dir: str) -> int:
-    """Return RAM already held by arena files in ``shm_dir``."""
-    # These bytes are L3 itself: a reused arena keeps them, a resized one frees them.
-    total = 0
-    for entry in os.scandir(shm_dir):
-        if entry.is_file() and entry.name.endswith((".meta", ".data")):
-            total += getattr(entry.stat(), "st_blocks", 0) * 512
-    return total
-
-
-def _measure_l3_sizes(
-    shm_dir: str, auto: _AutoSizing, tp_size: int, previous: Mapping[str, Any]
-) -> dict[str, Any]:
-    """Measure free RAM and choose the L3 total, reusing ``previous`` if it fits."""
-    free = _cgroup_free_bytes()
-    if free is None:
-        raise RuntimeError(
-            "SharedRAMHiCache: l3_auto needs a cgroup v2 memory.max limit and none "
-            "is set; pass fixed sizes instead (L3_GIB in dsctl.sh)."
-        )
-    l3_files = _arena_backed_bytes(shm_dir)
-    bound_gib = _l3_bound_gib(free + l3_files, auto)
-    prev_total = previous.get("total_gb")
-    reused = isinstance(prev_total, int) and auto.min_gb <= prev_total <= bound_gib
-    total_gib = cast(int, prev_total) if reused else bound_gib
-    if total_gib < auto.min_gb:
-        raise RuntimeError(
-            f"SharedRAMHiCache: L3 would get {total_gib} GiB, below min_gb "
-            f"{auto.min_gb}: cgroup free {free / _GIB_BYTES:.1f} GiB + L3 files "
-            f"{l3_files / _GIB_BYTES:.1f} GiB - headroom {auto.headroom_gb} - "
-            f"growth {auto.growth_gb} GiB."
-        )
-    kv_gib, extra_gib, rank_gib = _split_l3_gib(total_gib, tp_size)
-    return {
-        "run_id": auto.run_id,
-        "total_gb": total_gib,
-        "max_memory_gb": kv_gib,
-        "extra_shared_memory_gb": extra_gib,
-        "rank_local_memory_gb": rank_gib,
-        "free_gib": round(free / _GIB_BYTES, 1),
-        "l3_files_gib": round(l3_files / _GIB_BYTES, 1),
-        "headroom_gb": auto.headroom_gb,
-        "growth_gb": auto.growth_gb,
-        "step_gb": auto.step_gb,
-        "reused": reused,
-        "reused_from": previous.get("run_id") if reused else None,
-    }
-
-
-def _coordinate_l3_sizes(
-    shm_dir: str, auto: _AutoSizing, tp_size: int
-) -> tuple[dict[str, Any], bool]:
-    """Return the run's L3 sizes and whether this call measured them."""
-    # Every rank must get the same sizes: an arena of another size is wiped.
-    os.makedirs(shm_dir, exist_ok=True)
-    sizes_path = os.path.join(shm_dir, "l3-sizes.json")
-    lock_fd = os.open(os.path.join(shm_dir, "l3-sizes.lock"), os.O_CREAT | os.O_RDWR)
-    try:
-        if fcntl is not None:
-            fcntl.flock(lock_fd, fcntl.LOCK_EX)
-        try:
-            with open(sizes_path, encoding="utf-8") as sizes_file:
-                previous = json.load(sizes_file)
-        except (OSError, ValueError):
-            previous = {}
-        if previous.get("run_id") == auto.run_id:
-            return previous, False
-        sizes = _measure_l3_sizes(shm_dir, auto, tp_size, previous)
-        tmp_path = f"{sizes_path}.{os.getpid()}.tmp"
-        with open(tmp_path, "w", encoding="utf-8") as tmp_file:
-            json.dump(sizes, tmp_file)
-        os.replace(tmp_path, sizes_path)
-        return sizes, True
-    finally:
-        os.close(lock_fd)  # also releases the flock
 
 
 def _mem_available_bytes() -> int:
@@ -811,8 +690,6 @@ class SharedRAMHiCache(HiCacheStorage):  # type: ignore[misc]  # pylint: disable
     ) -> _SharedMmapArena | _LocalPageablePool:
         """Lazily initialize and return the backing store for ``pool_name``."""
         with self._arena_lock:
-            if self._options.auto is not None:
-                self._options = self._resolve_auto_sizes(self._options.auto)
             if self._is_shared_pool(pool_name):
                 arena = self._shared_arenas.get(pool_name)
                 if arena is None:
@@ -842,35 +719,6 @@ class SharedRAMHiCache(HiCacheStorage):  # type: ignore[misc]  # pylint: disable
                 local_pool = _LocalPageablePool(self._options.rank_local_bytes)
                 self._local_pools[pool_name] = local_pool
             return local_pool
-
-    def _resolve_auto_sizes(self, auto: _AutoSizing) -> _BackendOptions:
-        """Size L3 once per process from the run's shared sizes file."""
-        tp_size = max(1, int(getattr(self._config, "tp_size", 1) or 1))
-        sizes, measured = _coordinate_l3_sizes(self._options.shm_dir, auto, tp_size)
-        logger.info(
-            "SharedRAMHiCache(tp%d): L3 sized at %d GiB: max_memory_gb %d, "
-            "extra_shared_memory_gb %d, rank_local_memory_gb %d (cgroup free %.1f "
-            "GiB + L3 files %.1f GiB - headroom %d - growth %d, step %d%s)%s",
-            self._config.tp_rank,
-            sizes["total_gb"],
-            sizes["max_memory_gb"],
-            sizes["extra_shared_memory_gb"],
-            sizes["rank_local_memory_gb"],
-            sizes["free_gib"],
-            sizes["l3_files_gib"],
-            sizes["headroom_gb"],
-            sizes["growth_gb"],
-            sizes["step_gb"],
-            f", reused from run {sizes['reused_from']}" if sizes["reused"] else "",
-            "" if measured else " [read from l3-sizes.json]",
-        )
-        return dataclasses.replace(
-            self._options,
-            max_memory_bytes=sizes["max_memory_gb"] * _GIB_BYTES,
-            extra_shared_bytes=sizes["extra_shared_memory_gb"] * _GIB_BYTES,
-            rank_local_bytes=sizes["rank_local_memory_gb"] * _GIB_BYTES,
-            auto=None,
-        )
 
     def _reserve_host_ram(
         self, pool_name: str, shared_bytes: int, local_bytes: int

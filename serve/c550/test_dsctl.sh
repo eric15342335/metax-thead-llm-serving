@@ -247,8 +247,8 @@ check "a failing archive self-test stops an SGLang start" \
     passed=started || passed=refused
 check "a passing archive self-test lets SGLang start" "$passed" started
 
-# SharedRAMHiCache L3: by default the plugin sizes it at runtime from the knobs start passes; with
-# L3_GIB the total is fixed and split per rank. A 1,399 GiB limit, as on 14 December 2026.
+# SharedRAMHiCache L3: the profile's L3_GIB is the total, which start splits per rank.
+# A 1,399 GiB limit, as on 14 December 2026.
 CGROUP=$BASE/cgroup
 command mkdir -p "$CGROUP"
 echo 1502164811776 > "$CGROUP/memory.max"
@@ -260,29 +260,23 @@ l3() {
     out=$( (MODEL=glm-5.3-flash-w8a8-int8-v3-sglang && load_profile && eval "$1" && cmd_start) 2>&1) || true
     # A dry run prints the command with printf %q, which escapes the quotes.
     printf '%s\n%s\n' "$(tr '\0' '\n' < "$BASE/launch.txt")" "$out" | tr -d '\\' |
-        grep -oE '"l3_auto":\{[^}]*\}|"max_memory_gb":[0-9]+,"extra_shared_memory_gb":[0-9]+,"rank_local_memory_gb":[0-9]+,"headroom_gb":[0-9]+|ERROR: .{0,40}' |
-        head -n 1 | sed -E 's/"run_id":"[0-9]{8}-[0-9]{6}"/"run_id":"STAMP"/'
+        grep -oE '"max_memory_gb":[0-9]+,"extra_shared_memory_gb":[0-9]+,"rank_local_memory_gb":[0-9]+,"headroom_gb":[0-9]+|ERROR: .{0,40}' |
+        head -n 1
 }
-auto='"l3_auto":{"headroom_gb":50,"growth_gb":16,"step_gb":16,"min_gb":64,"run_id":"STAMP"}'
-check "L3 sized at runtime: headroom, growth, step, minimum and this start's stamp" "$(l3 :)" "$auto"
-check "the budget line is in start's output and at the top of the server log, whose stamp is the run id" \
-    "$( (MODEL=glm-5.3-flash-w8a8-int8-v3-sglang && load_profile && cmd_start) 2>&1 | grep -c 'L3 budget: sized at runtime: free RAM - headroom 50 - growth 16 GiB, in 16 GiB steps') $(v=$(ls -t "$BASE"/logs/sglang-*.log | head -n 1) &&
-        echo "$(grep -c "^# L3 budget: sized at runtime" "$v")" "$(v=${v##*/sglang-} && grep -c "\"run_id\":\"${v%.log}\"" "$BASE/launch.txt")")" \
-    "1 1 1"
+check "the profile's own L3_GIB reaches the plugin: 464 GiB split per rank" "$(l3 :)" \
+    '"max_memory_gb":200,"extra_shared_memory_gb":48,"rank_local_memory_gb":27,"headroom_gb":50'
+check "the budget line is in start's output and at the top of the server log" \
+    "$( (MODEL=glm-5.3-flash-w8a8-int8-v3-sglang && load_profile && cmd_start) 2>&1 | grep -c 'L3 budget: fixed by L3_GIB = 464 GiB') $(v=$(ls -t "$BASE"/logs/sglang-*.log | head -n 1) && grep -c "^# L3 budget: fixed by L3_GIB" "$v")" \
+    "1 1"
 check "the same L3 settings in a dry run with nothing staged" \
-    "$(l3 'keepers() { :; } && ready_stage() { return 1; } && DRY_RUN=1')" "$auto"
-check "the knobs reach the plugin" "$(l3 'L3_HEADROOM_GIB=40 L3_GROWTH_GIB=8 L3_STEP_GIB=32 L3_MIN_GIB=100')" \
-    '"l3_auto":{"headroom_gb":40,"growth_gb":8,"step_gb":32,"min_gb":100,"run_id":"STAMP"}'
-check "L3_GIB fixes the total: 551 gives the earlier 230, 57 and 8 x 33, and keeps the headroom" \
+    "$(l3 'keepers() { :; } && ready_stage() { return 1; } && DRY_RUN=1')" \
+    '"max_memory_gb":200,"extra_shared_memory_gb":48,"rank_local_memory_gb":27,"headroom_gb":50'
+check "L3_GIB on the command line wins: 551 gives the earlier 230, 57 and 8 x 33" \
     "$(l3 L3_GIB=551)" '"max_memory_gb":230,"extra_shared_memory_gb":57,"rank_local_memory_gb":33,"headroom_gb":50'
-check "L3_GIB below L3_MIN_GIB refused" "$(l3 L3_GIB=10)" \
-    "ERROR: L3 budget fixed by L3_GIB = 10 GiB, belo"
-check "a non-numeric L3_STEP_GIB refused" "$(l3 L3_STEP_GIB=abc)" \
-    "ERROR: L3_STEP_GIB must be a whole number of Gi"
-check "no memory limit refused, unless L3_GIB is set" \
-    "$(l3 'echo max > "$CGROUP/memory.max"' | cut -c1-30) $(l3 'echo max > "$CGROUP/memory.max" && L3_GIB=551' | cut -c1-20)" \
-    'ERROR: memory.max is max, so L "max_memory_gb":230,'
-echo 1502164811776 > "$CGROUP/memory.max"
+check "a non-numeric L3_GIB refused" "$(l3 L3_GIB=abc)" \
+    "ERROR: glm-5.3-flash-w8a8-int8-v3-sglang.env mu"
+check "a non-numeric L3_HEADROOM_GIB refused" "$(l3 L3_HEADROOM_GIB=abc)" \
+    "ERROR: L3_HEADROOM_GIB must be a whole number o"
 
 # An ENGINE=diffusion profile: the video entry point, served through the LINK_NAME symlink so
 # SGLang's registry recognizes the folder name, with NUM_GPUS reaching both the flag and the profile.

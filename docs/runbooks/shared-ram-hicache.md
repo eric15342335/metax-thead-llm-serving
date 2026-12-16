@@ -56,7 +56,7 @@ Flags from [`glm-5.3-flash-w8a8-int8-v3-sglang.env`](../../serve/c550/models/glm
 --hicache-storage-prefetch-policy timeout
 ```
 
-`dsctl.sh start` replaces `@L3_SIZES@` with `l3_auto`, which lets the backend size L3 at runtime, or with `L3_GIB` set, with the three size keys below (see [Size it](#3-size-it)).
+`dsctl.sh start` replaces `@L3_SIZES@` with the three required size keys and `headroom_gb` (see [Size it](#3-size-it)).
 
 Keys SGLang reads:
 
@@ -69,15 +69,14 @@ Keys this backend reads (`_parse_options`):
 
 | Key | Default | Meaning |
 |---|---|---|
-| `max_memory_gb` | 300 | GiB for the single shared KV arena (shared by all ranks) |
-| `extra_shared_memory_gb` | 60 | GiB for **each** other shared pool (on GLM-5.3: the indexer) |
-| `rank_local_memory_gb` | 10 | GiB for **each** rank-local pool (Mamba) **per rank** |
+| `max_memory_gb` | required | This sets the size of the shared KV arena in GiB. |
+| `extra_shared_memory_gb` | required | This sets the size of each other shared pool in GiB (the indexer on GLM-5.3). |
+| `rank_local_memory_gb` | required | This sets the size of each local pool in GiB per rank (Mamba). |
 | `num_workers` | 8 | Copy threads per rank |
 | `shm_dir` | `/dev/shm/hicache-l3-shm` | Directory for the arena files |
 | `key_prefix` | `<model name>:dp<dp rank>` | Prefix for arena file names; different models never share files |
 | `allow_any_layout` | false | Skip the host-layout check (not recommended) |
-| `l3_auto` | none | Size L3 at runtime instead of from the three size keys (see [Size it](#3-size-it)) |
-| `headroom_gb` | none | With fixed sizes, GiB of the cgroup's memory that must stay free |
+| `headroom_gb` | 0 | The backend keeps this much RAM free in GiB when checking each pool. |
 
 `--hicache-storage-prefetch-policy` controls what a request does while L3 pages load: `wait_complete` waits for all pages, `timeout` gives up after about 1 s + 0.25 s per 1,024 tokens, and `best_effort` takes whatever has arrived. `timeout` is safer while testing the backend: if a load never finishes, the request still runs.
 
@@ -91,35 +90,13 @@ host RAM   >= that, minus what is already written to /dev/shm,
               + TP size × rank_local_memory_gb                  (Mamba, one copy per rank)
 ```
 
-By default the backend sizes L3 itself at runtime, after SGLang has loaded the model and allocated L2, so that about 50 GiB of the cgroup's `memory.max` stays free once the RAM copies are staged and L2 and L3 are full. Without `L3_GIB`, `dsctl.sh start` passes the knobs instead of sizes:
+Set `L3_GIB` in the model profile under `serve/c550/models/`. The [GLM-5.3-Flash v3 profile](../../serve/c550/models/glm-5.3-flash-w8a8-int8-v3-sglang.env) sets a total of 464 GiB. To override it for one launch, run `L3_GIB=464 ./dsctl.sh start glm-5.3-flash-w8a8-int8-v3-sglang` with the desired total.
 
-```
-"l3_auto":{"headroom_gb":50,"growth_gb":16,"step_gb":16,"min_gb":64,"run_id":"<start stamp>"}
-```
+`dsctl.sh` splits the total in the ratio 230:57:33 for KV, the indexer and each rank's Mamba pool. It divides the total by `287 + 33 × TP`, multiplies by 57 for the indexer and by 33 for each rank, and rounds each result down to whole GiB. KV gets the remainder. At TP8, 464 GiB gives 200 GiB for KV, 48 GiB for the indexer and 27 GiB per rank.
 
-and the backend computes, in whole GiB:
+To remeasure after a model or runtime change, keep the checkpoint staged in RAM and fill L2 and L3. Read `memory.max` and `memory.current` under `/sys/fs/cgroup/` and subtract the latter from the former. Convert the difference to GiB and add the amount above 50 GiB to the current `L3_GIB`, rounding down. If less than 50 GiB is free, reduce the total by the shortfall. Update the profile and check the headroom again with both caches full.
 
-```
-L3 = floor((cgroup free - headroom_gb - growth_gb) / step_gb) * step_gb
-     cgroup free = memory.max - memory.current, measured once SGLang has loaded,
-                   plus what L3 files left in shm_dir already hold
-```
-
-| Knob (`dsctl.sh`) | Key | Default | Meaning |
-|---|---|---|---|
-| `L3_HEADROOM_GIB` | `headroom_gb` | 50 | RAM that stays free; also absorbs a draft model staged in RAM |
-| `L3_GROWTH_GIB` | `growth_gb` | 16 | RAM the server still takes after the check (31070 grew about 9 GiB on 16 December 2026) |
-| `L3_STEP_GIB` | `step_gb` | 16 | L3 is rounded down to a multiple of this |
-| `L3_MIN_GIB` | `min_gb` | 64 | The backend refuses to start below this |
-| | `run_id` | | The start's stamp, the same for every rank of one start |
-
-The ranks share one size through `l3-sizes.json` under `shm_dir`, which records it with the `run_id`. On a restart the backend reuses the previous size when it still fits under the formula, so the arena files keep their size and L3 stays warm; when it no longer fits, it sizes L3 again. The total is split across the pools the way the fixed sizes below are, and each rank logs a line containing `L3 sized at`.
-
-`start` logs `L3 budget: sized at runtime: ...` and writes it at the top of the server log; `deploy.sh` repeats it in its summary next to the backend's `L3 sized at` line. `start` refuses when `memory.max` is `max` and `L3_GIB` is not set, and the backend raises then too.
-
-`L3_GIB=551 ./dsctl.sh start ...` fixes the total instead. It is split in the proportions of the earlier fixed sizes, 230 : 57 : 33 per rank: `rank_local_memory_gb` = total × 33 / (287 + 33 × TP) and `extra_shared_memory_gb` = total × 57 / (287 + 33 × TP), each rounded down, and `max_memory_gb` gets the rest, so 551 gives 230, 57 and 33. `dsctl.sh` also passes `"headroom_gb"` then, so the backend keeps the headroom free in fixed mode too, and refuses a total below `L3_MIN_GIB`.
-
-Sizing before launch, from `memory.max` less the RAM copies, L2 and a guessed process size, went wrong on SGLang 1.0.0: its processes held about 166 GiB against the 45 GiB guessed, and L3 ate the headroom.
+`L3_HEADROOM_GIB` defaults to 50. `dsctl.sh` passes it as `headroom_gb`. As each pool registers, the backend checks the cumulative RAM needed against the cgroup limit less `anon`, `shmem` and `slab` from `memory.stat`, or host `MemAvailable` if the limit is unavailable. It subtracts the headroom from that allowance and refuses startup if the pools exceed it.
 
 Check before starting:
 
@@ -140,7 +117,7 @@ The files are sparse and only use RAM as pages are written. The backend runs its
 In the server log, each rank should print:
 
 ```
-Initialized SharedRAMHiCache (<prefix>:tp0): max_kv_gb=238.0, extra_shared_gb=56.0, rank_local_gb=32.0, workers=8, shm_dir=/dev/shm/hicache-l3-shm
+Initialized SharedRAMHiCache (<prefix>:tp0): max_kv_gb=200.0, extra_shared_gb=48.0, rank_local_gb=27.0, workers=8, shm_dir=/dev/shm/hicache-l3-shm
 SharedRAMHiCache(tp0): pool <pool> needs ... GiB shared + 0.0 GiB local; totals ...
 ```
 
@@ -159,8 +136,7 @@ The files survive a restart and are reused if their size and header still match,
 
 | What you see | Meaning | What to do |
 |---|---|---|
-| Startup fails with `SharedRAMHiCache: ... needs N GiB but only M GiB is available; lower <key>` | `/dev/shm` or RAM cannot back the budgets | Free `/dev/shm`, or set a smaller `L3_GIB` |
-| Startup fails because L3 would be below `min_gb` | Too little of the cgroup's memory is free once SGLang has loaded | Stop RAM copies that are not needed (`./dsctl.sh status` lists them), or set `L3_GIB` |
+| Startup fails with `SharedRAMHiCache: ... needs N GiB but only M GiB is available, of which ...` | The pools exceed the available space in `/dev/shm` or the RAM budget after headroom. | Free space in `/dev/shm` or lower `L3_GIB`. |
 | `SharedRAMHiCache(tpN): read of N kv pages failed; reporting misses` with a traceback | A storage call raised an exception; the backend reported a miss and kept the rank running | Read the traceback; serving continues without those L3 hits |
 | All schedulers at ~99% CPU, GPUs idle, no responses | The 12 December hang | Capture `py-spy dump --native --pid <PID>` for every scheduler before restarting, then fall back to the `-nol3` profile |
 | L3 hit counters stay at 0 | Pages were never written, or were evicted before reuse | Check that `du` on `shm_dir` grows, and check the write policy |

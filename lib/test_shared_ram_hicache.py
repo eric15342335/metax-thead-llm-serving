@@ -1,13 +1,12 @@
-"""Test SharedRAMHiCache's runtime L3 sizing without SGLang or a GPU."""
+"""Test SharedRAMHiCache's fixed L3 budgets without SGLang or a GPU."""
 
+import ctypes
 import importlib.util
-import json
 import sys
 import tempfile
 import types
 import unittest
-from pathlib import Path
-from typing import Any
+from contextlib import closing
 from unittest import mock
 
 
@@ -29,6 +28,7 @@ def _stub_imports() -> None:
         "PoolTransferResult",
     ):
         setattr(storage, name, type(name, (), {}))
+    vars(storage)["PoolName"].KV = "kv"
     for package in ("sglang", "sglang.srt", "sglang.srt.mem_cache"):
         sys.modules[package] = types.ModuleType(package)
     sys.modules[storage_name] = storage
@@ -38,101 +38,98 @@ _stub_imports()
 import shared_ram_hicache as srh  # noqa: E402  # pylint: disable=wrong-import-position
 
 GIB = 1024**3
-AUTO = srh._AutoSizing(  # pylint: disable=protected-access
-    headroom_gb=50, growth_gb=20, step_gb=16, min_gb=64, run_id="run-b"
-)
+
+# pylint: disable=protected-access
 
 
-def _coordinate(shm_dir: str, free_gib: float) -> dict[str, Any]:
-    """Size L3 for TP8 as one rank would, with ``free_gib`` cgroup free RAM."""
-    with mock.patch.object(srh, "_cgroup_free_bytes", return_value=int(free_gib * GIB)):
-        sizes, _ = srh._coordinate_l3_sizes(  # pylint: disable=protected-access
-            shm_dir, AUTO, 8
+class FixedSizeTests(unittest.TestCase):
+    """Check the TP8 budgets passed by dsctl.sh for the GLM profile."""
+
+    def setUp(self) -> None:
+        self.config = types.SimpleNamespace(
+            model_name="glm",
+            dp_rank=0,
+            tp_rank=0,
+            tp_size=8,
+            extra_config={
+                "max_memory_gb": 200,
+                "extra_shared_memory_gb": 48,
+                "rank_local_memory_gb": 27,
+                "headroom_gb": 50,
+            },
         )
-    return sizes
 
+    def test_fixed_sizes(self) -> None:
+        """The three pools total 464 GiB before headroom."""
+        options = srh._parse_options(self.config)
+        self.assertEqual(options.max_memory_bytes, 200 * GIB)
+        self.assertEqual(options.extra_shared_bytes, 48 * GIB)
+        self.assertEqual(options.rank_local_bytes, 27 * GIB)
+        self.assertEqual(options.headroom_bytes, 50 * GIB)
+        del self.config.extra_config["headroom_gb"]
+        self.assertEqual(srh._parse_options(self.config).headroom_bytes, 0)
 
-def _write_previous(shm_dir: str, total_gb: int) -> None:
-    """Leave the sizes file of an earlier run in ``shm_dir``."""
-    previous = {"run_id": "run-a", "total_gb": total_gb}
-    Path(shm_dir).mkdir(parents=True, exist_ok=True)
-    Path(shm_dir, "l3-sizes.json").write_text(json.dumps(previous), encoding="utf-8")
-
-
-class MathTests(unittest.TestCase):
-    """Check the split and bound arithmetic."""
-
-    def test_split_matches_dsctl(self) -> None:
-        """551 GiB on TP8 gives the earlier fixed 230, 57 and 33."""
-        split = srh._split_l3_gib(551, 8)  # pylint: disable=protected-access
-        self.assertEqual(split, (230, 57, 33))
-
-    def test_bound_rounds_down_to_step(self) -> None:
-        """300 GiB free less 70 GiB is 230, which rounds down to 224."""
-        bound = srh._l3_bound_gib(300 * GIB + 5, AUTO)  # pylint: disable=protected-access
-        self.assertEqual(bound, 224)
+    def test_size_keys_required(self) -> None:
+        """Each pool needs an explicit budget."""
+        for key in ("max_memory_gb", "extra_shared_memory_gb", "rank_local_memory_gb"):
+            with self.subTest(key=key), mock.patch.dict(self.config.extra_config):
+                del self.config.extra_config[key]
+                with self.assertRaisesRegex(KeyError, key):
+                    srh._parse_options(self.config)
 
     def test_headroom_guard(self) -> None:
         """A need that fits only by eating the headroom is refused."""
-        check = srh._check_capacity  # pylint: disable=protected-access
+        check = srh._check_capacity
         check("pool", 10 * GIB, 60 * GIB, "max_memory_gb", 50 * GIB)
         with self.assertRaisesRegex(RuntimeError, "kept back as headroom"):
             check("pool", 11 * GIB, 60 * GIB, "max_memory_gb", 50 * GIB)
 
-
-class CoordinationTests(unittest.TestCase):
-    """Check that ranks agree and that restarts reuse or shrink L3."""
-
-    def setUp(self) -> None:
-        self._tmp = tempfile.TemporaryDirectory()  # pylint: disable=consider-using-with
-        self.shm_dir = str(Path(self._tmp.name, "shm"))
-
-    def tearDown(self) -> None:
-        self._tmp.cleanup()
-
-    def test_ranks_share_sizes(self) -> None:
-        """A second rank reads the first rank's sizes even if free RAM moved."""
-        first = _coordinate(self.shm_dir, 700)
-        second = _coordinate(self.shm_dir, 400)
-        self.assertEqual(first, second)
-        self.assertEqual(first["total_gb"], 624)
-        self.assertFalse(first["reused"])
-
-    def test_new_run_reuses_fitting_total(self) -> None:
-        """A new run keeps the earlier total when it still fits."""
-        _write_previous(self.shm_dir, 400)
-        sizes = _coordinate(self.shm_dir, 700)
-        self.assertEqual(sizes["total_gb"], 400)
-        self.assertTrue(sizes["reused"])
-        self.assertEqual(sizes["reused_from"], "run-a")
-
-    def test_new_run_shrinks_when_total_no_longer_fits(self) -> None:
-        """A new run shrinks L3 to the bound when the earlier total is too big."""
-        _write_previous(self.shm_dir, 800)
-        sizes = _coordinate(self.shm_dir, 700)
-        self.assertEqual(sizes["total_gb"], 624)
-        self.assertFalse(sizes["reused"])
-        kv_gb, extra_gb, rank_gb = (
-            sizes["max_memory_gb"],
-            sizes["extra_shared_memory_gb"],
-            sizes["rank_local_memory_gb"],
-        )
-        self.assertEqual(kv_gb + extra_gb + 8 * rank_gb, 624)
-
-    def test_below_min_raises(self) -> None:
-        """Too little free RAM for min_gb fails startup."""
-        with self.assertRaisesRegex(RuntimeError, "below min_gb"):
-            _coordinate(self.shm_dir, 120)
-
-    def test_no_cgroup_limit_raises(self) -> None:
-        """Without a cgroup limit the operator must pass fixed sizes."""
+    def test_reserve_host_ram(self) -> None:
+        """Count shared RAM once and local RAM per rank, keeping 50 GiB free."""
         with (
-            mock.patch.object(srh, "_cgroup_free_bytes", return_value=None),
-            self.assertRaisesRegex(RuntimeError, "L3_GIB"),
+            closing(srh.SharedRAMHiCache(self.config)) as cache,
+            mock.patch.object(sys, "platform", "linux"),
+            mock.patch.object(
+                srh, "_cgroup_free_bytes", return_value=514 * GIB - 1
+            ) as free,
+            mock.patch.object(srh, "_mem_available_bytes", return_value=800 * GIB),
         ):
-            srh._coordinate_l3_sizes(  # pylint: disable=protected-access
-                self.shm_dir, AUTO, 8
-            )
+            cache._reserve_host_ram("kv", 200 * GIB, 0)
+            cache._reserve_host_ram("indexer", 48 * GIB, 0)
+            with self.assertRaisesRegex(
+                RuntimeError, "464.0 GiB.*50.0 GiB.*lower rank_local_memory_gb"
+            ):
+                cache._reserve_host_ram("mamba", 0, 27 * GIB)
+            free.return_value = 514 * GIB
+            cache._reserve_host_ram("mamba", 0, 27 * GIB)
+
+    def test_host_fallback(self) -> None:
+        """Without a cgroup limit the same headroom applies to MemAvailable."""
+        with (
+            closing(srh.SharedRAMHiCache(self.config)) as cache,
+            mock.patch.object(sys, "platform", "linux"),
+            mock.patch.object(srh, "_cgroup_free_bytes", return_value=None),
+            mock.patch.object(srh, "_mem_available_bytes", return_value=249 * GIB),
+            self.assertRaisesRegex(RuntimeError, "lower max_memory_gb"),
+        ):
+            cache._reserve_host_ram("kv", 200 * GIB, 0)
+
+
+class ArenaTests(unittest.TestCase):
+    """Check reuse of the shared arena files."""
+
+    def test_reopen(self) -> None:
+        """Pages survive a reopen at the same size and expire on resize."""
+        page = ctypes.create_string_buffer(b"data")
+        dest = ctypes.create_string_buffer(4)
+        with tempfile.TemporaryDirectory() as path:
+            with closing(srh._SharedMmapArena(path, "kv", 16, 4)) as arena:
+                self.assertTrue(arena.write_from("key", ctypes.addressof(page), 4))
+            with closing(srh._SharedMmapArena(path, "kv", 16, 4)) as arena:
+                self.assertTrue(arena.read_into("key", ctypes.addressof(dest), 4))
+                self.assertEqual(dest.raw, b"data")
+            with closing(srh._SharedMmapArena(path, "kv", 32, 4)) as arena:
+                self.assertFalse(arena.contains("key"))
 
 
 if __name__ == "__main__":

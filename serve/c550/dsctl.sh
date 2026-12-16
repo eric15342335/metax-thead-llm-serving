@@ -105,7 +105,7 @@ load_profile() {
     : "${GPU_MEM_UTIL:=0.85}" "${PORT:=8000}" "${EXTRA_ARGS:=}" "${EXTRA_ENV:=}" "${START_TIMEOUT:=1200}"
     : "${REVISION:=}" "${DOWNLOAD_ROUNDS:=20}"
     : "${REQUEST_LOG:=3}"
-    : "${L3_GIB:=}" "${L3_HEADROOM_GIB:=50}" "${L3_MIN_GIB:=64}" "${L3_GROWTH_GIB:=16}" "${L3_STEP_GIB:=16}"
+    : "${L3_GIB:=}" "${L3_HEADROOM_GIB:=50}"
     [[ $REQUEST_LOG =~ ^[0-3]$ ]] || die "REQUEST_LOG must be 0 (off) to 3, got $REQUEST_LOG"
     : "${NUM_GPUS:=8}" "${OUTPUT_PATH:=/root/$MODEL-out}"
     : "${TEST_SHORT_EDGE:=768}" "${TEST_DURATION:=4.0}" "${GEN_TIMEOUT:=3600}"
@@ -153,32 +153,18 @@ ready_stage() {
 }
 
 # Sizes the SharedRAMHiCache L3 so that, with every RAM copy staged and L2 and L3 full, about
-# L3_HEADROOM_GIB of the cgroup's memory.max stays free (AGENTS.md). Sets L3_SIZES, the keys for
-# @L3_SIZES@, and L3_LINE. By default the plugin sizes L3 itself once SGLang has loaded, logging
-# "L3 sized at", from the cgroup's free memory, in whole GiB:
-#   L3 = floor((free - L3_HEADROOM_GIB - L3_GROWTH_GIB) / L3_STEP_GIB) * L3_STEP_GIB
-# run_id is this start's stamp. L3_GIB fixes the total instead. The total is
+# L3_HEADROOM_GIB of the cgroup's memory.max stays free (AGENTS.md); the plugin keeps that much
+# back when it checks each pool against free RAM. Sets L3_SIZES, the keys for @L3_SIZES@, and
+# L3_LINE. L3_GIB is the whole L3 total, set by the profile from a measured run; it is
 # split 230:57:33 per rank (max_memory_gb, extra_shared_memory_gb, rank_local_memory_gb), each
 # rounded down, and what rounding leaves goes to max_memory_gb.
 l3_budget() {
-    local max v total why rank extra
-    for v in L3_HEADROOM_GIB L3_MIN_GIB L3_GROWTH_GIB L3_STEP_GIB; do
-        [[ ${!v} =~ ^[0-9]+$ ]] || die "$v must be a whole number of GiB, got ${!v}"
-    done
-    if [ -n "$L3_GIB" ]; then
-        [[ $L3_GIB =~ ^[0-9]+$ ]] || die "L3_GIB must be a whole number of GiB, got $L3_GIB"
-        total=$L3_GIB
-        why="fixed by L3_GIB"
-    else
-        max=$(cat "$CGROUP/memory.max") || die "Cannot read $CGROUP/memory.max"
-        [[ $max =~ ^[0-9]+$ ]] || die "memory.max is $max, so L3 has no limit to fit under: set L3_GIB"
-        L3_SIZES="\"l3_auto\":{\"headroom_gb\":$L3_HEADROOM_GIB,\"growth_gb\":$L3_GROWTH_GIB,\"step_gb\":$L3_STEP_GIB,\"min_gb\":$L3_MIN_GIB,\"run_id\":\"$stamp\"}"
-        L3_LINE="L3 budget: sized at runtime: free RAM - headroom $L3_HEADROOM_GIB - growth $L3_GROWTH_GIB GiB, in $L3_STEP_GIB GiB steps"
-        log "$L3_LINE"
-        return 0
-    fi
-    [ "$total" -ge "$L3_MIN_GIB" ] ||
-        die "L3 budget $why = $total GiB, below L3_MIN_GIB=$L3_MIN_GIB. Raise L3_GIB"
+    local total why rank extra
+    [[ $L3_HEADROOM_GIB =~ ^[0-9]+$ ]] ||
+        die "L3_HEADROOM_GIB must be a whole number of GiB, got $L3_HEADROOM_GIB"
+    [[ $L3_GIB =~ ^[0-9]+$ ]] || die "$MODEL.env must set L3_GIB, the L3 total in whole GiB, got '$L3_GIB'"
+    total=$L3_GIB
+    why="fixed by L3_GIB"
     rank=$((total * 33 / (287 + 33 * NUM_GPUS)))
     extra=$((total * 57 / (287 + 33 * NUM_GPUS)))
     L3_SIZES="\"max_memory_gb\":$((total - extra - NUM_GPUS * rank)),\"extra_shared_memory_gb\":$extra,\"rank_local_memory_gb\":$rank,\"headroom_gb\":$L3_HEADROOM_GIB"
@@ -690,8 +676,7 @@ Model:    NAME, or MODEL=NAME in front, reads models/NAME.env; without either, D
 Settings: MAX_MODEL_LEN MAX_NUM_SEQS=4 MAX_BATCHED_TOKENS=4096 GPU_MEM_UTIL=0.85 PORT=8000 EXTRA_ARGS= EXTRA_ENV=
           NUM_GPUS=8 REVISION (download) DOWNLOAD_ROUNDS=20
 SGLang:   REQUEST_LOG=3 (0 = off; encrypted when server.env sets LOG_ARCHIVE_KEY)
-          L3_GIB (fixed L3 total; default sized at runtime from free RAM) L3_HEADROOM_GIB=50 L3_MIN_GIB=64
-          L3_GROWTH_GIB=16 L3_STEP_GIB=16
+          L3_GIB (L3 total in GiB, from the profile) L3_HEADROOM_GIB=50
 Video:    OUTPUT_PATH TEST_SHORT_EDGE=768 TEST_DURATION=4.0
 Example:  MAX_NUM_SEQS=32 ./dsctl.sh start deepseek-v4-flash-0731-w8a8
           NUM_GPUS=4 ./dsctl.sh start minimax-h3-fl2va && ./dsctl.sh test minimax-h3-fl2va
