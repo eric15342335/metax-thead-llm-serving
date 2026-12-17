@@ -174,6 +174,20 @@ deploy wait
 check "wait blocks until the slow deploy ends, then prints its summary" \
     "$rc $(($(grep -c '^STEP [1-6] [a-zA-Z-]*: OK (' <<< "$out") + (SECONDS - t >= 3))) $(tail -n 1 <<< "$out")" "0 7 EXIT=0"
 wait
+check "a finished deploy leaves no lock" "$(ls -A "$w/.cache/deploy/1" | grep -c '^\.lock$')" 0
+
+fresh together
+for i in 1 2 3; do
+    (cd "$w" && FAKE_FS=$fs FAKE_START_SECONDS=3 PATH=$r/bin:$PATH SSH=ssh PORT=1 bash serve/c550/deploy.sh --no-embed) > "$w/together$i.txt" 2>&1 &
+done
+wait
+check "of deploys started together exactly one runs" "$(cat "$w"/together*.txt | grep -c 'already running')" 2
+
+fresh stale
+mkdir -p "$w/.cache/deploy/1/.lock"
+echo 999999 > "$w/.cache/deploy/1/.lock/pid"
+deploy --no-embed
+check "a lock left by a dead deploy is taken over" "$rc $(grep -c 'already running' <<< "$out")" "0 0"
 
 if [ "$fails" -ne 0 ]; then
     echo "$fails check(s) failed; files in $r"

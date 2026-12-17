@@ -207,13 +207,19 @@ esac
 [[ $PORT =~ ^[0-9]+$ ]] || die "Set PORT to the instance's current SSH port; it changes whenever the instance restarts"
 [ -n "$SERVER" ] || die "Set SERVER=user@host in server.env (copy server.env.example)"
 mkdir -p "$out"
-pid=$(sed -n '1s/^RUNNING pid=\([0-9]*\).*/\1/p' "$latest" 2> /dev/null || true)
-if [ -n "$pid" ] && ! grep -q '^EXIT=' "$latest" && kill -0 "$pid" 2> /dev/null; then
-    die "A deploy is already running (PID $pid). Wait for it: PORT=$PORT serve/c550/deploy.sh wait"
-fi
+# mkdir is atomic, so of two deploys started together only one gets the lock (no flock in Git Bash).
+# A lock whose owner died without its EXIT trap is stale and is taken over.
+until mkdir "$out/.lock" 2> /dev/null; do
+    pid=$(cat "$out/.lock/pid" 2> /dev/null || true)
+    if [ -z "$pid" ] || kill -0 "$pid" 2> /dev/null; then
+        die "A deploy is already running (PID ${pid:-starting}). Wait for it: PORT=$PORT serve/c550/deploy.sh wait"
+    fi
+    rm -rf "$out/.lock"
+done
+echo $$ > "$out/.lock/pid"
 progress=$out/$(date +%Y%m%d-%H%M%S).log
 echo "RUNNING pid=$$ log=$progress" > "$latest"
-trap 'code=$?; echo "EXIT=$code" >> "$latest"; log "EXIT=$code; summary in $latest"' EXIT
+trap 'code=$?; echo "EXIT=$code" >> "$latest"; rm -rf "$out/.lock"; log "EXIT=$code; summary in $latest"' EXIT
 exec > >(tee -a "$progress") 2>&1
 
 step 1 preflight "the lines above" preflight
