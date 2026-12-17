@@ -13,7 +13,6 @@ import shutil
 import struct
 import tempfile
 import threading
-import time
 import unittest
 from collections.abc import Iterator, Mapping
 from concurrent.futures import CancelledError
@@ -1103,7 +1102,24 @@ class PlanTests(unittest.TestCase):
 
     def test_budget_order(self) -> None:
         """A later, smaller request waits behind an earlier one that does not fit."""
-        budget = conv.Budget(10)
+        entered = threading.Condition()
+        waiting = [0]
+
+        class Counting(threading.Condition):
+            """A Condition that counts the threads blocked in wait."""
+
+            def wait(self, timeout: float | None = None) -> bool:
+                with entered:
+                    waiting[0] += 1
+                    entered.notify_all()
+                try:
+                    return super().wait(timeout)
+                finally:
+                    with entered:
+                        waiting[0] -= 1
+
+        with mock.patch("threading.Condition", Counting):
+            budget = conv.Budget(10)
         budget.take(6)
         order: list[str] = []
 
@@ -1111,18 +1127,19 @@ class PlanTests(unittest.TestCase):
             budget.take(amount)
             order.append(name)
 
-        waiters = budget._changed._waiters  # type: ignore[attr-defined]  # pylint: disable=protected-access
-        for count, name, amount in ((1, "big", 6), (2, "small", 1)):
-            threading.Thread(target=take, args=(name, amount), daemon=True).start()
-            deadline = time.monotonic() + 5
-            while len(waiters) < count and time.monotonic() < deadline:
-                time.sleep(0.001)
+        threads: list[threading.Thread] = []
+        for name, amount in (("big", 6), ("small", 1)):
+            threads.append(
+                threading.Thread(target=take, args=(name, amount), daemon=True)
+            )
+            threads[-1].start()
+            with entered:
+                entered.wait_for(lambda: waiting[0] >= len(threads), timeout=5)
         # Four bytes are free, but the small request waits behind the big one.
-        self.assertEqual((len(waiters), order), (2, []))
+        self.assertEqual((waiting[0], order), (2, []))
         budget.give(6)
-        deadline = time.monotonic() + 5
-        while len(order) < 2 and time.monotonic() < deadline:
-            time.sleep(0.001)
+        for thread in threads:
+            thread.join(timeout=5)
         self.assertEqual((sorted(order), budget.free), (["big", "small"], 3))
 
     def test_stopped_shard(self) -> None:
