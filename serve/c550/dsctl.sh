@@ -105,7 +105,7 @@ load_profile() {
     case $STATUS in validated | experimental | download-only) ;; *) die "STATUS in $profile must be validated, experimental or download-only" ;; esac
     : "${MAX_MODEL_LEN:=}" "${MAX_NUM_SEQS:=4}" "${MAX_BATCHED_TOKENS:=4096}"
     : "${GPU_MEM_UTIL:=0.85}" "${PORT:=8000}" "${EXTRA_ARGS:=}" "${EXTRA_ENV:=}" "${START_TIMEOUT:=1200}"
-    : "${REVISION:=}" "${DOWNLOAD_ROUNDS:=20}"
+    : "${REVISION:=}" "${DOWNLOAD_ROUNDS:=20}" "${DOWNLOAD_WORKERS:=4}"
     : "${REQUEST_LOG:=3}"
     : "${L3_GIB:=}" "${L3_HEADROOM_GIB:=50}"
     [[ $REQUEST_LOG =~ ^[0-3]$ ]] || die "REQUEST_LOG must be 0 (off) to 3, got $REQUEST_LOG"
@@ -266,7 +266,7 @@ cmd_download() {
     dlog=$BASE/logs/download-$MODEL-$stamp.log
     launch "$DOWNLOAD_SESSION" "$dlog" env -u http_proxy -u https_proxy -u all_proxy -u HTTP_PROXY \
         -u HTTPS_PROXY -u ALL_PROXY "${proxy[@]}" MODEL="$MODEL" REVISION="$REVISION" \
-        DOWNLOAD_ROUNDS="$DOWNLOAD_ROUNDS" bash "$BASE/dsctl.sh" fetch
+        DOWNLOAD_ROUNDS="$DOWNLOAD_ROUNDS" DOWNLOAD_WORKERS="$DOWNLOAD_WORKERS" bash "$BASE/dsctl.sh" fetch
     log "Downloading $REPO at $REVISION into $SRC in the background (about 17 h per 300 GB)"
     log "Watch: tail -f $dlog   After any stop, run ./dsctl.sh download again; it resumes"
 }
@@ -292,7 +292,7 @@ cmd_fetch() {
         log "Round $round of $DOWNLOAD_ROUNDS: modelscope-hub $MS_HUB_VERSION, $REPO at $REVISION${listed:+, only $listed}"
         rc=0
         PYTHONPATH=$MS_HUB "$PYTHON" -u -m modelscope_hub.cli.main download "$REPO" \
-            --revision "$REVISION" --local-dir "$SRC" --max-workers 4 "${include[@]}" || rc=$?
+            --revision "$REVISION" --local-dir "$SRC" --max-workers "$DOWNLOAD_WORKERS" "${include[@]}" || rc=$?
         if [ "$rc" -eq 0 ]; then
             printf '{"repo": "%s", "revision": "%s", "include": [%s], "tool": "modelscope-hub %s", "finished": "%s"}\n' \
                 "$REPO" "$REVISION" "$listed" "$MS_HUB_VERSION" "$(date -Is)" > "$SRC/.download/complete.json"
@@ -709,7 +709,7 @@ Usage: ./dsctl.sh COMMAND [NAME]
   logs      follow the newest server log
 Model:    NAME, or MODEL=NAME in front, reads models/NAME.env; without either, DEFAULT_MODEL from server.env
 Settings: MAX_MODEL_LEN MAX_NUM_SEQS=4 MAX_BATCHED_TOKENS=4096 GPU_MEM_UTIL=0.85 PORT=8000 EXTRA_ARGS= EXTRA_ENV=
-          NUM_GPUS=8 REVISION (download) DOWNLOAD_ROUNDS=20
+          NUM_GPUS=8 REVISION (download) DOWNLOAD_ROUNDS=20 DOWNLOAD_WORKERS=4
 SGLang:   REQUEST_LOG=3 (0 = off; encrypted when server.env sets LOG_ARCHIVE_KEY)
           L3_GIB (L3 total in GiB, from the profile) L3_HEADROOM_GIB=50
 Video:    OUTPUT_PATH TEST_SHORT_EDGE=768 TEST_DURATION=4.0
