@@ -30,17 +30,16 @@ if (-not (Test-Path $envFile)) {
     throw "Missing $envFile (copy server.env.example to server.env)"
 }
 
+$bash = 'C:\Program Files\Git\bin\bash.exe'
+# Bash sources server.env here too, so both paths read the same values.
 $cfg = @{}
-foreach ($line in Get-Content $envFile) {
-    if ($line -match '^\s*([^#=]+?)\s*=\s*(.*?)\s*$') {
-        $cfg[$matches[1]] = $matches[2].Trim('"', "'")
-    }
+foreach ($name in @('SERVER')) {
+    $cfg[$name] = & $bash -c 'set -a; . "$1"; printf "%s" "${!2}"' _ ($envFile -replace '\\', '/') $name
 }
 
 $joined = ($Cmd -join ' ').Trim()
 
 if ($b) {
-    $bash = 'C:\Program Files\Git\bin\bash.exe'
     & $bash -c "set -a; source '$($envFile -replace '\\', '/')'; set +a; $joined"
     exit $LASTEXITCODE
 }
