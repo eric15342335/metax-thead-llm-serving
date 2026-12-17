@@ -429,7 +429,7 @@ command mkdir "$SRC/.download"
 cmd_download > /dev/null
 mapfile -d '' new < "$BASE/launch.txt"
 check "download command" "${new[*]}" \
-    "env -u http_proxy -u https_proxy -u all_proxy -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY http_proxy=http://127.0.0.1:3128 https_proxy=http://127.0.0.1:3128 MODEL=$MODEL REVISION=$REVISION DOWNLOAD_ROUNDS=3 DOWNLOAD_WORKERS=4 bash $BASE/dsctl.sh fetch"
+    "env -u http_proxy -u https_proxy -u all_proxy -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY http_proxy=http://127.0.0.1:3128 https_proxy=http://127.0.0.1:3128 MODEL=$MODEL REVISION=$REVISION DOWNLOAD_ROUNDS=3 DOWNLOAD_WORKERS=4 DOWNLOAD_STALL_SECONDS=600 bash $BASE/dsctl.sh fetch"
 
 # fetch: the image's own older ms-hub is ignored and the pinned one installed; ms-hub fails once,
 # then succeeds; the receipt follows the success only.
