@@ -15,7 +15,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 diff=$here/${name##*/}
 [ -f "$diff" ] || { echo "No such patch: $diff" >&2; exit 1; }
 # Every patch is cut against one wheel. A different build needs the hunks replaced by hand, not
-# fuzzed into place, which is why --fuzz=0 is used below. A patch names its wheel in a
+# fuzzed into place, which is why the hunks must match exactly. A patch names its wheel in a
 # "sglang-version:" line in its header; the three cut against 0.5.19 predate that line.
 want=$(sed -n '/^--- /q; s/^sglang-version: //p' "$diff")
 want=${want:-0.5.19+512ddff883.maca3.10.1.13}
@@ -27,18 +27,9 @@ if [ "$have" != "$want" ]; then
 fi
 cd "$("$python" -c 'import pathlib, sglang; print(pathlib.Path(sglang.__file__).parent.parent)')"
 files=$(sed -n 's|^+++ b/||p' "$diff")
-input=$diff
-binary=()
-# Some wheel files have CRLF line endings (the 1.0.0 qsa/mqa.py does), which LF hunks never match.
-# patch strips CRs from a patch unless --binary, so give it a CRLF copy with --binary.
-if grep -q $'\r$' $files 2> /dev/null; then
-    input=$(mktemp)
-    trap 'rm -f "$input"' EXIT
-    sed 's/\r*$/\r/' "$diff" > "$input"
-    binary=(--binary)
-fi
-# A reverse apply that would succeed means the patched text is present.
-if patch -p1 -R --dry-run --fuzz=0 --force "${binary[@]}" < "$input" > /dev/null 2>&1; then
+# Some wheel files have CRLF line endings (the 1.0.0 qsa/mqa.py does); --ignore-whitespace
+# lets LF hunks match them. A reverse apply that would succeed means the patched text is present.
+if git apply -R --check --ignore-whitespace "$diff" > /dev/null 2>&1; then
     echo "APPLIED ${name##*/}"
     exit 0
 fi
@@ -46,7 +37,7 @@ if [ "$check" = 1 ]; then
     echo "NOT APPLIED ${name##*/}"
     exit 1
 fi
-patch -p1 -b --fuzz=0 "${binary[@]}" < "$input"
+git apply --ignore-whitespace "$diff"
 # Syntax-check what the patch touched; importing the engine needs the devices.
 "$python" -m py_compile $files
 echo "APPLIED ${name##*/}"
