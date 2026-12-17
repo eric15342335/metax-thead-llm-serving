@@ -460,6 +460,8 @@ cmd_start() {
         cmd_stage
         dir=$(ready_stage) || die "No READY RAM stage"
     fi
+    # SGLang's default sampling comes from generation_config.json in the model folder (--sampling-defaults model).
+    [ -z "${SAMPLING_DEFAULTS:-}" ] || printf '%s\n' "$SAMPLING_DEFAULTS" > "$dir/generation_config.json"
     stamp=$(date +%Y%m%d-%H%M%S)
     vlog=$BASE/logs/$ENGINE-$stamp.log
     mkdir -p /root/.cache/{tmp,huggingface,torchinductor,triton,cuda,tilelang}
