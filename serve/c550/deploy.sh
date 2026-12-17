@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploy the standard GLM-5.3-Flash server and the embedding server on a C550 instance. Run on the PC
+# Deploy the standard DeepSeek V4.1 Flash server (PROFILE=... picks another) and the embedding server on a C550 instance. Run on the PC
 # in Git Bash, once, then wait once; every step is idempotent, so a rerun continues:
 #   PORT=<ssh-port> serve/c550/deploy.sh [--no-embed]
 #   PORT=<ssh-port> serve/c550/deploy.sh wait   blocks up to 9 min until the deploy ends, then prints its summary
@@ -15,7 +15,7 @@ here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 ws=$(cd "$here/../.." && pwd)
 # shellcheck source=../../lib/xfer.sh
 . "$ws/lib/xfer.sh"
-PROFILE=${PROFILE:-glm-5.3-flash-w8a8-int8-v3-sglang}
+PROFILE=${PROFILE:-deepseek-v4.1-flash-1214-w4a8}
 out=$ws/.cache/deploy/${PORT:-}
 latest=$out/latest.txt
 

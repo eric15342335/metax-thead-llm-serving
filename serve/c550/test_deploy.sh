@@ -8,6 +8,8 @@
 #   bash serve/c550/test_deploy.sh
 # Writes only under .cache/quality/deploy-tests/; removes nothing.
 set -euo pipefail
+# The scenarios below check the GLM path; deploy.sh now defaults to DeepSeek V4.1.
+export PROFILE=glm-5.3-flash-w8a8-int8-v3-sglang
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 r=$PWD/.cache/quality/deploy-tests/$(date +%Y%m%d-%H%M%S)-$$
 mkdir -p "$r/bin" "$r/fake"
