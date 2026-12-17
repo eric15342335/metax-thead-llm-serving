@@ -18,6 +18,7 @@ BASE=$PWD/.cache/quality/dsctl-tests/$(date +%Y%m%d-%H%M%S)-$$
 STAGER=$here/../../lib/ram_stage.py
 eval "real_$(declare -f cmd_stage)" # kept for the RECURSIVE check; the start checks stub cmd_stage out
 mkdir -p "$BASE/models" "$BASE/runtimes" "$BASE/logs" "$BASE/patches"
+: > "$BASE/patches/apply.sh" # cmd_start runs it; tests below replace it
 cp "$here"/models/*.env "$BASE/models/"
 cp "$here"/runtimes/*.env "$BASE/runtimes/"
 cat > "$BASE/models/fixture.env" << 'EOF'
@@ -61,6 +62,35 @@ echo 'ENGINE=tgi
 SRC=/root/fixture-src' > "$BASE/models/badengine.env"
 echo 'SRC=/root/fixture-src' > "$BASE/models/nostatus.env"
 echo '{"allow_inference": true}' > "$BASE/control.json"
+# dsctl.sh parses JSON with jq (server-packages.sh installs it on the servers). Without jq here, a
+# stand-in covers the filters dsctl.sh uses: paths, "// empty", "== true" with -e, and {k: path} objects.
+command -v jq > /dev/null || jq() {
+    command python -c '
+import json, re, sys
+args = sys.argv[1:]
+f = [a for a in args if not a.startswith("-")][0]
+def get(d, p):
+    for k, i in re.findall(r"\.(\w+)|\[(\d+)\]", p):
+        d = d.get(k) if k and isinstance(d, dict) else d[int(i)] if i and isinstance(d, list) and int(i) < len(d) else None
+    return d
+try:
+    d = json.loads(open(args[-1]).read() if len(args) > 1 and not args[-1].startswith("-") and args[-1] != f else sys.stdin.read())
+except ValueError:
+    sys.exit(5)
+if f.startswith("{"):
+    vals = [{k: get(d, p) for k, p in re.findall(r"(\w+): *([^,}]+)", f)}]
+else:
+    vals = []
+    for t in f.split(","):
+        p, empty, eq = t.split("//")[0].split("==")[0].strip(), "// empty" in t, "== true" in t
+        v = get(d, p) is True if eq else get(d, p)
+        if not (v is None and empty):
+            vals.append(v)
+for v in vals:
+    print(v if "-r" in args and isinstance(v, str) else json.dumps(v, separators=(",", ":")))
+sys.exit(1 if "-e" in args and (not vals or vals[-1] in (None, False)) else 0)
+' "$@"
+}
 fails=0
 
 check() {
@@ -358,12 +388,22 @@ check "activate script sourced" "${new[2]}" '. "$0/activate" && exec "$@"'
 api() { if [ "$1" = /v1/models ]; then echo '{"data":[{"id":"fixture"}]}'; fi; }
 curl() {
     printf '%s' "${@: -1}" > "$BASE/body.json"
-    echo '{"content":"258"}'
+    echo '{"choices":[{"message":{"content":"258"},"finish_reason":"stop"}],"usage":{"completion_tokens":3}}'
 }
 (cmd_test) > /dev/null
 body=$(cat "$BASE/body.json")
 check "test request names MODEL and adds TEST_KWARGS" \
     "${body:0:29} ${body: -32}" '{"model":"fixture","messages" ,"chat_template_kwargs":{"x":1}}'
+check "test prints the answer, finish reason and token count from the JSON reply" \
+    "$(cmd_test 2> /dev/null | grep "^{")" '{"content":"258","finish_reason":"stop","completion_tokens":3}'
+check "status reads the served model and max_model_len from JSON" \
+    "$(api() { echo '{"data": [{"id": "fixture", "max_model_len": 1000}]}'; } && served_model) $(api() { echo '{"data": [{"id": "fixture", "max_model_len": 1000}]}'; } && cmd_status 2> /dev/null | grep -oE '"max_model_len":[0-9]+')" \
+    'fixture "max_model_len":1000'
+gate() { printf '%s' "$1" > "$BASE/control.json" && (load_profile && DRY_RUN=1 && cmd_start) > /dev/null 2>&1 && echo pass || echo refused; }
+check "allow_inference passes only when it is exactly true in valid JSON" \
+    "$(gate '{"allow_inference": true}') $(gate '{"allow_inference":"true"}') $(gate '{"allow_inference": false}') $(gate '{"allow_inference": true')" \
+    "pass refused refused refused"
+echo '{"allow_inference": true}' > "$BASE/control.json"
 
 # download: the refusals, then the command handed to launch, with DOWNLOAD_PROXY listening.
 launch() {

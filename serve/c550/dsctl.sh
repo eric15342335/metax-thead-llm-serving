@@ -174,7 +174,7 @@ l3_budget() {
     log "$L3_LINE"
 }
 
-served_model() { api /v1/models 2>/dev/null | grep -oE '"id":"[^"]*"' | head -n 1 | cut -d'"' -f4 || true; }
+served_model() { api /v1/models 2>/dev/null | jq -r '.data[0].id // empty' 2>/dev/null || true; }
 
 # Live server processes: vLLM API servers (comm "vllm") plus engine/worker processes, or SGLang's
 # launcher plus its children, which retitle themselves sglang::scheduler_TP0, sglang::detoken...
@@ -216,7 +216,7 @@ cmd_status() {
     done < <(keepers)
     echo "== ${ENGINE:-Model} server (port $PORT)"
     if api /health >/dev/null 2>&1; then
-        echo "UP: http://127.0.0.1:$PORT/v1  model=$(served_model)  $(api /v1/models | grep -oE '"max_model_len":[0-9]+' || true)"
+        echo "UP: http://127.0.0.1:$PORT/v1  model=$(served_model)  $(m=$(api /v1/models | jq -r '.data[0].max_model_len // empty' 2>/dev/null) || true; echo "${m:+\"max_model_len\":$m}")"
         api /metrics | grep -E '^(vllm:num_requests_(running|waiting)|sglang:num_(running|queue)_reqs)' || true
     elif [ -n "$(server_pids)" ]; then
         echo "STARTING or UNHEALTHY: server processes exist but /health fails. Next: ./dsctl.sh logs"
@@ -389,7 +389,7 @@ cmd_start() {
     [ "$STATUS" != download-only ] || die "$MODEL is download-only: it has no tested serving settings. Profiles: ./dsctl.sh list"
     [ "$STATUS" != experimental ] || log "WARNING: $MODEL has not been started and tested through dsctl.sh yet"
     [ -r "$BASE/control.json" ] || die "Missing $BASE/control.json; run bootstrap.sh from the PC"
-    grep -q '"allow_inference": *true' "$BASE/control.json" ||
+    jq -e '.allow_inference == true' "$BASE/control.json" > /dev/null 2>&1 ||
         die "Inference disabled: set allow_inference to true in $BASE/control.json"
     # A dry run only prints the command, so a server that is already up does not stop it.
     if [ -z "$DRY_RUN" ]; then
@@ -617,18 +617,18 @@ cmd_test_diffusion() {
         -H 'Content-Type: application/json' \
         -d "{\"task\":\"t2va\",\"conditions\":[],\"target\":{\"short_edge\":$TEST_SHORT_EDGE,\"aspect_ratio\":\"16:9\",\"duration_seconds\":$TEST_DURATION},\"prompt\":\"A golden retriever runs along a beach at sunset, waves crashing, barking happily.\",\"seed\":42}") ||
         die "The server rejected the request; see ./dsctl.sh logs"
-    id=$(grep -oE '"id": *"[^"]*"' <<< "$job" | head -n 1 | cut -d'"' -f4) || true
+    id=$(jq -r '.id // empty' <<< "$job" 2>/dev/null) || true
     [ -n "$id" ] || die "No job id in the reply: ${job:0:200}"
     log "Job $id; polling every 10s for up to ${GEN_TIMEOUT}s"
     while :; do
         # Not api(): its 5s budget expires while the server is busy denoising.
         if job=$(curl --noproxy '*' -fsS --max-time 30 "http://127.0.0.1:$PORT/v1/videos/$id"); then
             misses=0
-            status=$(grep -oE '"status": *"[^"]*"' <<< "$job" | head -n 1 | cut -d'"' -f4) || true
+            status=$(jq -r '.status // empty' <<< "$job" 2>/dev/null) || true
             # Anything but a terminal status means keep waiting; GEN_TIMEOUT bounds it either way.
             case $status in
                 completed) break ;;
-                failed | cancelled | error) die "Job $id $status: $(grep -oE '"error":.{0,300}' <<< "$job" || true). Next: ./dsctl.sh logs" ;;
+                failed | cancelled | error) die "Job $id $status: $(jq -c '.error // empty' <<< "$job" 2>/dev/null | head -c 300 || true). Next: ./dsctl.sh logs" ;;
             esac
         else
             misses=$((misses + 1))
@@ -640,8 +640,8 @@ cmd_test_diffusion() {
         sleep 10
         waited=$((waited + 10))
     done
-    log "Completed in $(grep -oE '"inference_time_s":[0-9.]+' <<< "$job" | cut -d: -f2 || true)s, peak $(grep -oE '"peak_memory_mb":[0-9.]+' <<< "$job" | cut -d: -f2 || true) MiB"
-    file=$(grep -oE '"file_path": *"[^"]*"' <<< "$job" | head -n 1 | cut -d'"' -f4) || true
+    log "Completed in $(jq -r '.inference_time_s // empty' <<< "$job" 2>/dev/null || true)s, peak $(jq -r '.peak_memory_mb // empty' <<< "$job" 2>/dev/null || true) MiB"
+    file=$(jq -r '.file_path // empty' <<< "$job" 2>/dev/null) || true
     [ -n "$file" ] || die "Job $id completed without naming an output file: ${job:0:300}"
     verify_clip "$file"
 }
@@ -660,8 +660,8 @@ cmd_test() {
     reply=$(curl --noproxy '*' -fsS --max-time 600 "http://127.0.0.1:$PORT/v1/chat/completions" \
         -H 'Content-Type: application/json' \
         -d "{\"model\":\"$SERVED\",\"messages\":[{\"role\":\"user\",\"content\":\"What is 17*23-19*7? Reply with the number only.\"}]${TEST_KWARGS:+,$TEST_KWARGS}}")
-    echo "$reply" | grep -oE '"content":"[^"]*"|"finish_reason":"[^"]*"|"completion_tokens":[0-9]+' || true
-    if echo "$reply" | grep -qE '"content":"[^"]*258'; then
+    jq -c '{content: .choices[0].message.content, finish_reason: .choices[0].finish_reason, completion_tokens: .usage.completion_tokens}' <<< "$reply" 2>/dev/null || true
+    if jq -r '.choices[0].message.content // empty' <<< "$reply" 2>/dev/null | grep -q 258; then
         log "PASS"
     else
         echo "${reply:0:800}" >&2
