@@ -15,6 +15,9 @@ Check the version before applying, and re-check it after any runtime upgrade.
 | `sglang-qwen4-moe-alias.diff` | sglang `0.5.21` | Model-support addition, not a defect fix (maintainer's call whether a wheel patch set carries a new model alias): aliases `qwen4`/`qwen4_moe` checkpoints onto the Qwen4-Exp config classes so the Qwen4-35B-A3B checkpoint serves on the `qwen3_5` stack. Verified serving at TP=2 with cuda graphs on; the file's header lists what each touched file gains |
 | `sglang-mqa-logits-cached-free-mem.diff` | sglang `0.5.21` | The DSA indexer sizes its fp32 logits scratch from `torch.cuda.mem_get_info()` alone, which ignores the memory the PyTorch caching allocator holds reserved but unused. With several long-context requests in flight the budget fell to about one row, so the indexer ran 4096 one-row chunks per layer and a 4096-token prefill chunk took 20 s instead of 0.6 s. Not applied: it counts memory the allocator cannot hand out (fragments, CUDA graph pools), and on 14 December 2026 a 480 MiB logits chunk it sized ran a C550 out of GPU memory and stopped the server. Upstream main has the same code |
 | `sglang-glm4v-cpu-jpeg-decode.diff` | sglang `1.0.0` | Every image request on a GLM-V server hangs after the first JPEG: `load_image` hands JPEG bytes to torchvision's `decode_jpeg(device="cuda")` whenever the processor's `gpu_image_decode` is true, and MACA's nvjpeg shim wedges the two multimodal preprocessing threads (31070 at 2026-12-16 00:04:17, 31009 at 01:24:39; both then timed out on a 1x1 PNG while text answered in 0.32 s). `Glm4vImageProcessor` serves `Glm5NextForConditionalGeneration` and takes the default `True`; eleven processors in the same folder already set it to `False`, DeepSeek v4.1 among them. There is no CLI flag or env var for it, so the override has to be a patch |
+| `sglang-dsv4-index-logits-int8.diff` | sglang `1.0.0` | DSv4 INT8 indexer: the decode path raises `ImportError` on `support_cvt_fp4`, which the MetaX deep_gemm build lacks, and the MaCA int8 MQA kernel scores a flattened multi-request batch against every request's kv. Listed in the DSv4 profile's `SGLANG_PATCHES` |
+| `sglang-dsv4-scoring-decode-memory.diff` | sglang `1.0.0` | DSv4 indexer memory: a 2 GiB prefill score tile that runs out of memory at 128K, a 5.91 GiB per-row slot table at 768 verify rows, and a crash when DeepGEMM schedules are row-chunked (a list handed to the kernel). Listed in `SGLANG_PATCHES` |
+| `sglang-dsv4-eager-metadata-bound.diff` | sglang `1.0.0` | DSv4 eager metadata sized to the 1,048,576-token capture bound: eager decode and verify steps allocate page tables for the whole context. Eager steps now use the live batch length; capture, replay and early verify keep the bound. Listed in `SGLANG_PATCHES` |
 | `dspark-unquantized-mtp-weights.diff` | vllm-metax-plugin | Unquantized MTP weights in DSpark checkpoints |
 
 Each patch names the wheel it was cut against in a `sglang-version:` line in its own header, and
@@ -48,9 +51,10 @@ hangs after about 250k prefill tokens. The `--check` form prints `APPLIED` or `N
 the second. The patch lives in site-packages, so rebuilding the instance drops it: apply it again
 after every rebuild.
 
-`--fuzz=0` matters, and `apply.sh` passes it. With the default fuzz of 2, hunks in this patch landed
-in the wrong functions and one was rejected silently enough to look like a success. The reverse
-dry-run is what tells a patched install from an unpatched one.
+`apply.sh` applies with `git apply`, which has no fuzz setting: every hunk must match its context
+exactly (`--ignore-whitespace` only relaxes whitespace, for the CRLF wheel files). GNU `patch` at
+`--fuzz=0` also applies all three `sglang-dsv4-*.diff` files cleanly, so a fuzzy match is not a risk
+here. The reverse dry-run is what tells a patched install from an unpatched one.
 
 Two tests cover the arithmetic the patch relies on. `python test_dcp_remap.py` checks the DCP slot
 rules and the index-K size: the virtual range tops out at `(size + page) * dcp`, so the side buffer

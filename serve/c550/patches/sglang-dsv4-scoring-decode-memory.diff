@@ -1,0 +1,154 @@
+Stop the DSv4 indexer from building per-row slot tables at full context and keep
+the INT8 MACA decode within free memory.
+
+sglang-version: 1.0.0
+
+sglang/srt/layers/attention/dsv4/v41_indexer/scoring.py, three fixes:
+
+1. Prefill score tile budget: _DEEP_GEMM_SCORE_BUDGET_BYTES goes from 2 GiB to 512 MiB.
+   At 0.76-0.82 memory fraction a 2 GiB tile ran out of memory at 128K prompts.
+2. Lazy slots on the INT8 MACA decode path: decode_scores() no longer materialises
+   slots [bs, lmax] (int64). DecodeScores carries req, req_to_token and ratio, and slots is
+   None on that path. write_decode() gathers only the k picked columns from req_to_token.
+   With 768 verify rows and a replay bound of about 1.03M tokens, the old tensor was
+   5.91 GiB: the allocation that ran out of memory.
+3. Chunked DeepGEMM schedules: when the indexer chunks its rows to fit free memory,
+   deep_gemm_metadata is a list of per-chunk plans. decode_scores() now runs one
+   int8_paged_mqa_logits call per row_chunks() slice and concatenates the scores. It was
+   passing the whole list to the kernel and failed with
+   AttributeError: 'list' object has no attribute 'is_cuda'. Checked on GPU 0: the
+   chunked result equals the unchunked result on every valid column.
+
+--- a/sglang/srt/layers/attention/dsv4/v41_indexer/scoring.py
++++ b/sglang/srt/layers/attention/dsv4/v41_indexer/scoring.py
+@@ -53,7 +53,7 @@
+ 
+ # TODO: use a per-forward mqa_logits_budget_bytes() budget that also
+ # leaves room for candidate block ids and block-selection scratch.
+-_DEEP_GEMM_SCORE_BUDGET_BYTES = 2 << 30
++_DEEP_GEMM_SCORE_BUDGET_BYTES = 512 << 20
+ 
+ 
+ class DeepGEMMDecodeData(msgspec.Struct, frozen=True):
+@@ -546,8 +546,11 @@
+     bs: int
+     lmax: int
+     lens: torch.Tensor  # [bs]
+-    slots: torch.Tensor  # [bs, lmax]
++    slots: Optional[torch.Tensor]  # [bs, lmax]; None on int8 MACA
+     scores: torch.Tensor  # [bs, lmax]
++    req: torch.Tensor
++    req_to_token: torch.Tensor
++    ratio: int
+ 
+ 
+ def prefill_requests(
+@@ -729,8 +732,6 @@
+         inputs.reset_outputs()
+         return None
+ 
+-    j = torch.arange(lmax, device=pos.device)
+-    slots = req_to_token[req[:, None], (j * ratio)[None, :]].to(torch.int64) // ratio
+     kind = dsv4_index_cache_kind()
+     if kind.is_int8 and is_maca():
+         from deep_gemm import int8_paged_mqa_logits
+@@ -750,17 +751,46 @@
+             page_size=metadata.compressed_page_size,
+         )
+ 
+-        scores = int8_paged_mqa_logits(
+-            q,
+-            kv,
+-            weights,
+-            metadata.compressed_seq_lens.view(-1, 1).to(torch.int32),
+-            metadata.page_table,
+-            metadata.deep_gemm_metadata,
+-            lmax,
+-            False,
++        seq_lens_i32 = metadata.compressed_seq_lens.view(-1, 1).to(torch.int32)
++        if isinstance(metadata.deep_gemm_metadata, list):
++            # Free-memory row chunking: one kernel call per chunk, then rejoin rows.
++            scores = torch.cat(
++                [
++                    int8_paged_mqa_logits(
++                        q[rows],
++                        kv,
++                        weights[rows],
++                        seq_lens_i32[rows],
++                        metadata.page_table[rows],
++                        plan,
++                        lmax,
++                        False,
++                    )
++                    for rows, plan in metadata.row_chunks()
++                ],
++                dim=0,
++            )
++        else:
++            scores = int8_paged_mqa_logits(
++                q,
++                kv,
++                weights,
++                seq_lens_i32,
++                metadata.page_table,
++                metadata.deep_gemm_metadata,
++                lmax,
++                False,
++            )
++        return DecodeScores(
++            bs=bs,
++            lmax=lmax,
++            lens=lens,
++            slots=None,
++            scores=scores,
++            req=req,
++            req_to_token=req_to_token,
++            ratio=ratio,
+         )
+-        return DecodeScores(bs=bs, lmax=lmax, lens=lens, slots=slots, scores=scores)
+ 
+     q = indexer.queries(inputs.q_lora, inputs.freqs_cis[pos])
+     weights = indexer.head_weights(inputs.x)
+@@ -795,6 +825,7 @@
+     inputs.reset_outputs()
+     j = torch.arange(lmax, device=pos.device)
+     valid = j[None, :] < lens[:, None]
++    slots = req_to_token[req[:, None], (j * ratio)[None, :]].to(torch.int64) // ratio
+     slots = slots.masked_fill(~valid, 0)
+     scores = fp4_index_logits_decode(
+         q,
+@@ -804,7 +835,16 @@
+         table,
+         table.shape[1] // kind.slot_bytes(indexer.index_head_dim),
+     )
+-    return DecodeScores(bs=bs, lmax=lmax, lens=lens, slots=slots, scores=scores)
++    return DecodeScores(
++        bs=bs,
++        lmax=lmax,
++        lens=lens,
++        slots=slots,
++        scores=scores,
++        req=req,
++        req_to_token=req_to_token,
++        ratio=ratio,
++    )
+ 
+ 
+ def select_decode(
+@@ -834,6 +874,15 @@
+     k = idx.shape[1]
+     idx = idx.sort(dim=-1).values
+     reach = idx < d.lens[:, None]
++    if d.slots is not None:
++        picked = d.slots.gather(1, idx.clamp_max(d.lmax - 1))
++    else:
++        # int8 MACA builds no slots: gather only the k picked columns.
++        idx = idx.clamp(0, d.lmax - 1)
++        picked = (
++            d.req_to_token[d.req[:, None], idx * d.ratio].to(torch.int64)
++            // d.ratio
++        )
+     inputs.out_page_indices[: d.bs, :k] = torch.where(
+-        reach, d.slots.gather(1, idx.clamp_max(d.lmax - 1)), -1
++        reach, picked, -1
+     ).to(torch.int32)

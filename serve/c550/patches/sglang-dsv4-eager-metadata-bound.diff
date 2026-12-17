@@ -1,0 +1,136 @@
+Size the DSv4 metadata page table to the live batch on eager steps instead of the
+1M-token capture bound.
+
+sglang-version: 1.0.0
+
+sglang/srt/layers/attention/deepseek_v4_backend.py, DSv4 attention metadata:
+
+1. _build_forward_metadata(): when a decode or verify batch has no CPU length mirror and
+   CUDA graphs are not being captured, max_seq_len is the live seq_lens.max() instead of
+   MAX_SEQ_LEN_FOR_CAPTURE (req_to_token width, 1,048,576). The live max keeps the
+   compressed sequence length, and so the indexer logits width, at the batch's size.
+2. The raw-to-full metadata upgrades, make_forward_metadata_from_raw_verify() and
+   make_forward_metadata_from_raw_decode(), take eager. Only init_forward_metadata() passes
+   eager=True, so only eager steps use the live bound. For verify, the bound is taken after
+   the draft-token (or extend-length) addition. Each row's causal length is at most its
+   post-addition seq_lens, so that maximum covers every row.
+3. The default eager=False keeps CUDA graph capture, graph replay preparation and
+   graph_backed=True (early verify metadata) on MAX_SEQ_LEN_FOR_CAPTURE, as before.
+4. DeepseekV4MultiStepBackend.init_forward_metadata_in_graph() takes eager and forwards it to
+   its child backends, so the speculative multi-step path does not break on the new argument.
+
+--- a/sglang/srt/layers/attention/deepseek_v4_backend.py
++++ b/sglang/srt/layers/attention/deepseek_v4_backend.py
+@@ -2790,6 +2790,7 @@
+         raw_metadata: DSV4RawVerifyMetadata,
+         online_c128_state_slot_offset: int = 0,
+         graph_backed: bool = False,
++        eager: bool = False,
+     ) -> DSV4Metadata:
+         req_pool_indices = raw_metadata.req_pool_indices
+         seq_lens = raw_metadata.seq_lens
+@@ -2825,11 +2826,20 @@
+                     req_pool_indices=req_pool_indices,
+                 )
+             )
++        max_seq_len = self.MAX_SEQ_LEN_FOR_CAPTURE
++        if (
++            eager
++            and not graph_backed
++            and not torch.cuda.is_current_stream_capturing()
++            and seq_lens.numel() > 0
++        ):
++            # Eager verify: size the page table to the live rows (prefix + draft).
++            max_seq_len = int(seq_lens.max().item())
+         core_attn_metadata = self.make_core_attn_metadata(
+             req_to_token=self.req_to_token,
+             req_pool_indices_repeated=req_pool_indices_repeated,
+             seq_lens_casual=seq_lens_casual,
+-            max_seq_len=self.MAX_SEQ_LEN_FOR_CAPTURE,
++            max_seq_len=max_seq_len,
+             out_loc=out_cache_loc,
+             need_compress=True,
+             num_groups=bs,
+@@ -2890,16 +2900,20 @@
+     def make_forward_metadata_from_raw_decode(
+         self,
+         raw_metadata: DSV4RawDecodeMetadata,
++        eager: bool = False,
+     ) -> DSV4Metadata:
+         req_pool_indices = raw_metadata.req_pool_indices
+         seq_lens = raw_metadata.seq_lens
+         out_cache_loc = raw_metadata.out_cache_loc
+ 
++        max_seq_len = self.MAX_SEQ_LEN_FOR_CAPTURE
++        if eager and not torch.cuda.is_current_stream_capturing() and seq_lens.numel() > 0:
++            max_seq_len = int(seq_lens.max().item())
+         core_attn_metadata = self.make_core_attn_metadata(
+             req_to_token=self.req_to_token,
+             req_pool_indices_repeated=req_pool_indices,
+             seq_lens_casual=seq_lens,
+-            max_seq_len=self.MAX_SEQ_LEN_FOR_CAPTURE,
++            max_seq_len=max_seq_len,
+             out_loc=out_cache_loc,
+             need_compress=True,
+         )
+@@ -3041,7 +3055,9 @@
+                 compressed_out_locs=metadata.core_metadata.c4_out_loc,
+             )
+ 
+-    def init_forward_metadata_in_graph(self, forward_batch: ForwardBatch) -> None:
++    def init_forward_metadata_in_graph(
++        self, forward_batch: ForwardBatch, eager: bool = False
++    ) -> None:
+         from sglang.srt.model_executor.runner_utils.capture_mode import (
+             skip_low_ratio_indexer,
+         )
+@@ -3062,6 +3078,7 @@
+             self.forward_metadata = self.make_forward_metadata_from_raw_verify(
+                 raw_metadata=self.forward_metadata,
+                 online_c128_state_slot_offset=self.online_c128_mtp.state_slot_offset(),
++                eager=eager,
+             )
+             # Decode/verify graphs have no late-layer tail; drop the one the
+             # prefill graph capture or replay before this batch left behind.
+@@ -3069,6 +3086,7 @@
+         elif isinstance(self.forward_metadata, DSV4RawDecodeMetadata):
+             self.forward_metadata = self.make_forward_metadata_from_raw_decode(
+                 raw_metadata=self.forward_metadata,
++                eager=eager,
+             )
+             self.tail_forward_metadata = None
+ 
+@@ -3456,7 +3474,7 @@
+             self.forward_metadata = self._build_forward_metadata(
+                 forward_batch, real_num_tokens=real_num_tokens
+             )
+-            self.init_forward_metadata_in_graph(forward_batch)
++            self.init_forward_metadata_in_graph(forward_batch, eager=True)
+             self.tail_forward_metadata = (
+                 self._build_late_layer_tail_metadata(forward_batch)
+                 if self.enable_decoder_swa_bounded_replay
+@@ -3691,6 +3709,10 @@
+                     )
+         elif seq_lens_cpu is not None:
+             max_seq_len = int(seq_lens_cpu.max().item())
++        elif not torch.cuda.is_current_stream_capturing() and seq_lens.numel() > 0:
++            # Eager batch without a CPU mirror: size metadata to the live
++            # lengths, not the capture bound (1M), so lmax stays small.
++            max_seq_len = int(seq_lens.max().item())
+         else:
+             max_seq_len = self.MAX_SEQ_LEN_FOR_CAPTURE
+         verify_bs = _get_target_verify_bs(forward_batch)
+@@ -5872,9 +5894,11 @@
+             speculative_num_steps=self.speculative_num_steps,
+         )
+ 
+-    def init_forward_metadata_in_graph(self, forward_batch: ForwardBatch) -> None:
++    def init_forward_metadata_in_graph(
++        self, forward_batch: ForwardBatch, eager: bool = False
++    ) -> None:
+         for attn_backend in self.attn_backends:
+-            attn_backend.init_forward_metadata_in_graph(forward_batch)
++            attn_backend.init_forward_metadata_in_graph(forward_batch, eager=eager)
+ 
+     def init_forward_metadata_out_graph(
+         self,

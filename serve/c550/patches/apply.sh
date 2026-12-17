@@ -26,7 +26,7 @@ if [ "$have" != "$want" ]; then
     exit 1
 fi
 cd "$("$python" -c 'import pathlib, sglang; print(pathlib.Path(sglang.__file__).parent.parent)')"
-files=$(sed -n 's|^+++ b/||p' "$diff")
+mapfile -t files < <(sed -n 's|^+++ b/||p' "$diff")
 # Some wheel files have CRLF line endings (the 1.0.0 qsa/mqa.py does); --ignore-whitespace
 # lets LF hunks match them. A reverse apply that would succeed means the patched text is present.
 if git apply -R --check --ignore-whitespace "$diff" > /dev/null 2>&1; then
@@ -38,6 +38,11 @@ if [ "$check" = 1 ]; then
     exit 1
 fi
 git apply --ignore-whitespace "$diff"
-# Syntax-check what the patch touched; importing the engine needs the devices.
-"$python" -m py_compile $files
+# Syntax-check what the patch touched; importing the engine needs the devices. A file that does not
+# compile is taken back out, so the next run cannot report a broken install as APPLIED.
+if ! "$python" -m py_compile "${files[@]}"; then
+    git apply -R --ignore-whitespace "$diff"
+    echo "REVERTED ${name##*/}: a patched file does not compile" >&2
+    exit 1
+fi
 echo "APPLIED ${name##*/}"
