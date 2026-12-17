@@ -26,8 +26,19 @@ if [ "$have" != "$want" ]; then
     exit 1
 fi
 cd "$("$python" -c 'import pathlib, sglang; print(pathlib.Path(sglang.__file__).parent.parent)')"
+files=$(sed -n 's|^+++ b/||p' "$diff")
+input=$diff
+binary=()
+# Some wheel files have CRLF line endings (the 1.0.0 qsa/mqa.py does), which LF hunks never match.
+# patch strips CRs from a patch unless --binary, so give it a CRLF copy with --binary.
+if grep -q $'\r$' $files 2> /dev/null; then
+    input=$(mktemp)
+    trap 'rm -f "$input"' EXIT
+    sed 's/\r*$/\r/' "$diff" > "$input"
+    binary=(--binary)
+fi
 # A reverse apply that would succeed means the patched text is present.
-if patch -p1 -R --dry-run --fuzz=0 --force < "$diff" > /dev/null 2>&1; then
+if patch -p1 -R --dry-run --fuzz=0 --force "${binary[@]}" < "$input" > /dev/null 2>&1; then
     echo "APPLIED ${name##*/}"
     exit 0
 fi
@@ -35,7 +46,7 @@ if [ "$check" = 1 ]; then
     echo "NOT APPLIED ${name##*/}"
     exit 1
 fi
-patch -p1 -b --fuzz=0 < "$diff"
+patch -p1 -b --fuzz=0 "${binary[@]}" < "$input"
 # Syntax-check what the patch touched; importing the engine needs the devices.
-"$python" -m py_compile $(sed -n 's|^+++ b/||p' "$diff")
+"$python" -m py_compile $files
 echo "APPLIED ${name##*/}"
