@@ -5,7 +5,7 @@
 # Copies these, skipping files already copied (same size and modification time) (lib/ is the workspace's lib/):
 #   dsctl.sh, README.md, models/*.env, models/*.json, runtimes/*.env and the workspace's server.env -> /root/deepseek-w8a8/
 #   lib/{ram_stage.py,server-packages.sh,tunnel-key.sh,log-archive.sh} -> /root/deepseek-w8a8/scripts/
-#   lib/shared_ram_hicache.py -> /root/deepseek-w8a8/; embeddinggemma-2/{setup.sh,embed.sh} -> /root/deepseek-w8a8/embeddinggemma-2/
+#   lib/{shared_ram_hicache.py,kv_spec_report.py} -> /root/deepseek-w8a8/; embeddinggemma-2/{setup.sh,embed.sh} -> /root/deepseek-w8a8/embeddinggemma-2/
 #   the workspace's log-archive.pub.asc, if present (the key LOG_ARCHIVE_KEY names) -> /root/deepseek-w8a8/
 #   serve/c550/runtimes/glm-runtime/install-glm-runtime.sh and, once recorded, glm-runtime/glm-runtime.lock
 #                                        -> /root/deepseek-w8a8/scripts/
@@ -57,9 +57,11 @@ d=/root/deepseek-w8a8
 [ -r "$ws/server.env" ] || die "Copy server.env.example to server.env and fill it in"
 FROM=("$here/dsctl.sh" "$here/README.md" "$ws/server.env" "$ws/lib/ram_stage.py" "$ws/lib/server-packages.sh"
     "$ws/lib/tunnel-key.sh" "$ws/lib/log-archive.sh" "$ws/lib/shared_ram_hicache.py"
+    "$ws/lib/kv_spec_report.py"
     "$here/embeddinggemma-2/setup.sh" "$here/embeddinggemma-2/embed.sh")
 TO=("$d/dsctl.sh" "$d/README.md" "$d/server.env" "$d/scripts/ram_stage.py" "$d/scripts/server-packages.sh"
     "$d/scripts/tunnel-key.sh" "$d/scripts/log-archive.sh" "$d/shared_ram_hicache.py"
+    "$d/kv_spec_report.py"
     "$d/embeddinggemma-2/setup.sh" "$d/embeddinggemma-2/embed.sh")
 if [ -r "$ws/log-archive.pub.asc" ]; then
     FROM+=("$ws/log-archive.pub.asc")
