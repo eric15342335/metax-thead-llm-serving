@@ -53,6 +53,7 @@ Every profile in `models/` (`./dsctl.sh list` shows each one's STATUS and engine
 
 | Profile | What it is |
 | --- | --- |
+| `deepseek-v4.1-flash-1214-w4a8` | DeepSeek V4.1 Flash 1214 W4A8 (ModelScope `eric310/ressl-DeepSeek-V4.1-Flash-1214-W4A8`, revision `bbed1b12`) under SGLang 1.0.0 (MACA 3.10.1) on 8x MetaX C550, with DSpark speculative decoding and HiCache (L2 host RAM, L3 SharedRAMHiCache). Experimental. Starts from a RAM copy made by `./dsctl.sh stage`, and applies the three DSv4 wheel patches in `patches/` at start. Defaults: 32 running requests, GPU memory 0.78, context 1,048,576 tokens. |
 | `deepseek-v4-flash-0731-w4a8` | DeepSeek V4 Flash 0731, MetaX W4A8. Read by dsctl.sh; the file name is the served model name. |
 | `deepseek-v4-flash-0731-w8a8-sglang-dspark` | DeepSeek V4 Flash 0731 W8A8 under SGLang 0.5.19 (MACA 3.10.1) on 8x MetaX C550, with DSpark speculative decoding. DSpark is a draft head bundled in the same checkpoint: the draft model path is the RAM copy's folder (@MODEL_DIR@), so the draft never reads from shared storage. |
 | `deepseek-v4-flash-0731-w8a8-sglang` | DeepSeek V4 Flash 0731 W8A8 under SGLang 0.5.19 (MACA 3.10.1) on 8x MetaX C550. Same checkpoint as deepseek-v4-flash-0731-w8a8.env, which serves it with vLLM instead. |
