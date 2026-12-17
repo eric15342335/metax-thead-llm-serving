@@ -11,28 +11,25 @@ broken link unless --report. The link rules are layout.py's (rule 6), so both ch
 agree.
 """
 
+import argparse
 import posixpath
 import subprocess
 import sys
 from pathlib import Path
 
-from layout import ancestors, link_broken, link_targets
-
-
-def read_allowlist() -> set[str]:
-    """The allowlist lines given with --allowlist FILE, or none."""
-    if "--allowlist" not in sys.argv:
-        return set()
-    text = Path(sys.argv[sys.argv.index("--allowlist") + 1]).read_text(encoding="utf8")
-    return {x.strip() for x in text.splitlines() if x.strip()}
+from layout import ancestors, link_broken, link_targets, read_allowlist
 
 
 def main() -> int:
     """Print every broken relative link and the totals."""
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--allowlist", type=Path)
+    parser.add_argument("--report", action="store_true")
+    args = parser.parse_args()
     files = subprocess.run(
         ["git", "ls-files"], capture_output=True, text=True, encoding="utf8", check=True
     ).stdout.splitlines()
-    present, allow = set(files), read_allowlist()
+    present, allow = set(files), read_allowlist(args.allowlist)
     folders = {posixpath.dirname(f) for f in files} | ancestors(files)
     broken, total = [], 0
     for f in files:
@@ -46,7 +43,7 @@ def main() -> int:
     for line in broken:
         print("BROKEN", line)
     print(f"relative links: {total}, broken: {len(broken)}")
-    return 0 if "--report" in sys.argv or not broken else 1
+    return 0 if args.report or not broken else 1
 
 
 if __name__ == "__main__":

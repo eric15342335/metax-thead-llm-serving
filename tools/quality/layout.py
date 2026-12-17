@@ -13,6 +13,7 @@ Without it, the script exits with 1 when it finds a problem (failing mode, plan 
 
 from __future__ import annotations
 
+import argparse
 import posixpath
 import re
 import subprocess
@@ -326,25 +327,32 @@ def check(root: Path, allowlist: set[str]) -> Problems:
     return problems
 
 
+def read_allowlist(path: Path | None) -> set[str]:
+    """The non-blank lines of the allowlist file, or none without one."""
+    if path is None:
+        return set()
+    return {
+        line.strip()
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    }
+
+
 def main() -> int:
     """Print the problems by rule; exit 1 on any problem unless --report."""
-    root = Path(sys.argv[1])
-    allowlist: set[str] = set()
-    if "--allowlist" in sys.argv:
-        allow_file = Path(sys.argv[sys.argv.index("--allowlist") + 1])
-        allowlist = {
-            line.strip()
-            for line in allow_file.read_text(encoding="utf-8").splitlines()
-            if line.strip()
-        }
-    problems = check(root, allowlist)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("root", type=Path)
+    parser.add_argument("--allowlist", type=Path)
+    parser.add_argument("--report", action="store_true")
+    args = parser.parse_args()
+    problems = check(args.root, read_allowlist(args.allowlist))
     total = sum(len(v) for v in problems.values())
     for rule in sorted(problems):
         print(f"{rule}: {len(problems[rule])}")
         for item in problems[rule][:5]:
             print(f"    {item}")
     print(f"layout problems: {total}")
-    return 0 if "--report" in sys.argv or total == 0 else 1
+    return 0 if args.report or total == 0 else 1
 
 
 if __name__ == "__main__":
