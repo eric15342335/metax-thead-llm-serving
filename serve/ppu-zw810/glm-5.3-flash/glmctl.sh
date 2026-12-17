@@ -70,15 +70,18 @@ cmd_stage() {
     python3 -B "$BASE/launch_from_ram.py" "$ram" --source "$SOURCE" --check-keeper \
         > "$BASE/logs/ram-check-$(date +%Y%m%d-%H%M%S).log" 2>&1 || die 'RAM keeper check failed; inspect logs'
     RAM_DIR=$ram
-    pid=$(sed -n 's/.*"pid": \([0-9]*\).*/\1/p' "$ram/RAM_STAGE_READY.json")
+    pid=$(jq -r '.pid // empty' "$ram/RAM_STAGE_READY.json")
+    [ -n "$pid" ] || die "no pid in $ram/RAM_STAGE_READY.json"
     log "RAM READY: keeper $pid, $ram"
 }
+
+sglang_pids() { pgrep -f '^[^ ]*/python[0-9.]* -m sglang.launch_server '; }
 
 cmd_start() {
     local pid cmd arg args=() began=$SECONDS
     cmd_stage
     if api /health >/dev/null 2>&1; then
-        for pid in $(pgrep -f '^[^ ]*/python[0-9.]* -m sglang.launch_server ' || true); do
+        for pid in $(sglang_pids || true); do
             if tr '\0' '\n' < "/proc/$pid/cmdline" | grep -Fxq "$RAM_DIR"; then
                 log "Server already healthy on $API_PORT; keeping PID $pid"
                 return 0
@@ -86,7 +89,7 @@ cmd_start() {
         done
         die 'Port is healthy but is not the expected RAM model; leave it alone'
     fi
-    if pgrep -f '^[^ ]*/python[0-9.]* -m sglang.launch_server ' >/dev/null; then
+    if sglang_pids >/dev/null; then
         die 'An existing SGLang process is not healthy here; inspect it before retrying'
     fi
     prepare_pccl
