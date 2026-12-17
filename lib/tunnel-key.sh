@@ -27,9 +27,7 @@ for a in "$@"; do
     esac
 done
 [ -n "$env_file" ] && [ -r "$env_file" ] || usage
-key=$(sed -n "s/^$var=//p" "$env_file" | tail -n 1)
-key=${key#[\"\']}
-key=${key%[\"\']}
+key=$(set -a; . "$env_file"; printf %s "${!var-}")
 if [ -z "$key" ]; then
     echo "tunnel-key: $var is empty in $env_file; skipped"
     exit 0
