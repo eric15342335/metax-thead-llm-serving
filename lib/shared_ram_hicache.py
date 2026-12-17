@@ -56,6 +56,28 @@ _BUCKET_WAYS: int = 4
 _META_MAGIC: int = 0x5352484D  # "SRHM"
 _HEADER_STRUCT = struct.Struct("<QQQQ")  # magic, num_buckets, page_bytes, reserved
 _SLOT_STRUCT = struct.Struct("<QQQQ")  # gen, hi, lo, size (32 bytes)
+_BLOCK_GROUPS_POLICY = getattr(PoolHitPolicy, "BLOCK_GROUPS", None)
+
+
+def _is_logical_pool(host_pool: Any) -> bool:
+    """Return whether ``host_pool`` is a bufferless logical anchor (e.g., DSv4)."""
+    return (
+        host_pool is not None
+        and getattr(host_pool, "kv_buffer", None) is None
+        and getattr(host_pool, "layer_num", 0) == 0
+    )
+
+
+def _make_transfer_result(
+    final_pages: int,
+    hit_count: dict[str, int],
+    restorable: list[int] | None = None,
+) -> PoolTransferResult:
+    """Build a ``PoolTransferResult`` compatible with both v0.5.x and v1.0.0."""
+    try:
+        return PoolTransferResult(final_pages, hit_count, restorable)
+    except TypeError:
+        return PoolTransferResult(final_pages, hit_count)
 
 
 @runtime_checkable
@@ -212,6 +234,19 @@ def _parse_positive_gib(raw: Any) -> int:
     return max(0, int(float(raw) * _GIB_BYTES))
 
 
+def _with_dcp_suffix(storage_config: HiCacheStorageConfig, key_prefix: str) -> str:
+    """Add the DCP rank to ``key_prefix`` when DCP is on."""
+    dcp_size = max(1, int(getattr(storage_config, "dcp_size", 1) or 1))
+    if dcp_size <= 1:
+        return key_prefix
+    raw_dcp_rank = getattr(storage_config, "dcp_rank", None)
+    dcp_rank = int(storage_config.tp_rank if raw_dcp_rank is None else raw_dcp_rank)
+    dcp_suffix = f":dcp{dcp_rank}"
+    if dcp_suffix in key_prefix:
+        return key_prefix
+    return f"{key_prefix}{dcp_suffix}"
+
+
 def _parse_options(storage_config: HiCacheStorageConfig) -> _BackendOptions:
     """Parse and validate ``SharedRAMHiCache`` options from ``extra_config``."""
     extra = storage_config.extra_config or {}
@@ -234,8 +269,12 @@ def _parse_options(storage_config: HiCacheStorageConfig) -> _BackendOptions:
     num_workers = max(1, int(extra.get("num_workers", 8)))
     shm_dir = str(extra.get("shm_dir", "/dev/shm/hicache-l3-shm"))
     allow_any_layout = bool(extra.get("allow_any_layout", False))
-    model_tag = storage_config.model_name or "default"
-    key_prefix = str(extra.get("key_prefix", f"{model_tag}:dp{storage_config.dp_rank}"))
+    default_prefix = (
+        f"{storage_config.model_name or 'default'}:dp{storage_config.dp_rank}"
+    )
+    key_prefix = _with_dcp_suffix(
+        storage_config, str(extra.get("key_prefix", default_prefix))
+    )
     return _BackendOptions(
         max_memory_bytes=max_memory_bytes,
         extra_shared_bytes=extra_shared_bytes,
@@ -617,6 +656,8 @@ class SharedRAMHiCache(HiCacheStorage):  # type: ignore[misc]  # pylint: disable
         self._local_budget_bytes = 0
         self.registered_pools: dict[str, Any] = {}
         self._primary_pool_name = str(PoolName.KV)
+        self._has_logical_kv = False
+        self._pool_budgets: dict[str, int] = {}
         logger.info(
             "Initialized SharedRAMHiCache (%s:tp%d): max_kv_gb=%.1f, "
             "extra_shared_gb=%.1f, rank_local_gb=%.1f, workers=%d, shm_dir=%s",
@@ -632,6 +673,12 @@ class SharedRAMHiCache(HiCacheStorage):  # type: ignore[misc]  # pylint: disable
     def register_mem_pool_host(self, mem_pool_host: Any) -> None:
         """Register the primary v1 host memory pool."""
         super().register_mem_pool_host(mem_pool_host)
+        if _is_logical_pool(mem_pool_host):
+            # Hybrid logical anchors (e.g. DSv4/V4.1 LogicalHostPool) own no KV
+            # tensor; physical sub-pools arrive via register_mem_host_pool_v2().
+            self._has_logical_kv = True
+            super().register_mem_host_pool_v2(mem_pool_host, PoolName.KV)
+            return
         self.register_mem_host_pool_v2(mem_pool_host, PoolName.KV)
 
     def register_mem_host_pool_v2(self, host_pool: Any, host_pool_name: Any) -> None:
@@ -639,6 +686,10 @@ class SharedRAMHiCache(HiCacheStorage):  # type: ignore[misc]  # pylint: disable
         etc.)."""
         super().register_mem_host_pool_v2(host_pool, host_pool_name)
         name = str(host_pool_name)
+        if _is_logical_pool(host_pool):
+            if name == self._primary_pool_name:
+                self._has_logical_kv = True
+            return
         layout = getattr(host_pool, "layout", "page_first_direct")
         if not self._options.allow_any_layout and layout not in _SUPPORTED_LAYOUTS:
             raise ValueError(
@@ -652,8 +703,48 @@ class SharedRAMHiCache(HiCacheStorage):  # type: ignore[misc]  # pylint: disable
             page_size=page_size,
             page_bytes=page_bytes,
         )
-        # Create the store now, so a sizing error fails startup, not a request.
-        self._get_store(name, page_bytes)
+        # For physical-KV models (e.g. GLM-5.3-Flash), allocate immediately so a
+        # sizing error fails startup even if on_host_pools_registered is unused.
+        # For logical-KV hybrid models (DSv4/V4.1), defer store creation to
+        # on_host_pools_registered() so the shared L3 budget splits proportionally.
+        if not self._has_logical_kv:
+            self._get_store(name, page_bytes)
+
+    def on_host_pools_registered(self) -> None:
+        """Finalize proportional budgets and init stores for hybrid pools."""
+        if hasattr(super(), "on_host_pools_registered"):
+            super().on_host_pools_registered()
+        if self._has_logical_kv:
+            self._split_shared_budgets()
+        for state in self._pools.values():
+            self._get_store(state.name, state.page_bytes)
+
+    def _split_shared_budgets(self) -> None:
+        """Split the shared RAM budget across shared pools by page size."""
+        shared_states = sorted(
+            (
+                state
+                for state in self._pools.values()
+                if self._is_shared_pool(state.name)
+            ),
+            key=lambda s: s.name,
+        )
+        total_shared_budget = (
+            self._options.max_memory_bytes + self._options.extra_shared_bytes
+        )
+        total_page_bytes = sum(state.page_bytes for state in shared_states)
+        if shared_states and total_page_bytes > 0 and total_shared_budget > 0:
+            min_total = sum(_BUCKET_WAYS * s.page_bytes for s in shared_states)
+            extra_budget = max(0, total_shared_budget - min_total)
+            remaining_extra = extra_budget
+            for idx, state in enumerate(shared_states):
+                min_arena = _BUCKET_WAYS * state.page_bytes
+                if idx == len(shared_states) - 1:
+                    add = remaining_extra
+                else:
+                    add = (extra_budget * state.page_bytes) // total_page_bytes
+                    remaining_extra -= add
+                self._pool_budgets[state.name] = min_arena + add
 
     def _infer_page_bytes(self, host_pool: Any, page_size: int) -> int:
         """Determine total byte size of one page (across all segments) from
@@ -666,15 +757,21 @@ class SharedRAMHiCache(HiCacheStorage):  # type: ignore[misc]  # pylint: disable
             total = sum(sizes)
             if total > 0:
                 return total
+        if hasattr(host_pool, "get_dummy_flat_data_page"):
+            dummy = host_pool.get_dummy_flat_data_page()
+            dummy_bytes = int(dummy.numel()) * int(dummy.element_size())
+            if dummy_bytes > 0:
+                return dummy_bytes
         if hasattr(host_pool, "get_size_per_token"):
             return int(host_pool.get_size_per_token()) * page_size
-        dummy = host_pool.get_dummy_flat_data_page()
-        return int(dummy.numel()) * int(dummy.element_size())
+        return 0
 
     def _is_shared_pool(self, pool_name: str) -> bool:
         """Return whether ``pool_name`` uses cross-rank shared memory."""
-        if pool_name in {str(PoolName.MAMBA), str(PoolName.SWA)}:
+        if pool_name == str(PoolName.MAMBA):
             return False
+        if pool_name == str(PoolName.SWA):
+            return bool(self._config.is_mla_model)
         if pool_name == str(PoolName.KV):
             return True
         if self._config.is_mla_model:
@@ -693,10 +790,11 @@ class SharedRAMHiCache(HiCacheStorage):  # type: ignore[misc]  # pylint: disable
             if self._is_shared_pool(pool_name):
                 arena = self._shared_arenas.get(pool_name)
                 if arena is None:
-                    budget = (
+                    budget = self._pool_budgets.get(
+                        pool_name,
                         self._options.max_memory_bytes
                         if pool_name == str(PoolName.KV)
-                        else self._options.extra_shared_bytes
+                        else self._options.extra_shared_bytes,
                     )
                     arena_name = f"{self._options.key_prefix}_{pool_name}"
                     arena = _SharedMmapArena(
@@ -811,30 +909,26 @@ class SharedRAMHiCache(HiCacheStorage):  # type: ignore[misc]  # pylint: disable
         pool_transfers: list[PoolTransfer] | None = None,
         extra_info: HiCacheStorageExtraInfo | None = None,
     ) -> PoolTransferResult:
-        """Check longest contiguous prefix across KV and all auxiliary pools."""
+        """Check longest restorable prefix across KV and all auxiliary pools."""
         del extra_info
-        kv_pages = self.batch_exists(keys)
+        if not keys:
+            return _make_transfer_result(0, {}, [])
+        if self._has_logical_kv:
+            if not pool_transfers:
+                return _make_transfer_result(0, {}, [])
+            kv_pages = len(keys)
+        else:
+            kv_pages = self.batch_exists(keys)
         hit_count: dict[str, int] = {PoolName.KV: kv_pages} if kv_pages else {}
-        final_pages = kv_pages
+        restorable: list[int] = list(range(1, kv_pages + 1))
         try:
-            for transfer in pool_transfers or []:
-                if final_pages == 0:
-                    break
-                name = str(transfer.name)
-                state = self._pools.get(name)
-                if state is None:
-                    final_pages = 0
-                    break
-                store = self._get_store(name, state.page_bytes)
-                boundary = self._match_pool_boundary(
-                    keys, kv_pages, transfer, store, name
-                )
-                if boundary:
-                    hit_count[transfer.name] = boundary
-                final_pages = min(final_pages, boundary)
+            restorable = self._match_auxiliary_pools(
+                keys, kv_pages, restorable, pool_transfers, hit_count
+            )
         except Exception:  # pylint: disable=broad-exception-caught
             self._log_failure("exists", "auxiliary", len(keys))
-            return PoolTransferResult(0, {})
+            return _make_transfer_result(0, {}, [])
+        final_pages = restorable[-1] if restorable else 0
         if kv_pages > 0 and final_pages == 0:
             logger.debug(
                 "SharedRAMHiCache.batch_exists_v2(tp%d): "
@@ -843,30 +937,110 @@ class SharedRAMHiCache(HiCacheStorage):  # type: ignore[misc]  # pylint: disable
                 kv_pages,
                 hit_count,
             )
-        return PoolTransferResult(final_pages, hit_count)
+        return _make_transfer_result(final_pages, hit_count, restorable)
 
-    def _match_pool_boundary(
+    def _match_auxiliary_pools(
         self,
         keys: list[str],
         kv_pages: int,
+        restorable: list[int],
+        pool_transfers: list[PoolTransfer] | None,
+        hit_count: dict[str, int],
+    ) -> list[int]:
+        """Narrow ``restorable`` by each auxiliary pool and record its hit boundary."""
+        for transfer in pool_transfers or []:
+            if not restorable:
+                break
+            name = str(transfer.name)
+            if name not in self._pools:
+                if self._has_logical_kv and name == self._primary_pool_name:
+                    continue
+                return []
+            restorable, boundary = self._match_pool_restorable(
+                keys, kv_pages, restorable, transfer
+            )
+            if boundary:
+                hit_count[transfer.name] = boundary
+        return restorable
+
+    def _match_pool_restorable(
+        self,
+        keys: list[str],
+        kv_pages: int,
+        candidates: list[int],
         transfer: PoolTransfer,
-        store: _SharedMmapArena | _LocalPageablePool,
-        pool_name: str,
-    ) -> int:
+    ) -> tuple[list[int], int]:
+        name = str(transfer.name)
+        store = self._get_store(name, self._pools[name].page_bytes)
         if transfer.hit_policy == PoolHitPolicy.ALL_PAGES:
-            for idx in range(kv_pages):
-                if not store.contains(self._scoped_key(keys[idx], pool_name)):
-                    return idx
-            return kv_pages
+            return self._match_all_pages(keys, kv_pages, candidates, store, transfer)
+        if (
+            _BLOCK_GROUPS_POLICY is not None
+            and transfer.hit_policy == _BLOCK_GROUPS_POLICY
+        ):
+            return self._match_block_groups(keys, kv_pages, candidates, store, transfer)
+        return self._match_trailing(keys, candidates, store, transfer)
+
+    def _match_all_pages(
+        self,
+        keys: list[str],
+        kv_pages: int,
+        candidates: list[int],
+        store: _SharedMmapArena | _LocalPageablePool,
+        transfer: PoolTransfer,
+    ) -> tuple[list[int], int]:
+        name = str(transfer.name)
+        boundary = kv_pages
+        for idx in range(kv_pages):
+            if not store.contains(self._scoped_key(keys[idx], name)):
+                boundary = idx
+                break
+        return [p for p in candidates if p <= boundary], boundary
+
+    def _match_block_groups(
+        self,
+        keys: list[str],
+        kv_pages: int,
+        candidates: list[int],
+        store: _SharedMmapArena | _LocalPageablePool,
+        transfer: PoolTransfer,
+    ) -> tuple[list[int], int]:
+        name = str(transfer.name)
+        block = max(1, int(getattr(transfer, "block_pages", 1) or 1))
+        complete = 0
+        for idx in range(block - 1, kv_pages, block):
+            if not store.contains(self._scoped_key(keys[idx], name)):
+                break
+            complete += 1
+        boundary = complete * block
+        valid_endpoints = set(range(block, boundary + 1, block))
+        return [p for p in candidates if p in valid_endpoints], boundary
+
+    def _match_trailing(
+        self,
+        keys: list[str],
+        candidates: list[int],
+        store: _SharedMmapArena | _LocalPageablePool,
+        transfer: PoolTransfer,
+    ) -> tuple[list[int], int]:
+        name = str(transfer.name)
         trailing = max(1, len(transfer.keys) if transfer.keys else 1)
-        for prefix_len in range(kv_pages, 0, -1):
-            start = max(0, prefix_len - trailing)
-            if all(
-                store.contains(self._scoped_key(keys[i], pool_name))
-                for i in range(start, prefix_len)
-            ):
-                return prefix_len
-        return 0
+        present: dict[int, bool] = {}
+
+        def _has(idx: int) -> bool:
+            val = present.get(idx)
+            if val is None:
+                val = store.contains(self._scoped_key(keys[idx], name))
+                present[idx] = val
+            return val
+
+        pool_restorable = [
+            prefix_len
+            for prefix_len in candidates
+            if all(_has(i) for i in range(max(0, prefix_len - trailing), prefix_len))
+        ]
+        boundary = pool_restorable[-1] if pool_restorable else 0
+        return pool_restorable, boundary
 
     def _transfer_pool(  # pylint: disable=too-many-return-statements
         self,
@@ -923,6 +1097,8 @@ class SharedRAMHiCache(HiCacheStorage):  # type: ignore[misc]  # pylint: disable
     ) -> list[bool]:
         """Read ``keys`` from shared KV RAM into ``host_indices``."""
         del extra_info
+        if self._has_logical_kv:
+            return [True] * len(keys)
         return self._transfer_pool(
             self._primary_pool_name, keys, host_indices, is_write=False
         )
@@ -935,6 +1111,8 @@ class SharedRAMHiCache(HiCacheStorage):  # type: ignore[misc]  # pylint: disable
     ) -> list[bool]:
         """Write ``keys`` from ``host_indices`` into shared KV RAM."""
         del extra_info
+        if self._has_logical_kv:
+            return [True] * len(keys)
         return self._transfer_pool(
             self._primary_pool_name, keys, host_indices, is_write=True
         )
@@ -948,11 +1126,17 @@ class SharedRAMHiCache(HiCacheStorage):  # type: ignore[misc]  # pylint: disable
             keys = transfer.keys or []
             state = self._pools.get(pool_name)
             if state is None:
-                results[transfer.name] = [False] * len(keys)
+                if self._has_logical_kv and pool_name == self._primary_pool_name:
+                    results[transfer.name] = [True] * len(keys)
+                else:
+                    results[transfer.name] = [False] * len(keys)
                 continue
             expected = len(keys) * state.page_size
             host_indices = transfer.host_indices
-            if host_indices is None or host_indices.numel() != expected:
+            if host_indices is None or host_indices.numel() not in (
+                len(keys),
+                expected,
+            ):
                 results[transfer.name] = [False] * len(keys)
                 continue
             results[transfer.name] = self._transfer_pool(
