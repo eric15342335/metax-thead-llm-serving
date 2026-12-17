@@ -210,6 +210,9 @@ check "DCP_SIZE without the patch refused" \
     load_profile && cmd_start) > /dev/null
 mapfile -d '' new < "$BASE/launch.txt"
 check "DCP_SIZE adds --dcp-size" "$(val --dcp-size)" 8
+printf 'echo "$*" >> "%s/apply-calls"\n' "$BASE" > "$BASE/patches/apply.sh"
+(unset MAX_NUM_SEQS GPU_MEM_UTIL MAX_BATCHED_TOKENS && MODEL=fixture-sglang && load_profile && cmd_start) > /dev/null
+check "sglang start applies the GLM-V JPEG patch" "$(cat "$BASE/apply-calls")" sglang-glm4v-cpu-jpeg-decode.diff
 
 # Request logs: level 3 as JSON into their own folder under logs/requests; REQUEST_LOG=0 leaves them
 # to the profile.

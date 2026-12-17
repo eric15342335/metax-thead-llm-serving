@@ -413,6 +413,12 @@ cmd_start() {
         ! PYTHON=$PYTHON bash "$BASE/patches/apply.sh" --check sglang-dcp-norope-kv.diff > /dev/null 2>&1; then
         die "DCP_SIZE needs sglang-dcp-norope-kv.diff applied. Next: bash $BASE/patches/apply.sh sglang-dcp-norope-kv.diff"
     fi
+    # Unpatched, GLM-V image requests hang after the first JPEG (patches/README.md), and a rebuilt
+    # instance drops the patch. It only touches Glm4vImageProcessor; apply.sh refuses other wheels.
+    if [ "$ENGINE" = sglang ] && [ -z "$DRY_RUN" ] &&
+        ! PYTHON=$PYTHON bash "$BASE/patches/apply.sh" sglang-glm4v-cpu-jpeg-decode.diff; then
+        log "WARNING: sglang-glm4v-cpu-jpeg-decode.diff not applied; GLM-V image requests will hang"
+    fi
     # With LOG_ARCHIVE_KEY set, the request logs must be encrypted: check the archiver can do it first.
     if [ "$ENGINE" = sglang ] && [ "$REQUEST_LOG" != 0 ] && [ -n "${LOG_ARCHIVE_KEY:-}" ] && [ -z "$DRY_RUN" ] &&
         ! env LOG_ARCHIVE_KEY="$LOG_ARCHIVE_KEY" LOG_ARCHIVE_PUBKEY="$BASE/log-archive.pub.asc" \
