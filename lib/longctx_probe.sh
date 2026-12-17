@@ -163,7 +163,7 @@ for target in $(echo "$lengths" | tr ',' ' '); do
         continue
     fi
     verdict=$(check_answers "$out/$target") || failed=1
-    seconds=$(sed -nE 's/.*"first_answer_p50_seconds": ([0-9.]+).*/\1/p' \
+    seconds=$(jq -r '.first_answer_p50_seconds // empty' \
         "$out/$target"/ctx-*/c*-summary.json | tail -n 1)
     say "DONE target=$target first_answer=${seconds:-?}s $verdict"
 done
