@@ -12,8 +12,14 @@ MS_HUB=$BASE/tools/modelscope-hub-$MS_HUB_VERSION
 # use, FORBIDDEN, a folder never to read or write, and optionally DEFAULT_MODEL, the profile to use
 # when a command names none.
 SERVER_ENV=${SERVER_ENV:-$BASE/server.env}
+# A command-line MAX_NUM_SEQS or GPU_MEM_UTIL wins even when server.env assigns it (plain assignments
+# there would otherwise overwrite the caller's value before any profile default is read).
+CLI_MAX_NUM_SEQS=${MAX_NUM_SEQS:-}
+CLI_GPU_MEM_UTIL=${GPU_MEM_UTIL:-}
 # shellcheck source=/dev/null
 if [ -r "$SERVER_ENV" ]; then . "$SERVER_ENV"; fi
+[ -z "$CLI_MAX_NUM_SEQS" ] || MAX_NUM_SEQS=$CLI_MAX_NUM_SEQS
+[ -z "$CLI_GPU_MEM_UTIL" ] || GPU_MEM_UTIL=$CLI_GPU_MEM_UTIL
 FORBIDDEN=${FORBIDDEN:-}
 MODEL=${MODEL:-${DEFAULT_MODEL:-}}
 DRY_RUN=${DRY_RUN:-} # set by start --dry-run
@@ -86,6 +92,7 @@ load_profile() {
     VLLM_ARGS=()
     SGLANG_ENV=()
     SGLANG_ARGS=()
+    SGLANG_PATCHES=()
     SGLANG_OBS=''
     # shellcheck source=/dev/null
     . "$profile"
@@ -389,7 +396,7 @@ served_want() {
 }
 
 cmd_start() {
-    local dir vlog served args senv run waited=0 stamp reqdir='' L3_SIZES='' L3_LINE='' cmax='' ccur=''
+    local dir vlog served args senv run waited=0 stamp reqdir='' L3_SIZES='' L3_LINE='' cmax='' ccur='' patch
     [ "$STATUS" != download-only ] || die "$MODEL is download-only: it has no tested serving settings. Profiles: ./dsctl.sh list"
     [ "$STATUS" != experimental ] || log "WARNING: $MODEL has not been started and tested through dsctl.sh yet"
     [ -r "$BASE/control.json" ] || die "Missing $BASE/control.json; run bootstrap.sh from the PC"
@@ -423,6 +430,15 @@ cmd_start() {
         ! PYTHON=$PYTHON bash "$BASE/patches/apply.sh" sglang-glm4v-cpu-jpeg-decode.diff; then
         log "WARNING: sglang-glm4v-cpu-jpeg-decode.diff not applied; GLM-V image requests will hang"
     fi
+    # A profile lists the wheel patches it needs in SGLANG_PATCHES. apply.sh is idempotent (a second
+    # run reports APPLIED without touching the file) and refuses a wheel the patch was not cut for,
+    # so a patch that does not apply stops the start here rather than serving the unpatched wheel.
+    if [ "$ENGINE" = sglang ] && [ -z "$DRY_RUN" ]; then
+        for patch in "${SGLANG_PATCHES[@]}"; do
+            PYTHON=$PYTHON bash "$BASE/patches/apply.sh" "$patch" ||
+                die "$patch did not apply to this wheel; apply.sh printed why above"
+        done
+    fi
     # With LOG_ARCHIVE_KEY set, the request logs must be encrypted: check the archiver can do it first.
     if [ "$ENGINE" = sglang ] && [ "$REQUEST_LOG" != 0 ] && [ -n "${LOG_ARCHIVE_KEY:-}" ] && [ -z "$DRY_RUN" ] &&
         ! env LOG_ARCHIVE_KEY="$LOG_ARCHIVE_KEY" LOG_ARCHIVE_PUBKEY="$BASE/log-archive.pub.asc" \
@@ -435,7 +451,10 @@ cmd_start() {
             *) [ $((MAX_NUM_SEQS % 8)) -eq 0 ] || die "MAX_NUM_SEQS must be 1, 2, 4 or a multiple of 8" ;;
         esac
     fi
-    if [ -n "$DRY_RUN" ]; then
+    if [ "${SRC#/dev/shm/}" != "$SRC" ]; then
+        # SRC is already in tmpfs (RAM): serve it in place, with no keeper and no second copy.
+        dir=$SRC
+    elif [ -n "$DRY_RUN" ]; then
         dir=$(ready_stage) || { dir=$BASE/model-ram-$MODEL-STAMP; log "No READY RAM copy yet; start would make $dir"; }
     else
         cmd_stage

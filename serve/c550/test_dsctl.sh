@@ -243,6 +243,11 @@ check "DCP_SIZE adds --dcp-size" "$(val --dcp-size)" 8
 printf 'echo "$*" >> "%s/apply-calls"\n' "$BASE" > "$BASE/patches/apply.sh"
 (unset MAX_NUM_SEQS GPU_MEM_UTIL MAX_BATCHED_TOKENS && MODEL=fixture-sglang && load_profile && cmd_start) > /dev/null
 check "sglang start applies the GLM-V JPEG patch" "$(cat "$BASE/apply-calls")" sglang-glm4v-cpu-jpeg-decode.diff
+rm -f "$BASE/apply-calls"
+(unset MAX_NUM_SEQS GPU_MEM_UTIL MAX_BATCHED_TOKENS && MODEL=fixture-sglang && load_profile &&
+    SGLANG_PATCHES=(sglang-dsv4-index-logits-int8.diff sglang-dsv4-scoring-decode-memory.diff) && cmd_start) > /dev/null
+check "sglang start applies each profile patch in order" "$(cat "$BASE/apply-calls")" \
+    "$(printf 'sglang-glm4v-cpu-jpeg-decode.diff\nsglang-dsv4-index-logits-int8.diff\nsglang-dsv4-scoring-decode-memory.diff')"
 
 # Request logs: level 3 as JSON into their own folder under logs/requests; REQUEST_LOG=0 leaves them
 # to the profile.
