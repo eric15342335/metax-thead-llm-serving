@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --canvas: #f7f8fa;
+  --surface: #ffffff;
+  --subtle: #f0f2f5;
+  --ink: #14181f;
+  --muted: #525b69;
+  --hairline: #e3e7ec;
+  --accent: #1e4e79;
+  --on-accent: #ffffff;
+  --ok: #17702f;
+  --warn: #855600;
+  --err: #b42318;
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-rest: #8b95a3;
+}
+
+.dark {
+  color-scheme: dark;
+  --canvas: #0b0e14;
+  --surface: #11161f;
+  --subtle: #161c27;
+  --ink: #e6edf3;
+  --muted: #8b949e;
+  --hairline: #222a36;
+  --accent: #58a6ff;
+  --on-accent: #0b0e14;
+  --ok: #3fb950;
+  --warn: #d29922;
+  --err: #ff7b72;
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --series-rest: #6b7685;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-subtle: var(--subtle);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-hairline: var(--hairline);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-err: var(--err);
+  --font-sans: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+}
+
+@layer base {
+  * {
+    border-color: var(--hairline);
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+}
+
+/* Outside the layers, because sonner's own unlayered styles would win over a layered rule. */
+html [data-sonner-toaster][data-sonner-theme] {
+  --normal-bg: var(--surface);
+  --normal-border: var(--hairline);
+  --normal-text: var(--ink);
+}

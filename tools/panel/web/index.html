@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Status, jobs and logs for the registered C550 inference nodes." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>C550 control plane</title>
+    <script>
+      // Sets the theme before first paint, so the page never flashes the wrong one.
+      const theme = localStorage.getItem("panel-theme");
+      const dark =
+        theme === "dark" || (theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.classList.toggle("dark", dark);
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

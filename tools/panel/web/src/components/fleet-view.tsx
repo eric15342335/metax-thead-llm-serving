@@ -1,0 +1,206 @@
+import type { ColumnDef } from "@tanstack/react-table";
+import { useMemo } from "react";
+import type { NodeStatus, PanelNode } from "../lib/api";
+import type { Statuses } from "../lib/fleet";
+import { fmtNum } from "../lib/format";
+import { useJobs } from "../lib/jobs";
+import { Button, ConfirmButton } from "./button";
+import { DataTable } from "./data-table";
+import { Field, Select } from "./fields";
+import { Badge, embedLevel, Meter, requestText, sglangLevel } from "./status";
+
+interface FleetRow {
+  node: PanelNode;
+  status: NodeStatus | undefined;
+}
+
+const NUMERIC = ["port", "requests", "hbm", "ram"];
+
+/** Nodes without a value sort last in both directions. */
+function value(
+  id: string,
+  header: string,
+  read: (row: FleetRow) => string | number | null | undefined,
+) {
+  return {
+    id,
+    header,
+    accessorFn: (row: FleetRow) => read(row) ?? undefined,
+    sortUndefined: "last",
+  } as const;
+}
+
+function columnsFor(onSelect: (port: number) => void): ColumnDef<FleetRow>[] {
+  return [
+    {
+      ...value("node", "Node", ({ node }) => node.label),
+      cell: ({ row: { original } }) => (
+        // The button covers its whole row, so a click anywhere on the row opens the node.
+        <button
+          type="button"
+          className="whitespace-nowrap font-medium after:absolute after:inset-0"
+          onClick={() => onSelect(original.node.port)}
+        >
+          {original.node.label}
+        </button>
+      ),
+    },
+    {
+      ...value("port", "Port", ({ node }) => node.port),
+      cell: ({ row: { original } }) => <span className="font-mono">{original.node.port}</span>,
+    },
+    {
+      ...value("sglang", "SGLang", ({ status }) => sglangLevel(status)[1]),
+      cell: ({ row: { original } }) => {
+        const [level, text] = sglangLevel(original.status);
+        return <Badge level={level}>{text}</Badge>;
+      },
+    },
+    {
+      ...value("embed", "Embed", ({ status }) => embedLevel(status)[1]),
+      cell: ({ row: { original } }) => {
+        const [level, text] = embedLevel(original.status);
+        return <Badge level={level}>{text}</Badge>;
+      },
+    },
+    {
+      ...value("model", "Model", ({ status }) => status?.sglang?.model),
+      cell: ({ row: { original } }) => <ModelCell status={original.status} />,
+    },
+    {
+      ...value("requests", "Req (run/q)", ({ status }) => status?.sglang?.running_reqs),
+      cell: ({ row: { original } }) => requestText(original.status),
+    },
+    {
+      ...value("hbm", "HBM", ({ status }) => status?.hbm?.used_gib_avg),
+      cell: ({ row: { original } }) => <HbmCell hbm={original.status?.hbm} />,
+    },
+    {
+      ...value("ram", "RAM free", ({ status }) => status?.ram?.free_gib),
+      cell: ({ row: { original } }) => <RamCell ram={original.status?.ram} />,
+    },
+    {
+      ...value("governor", "Governor", ({ status }) => status?.governor),
+      cell: ({ row: { original } }) => original.status?.governor || "-",
+    },
+    {
+      ...value("keepers", "RAM keepers", ({ status }) => status?.ram_keepers?.length),
+      cell: ({ row: { original } }) => <KeeperCell status={original.status} />,
+    },
+  ];
+}
+
+function ModelCell({ status }: Pick<FleetRow, "status">) {
+  if (status && !status.reachable) {
+    const error = status.error || "SSH failed";
+    return (
+      <span title={error} className="block max-w-72 truncate text-muted">
+        {error}
+      </span>
+    );
+  }
+  return (
+    <span className="whitespace-nowrap font-mono text-xs">{status?.sglang?.model || "-"}</span>
+  );
+}
+
+function HbmCell({ hbm }: { hbm: NodeStatus["hbm"] | undefined }) {
+  const used = hbm?.used_gib_avg ?? null;
+  if (!hbm || used === null) return "-";
+  return (
+    <span className="inline-grid gap-1 whitespace-nowrap">
+      {fmtNum(used, 1)}/{fmtNum(hbm.total_gib_avg)} GiB ({hbm.gpus})
+      <Meter percent={hbm.total_gib_avg ? (used / hbm.total_gib_avg) * 100 : 0} />
+    </span>
+  );
+}
+
+function RamCell({ ram }: { ram: NodeStatus["ram"] | undefined }) {
+  const free = ram?.free_gib ?? null;
+  if (!ram || free === null) return "-";
+  return (
+    <span className="inline-grid gap-1 whitespace-nowrap">
+      {fmtNum(free, 1)} GiB
+      {ram.max_gib ? <Meter percent={(1 - free / ram.max_gib) * 100} /> : null}
+    </span>
+  );
+}
+
+function KeeperCell({ status }: Pick<FleetRow, "status">) {
+  if (!status?.reachable) return "-";
+  if (!status.ram_keepers?.length) return "none";
+  return (
+    <span className="font-mono text-xs">
+      {status.ram_keepers.map((keeper) => `${keeper.name}:${keeper.pid}`).join(", ")}
+    </span>
+  );
+}
+
+interface FleetViewProps {
+  nodes: PanelNode[];
+  loading: boolean;
+  statuses: Statuses;
+  refreshing: boolean;
+  updatedAt: number;
+  refreshMs: number | false;
+  setRefreshMs: (ms: number | false) => void;
+  onSelect: (port: number) => void;
+}
+
+export function FleetView(props: FleetViewProps) {
+  const { nodes, loading, statuses, refreshing, updatedAt, refreshMs, setRefreshMs, onSelect } =
+    props;
+  const { start } = useJobs();
+  const columns = useMemo(() => columnsFor(onSelect), [onSelect]);
+  const rows = useMemo(
+    () => nodes.map((node) => ({ node, status: statuses[node.port] })),
+    [nodes, statuses],
+  );
+  const ports = nodes.map((node) => node.port);
+  let meta = updatedAt ? `Updated ${new Date(updatedAt).toLocaleTimeString()}` : "Not checked yet";
+  if (refreshing) meta = "Refreshing";
+
+  return (
+    <section className="grid grid-cols-1 gap-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <h1 className="font-semibold text-lg">All nodes</h1>
+        <span className="mr-auto text-muted tabular-nums">{meta}</span>
+        <Field
+          id="auto-refresh"
+          label="Auto-refresh"
+          className="flex items-center gap-2 text-muted"
+        >
+          <Select
+            id="auto-refresh"
+            value={String(refreshMs || 0)}
+            onChange={(event) => setRefreshMs(Number(event.target.value) || false)}
+          >
+            <option value="0">Off</option>
+            <option value="10000">10s</option>
+            <option value="30000">30s</option>
+          </Select>
+        </Field>
+        <Button
+          disabled={!ports.length}
+          onClick={() => void start({ action: "pull_logs_dry", ports })}
+        >
+          Pull logs (dry run)
+        </Button>
+        <ConfirmButton
+          disabled={!ports.length}
+          confirmLabel="Confirm pull"
+          onConfirm={() => void start({ action: "pull_logs_apply", ports })}
+        >
+          Pull logs (apply)
+        </ConfirmButton>
+      </div>
+      <DataTable
+        label="All nodes"
+        columns={columns}
+        rows={rows}
+        numeric={NUMERIC}
+        empty={loading ? "Loading nodes" : "No nodes yet. Choose Add port to register one."}
+      />
+    </section>
+  );
+}

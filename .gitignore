@@ -123,3 +123,10 @@ __pycache__/
 /results/**/diagnostic/tokeni*.json
 /results/**/diagnostic/rendered.json
 /results/**/runtime/logs/install-*.log
+
+# Local control plane web build artifacts and test outputs.
+/tools/panel/web/node_modules/
+/tools/panel/web/dist/
+/tools/panel/web/.lighthouseci/
+/tools/panel/web/playwright-report/
+/tools/panel/web/test-results/
