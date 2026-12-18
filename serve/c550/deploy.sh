@@ -51,6 +51,22 @@ GLM=$(
 set -euo pipefail
 x=${1:-}
 cd "$x/root/deepseek-w8a8"
+gov_ok=0
+gov_ro=0
+for f in "$x"/sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do
+    [ -e "$f" ] || break
+    if printf performance > "$f" 2> /dev/null; then gov_ok=$((gov_ok + 1)); else gov_ro=$((gov_ro + 1)); fi
+done
+for f in "$x"/sys/devices/system/cpu/cpu*/cpufreq/energy_performance_preference; do
+    [ -e "$f" ] || break
+    printf performance > "$f" 2> /dev/null || true
+done
+if [ "$gov_ok" -gt 0 ] && [ "$gov_ro" -eq 0 ]; then
+    echo "CPU scaling governor set to performance ($gov_ok CPUs)"
+elif [ "$gov_ro" -gt 0 ]; then
+    gov_cur=$(sort -u "$x"/sys/devices/system/cpu/cpu*/cpufreq/scaling_governor 2> /dev/null | paste -sd,)
+    echo "WARNING: could not set CPU scaling governor on $gov_ro CPU(s) (/sys read-only?); current=${gov_cur:-unknown} (set on host)"
+fi
 # One word per line, with the request-log folder and the L3 run id (both new on every start) and
 # fixed L3 sizes blanked.
 words() {
@@ -112,6 +128,8 @@ cd "$x/root/deepseek-w8a8"
 ./dsctl.sh status "$p"
 bash embeddinggemma-2/embed.sh status
 echo "== CPU quota (cgroup cpu.max): $(cat "$x/sys/fs/cgroup/cpu.max")"
+gov=$(sort -u "$x"/sys/devices/system/cpu/cpu*/cpufreq/scaling_governor 2> /dev/null | paste -sd,)
+echo "== CPU scaling governor: ${gov:-unavailable}"
 echo "== /dev/shm: $(df -h "$x/dev/shm" | tail -n 1)"
 echo "== HiCache settings of the GLM server"
 curl --noproxy '*' -fsS --max-time 5 http://127.0.0.1:8000/get_server_info |

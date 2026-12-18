@@ -191,6 +191,24 @@ echo 999999 > "$w/.cache/deploy/1/.lock/pid"
 deploy --no-embed
 check "a lock left by a dead deploy is taken over" "$rc $(grep -c 'already running' <<< "$out")" "0 0"
 
+fresh governor
+mkdir -p "$fs/sys/devices/system/cpu/cpu0/cpufreq"
+echo powersave > "$fs/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor"
+echo balance_performance > "$fs/sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference"
+deploy --no-embed
+check "deploy sets writable scaling governor and EPP to performance" \
+    "$rc $(cat "$fs/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor") $(cat "$fs/sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference")" \
+    "0 performance performance"
+
+fresh governor-ro
+mkdir -p "$fs/sys/devices/system/cpu/cpu0/cpufreq"
+echo powersave > "$fs/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor"
+chmod 444 "$fs/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor"
+deploy --no-embed
+chmod 644 "$fs/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor"
+check "deploy warns and continues when scaling governor is read-only" \
+    "$rc $(grep -c 'WARNING: could not set CPU scaling governor' <<< "$out")" "0 1"
+
 if [ "$fails" -ne 0 ]; then
     echo "$fails check(s) failed; files in $r"
     exit 1
