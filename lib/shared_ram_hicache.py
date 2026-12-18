@@ -136,6 +136,7 @@ class _PoolState:
     pool: _HostMemPoolProtocol
     page_size: int
     page_bytes: int
+    host_pages: int = 0
 
 
 def _load_memcpy() -> MemcpyFn:
@@ -229,9 +230,44 @@ def _resolve_pool_meta(
     ]
 
 
-def _parse_positive_gib(raw: Any) -> int:
-    """Parse a positive GiB configuration value into bytes."""
-    return max(0, int(float(raw) * _GIB_BYTES))
+def _parse_gib(raw: Any, key: str, *, allow_zero: bool = True) -> int:
+    """Parse a GiB configuration value into bytes."""
+    value = float(raw)
+    if value < 0 or (not allow_zero and value == 0):
+        bound = "non-negative" if allow_zero else "positive"
+        raise ValueError(f"{key} must be {bound}, got {raw!r}.")
+    return int(value * _GIB_BYTES)
+
+
+def _positive_int(value: Any) -> int:
+    """Return ``value`` when it is a positive non-bool ``int``, else 0."""
+    if isinstance(value, int) and not isinstance(value, bool) and value > 0:
+        return value
+    return 0
+
+
+def _infer_host_pages(host_pool: Any, page_size: int, layout: str) -> int:
+    """Infer total L2 page count from ``host_pool``, or 0 if unavailable."""
+    for attr in ("page_num", "num_pages"):
+        pages = _positive_int(getattr(host_pool, attr, None))
+        if pages:
+            return pages
+    size = _positive_int(getattr(host_pool, "size", None))
+    if size >= page_size:
+        return size // page_size
+    shape = getattr(getattr(host_pool, "kv_buffer", None), "shape", None)
+    if shape and layout in _SUPPORTED_LAYOUTS:
+        return max(0, int(shape[0]))
+    return 0
+
+
+def _pool_weight(state: _PoolState) -> int:
+    """Return proportional L3 weight (L2 byte footprint, or ``page_bytes``)."""
+    return (
+        state.page_bytes * state.host_pages
+        if state.host_pages > 0
+        else state.page_bytes
+    )
 
 
 def _with_dcp_suffix(storage_config: HiCacheStorageConfig, key_prefix: str) -> str:
@@ -262,9 +298,13 @@ def _parse_options(storage_config: HiCacheStorageConfig) -> _BackendOptions:
             f"extra_config needs the L3 sizes {', '.join(missing)}; dsctl.sh "
             "fills them in from the profile's L3_GIB."
         )
-    max_memory_bytes = _parse_positive_gib(extra["max_memory_gb"])
-    extra_shared_bytes = _parse_positive_gib(extra["extra_shared_memory_gb"])
-    rank_local_bytes = _parse_positive_gib(extra["rank_local_memory_gb"])
+    max_memory_bytes = _parse_gib(
+        extra["max_memory_gb"], "max_memory_gb", allow_zero=False
+    )
+    extra_shared_bytes = _parse_gib(
+        extra["extra_shared_memory_gb"], "extra_shared_memory_gb"
+    )
+    rank_local_bytes = _parse_gib(extra["rank_local_memory_gb"], "rank_local_memory_gb")
     headroom_gb = extra.get("headroom_gb")
     num_workers = max(1, int(extra.get("num_workers", 8)))
     shm_dir = str(extra.get("shm_dir", "/dev/shm/hicache-l3-shm"))
@@ -283,7 +323,9 @@ def _parse_options(storage_config: HiCacheStorageConfig) -> _BackendOptions:
         shm_dir=shm_dir,
         allow_any_layout=allow_any_layout,
         key_prefix=key_prefix,
-        headroom_bytes=_parse_positive_gib(0.0 if headroom_gb is None else headroom_gb),
+        headroom_bytes=_parse_gib(
+            0.0 if headroom_gb is None else headroom_gb, "headroom_gb"
+        ),
     )
 
 
@@ -697,11 +739,13 @@ class SharedRAMHiCache(HiCacheStorage):  # type: ignore[misc]  # pylint: disable
             )
         page_size = max(1, int(getattr(host_pool, "page_size", 1) or 1))
         page_bytes = self._infer_page_bytes(host_pool, page_size)
+        host_pages = _infer_host_pages(host_pool, page_size, layout)
         self._pools[name] = _PoolState(
             name=name,
             pool=cast(_HostMemPoolProtocol, host_pool),
             page_size=page_size,
             page_bytes=page_bytes,
+            host_pages=host_pages,
         )
         # For physical-KV models (e.g. GLM-5.3-Flash), allocate immediately so a
         # sizing error fails startup even if on_host_pools_registered is unused.
@@ -720,7 +764,7 @@ class SharedRAMHiCache(HiCacheStorage):  # type: ignore[misc]  # pylint: disable
             self._get_store(state.name, state.page_bytes)
 
     def _split_shared_budgets(self) -> None:
-        """Split the shared RAM budget across shared pools by page size."""
+        """Split the shared RAM budget across shared pools by L2 byte footprint."""
         shared_states = sorted(
             (
                 state
@@ -732,19 +776,32 @@ class SharedRAMHiCache(HiCacheStorage):  # type: ignore[misc]  # pylint: disable
         total_shared_budget = (
             self._options.max_memory_bytes + self._options.extra_shared_bytes
         )
-        total_page_bytes = sum(state.page_bytes for state in shared_states)
-        if shared_states and total_page_bytes > 0 and total_shared_budget > 0:
-            min_total = sum(_BUCKET_WAYS * s.page_bytes for s in shared_states)
-            extra_budget = max(0, total_shared_budget - min_total)
-            remaining_extra = extra_budget
-            for idx, state in enumerate(shared_states):
-                min_arena = _BUCKET_WAYS * state.page_bytes
-                if idx == len(shared_states) - 1:
-                    add = remaining_extra
-                else:
-                    add = (extra_budget * state.page_bytes) // total_page_bytes
-                    remaining_extra -= add
-                self._pool_budgets[state.name] = min_arena + add
+        weights = [_pool_weight(state) for state in shared_states]
+        total_weight = sum(weights)
+        if not shared_states or total_weight <= 0 or total_shared_budget <= 0:
+            return
+        min_total = sum(_BUCKET_WAYS * s.page_bytes for s in shared_states)
+        extra_budget = max(0, total_shared_budget - min_total)
+        remaining_extra = extra_budget
+        for idx, (state, weight) in enumerate(zip(shared_states, weights, strict=True)):
+            min_arena = _BUCKET_WAYS * state.page_bytes
+            if idx == len(shared_states) - 1:
+                add = remaining_extra
+            else:
+                add = (extra_budget * weight) // total_weight
+                remaining_extra -= add
+            self._pool_budgets[state.name] = min_arena + add
+        logger.info(
+            "SharedRAMHiCache(tp%d): split %.1f GiB across %d shared pools: %s",
+            self._config.tp_rank,
+            total_shared_budget / _GIB_BYTES,
+            len(shared_states),
+            ", ".join(
+                f"{s.name}={self._pool_budgets[s.name] / _GIB_BYTES:.2f} GiB "
+                f"({s.page_bytes} B x {s.host_pages} host pages)"
+                for s in shared_states
+            ),
+        )
 
     def _infer_page_bytes(self, host_pool: Any, page_size: int) -> int:
         """Determine total byte size of one page (across all segments) from

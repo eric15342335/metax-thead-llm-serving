@@ -311,6 +311,10 @@ check "the same L3 settings in a dry run with nothing staged" \
     '"max_memory_gb":200,"extra_shared_memory_gb":48,"rank_local_memory_gb":27,"headroom_gb":50'
 check "L3_GIB on the command line wins: 551 gives the earlier 230, 57 and 8 x 33" \
     "$(l3 L3_GIB=551)" '"max_memory_gb":230,"extra_shared_memory_gb":57,"rank_local_memory_gb":33,"headroom_gb":50'
+check "L3_RANK_LOCAL=0 sends the full L3_GIB to shared pools (230:57)" \
+    "$(l3 'L3_GIB=302 L3_RANK_LOCAL=0')" '"max_memory_gb":243,"extra_shared_memory_gb":59,"rank_local_memory_gb":0,"headroom_gb":50'
+check "invalid L3_RANK_LOCAL refused" "$(l3 L3_RANK_LOCAL=2)" \
+    "ERROR: L3_RANK_LOCAL must be 0 or 1, got 2"
 check "a non-numeric L3_GIB refused" "$(l3 L3_GIB=abc)" \
     "ERROR: glm-5.3-flash-w8a8-int8-v3-sglang.env mu"
 check "a non-numeric L3_HEADROOM_GIB refused" "$(l3 L3_HEADROOM_GIB=abc)" \

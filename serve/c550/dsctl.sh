@@ -114,7 +114,7 @@ load_profile() {
     : "${GPU_MEM_UTIL:=0.85}" "${PORT:=8000}" "${EXTRA_ARGS:=}" "${EXTRA_ENV:=}" "${START_TIMEOUT:=1200}"
     : "${REVISION:=}" "${DOWNLOAD_ROUNDS:=20}" "${DOWNLOAD_WORKERS:=4}" "${DOWNLOAD_STALL_SECONDS:=600}"
     : "${REQUEST_LOG:=3}"
-    : "${L3_GIB:=}" "${L3_HEADROOM_GIB:=50}"
+    : "${L3_GIB:=}" "${L3_HEADROOM_GIB:=50}" "${L3_RANK_LOCAL:=1}"
     [[ $REQUEST_LOG =~ ^[0-3]$ ]] || die "REQUEST_LOG must be 0 (off) to 3, got $REQUEST_LOG"
     : "${NUM_GPUS:=8}" "${OUTPUT_PATH:=/root/$MODEL-out}"
     : "${TEST_SHORT_EDGE:=768}" "${TEST_DURATION:=4.0}" "${GEN_TIMEOUT:=3600}"
@@ -166,16 +166,24 @@ ready_stage() {
 # back when it checks each pool against free RAM. Sets L3_SIZES, the keys for @L3_SIZES@, and
 # L3_LINE. L3_GIB is the whole L3 total, set by the profile from a measured run; it is
 # split 230:57:33 per rank (max_memory_gb, extra_shared_memory_gb, rank_local_memory_gb), each
-# rounded down, and what rounding leaves goes to max_memory_gb.
+# rounded down, and what rounding leaves goes to max_memory_gb. With L3_RANK_LOCAL=0 (models with
+# no Mamba/SSM pools), rank_local_memory_gb is 0 and the full L3_GIB goes to shared pools (230:57).
 l3_budget() {
     local total why rank extra
     [[ $L3_HEADROOM_GIB =~ ^[0-9]+$ ]] ||
         die "L3_HEADROOM_GIB must be a whole number of GiB, got $L3_HEADROOM_GIB"
     [[ $L3_GIB =~ ^[0-9]+$ ]] || die "$MODEL.env must set L3_GIB, the L3 total in whole GiB, got '$L3_GIB'"
+    [[ $L3_RANK_LOCAL =~ ^[01]$ ]] ||
+        die "L3_RANK_LOCAL must be 0 or 1, got $L3_RANK_LOCAL"
     total=$L3_GIB
     why="fixed by L3_GIB"
-    rank=$((total * 33 / (287 + 33 * NUM_GPUS)))
-    extra=$((total * 57 / (287 + 33 * NUM_GPUS)))
+    if [ "$L3_RANK_LOCAL" = 0 ]; then
+        rank=0
+        extra=$((total * 57 / 287))
+    else
+        rank=$((total * 33 / (287 + 33 * NUM_GPUS)))
+        extra=$((total * 57 / (287 + 33 * NUM_GPUS)))
+    fi
     L3_SIZES="\"max_memory_gb\":$((total - extra - NUM_GPUS * rank)),\"extra_shared_memory_gb\":$extra,\"rank_local_memory_gb\":$rank,\"headroom_gb\":$L3_HEADROOM_GIB"
     L3_LINE="L3 budget: $why = $total GiB: $L3_SIZES"
     log "$L3_LINE"
@@ -736,7 +744,7 @@ Model:    NAME, or MODEL=NAME in front, reads models/NAME.env; without either, D
 Settings: MAX_MODEL_LEN MAX_NUM_SEQS=4 MAX_BATCHED_TOKENS=4096 GPU_MEM_UTIL=0.85 PORT=8000 EXTRA_ARGS= EXTRA_ENV=
           NUM_GPUS=8 REVISION (download) DOWNLOAD_ROUNDS=20 DOWNLOAD_WORKERS=4 DOWNLOAD_STALL_SECONDS=600
 SGLang:   REQUEST_LOG=3 (0 = off; encrypted when server.env sets LOG_ARCHIVE_KEY)
-          L3_GIB (L3 total in GiB, from the profile) L3_HEADROOM_GIB=50
+          L3_GIB (L3 total in GiB, from the profile) L3_HEADROOM_GIB=50 L3_RANK_LOCAL=1
 Video:    OUTPUT_PATH TEST_SHORT_EDGE=768 TEST_DURATION=4.0
 Example:  MAX_NUM_SEQS=32 ./dsctl.sh start deepseek-v4-flash-0731-w8a8
           NUM_GPUS=4 ./dsctl.sh start minimax-h3-fl2va && ./dsctl.sh test minimax-h3-fl2va
