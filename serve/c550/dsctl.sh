@@ -80,6 +80,8 @@ load_profile() {
     STATUS=''
     REPO=''
     SRC=''
+    DRAFT_SRC=''
+    DRAFT_STORE=''
     RUNTIME=''
     RECURSIVE=''
     LINK_NAME=''
@@ -535,6 +537,15 @@ cmd_start() {
         "${senv[@]}" "${args[@]}")
     # The runtime's activate script sets the MACA paths and puts its venv's vllm first on PATH.
     if [ -n "$RUNTIME" ]; then run=(bash -c '. "$0/activate" && exec "$@"' "$RUNTIME" "${run[@]}"); fi
+    if [ -n "$DRAFT_SRC" ] && [ -n "$DRAFT_STORE" ] && [ ! -d "$DRAFT_SRC" ] && [ -z "$DRY_RUN" ]; then
+        [ -d "$DRAFT_STORE" ] || die "DRAFT_STORE $DRAFT_STORE does not exist"
+        log "Copying draft model $DRAFT_STORE to $DRAFT_SRC"
+        rm -rf "${DRAFT_SRC}.tmp"
+        cp -r "$DRAFT_STORE" "${DRAFT_SRC}.tmp" && mv "${DRAFT_SRC}.tmp" "$DRAFT_SRC" || {
+            rm -rf "${DRAFT_SRC}.tmp"
+            die "Failed to copy draft model from $DRAFT_STORE to $DRAFT_SRC"
+        }
+    fi
     if [ -n "$DRY_RUN" ]; then printf '%q ' "${run[@]}"; echo; return 0; fi
     echo "# $(date -Is) $(printf '%q ' "${run[@]}")" > "$vlog"
     if [ -n "$L3_LINE" ]; then echo "# $L3_LINE" >> "$vlog"; fi
