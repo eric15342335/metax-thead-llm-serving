@@ -36,6 +36,12 @@ export function embedLevel(status: NodeStatus | undefined): [level: Level, text:
   return status.embed?.up ? ["ok", "up"] : ["warn", "down"];
 }
 
+export function watchLevel(status: NodeStatus | undefined): [level: Level, text: string] {
+  if (!status?.reachable || !status.watch) return ["unknown", "unknown"];
+  if (status.watch.running) return ["ok", "on"];
+  return [status.watch.stopped ? "warn" : "err", status.watch.stopped ? "stopped" : "off"];
+}
+
 /** "running/queued", or "-" when the server does not report it. */
 export function requestText(status: NodeStatus | undefined) {
   const running = status?.reachable ? (status.sglang?.running_reqs ?? null) : null;

@@ -27,6 +27,9 @@ export function nodeStatus(port) {
       ? { up: true, model: "example-model-a", running_reqs: 12, queue_reqs: 3 }
       : { up: false, model: null, running_reqs: null, queue_reqs: null },
     embed: { up: first },
+    watch: first
+      ? { running: true, pid: 9001, stopped: false }
+      : { running: false, pid: null, stopped: true },
     hbm: first
       ? { used_gib_avg: 58.4, total_gib_avg: 64, pct: 91.3, gpus: 8 }
       : { used_gib_avg: 0.6, total_gib_avg: 64, pct: 0.9, gpus: 8 },

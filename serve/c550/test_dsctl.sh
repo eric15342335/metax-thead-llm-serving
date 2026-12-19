@@ -17,6 +17,8 @@ unset MAX_MODEL_LEN MAX_NUM_SEQS MAX_BATCHED_TOKENS GPU_MEM_UTIL PORT EXTRA_ARGS
 BASE=$PWD/.cache/quality/dsctl-tests/$(date +%Y%m%d-%H%M%S)-$$
 STAGER=$here/../../lib/ram_stage.py
 eval "real_$(declare -f cmd_stage)" # kept for the RECURSIVE check; the start checks stub cmd_stage out
+eval "real_$(declare -f ensure_watch)" # keep the real helper for the watch lifecycle check below
+ensure_watch() { :; } # do not spawn a background watch loop during offline cmd_start checks
 mkdir -p "$BASE/models" "$BASE/runtimes" "$BASE/logs" "$BASE/patches"
 : > "$BASE/patches/apply.sh" # cmd_start runs it; tests below replace it
 cp "$here"/models/*.env "$BASE/models/"
@@ -501,6 +503,18 @@ check "complete download left alone" "$(cmd_download | grep -c 'Already complete
     rm -f "$BASE/watch-calls"
     (cmd_watch) > /dev/null 2>&1 && code=0 || code=$?
     check "watch gives up after 3 restarts in an hour" "$code $(grep -c start "$BASE/watch-calls")" "1 3"
+    # ensure_watch clears logs/stopped, spawns watch if missing, and skips when DSCTL_IN_WATCH=1.
+    rm -f "$BASE/logs/watch.pid" "$BASE/logs/watch.log"
+    touch "$BASE/logs/stopped"
+    setsid() { echo "setsid $*" >> "$BASE/watch-spawn"; sleep 0.2 & }
+    nohup() { :; }
+    (MODEL=fixture-sglang && DSCTL_IN_WATCH=1 && real_ensure_watch)
+    check "ensure_watch is a no-op inside watch" "$(test -e "$BASE/logs/stopped" && echo kept || echo cleared)" "kept"
+    rm -f "$BASE/watch-spawn"
+    (MODEL=fixture-sglang && real_ensure_watch) > /dev/null
+    check "ensure_watch clears logs/stopped and records watch.pid" \
+        "$(test -e "$BASE/logs/stopped" && echo left || echo cleared) $(test -s "$BASE/logs/watch.pid" && echo pid || echo nopid)" \
+        "cleared pid"
     exit "$fails"
 ) || fails=$((fails + $?))
 

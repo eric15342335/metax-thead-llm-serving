@@ -11,7 +11,7 @@ import { KvSpecTab } from "./kv-spec-tab";
 import { LogsTab } from "./logs-tab";
 import { Motion } from "./motion";
 import { OverviewTab } from "./overview-tab";
-import { Badge, embedLevel, sglangLevel } from "./status";
+import { Badge, embedLevel, sglangLevel, watchLevel } from "./status";
 
 interface NodeViewProps {
   node: PanelNode;
@@ -29,6 +29,7 @@ export default function NodeView(props: NodeViewProps) {
   const [refreshing, setRefreshing] = useState(false);
   const [sglang, sglangText] = sglangLevel(status);
   const [embed, embedText] = embedLevel(status);
+  const [watch, watchText] = watchLevel(status);
 
   async function refresh() {
     setRefreshing(true);
@@ -44,6 +45,7 @@ export default function NodeView(props: NodeViewProps) {
         {status?.hostname && <span className="text-muted">{status.hostname}</span>}
         <Badge level={sglang}>{`SGLang ${sglangText}`}</Badge>
         <Badge level={embed}>{`Embed ${embedText}`}</Badge>
+        <Badge level={watch}>{`Watch ${watchText}`}</Badge>
         {typeof status?.latency_ms === "number" && (
           <span className="text-muted tabular-nums">{status.latency_ms} ms</span>
         )}

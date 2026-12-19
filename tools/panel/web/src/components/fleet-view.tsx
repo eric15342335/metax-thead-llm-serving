@@ -7,7 +7,7 @@ import { useJobs } from "../lib/jobs";
 import { Button, ConfirmButton } from "./button";
 import { DataTable } from "./data-table";
 import { Field, Select } from "./fields";
-import { Badge, embedLevel, Meter, requestText, sglangLevel } from "./status";
+import { Badge, embedLevel, Meter, requestText, sglangLevel, watchLevel } from "./status";
 
 interface FleetRow {
   node: PanelNode;
@@ -60,6 +60,13 @@ function columnsFor(onSelect: (port: number) => void): ColumnDef<FleetRow>[] {
       ...value("embed", "Embed", ({ status }) => embedLevel(status)[1]),
       cell: ({ row: { original } }) => {
         const [level, text] = embedLevel(original.status);
+        return <Badge level={level}>{text}</Badge>;
+      },
+    },
+    {
+      ...value("watch", "Watch", ({ status }) => watchLevel(status)[1]),
+      cell: ({ row: { original } }) => {
+        const [level, text] = watchLevel(original.status);
         return <Badge level={level}>{text}</Badge>;
       },
     },

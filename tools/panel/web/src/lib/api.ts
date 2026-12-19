@@ -23,6 +23,7 @@ export interface NodeStatus {
     queue_reqs: number | null;
   } | null;
   embed?: { up: boolean } | null;
+  watch?: { running: boolean; pid: number | null; stopped?: boolean } | null;
   hbm?: {
     used_gib_avg: number | null;
     total_gib_avg: number | null;

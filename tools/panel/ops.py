@@ -120,7 +120,6 @@ def read_governor():
         except OSError:
             continue
     return ",".join(sorted(v for v in vals if v)) or None
-
 def read_ram_keepers():
     keepers = []
     for entry in Path("/proc").iterdir():
@@ -143,7 +142,15 @@ def read_ram_keepers():
         keepers.append({"pid": int(entry.name), "name": name})
     keepers.sort(key=lambda item: item["pid"])
     return keepers
-
+def read_watch():
+    base = Path("/root/deepseek-w8a8/logs")
+    stopped, pid = (base / "stopped").exists(), read_int(base / "watch.pid")
+    if pid is not None:
+        try:
+            return os.kill(pid, 0) or {"running": True, "pid": pid, "stopped": stopped}
+        except OSError:
+            pass
+    return {"running": False, "pid": None, "stopped": stopped}
 models_raw = http_text("http://127.0.0.1:8000/v1/models")
 model_id = None
 sglang_up = False
@@ -180,7 +187,7 @@ result = {
         "queue_reqs": int(queue_reqs) if queue_reqs is not None else None,
         "kv_cache_memory_gb": round(kv_mem_gb, 2) if kv_mem_gb is not None else None,
     },
-    "embed": {"up": embed_up}, "hbm": read_hbm(), "ram": ram,
+    "embed": {"up": embed_up}, "watch": read_watch(), "hbm": read_hbm(), "ram": ram,
     "governor": read_governor(), "ram_keepers": read_ram_keepers(),
 }
 print(json.dumps(result))

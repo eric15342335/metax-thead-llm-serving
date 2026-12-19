@@ -52,6 +52,21 @@ function metricsOf(status: NodeStatus): Metric[] {
         : undefined,
       percent: ramFree !== null && ram?.max_gib ? (1 - ramFree / ram.max_gib) * 100 : undefined,
     },
+    {
+      label: "Watchdog",
+      value: status.watch
+        ? status.watch.running
+          ? `running (PID ${status.watch.pid})`
+          : status.watch.stopped
+            ? "stopped"
+            : "not running"
+        : "unknown",
+      note: status.watch?.running
+        ? "Auto-restarts on /health failure"
+        : status.watch?.stopped
+          ? "logs/stopped sentinel is present"
+          : "Run start or deploy.sh to enable",
+    },
     { label: "CPU governor", value: governor || "unavailable" },
     {
       label: "RAM stage keepers",

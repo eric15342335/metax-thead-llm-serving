@@ -250,6 +250,14 @@ cmd_status() {
     echo "== Container RAM"
     awk -v u="$(cat /sys/fs/cgroup/memory.current)" -v l="$(cat /sys/fs/cgroup/memory.max)" \
         'BEGIN { printf "%.0f GiB used of %.0f GiB limit\n", u / 2^30, l / 2^30 }'
+    echo "== Watchdog (auto-restart)"
+    if wpid=$(watch_pid); then
+        echo "running (PID $wpid; log $BASE/logs/watch.log)"
+    elif [ -e "$BASE/logs/stopped" ]; then
+        echo "stopped (logs/stopped present)"
+    else
+        echo "not running"
+    fi
     echo "== Request logs"
     echo "unencrypted: $(du -sh "$BASE/logs/requests" 2>/dev/null | cut -f1 || true), encrypted in $BASE/log-archive:" \
         "$(find "$BASE/log-archive" -name '*.zst.gpg' 2>/dev/null | wc -l) files, $(du -sh "$BASE/log-archive" 2>/dev/null | cut -f1 || true)," \
@@ -555,6 +563,27 @@ cmd_start() {
             'BEGIN { printf "container RAM headroom %.1f GiB is below %d GiB (memory.max - memory.current)", f / 2^30, h }')"
     fi
     log "Next: ./dsctl.sh test $MODEL"
+    ensure_watch
+}
+
+watch_pid() {
+    local pid
+    [ -r "$BASE/logs/watch.pid" ] || return 1
+    pid=$(cat "$BASE/logs/watch.pid" 2>/dev/null) || return 1
+    [[ $pid =~ ^[0-9]+$ ]] && kill -0 "$pid" 2>/dev/null && echo "$pid"
+}
+
+ensure_watch() {
+    local pid
+    [ -z "${DSCTL_IN_WATCH:-}" ] || return 0
+    rm -f "$BASE/logs/stopped"
+    if pid=$(watch_pid); then
+        log "Auto-restart watch kept (PID $pid; log $BASE/logs/watch.log)"
+        return 0
+    fi
+    setsid nohup bash "$BASE/dsctl.sh" watch "$MODEL" >> "$BASE/logs/watch.log" 2>&1 < /dev/null &
+    echo $! > "$BASE/logs/watch.pid"
+    log "Auto-restart watch started (PID $!; log $BASE/logs/watch.log)"
 }
 
 cmd_stop() {
@@ -595,7 +624,7 @@ cmd_watch() {
         restarts+=("$now")
         log "Unhealthy; restarting. Crashed server's log: $(ls -t "$BASE"/logs/"$ENGINE"-*.log 2>/dev/null | head -n 1)"
         # Subshells: both end in die on failure, which would end the watch.
-        (cmd_stop) && (cmd_start) || log "Restart failed; the next checks retry"
+        (cmd_stop) && (DSCTL_IN_WATCH=1 cmd_start) || log "Restart failed; the next checks retry"
     done
 }
 
@@ -734,7 +763,8 @@ Usage: ./dsctl.sh COMMAND [NAME]
             (about 17 h per 300 GB; rerun resumes)
   stage     copy SRC into RAM (about 10 min per 300 GB; reused while alive)
   start     stage if needed, then start the profile's engine from RAM and wait until healthy (about 2 min);
-            refuses a download-only profile. start NAME --dry-run prints the command instead and runs nothing
+            clears logs/stopped and starts the auto-restart watch if not running. Refuses a download-only profile.
+            start NAME --dry-run prints the command instead and runs nothing
   test     one short chat request (expects 258), or for a video model one clip, decoded and measured
   stop      stop every vLLM or SGLang process gracefully; keeps the RAM copy; ends watch
   watch     restart the server when /health fails WATCH_FAILS=3 checks in a row, WATCH_SECS=30 apart;
