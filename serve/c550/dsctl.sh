@@ -505,7 +505,7 @@ cmd_start() {
         args=("$PYTHON" -m sglang.launch_server --model-path "$dir" --served-model-name "$SERVED" --tp "$NUM_GPUS"
             --mem-fraction-static "$GPU_MEM_UTIL"
             --max-running-requests "$MAX_NUM_SEQS" --chunked-prefill-size "$MAX_BATCHED_TOKENS"
-            --host 127.0.0.1 --port "$PORT")
+            --host "${HOST:-127.0.0.1}" --port "$PORT")
         if [ -n "$MAX_MODEL_LEN" ]; then args+=(--context-length "$MAX_MODEL_LEN"); fi
         # Request logs (REQUEST_LOG is SGLang's level; 0 leaves them to the profile) go to their own
         # folder as JSON lines, never to the server log, and start_archiver encrypts them.
