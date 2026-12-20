@@ -1,0 +1,82 @@
+Fix DSv4 INT8 decode indexer reading uninitialized out-of-bounds logits on MACA.
+
+sglang-version: 1.0.0
+
+deep_gemm.int8_paged_mqa_logits() leaves columns [lens[b] : lmax] uninitialized
+(NaN / arbitrary floats) rather than -inf. Two decode consumers read past lens:
+
+1. FullTopKIndexer._torch_decode() (c2 indexers at layers 2, 8, 14) falls through
+   to select_decode() -> d.scores.topk(512), which ignores d.lens, picks garbage
+   out-of-bounds columns, and write_decode() turns them into -1 (blinding layers 2-19).
+   Use topk_transform_paged() on MACA INT8, matching DenseBlocksBackend.publish_decode().
+2. DenseBlocksBackend.publish_decode() (c1 candidate source at layer 20) passes
+   unmasked d.scores to select_candidate_block_ids(), whose contract requires -inf
+   past each row's causal length; out-of-bounds blocks win top-2048 and blind
+   consumer layers 24-39. Mask d.scores in-place past d.lens to -inf after
+   topk_transform_paged() and before select_candidate_block_ids().
+
+--- a/sglang/srt/layers/attention/dsv4/v41_indexer/full_topk.py
++++ b/sglang/srt/layers/attention/dsv4/v41_indexer/full_topk.py
+@@ -203,6 +203,24 @@
+         )
+         if d is None:
+             return
++        from sglang.srt.layers.attention.dsv4.index_cache_kind import (
++            dsv4_index_cache_kind,
++        )
++        from sglang.srt.utils.device import is_maca
++
++        if dsv4_index_cache_kind().is_int8 and is_maca():
++            from sglang.kernels.ops.attention.dsv4 import topk_transform_paged
++
++            metadata = inputs.paged_metadata
++            topk_transform_paged(
++                d.scores,
++                d.lens.to(torch.int32),
++                metadata.page_table[: d.bs],
++                inputs.out_page_indices[: d.bs],
++                metadata.compressed_page_size,
++                None,
++            )
++            return
+         if self.use_deep_select_decode:
+             metadata = inputs.paged_metadata
+             topk_page_transform(
+--- a/sglang/srt/layers/attention/dsv4/v41_indexer/dense_blocks.py
++++ b/sglang/srt/layers/attention/dsv4/v41_indexer/dense_blocks.py
+@@ -133,14 +133,6 @@
+         kind = dsv4_index_cache_kind()
+         if kind.is_int8 and is_maca():
+             from sglang.kernels.ops.attention.dsv4 import topk_transform_paged
+-            published = BlockIds(
+-                blocks=select_candidate_block_ids(
+-                    d.scores,
+-                    d.lens[:, None],
+-                    topk_blocks=self.topk_blocks,
+-                    block_size=self.block_size,
+-                )
+-            )
+             metadata = inputs.paged_metadata
+             topk_transform_paged(
+                 d.scores,
+@@ -150,6 +142,20 @@
+                 metadata.compressed_page_size,
+                 None,
+             )
++            # int8_paged_mqa_logits leaves columns >= lens uninitialized (NaN/garbage);
++            # select_candidate_block_ids requires -inf past each row's causal length.
++            col = torch.arange(d.lmax, dtype=torch.int32, device=d.scores.device)
++            d.scores.masked_fill_(
++                col[None, :] >= d.lens.to(torch.int32)[:, None], -torch.inf
++            )
++            published = BlockIds(
++                blocks=select_candidate_block_ids(
++                    d.scores,
++                    d.lens[:, None],
++                    topk_blocks=self.topk_blocks,
++                    block_size=self.block_size,
++                )
++            )
+             return published
+         if isinstance(d, PagedDecodeScores):
+             assert self.block_size == 8

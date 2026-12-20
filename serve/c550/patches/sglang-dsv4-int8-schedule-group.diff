@@ -1,0 +1,40 @@
+Build DSv4 DeepGEMM paged indexer schedule with group=1 on MACA INT8.
+
+sglang-version: 1.0.0
+
+PagedIndexerMetadata.__post_init__() calls get_paged_mqa_logits_metadata(
+lens.view(-1, rows_per_request), ...). With DSpark enabled (rows_per_request=4),
+the flat-walk schedule only covers batch_idx 0..num_reqs-1. However,
+scoring.decode_scores() invokes MACA int8_paged_mqa_logits() with next_n=1
+(q.unsqueeze(1), seq_lens.view(-1, 1), batch_size=num_reqs*4) because the MACA
+INT8 kernel only supports next_n <= 2.
+
+In eager mode, deep_gemm's maca_c_backend detects the mismatched schedule row
+count and silently rebuilds it; inside captured CUDA graphs (100% of live
+decode/verify steps), observed_paged_segments() returns -1 and the kernel
+consumes the group=4 schedule verbatim. At long context (~32k+) when the
+flat-walk kernel runs, rows num_reqs..bs-1 (75% of all verify rows, including
+draft tokens 1..3 at BS=1 and all rows of requests 1..N at BS>1) are never
+computed and stay uninitialized GPU memory (NaN / arbitrary floats).
+
+Build deep_gemm_metadata with group=1 on MACA INT8 so the schedule covers all
+bs = num_reqs * rows_per_request rows.
+
+--- a/sglang/srt/layers/attention/dsv4/metadata.py
++++ b/sglang/srt/layers/attention/dsv4/metadata.py
+@@ -293,8 +293,14 @@
+                         deep_gemm.get_num_sms(),
+                         self.deep_gemm_indices[: lens.shape[0]],
+                     )
++                from sglang.srt.layers.attention.dsv4.index_cache_kind import (
++                    dsv4_index_cache_kind,
++                )
++
++                # MACA int8_paged_mqa_logits is called with next_n=1 (bs=num_reqs*group).
++                schedule_group = 1 if (is_maca() and dsv4_index_cache_kind().is_int8) else group
+                 return get_paged_mqa_logits_metadata(
+-                    lens.view(-1, group),
++                    lens.view(-1, schedule_group),
+                     self.compressed_page_size,
+                     deep_gemm.get_num_sms(),
+                 )
