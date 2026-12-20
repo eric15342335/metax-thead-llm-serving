@@ -212,7 +212,8 @@ expected_model_id() {
             deepseek-v4-flash-0731-w8a8-sglang | deepseek-v4-flash-0731-w8a8-sglang-dspark) echo deepseek-v4-flash-0731 ;;
         deepseek-v4-flash-w8a8) echo deepseek-v4-flash-preview ;;
         deepseek-v4.1-flash-1214-w4a8 | deepseek-v4.1-flash-1214-w4a8-nodspark | \
-            deepseek-v4.1-flash-1214-w4a8-int8-index | deepseek-v4.1-flash-1214-w4a8-int8-index-nodspark) echo deepseek-v4.1-flash-1214 ;;
+            deepseek-v4.1-flash-1214-w4a8-int8-index | deepseek-v4.1-flash-1214-w4a8-int8-index-nodspark | \
+            deepseek-v4.1-flash-1214-w4a8-int8-index-dspark-draft6) echo deepseek-v4.1-flash-1214 ;;
         gemma-4-31b-it) echo gemma-4-31b-it ;;
         glm-5.3-flash-dflash2 | glm-5.3-flash-speculator-dspark | glm-5.3-flash-w8a8 | \
             glm-5.3-flash-w8a8-int8-v2 | glm-5.3-flash-w8a8-int8-v2-sglang | \
