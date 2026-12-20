@@ -245,9 +245,14 @@ class ActionSpecTests(unittest.TestCase):
         self.assertIn(f"PORT=20001 PROFILE={TEST_PROFILE}", deploy.argv[2])
 
         boot = ops.build_action_spec(
-            self.cfg, ops.ActionRequest("bootstrap", port=20002)
+            self.cfg, ops.ActionRequest("bootstrap", port=20002, profile=TEST_PROFILE)
         )
-        self.assertIn("bootstrap.sh --update", boot.display_command)
+        self.assertIn(
+            f"PORT=20002 PROFILE={TEST_PROFILE} bash serve/c550/bootstrap.sh --update",
+            boot.display_command,
+        )
+        self.assertIn(f"PORT=20002 PROFILE={TEST_PROFILE}", boot.argv[2])
+        self.assertEqual(boot.profile, TEST_PROFILE)
 
         restart = ops.build_action_spec(
             self.cfg, ops.ActionRequest("restart", port=20001, profile=TEST_PROFILE)

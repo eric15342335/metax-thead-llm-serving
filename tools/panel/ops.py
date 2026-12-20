@@ -815,28 +815,24 @@ def build_action_spec(cfg: ServerConfig, req: ActionRequest) -> ActionSpec:
 
     port = validate_port(req.port)
     profile: str | None = None
-    if action in PROFILE_ACTIONS or action == "deploy":
+    if action in PROFILE_ACTIONS or action in {"deploy", "bootstrap"}:
         profile = validate_profile(
             req.profile or cfg.default_model, list_profiles(MODELS_DIR)
         )
-    if action == "deploy":
-        flag = " --no-embed" if req.no_embed else ""
+    if action in {"deploy", "bootstrap"}:
+        script, flag = (
+            ("deploy.sh", " --no-embed" if req.no_embed else "")
+            if action == "deploy"
+            else ("bootstrap.sh", " --update")
+        )
         q_prof = shlex.quote(profile or "")
-        cmd = f"PORT={port} PROFILE={q_prof} bash serve/c550/deploy.sh{flag}"
+        cmd = f"PORT={port} PROFILE={q_prof} bash serve/c550/{script}{flag}"
         return _bash_spec(
             req,
             f"set -euo pipefail; cd {shlex.quote(ws_posix)}; {cmd}",
-            f"PORT={port} PROFILE={profile} bash serve/c550/deploy.sh{flag}",
+            f"PORT={port} PROFILE={profile} bash serve/c550/{script}{flag}",
             [port],
             profile,
-        )
-    if action == "bootstrap":
-        cmd = f"PORT={port} bash serve/c550/bootstrap.sh --update"
-        return _bash_spec(
-            req,
-            f"set -euo pipefail; cd {shlex.quote(ws_posix)}; {cmd}",
-            cmd,
-            [port],
         )
     if action == "push_env":
         assert profile is not None
