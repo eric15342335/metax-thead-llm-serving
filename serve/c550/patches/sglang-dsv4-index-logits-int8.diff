@@ -11,8 +11,11 @@ C550 with the INT8 index cache:
    to the "triton" backend.
 2. The MACA int8 MQA kernel (deep_gemm.int8_mqa_logits, backend maca_c) takes no
    max_seqlen_k and returns absolute kv columns, so a flattened multi-request batch is
-   scored against every request's kv. _int8_request_tiles() slices kv per request and
-   returns request-relative columns. It is used only when the kernel lacks max_seqlen_k.
+   scored against every request's kv. _int8_request_tiles() slices kv per request,
+   returns request-relative columns, and pads the tile width with -inf up to
+   ceil_align(max(context_lengths), FLAT_LOGITS_WIDTH_ALIGN) to preserve the
+   flat_index_logits_tiles() contract for _publish_tile_blocks() and
+   _consume_tile_blocks(). It is used only when the kernel lacks max_seqlen_k.
    Checked on GPU 0: the per-request split matches the absolute-column reference exactly
    for request lengths 30, 31, 32, 50 and 73.
 
@@ -33,7 +36,7 @@ C550 with the INT8 index cache:
  
  
  # Width alignment of the flat logits: covers block-wise reads of up to 64 columns, and 128 B of bf16, which
-@@ -131,6 +134,43 @@
+@@ -131,6 +134,50 @@
          )
  
  
@@ -53,9 +56,11 @@ C550 with the INT8 index cache:
 +    tile: slice,
 +    tile_starts: torch.Tensor,
 +    lengths: torch.Tensor,
++    width: int,
 +) -> Iterator[tuple[slice, torch.Tensor]]:
 +    """Without ``max_seqlen_k`` the int8 kernel returns absolute kv columns, so each
-+    request's rows score their own kv slice and the columns become request-relative."""
++    request's rows score their own kv slice and the columns become request-relative,
++    padded with ``-inf`` to ``width`` to preserve the flat logits contract."""
 +    from deep_gemm import int8_mqa_logits
 +
 +    uniq, counts = torch.unique_consecutive(tile_starts, return_counts=True)
@@ -69,15 +74,20 @@ C550 with the INT8 index cache:
 +            continue
 +        kv_req = (kv[0][req_start:req_end], kv[1][req_start:req_end])
 +        sub_zeros = torch.zeros_like(sub_lens)
-+        yield sub, int8_mqa_logits(
++        out = int8_mqa_logits(
 +            q[sub], kv_req, weights[sub], sub_zeros, sub_lens, clean_logits=False
 +        )
++        if out.shape[1] < width:
++            out = torch.nn.functional.pad(
++                out, (0, width - out.shape[1]), value=-torch.inf
++            )
++        yield sub, out
 +
 +
  def flat_index_logits_tiles(
      *,
      q: tuple[torch.Tensor, torch.Tensor] | torch.Tensor,
-@@ -197,18 +237,23 @@
+@@ -197,18 +244,23 @@
                  ),
              )
          elif kind.is_int8 and is_maca():
@@ -106,7 +116,7 @@ C550 with the INT8 index cache:
 +                )
 +            else:
 +                yield from _int8_request_tiles(
-+                    q, kv, weights, tile, tile_starts, lengths
++                    q, kv, weights, tile, tile_starts, lengths, width
                  )
 -            )
  
