@@ -84,6 +84,7 @@ test("the fleet table shows each node's state and sorts", async () => {
   const user = renderApp();
   const table = screen.getByRole("table", { name: "All nodes" });
   expect(await within(table).findByText("example-model-a")).toBeVisible();
+  expect(within(table).getByText("example-model-a-sglang")).toBeVisible();
   expect(within(table).getByText("12/3")).toBeVisible();
   expect(within(table).getByText("58.4/64 GiB (8)")).toBeVisible();
 

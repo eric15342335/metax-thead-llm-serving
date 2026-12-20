@@ -29,6 +29,11 @@ function metricsOf(status: NodeStatus): Metric[] {
       note: sglang?.up ? "Port 8000 healthy" : "Port 8000 down",
     },
     {
+      label: "Profile",
+      value: sglang?.profile || "none",
+      note: sglang?.profile ? "From dsctl launch record" : "Not a dsctl launch",
+    },
+    {
       label: "Requests",
       value:
         running === null ? "not running" : `${running} running, ${sglang?.queue_reqs ?? 0} queued`,

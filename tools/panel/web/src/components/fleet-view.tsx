@@ -75,6 +75,10 @@ function columnsFor(onSelect: (port: number) => void): ColumnDef<FleetRow>[] {
       cell: ({ row: { original } }) => <ModelCell status={original.status} />,
     },
     {
+      ...value("profile", "Profile", ({ status }) => status?.sglang?.profile),
+      cell: ({ row: { original } }) => <ProfileCell status={original.status} />,
+    },
+    {
       ...value("requests", "Req (run/q)", ({ status }) => status?.sglang?.running_reqs),
       cell: ({ row: { original } }) => requestText(original.status),
     },
@@ -108,6 +112,17 @@ function ModelCell({ status }: Pick<FleetRow, "status">) {
   }
   return (
     <span className="whitespace-nowrap font-mono text-xs">{status?.sglang?.model || "-"}</span>
+  );
+}
+
+function ProfileCell({ status }: Pick<FleetRow, "status">) {
+  if (status && !status.reachable) return "-";
+  const profile = status?.sglang?.profile;
+  if (!profile) return <span className="text-muted">-</span>;
+  return (
+    <span className="whitespace-nowrap font-mono text-xs" title={profile}>
+      {profile}
+    </span>
   );
 }
 

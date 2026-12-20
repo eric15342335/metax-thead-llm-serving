@@ -24,8 +24,14 @@ export function nodeStatus(port) {
     latency_ms: first ? 212 : 248,
     collected_utc: WHEN,
     sglang: first
-      ? { up: true, model: "example-model-a", running_reqs: 12, queue_reqs: 3 }
-      : { up: false, model: null, running_reqs: null, queue_reqs: null },
+      ? {
+          up: true,
+          model: "example-model-a",
+          profile: "example-model-a-sglang",
+          running_reqs: 12,
+          queue_reqs: 3,
+        }
+      : { up: false, model: null, profile: null, running_reqs: null, queue_reqs: null },
     embed: { up: first },
     watch: first
       ? { running: true, pid: 9001, stopped: false }

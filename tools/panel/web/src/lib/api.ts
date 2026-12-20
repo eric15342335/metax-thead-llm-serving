@@ -19,6 +19,8 @@ export interface NodeStatus {
   sglang?: {
     up: boolean;
     model: string | null;
+    /** dsctl profile from the live launch record/PID; null for hand-started servers. */
+    profile?: string | null;
     running_reqs: number | null;
     queue_reqs: number | null;
   } | null;
