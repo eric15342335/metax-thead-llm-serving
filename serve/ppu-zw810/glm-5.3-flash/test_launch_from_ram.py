@@ -88,7 +88,7 @@ class RamGuardTests(unittest.TestCase):
             enable_metrics=True,
             server_arg=["--max-running-requests", "16"],
             tp_size=4,
-            served_model_name="glm-5.3-flash-w8a8-int8-v2",
+            served_model_name="glm-5.3-flash",
         )
         launcher.patch_launcher_command(dummy, args)
         self.assertEqual(
@@ -98,7 +98,7 @@ class RamGuardTests(unittest.TestCase):
                 "--tp-size",
                 "4",
                 "--served-model-name",
-                "glm-5.3-flash-w8a8-int8-v2",
+                "glm-5.3-flash",
                 "--mem-fraction-static",
                 "0.9",
                 "--enable-metrics",

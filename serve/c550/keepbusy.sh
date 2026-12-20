@@ -3,7 +3,8 @@
 # Usage: keepbusy.sh start|stop|status   (env: N streams, default 4; MODEL; PORT; PROBE_EVERY seconds)
 set -u
 DIR=/root/keepbusy
-MODEL=${MODEL:-deepseek-v4-flash-0731-w8a8}
+# MODEL is the unified OpenAI request model id shown by ./dsctl.sh status after model=, not a profile name.
+MODEL=${MODEL:-deepseek-v4-flash-0731}
 URL=http://127.0.0.1:${PORT:-8000}/v1/chat/completions
 mkdir -p "$DIR"
 

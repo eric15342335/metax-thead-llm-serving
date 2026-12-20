@@ -5,6 +5,8 @@ Recipes: [C550](../../serve/c550/README.md), [PPU-ZW810](../../serve/ppu-zw810/R
 This deployment serves `Qwen4ExpForConditionalGeneration` (`qwen4_exp`) for text, image and
 tool-call requests with the vllm-sail 0.31.1 PPU runtime at `/opt/qwen38-vllm-20261022`, using
 tensor parallel 4. It was first served on 17 November 2026 on the PPU-ZW810 instance of that day.
+The PPU and C550 launchers serve it under the unified request model id `qwen3.8-flash-next`; OpenAI
+requests send that id, not the script or checkpoint name.
 
 | Location | Purpose |
 | --- | --- |

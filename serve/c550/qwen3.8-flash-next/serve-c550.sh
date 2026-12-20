@@ -26,7 +26,7 @@ export PYTHONDONTWRITEBYTECODE=1
 
 ARGS=(
   "$RAM"
-  --served-model-name Qwen3.8-Flash-Next
+  --served-model-name qwen3.8-flash-next
   --host 127.0.0.1
   --port "$PORT"
   --tensor-parallel-size 4

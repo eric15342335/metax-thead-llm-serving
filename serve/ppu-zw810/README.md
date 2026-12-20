@@ -137,7 +137,9 @@ python3 -B /root/glm-ppu-validation/launch_from_ram.py \
 ```
 
 The saved profile uses TP8, W8A8 INT8, BF16 KV, a 1,048,576-token context,
-vendor MHC PRE/POST, and no MTP. API model alias is `model`, port 8000.
+vendor MHC PRE/POST, and no MTP. `glmctl.sh` serves it on port 8000 under the unified request
+model id `glm-5.3-flash`, shared with the C550 GLM-5.3-Flash profiles; the vendor launcher's own
+default remains `model`.
 The saved launcher binds `0.0.0.0`; access control remains the platform's responsibility.
 
 Local validation of the adaptation: Ruff/import sorting/format, Pylint, strict mypy,

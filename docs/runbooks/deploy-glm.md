@@ -1,6 +1,6 @@
 # Deploy GLM-5.3-Flash on a C550 server
 
-One command sets up the standard GLM-5.3-Flash server (profile `glm-5.3-flash-w8a8-int8-v3-sglang`, with the L3 HiCache tier, marked experimental, on 8x MetaX C550) and the EmbeddingGemma 2 server beside it. This page covers everything you need. To serve another profile, set `PROFILE=NAME` to a profile in `serve/c550/models/`.
+One command sets up the standard GLM-5.3-Flash server (profile `glm-5.3-flash-w8a8-int8-v3-sglang`, with the L3 HiCache tier, marked experimental, on 8x MetaX C550) and the EmbeddingGemma 2 server beside it. This page covers everything you need. To serve another profile, set `PROFILE=NAME` to a profile in `serve/c550/models/`. OpenAI requests use the unified model id `glm-5.3-flash` whichever GLM-5.3-Flash profile is running.
 
 ## Before you start
 

@@ -7,6 +7,7 @@ It is the only DeepSeek profile marked `STATUS=validated`; every other profile i
 Use `dsctl.sh` to start, stop, and test the server, following [the C550 serving runbook](../../serve/c550/README.md).
 
 * **Stack:** Eight MetaX C550 64 GB cards, TP8, MetaX vLLM `0.28.0`, MACA `3.8.2.6`.
+* **Request model id:** every DeepSeek V4 Flash 0731 profile answers to `deepseek-v4-flash-0731`; the earlier MetaX preview (`deepseek-v4-flash-w8a8`) answers to `deepseek-v4-flash-preview`. Quantization, engine and speculative decoding stay in the profile names.
 * **Checkpoint:** `metax-tech/DeepSeek-V4-Flash-0731-W8A8`, revision `d657939f0fda8be6a8572339bc1e2b2db0a897ab`.
 * **Envelope:** `MAX_MODEL_LEN=1048576`, `MAX_NUM_SEQS=384`, `GPU_MEM_UTIL=0.90`, BF16 KV cache, reasoning effort max by default.
 * **13 November 2026 run:** Output reached 3,815 tokens/s at full concurrency with zero preemptions, while per-client decode dropped from 63 to 9.9 tokens/s and TPOT p50 rose from 15.5 ms to 99.0 ms. Single-client decode stayed at 58 to 66 tokens/s across prompt lengths; prefill grew from 0.4 s at 4K tokens to 625 s at full context. Evidence: [20261113-c550-deepseek-v4-flash-0731-comprehensive](../../results/20261113-c550-deepseek-v4-flash-0731-comprehensive/README.md).

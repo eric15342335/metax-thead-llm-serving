@@ -203,13 +203,45 @@ dry=$(ready_stage() { return 1; } && DRY_RUN=1 && load_profile && cmd_start)
 check "dry run without a RAM copy names the one start would make" \
     "$(tail -n 1 <<< "$dry" | grep -c " vllm serve $BASE/model-ram-fixture-STAMP ")" 1
 
-# SERVED_NAME: the model name clients send, shared by profiles of one checkpoint. start tells a server
-# that another profile started under the same name from its own by the session that launched it.
+# SERVED_NAME: the request model id OpenAI clients send. Every profile names its model's unified
+# base id (no quantization, engine, or speculation suffix), so variants are interchangeable for
+# clients. start still tells which profile launched a server by its own session.
+expected_model_id() {
+    case $1 in
+        deepseek-v4-flash-0731-w4a8 | deepseek-v4-flash-0731-w8a8 | \
+            deepseek-v4-flash-0731-w8a8-sglang | deepseek-v4-flash-0731-w8a8-sglang-dspark) echo deepseek-v4-flash-0731 ;;
+        deepseek-v4-flash-w8a8) echo deepseek-v4-flash-preview ;;
+        deepseek-v4.1-flash-1214-w4a8 | deepseek-v4.1-flash-1214-w4a8-nodspark | \
+            deepseek-v4.1-flash-1214-w4a8-int8-index | deepseek-v4.1-flash-1214-w4a8-int8-index-nodspark) echo deepseek-v4.1-flash-1214 ;;
+        gemma-4-31b-it) echo gemma-4-31b-it ;;
+        glm-5.3-flash-dflash2 | glm-5.3-flash-speculator-dspark | glm-5.3-flash-w8a8 | \
+            glm-5.3-flash-w8a8-int8-v2 | glm-5.3-flash-w8a8-int8-v2-sglang | \
+            glm-5.3-flash-w8a8-int8-v2-sglang-dspark-offload | glm-5.3-flash-w8a8-int8-v2-sglang-nodcp-hicache | \
+            glm-5.3-flash-w8a8-int8-v2-sglang-spec-off | glm-5.3-flash-w8a8-int8-v3 | \
+            glm-5.3-flash-w8a8-int8-v3-sglang | glm-5.3-flash-w8a8-int8-v3-sglang-dflash2 | \
+            glm-5.3-flash-w8a8-int8-v3-sglang-nol3 | orca-glm-5.3-flash-fp8) echo glm-5.3-flash ;;
+        magistral-small-2509) echo magistral-small-2509 ;;
+        minimax-h3-fl2va) echo minimax-h3 ;;
+        orca-qwen3.8-flash-next | qwen3.8-flash-next-w8a8) echo qwen3.8-flash-next ;;
+        qwen3.8-27b) echo qwen3.8-27b ;;
+        qwen4-35b-a3b-w8a8-sglang) echo qwen4-35b-a3b ;;
+        *) echo "UNLISTED" ;;
+    esac
+}
+mismatched=''
+for profile in "$here"/models/*.env; do
+    name=${profile##*/}
+    name=${name%.env}
+    want=$(expected_model_id "$name")
+    got=$( (MODEL=$name && load_profile && printf '%s' "$SERVED") 2> /dev/null) || got=LOAD-FAIL
+    [ "$got" = "$want" ] || mismatched+=" $name=$got(want $want)"
+done
+check "every profile serves its model's unified request model id" "$mismatched" ""
 (SERVED_NAME=shared-name && load_profile && cmd_start) > /dev/null
 mapfile -d '' new < "$BASE/launch.txt"
 check "SERVED_NAME is the served model name" "$(val --served-model-name)" shared-name
-check "the GLM SGLang variants share the vLLM profile's served name" \
-    "$(cmd_list | awk '$1 ~ /^glm-5\.3-flash-w8a8-int8-v2(-sglang.*)?$/ { print $4 }' | sort -u)" glm-5.3-flash-w8a8-int8-v2
+check "the GLM SGLang variants share the unified request model id" \
+    "$(cmd_list | awk '$1 ~ /^glm-5\.3-flash-w8a8-int8-v2(-sglang.*)?$/ { print $4 }' | sort -u)" glm-5.3-flash
 up() { if [ "$1" = /v1/models ]; then echo '{"data":[{"id":"fixture"}]}'; fi; }
 (api() { up "$@"; } && running() { return 1; } && cmd_status() { :; } && load_profile && cmd_start) > /dev/null 2>&1 && other=started || other=refused
 (api() { up "$@"; } && running() { :; } && cmd_status() { :; } && load_profile && cmd_start) > /dev/null 2>&1 && own=started || own=refused

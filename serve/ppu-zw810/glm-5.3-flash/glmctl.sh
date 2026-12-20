@@ -10,7 +10,8 @@ if [ -r "$SERVER_ENV" ]; then set -a && . "$SERVER_ENV" && set +a; fi
 SOURCE=${SOURCE:-${MODEL_STORE:?Set MODEL_STORE in server.env}/glm-5.3-flash-w8a8-int8}
 API_PORT=${API_PORT:-8000}
 TP_SIZE=${TP_SIZE:-8}
-SERVED_MODEL_NAME=${SERVED_MODEL_NAME:-model}
+# Unified OpenAI request model id, shared with the C550 GLM-5.3-Flash profiles.
+SERVED_MODEL_NAME=${SERVED_MODEL_NAME:-glm-5.3-flash}
 MEM_FRACTION_STATIC=${MEM_FRACTION_STATIC:-}
 ENABLE_METRICS=${ENABLE_METRICS:-0}
 SERVER_ARGS=${SERVER_ARGS:-}

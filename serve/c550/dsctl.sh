@@ -58,8 +58,11 @@ listening() {
 # VLLM_ARGS, SGLANG_ENV, SGLANG_ARGS, TEST_KWARGS, SERVED_NAME), then fill in defaults.
 # STATUS is validated (started and tested through dsctl.sh on the hardware), experimental (serving
 # settings not tested that way yet; start warns) or download-only (no serving settings; start refuses).
-# SERVED_NAME is the model name clients send, by default the profile name. Profiles of one checkpoint
-# share it, so switching between them leaves clients unchanged.
+# SERVED_NAME is the request model id OpenAI clients send. Every profile sets it to the model's
+# unified base name (for example glm-5.3-flash or deepseek-v4.1-flash-1214), without quantization,
+# engine, or speculative-decoding suffixes. All profiles of one model share it, so switching
+# variants leaves clients unchanged. The profile file name stays descriptive; it is only the
+# fallback when a profile sets no SERVED_NAME.
 # INCLUDE lists ms-hub --include globs; empty downloads the whole repository.
 # RECURSIVE copies subfolders into RAM as well, for a checkpoint whose weights sit under one.
 # RUNTIME is a venv prefix from scripts/install-glm-runtime.sh; empty means /opt/conda's vLLM.
@@ -768,7 +771,7 @@ case ${1:-} in
     *)
         cat <<'EOF'
 Usage: ./dsctl.sh COMMAND [NAME]
-  list      every profile with its STATUS (validated, experimental or download-only), engine and served name
+  list      every profile with its STATUS (validated, experimental or download-only), engine and request model id
   status    profiles, RAM copies, server health, download, GPU and RAM use
   download  ms-hub download of REPO at REVISION (only the INCLUDE globs, if set) into SRC, in the background
             (about 17 h per 300 GB; rerun resumes)

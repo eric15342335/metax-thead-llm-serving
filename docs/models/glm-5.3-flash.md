@@ -7,7 +7,7 @@ The default profile runs tensor parallel 8 with `KV_DTYPE=int8`, `GPU_MEM_UTIL=0
 * Leave `MACA_DIRECT_DISPATCH=1` unset. Inheriting it from a base image crashes CUDA graph warmup with an illegal memory access.
 * Omit `MACA_GRAPH_LAUNCH_MODE=5`, which changed temperature-0 output.
 * Inspect resolved CLI arguments for duplicates. Generic and profile wrappers both passed `--hicache-write-policy`, `--cuda-graph-bs-decode`, `--mamba-ssm-dtype`, `--default-chat-template-kwargs`, `--speculative-num-steps`, and `--speculative-num-draft-tokens`; argparse keeps the last value and silently dropped an earlier `--speculative-algorithm NEXTN --speculative-num-steps 2`.
-* Confirm that served name `glm-5.3-flash-w8a8-int8-v3` maps to v3 weights. One production endpoint advertised that name while loading a staged v2 checkpoint.
+* Every GLM-5.3-Flash profile answers to the unified request model id `glm-5.3-flash`, so the id does not tell v2, v3, DFlash2, or DSpark apart. Check `./dsctl.sh status` or the profile you started to know which checkpoint and engine are live. Before unified ids, one production endpoint advertised a v3 name while loading a staged v2 checkpoint.
 
 ## Speculative decoding and concurrency
 

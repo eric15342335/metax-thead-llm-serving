@@ -14,7 +14,7 @@ export VLLM_USE_FLASHINFER_SAMPLER=0 VLLM_SAIL_USE_PLA=0 HF_HUB_OFFLINE=1 TRANSF
 # thinking is on and returns non-thinking answers in `reasoning`. Clients may still send
 # chat_template_kwargs {"enable_thinking": true} per request.
 exec $O/venv/bin/vllm serve "$RAM" \
-  --served-model-name Qwen3.8-Flash-Next --host 127.0.0.1 --port 8000 \
+  --served-model-name qwen3.8-flash-next --host 127.0.0.1 --port 8000 \
   --tensor-parallel-size 4 --trust-remote-code --max-model-len auto \
   --enable-prefix-caching --max-num-seqs 256 --gpu-memory-utilization 0.90 \
   --mm-encoder-attn-backend TRITON_ATTN \

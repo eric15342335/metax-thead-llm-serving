@@ -15,7 +15,7 @@ kill -0 "$keeper"
 source "$H3_ROOT/activate"
 export MACA_VISIBLE_DEVICES=$CUDA_VISIBLE_DEVICES
 export VLLM_WORKER_MULTIPROC_METHOD=spawn VLLM_OMNI_VIDEO_SYNC_TIMEOUT=14400
-exec vllm serve "$RAM_MODEL_ROOT/FL2VA" --omni --host 127.0.0.1 --port 8091 \
+exec vllm serve "$RAM_MODEL_ROOT/FL2VA" --omni --served-model-name minimax-h3 --host 127.0.0.1 --port 8091 \
     --trust-remote-code --num-gpus "$TP" --tensor-parallel-size "$TP" \
     --usp 1 --ring 1 --text-encoder-tp-size "$TP" --vae-patch-parallel-size "$TP" \
     --vae-parallel-mode tile --vae-use-tiling \

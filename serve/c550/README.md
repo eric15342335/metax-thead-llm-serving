@@ -18,7 +18,7 @@ About 2 minutes. About 12 minutes after an instance restart, because the model m
 
 Use the server from your PC while the SSH window stays open:
 
-- OpenAI-compatible base URL `http://127.0.0.1:8000/v1`, with the model name that `./dsctl.sh status` shows after `model=`. The server has no API key. If a client insists on one, type any text.
+- OpenAI-compatible base URL `http://127.0.0.1:8000/v1`, with the model name that `./dsctl.sh status` shows after `model=`. It is one unified request id per model (for example `deepseek-v4.1-flash-1214` or `glm-5.3-flash`), not the profile name. The server has no API key. If a client insists on one, type any text.
 
 ## Stop the server
 
@@ -49,16 +49,21 @@ Name the profile after the command, as in `./dsctl.sh start deepseek-v4-flash-07
 
 ## Profiles
 
-Every profile in `models/` (`./dsctl.sh list` shows each one's STATUS and engine):
+Every profile in `models/` (`./dsctl.sh list` shows each one's STATUS, engine and request model id):
+
+**Request model ids are unified per model.** OpenAI requests send the model's base id, never the profile file name: `deepseek-v4-flash-0731` for all DeepSeek V4 Flash 0731 profiles, `deepseek-v4-flash-preview` for the earlier MetaX preview (`deepseek-v4-flash-w8a8`), `deepseek-v4.1-flash-1214` for all DeepSeek V4.1 Flash 1214 profiles, `glm-5.3-flash` for every GLM-5.3-Flash profile (vLLM or SGLang, v2 or v3, DSpark, DFlash2, offload, or download-only), `qwen4-35b-a3b` for the Qwen4 W8A8 profile, `qwen3.8-flash-next` for Qwen3.8-Flash-Next, `qwen3.8-27b`, `gemma-4-31b-it`, `magistral-small-2509`, and `minimax-h3` for the video profile. Quantization, engine (`-sglang`), speculative decoding (`-dspark`, `-dflash2`), indexer, layout and `orca-` differences stay in the profile name and its `SERVED_NAME` line, so a client keeps the same id when you switch variants. For example, `"model": "glm-5.3-flash"` works with `glm-5.3-flash-w8a8-int8-v3-sglang-dflash2`, and `"model": "deepseek-v4.1-flash-1214"` with any `deepseek-v4.1-flash-1214-w4a8*` profile.
 
 | Profile | What it is |
 | --- | --- |
 | `deepseek-v4.1-flash-1214-w4a8` | DeepSeek V4.1 Flash 1214 W4A8 (ModelScope `eric310/ressl-DeepSeek-V4.1-Flash-1214-W4A8`, revision `bbed1b12`) under SGLang 1.0.0 (MACA 3.10.1) on 8x MetaX C550, with DSpark speculative decoding and HiCache (L2 host RAM, L3 SharedRAMHiCache). Experimental. Starts from a RAM copy made by `./dsctl.sh stage`, and applies the three DSv4 wheel patches in `patches/` at start. Defaults: 32 running requests, GPU memory 0.78, context 1,048,576 tokens. |
-| `deepseek-v4-flash-0731-w4a8` | DeepSeek V4 Flash 0731, MetaX W4A8. Read by dsctl.sh; the file name is the served model name. |
+| `deepseek-v4.1-flash-1214-w4a8-int8-index` | Variant of `deepseek-v4.1-flash-1214-w4a8.env` with `SGLANG_DSV4_INDEX_CACHE_TYPE=int8` to use the patched MACA DeepGEMM INT8 paged MQA logits and `topk_transform_paged` path instead of the Triton manual FP4 indexer. |
+| `deepseek-v4.1-flash-1214-w4a8-int8-index-nodspark` | Variant of `deepseek-v4.1-flash-1214-w4a8.env` with `SGLANG_DSV4_INDEX_CACHE_TYPE=int8` and `DSPARK=0` (INT8 indexer cache with DSpark speculative decoding disabled). |
+| `deepseek-v4.1-flash-1214-w4a8-nodspark` | Variant of `deepseek-v4.1-flash-1214-w4a8.env` with DSpark speculative decoding force-disabled (`DSPARK=0`). |
+| `deepseek-v4-flash-0731-w4a8` | DeepSeek V4 Flash 0731, MetaX W4A8. Read by dsctl.sh. |
 | `deepseek-v4-flash-0731-w8a8-sglang-dspark` | DeepSeek V4 Flash 0731 W8A8 under SGLang 0.5.19 (MACA 3.10.1) on 8x MetaX C550, with DSpark speculative decoding. DSpark is a draft head bundled in the same checkpoint: the draft model path is the RAM copy's folder (@MODEL_DIR@), so the draft never reads from shared storage. |
 | `deepseek-v4-flash-0731-w8a8-sglang` | DeepSeek V4 Flash 0731 W8A8 under SGLang 0.5.19 (MACA 3.10.1) on 8x MetaX C550. Same checkpoint as deepseek-v4-flash-0731-w8a8.env, which serves it with vLLM instead. |
-| `deepseek-v4-flash-0731-w8a8` | DeepSeek V4 Flash 0731, MetaX W8A8. Read by dsctl.sh; the file name is the served model name. |
-| `deepseek-v4-flash-w8a8` | DeepSeek V4 Flash W8A8 (MetaX preview). Read by dsctl.sh; the file name is the served model name. |
+| `deepseek-v4-flash-0731-w8a8` | DeepSeek V4 Flash 0731, MetaX W8A8. Read by dsctl.sh. |
+| `deepseek-v4-flash-w8a8` | DeepSeek V4 Flash W8A8 (MetaX preview). Read by dsctl.sh. |
 | `gemma-4-31b-it` | Download profile; serving compatibility has not been validated. |
 | `glm-5.3-flash-adaptive-spec` | Adaptive speculative-decoding plan (JSON) that the v3 SGLang profiles pass as `--speculative-adaptive-config`. |
 | `glm-5.3-flash-dflash2` | Download/stage profile; serving compatibility has not been validated. |
@@ -67,7 +72,7 @@ Every profile in `models/` (`./dsctl.sh list` shows each one's STATUS and engine
 | `glm-5.3-flash-w8a8-int8-v2-sglang-nodcp-hicache` | Variant of glm-5.3-flash-w8a8-int8-v2-sglang.env without DCP, with the host (CPU RAM) prefix cache on: the KV cache is 489,664 tokens shared by all running requests, the host tier holds eleven times that (11 is the largest ratio that passed 8 cycles, 66.19 GB per rank; ratio 2 measured 979,392 tokens and 12.03 GB per rank; 12 and 16 failed at startup with the pinned-allocation error; production ran 10 via HICACHE_RATIO=10), prompts go up to 262,144 tokens, and GPU_MEM_UTIL is 0.78. It does not need the DCP patch. Set HICACHE_RATIO= (empty) to run without the host tier. |
 | `glm-5.3-flash-w8a8-int8-v2-sglang-spec-off` | Variant of glm-5.3-flash-w8a8-int8-v2-sglang.env: the same long-context DCP setup with speculative decoding off. Use it from about 48 concurrent clients; the measured figures are in that profile. |
 | `glm-5.3-flash-w8a8-int8-v2-sglang` | GLM-5.3-Flash W8A8 under SGLang 0.5.19 (MACA 3.10.1) on 8x MetaX C550. Same checkpoint as glm-5.3-flash-w8a8-int8-v2.env, which serves it with vLLM instead. |
-| `glm-5.3-flash-w8a8-int8-v2` | Converted W8A8 checkpoint; dsctl uses this filename as the served model name. |
+| `glm-5.3-flash-w8a8-int8-v2` | Converted W8A8 checkpoint, served by vLLM. |
 | `glm-5.3-flash-w8a8-int8-v3-sglang-dflash2` | GLM-5.3-Flash W8A8 INT8 under SGLang 0.5.21 on 8x MetaX C550 with the official DFlash2 block-diffusion draft (incoai/GLM-5.3-Flash-DFlash2, downloaded by glm-5.3-flash-dflash2.env), tuned for batch 1/2/4 rather than throughput. Reuses glm-5.3-flash-w8a8-int8-v3-sglang.env with both of its speculative paths off, then adds DFLASH's own flags. |
 | `glm-5.3-flash-w8a8-int8-v3-sglang-nol3` | GLM-5.3-Flash v3 W8A8 INT8 under SGLang 0.5.21 on 8x MetaX C550 (TP8, DCP off, INT8 KV, HiCache 7, DSpark=6 draft, L3 storage backend off). Same as glm-5.3-flash-w8a8-int8-v3-sglang.env but without --hicache-storage-backend, to isolate the SharedRAMHiCache hang found on 12 December 2026 (server/README.md "GLM-5.3-Flash under SGLang"): all 8 TP schedulers spun at 99% CPU with 0% GPU util and the detokenizer never responded, right after that profile switched its L3 backend from file to shared_ram_hicache.SharedRAMHiCache. |
 | `glm-5.3-flash-w8a8-int8-v3-sglang` | GLM-5.3-Flash v3 W8A8 INT8 under SGLang 0.5.21 on 8x MetaX C550 (TP8, DCP off, INT8 KV, HiCache 7, DSpark=6 draft). Reuses glm-5.3-flash-w8a8-int8-v2-sglang.env with DCP off. |
@@ -79,7 +84,7 @@ Every profile in `models/` (`./dsctl.sh list` shows each one's STATUS and engine
 | `orca-qwen3.8-flash-next` | Download profile for `eric310/Qwen3.8-Flash-Next`. |
 | `qwen3.8-27b` | Qwen3.8-27B BF16 under SGLang 0.5.19 (MACA 3.10.1) on 4x MetaX C550, tensor parallel 4, with images and MTP speculative decoding. The flags were chosen from the image's own code and the SGLang cookbook. |
 | `qwen3.8-flash-next-w8a8` | Download profile; C550 inference has not been validated. |
-| `qwen4-35b-a3b-w8a8-sglang` | Qwen4-35B-A3B W8A8 under SGLang 1.0.0 (MACA 3.10.1) on 8x MetaX C550, TP8. The 1.0.0 wheel serves the checkpoint's native qwen4_moe type, so no alias patch is needed; the checkpoint's hybrid MTP head is left off. Clients send the checkpoint's name, `qwen4-35b-a3b-w8a8-int8`. |
+| `qwen4-35b-a3b-w8a8-sglang` | Qwen4-35B-A3B W8A8 under SGLang 1.0.0 (MACA 3.10.1) on 8x MetaX C550, TP8. The 1.0.0 wheel serves the checkpoint's native qwen4_moe type, so no alias patch is needed; the checkpoint's hybrid MTP head is left off. Clients send the unified model id, `qwen4-35b-a3b`. |
 
 ## Settings
 
@@ -184,7 +189,7 @@ Both helpers use Windows OpenSSH (`C:\Windows\System32\OpenSSH\ssh.exe`), becaus
 
 ## Add another model
 
-Each model has a profile `models/<name>.env`. The file name is the profile name: letters, digits, `.`, `-` and `_` only. Clients send it as the model name unless the profile sets `SERVED_NAME`.
+Each model has a profile `models/<name>.env`. The file name is the profile name: letters, digits, `.`, `-` and `_` only. It describes the variant and is not the OpenAI request model id. Every profile sets `SERVED_NAME` to its model's unified request id, the base model name without variant suffixes, such as `glm-5.3-flash` or `deepseek-v4.1-flash-1214`. All profiles of one model use the same value. A profile that sets no `SERVED_NAME` falls back to its file name.
 
 | Field | Meaning |
 | --- | --- |
@@ -197,7 +202,7 @@ Each model has a profile `models/<name>.env`. The file name is the profile name:
 | `VLLM_ENV=(…)` | Environment variables for vLLM |
 | `VLLM_ARGS=(…)` | Model-specific vLLM flags. They come after the generic flags (`NUM_GPUS` GPUs, ports, memory, batch sizes); `EXTRA_ARGS` comes last. |
 | `TEST_KWARGS` | Extra JSON fields for the `test` request |
-| `SERVED_NAME=${SERVED_NAME:-…}` | Optional model name that clients send; the default is the profile name. Profiles of one checkpoint set the same name, so clients need no change when you switch between them |
+| `SERVED_NAME=${SERVED_NAME:-…}` | Unified OpenAI request model id: the model's base name with no quantization, engine, indexer, or speculative-decoding suffix. Every profile sets it; all profiles of one model share the same value, so clients need no change when you switch between them. When unset, dsctl falls back to the profile name. |
 | `RUNTIME` | Optional venv prefix from `scripts/install-glm-runtime.sh`. `start` refuses until its `VALIDATED.json` exists, then runs vLLM through its `activate` script. Empty means `/opt/conda`'s vLLM 0.28 |
 | `ENGINE` | `vllm` (default) or `sglang`. With `sglang`, `start` runs `PYTHON -m sglang.launch_server` and passes `GPU_MEM_UTIL`, `MAX_NUM_SEQS`, `MAX_BATCHED_TOKENS` and `MAX_MODEL_LEN` as `--mem-fraction-static`, `--max-running-requests`, `--chunked-prefill-size` and `--context-length` |
 | `PYTHON` | Python that runs SGLang; default `python` |
@@ -206,7 +211,7 @@ Each model has a profile `models/<name>.env`. The file name is the profile name:
 Settings that belong to an image rather than a model live once in `runtimes/<name>.env`. `runtimes/sglang-maca-3.10.1.env` sets `PYTHON` and the MACA paths for SGLang 0.5.19 on MACA 3.10.1 in `/opt/conda`. A profile for that image sources it before its own settings and then adds to `SGLANG_ENV` with `+=`, as `models/glm-5.3-flash-w8a8-int8-v2-sglang.env` does.
 
 1. On the PC, copy `serve/c550/models/deepseek-v4-flash-w8a8.env` to `models/<name>.env`.
-2. Set `REPO` and `REVISION`, and set `SRC` to a new folder under the tenant folder `$MODEL_STORE/`. Replace `VLLM_ENV`, `VLLM_ARGS` and `TEST_KWARGS` with that model's own settings; the DeepSeek ones only fit DeepSeek V4. Set `STATUS=experimental`, or `download-only` while it has no serving settings.
+2. Set `REPO` and `REVISION`, and set `SRC` to a new folder under the tenant folder `$MODEL_STORE/`. Replace `VLLM_ENV`, `VLLM_ARGS` and `TEST_KWARGS` with that model's own settings; the DeepSeek ones only fit DeepSeek V4. Set `STATUS=experimental`, or `download-only` while it has no serving settings. Set `SERVED_NAME=${SERVED_NAME:-<model-id>}` to the model's unified request id, the same value in every profile of that model; for a new model use its base name without variant suffixes.
 3. Copy it to the server with the bootstrap command (add `--update` if other files changed too).
 4. On the server: `MODEL=<name> ./dsctl.sh download`. Wait for `Download complete`.
 5. `./dsctl.sh stop`, then `MODEL=<name> ./dsctl.sh start` and `MODEL=<name> ./dsctl.sh test`. Only one model can use port 8000 at a time. Once `test` passes, set `STATUS=validated` and name the evidence in a comment.
@@ -238,7 +243,7 @@ tail -n 2 logs/ram-stage-manual.log        # repeat until it prints READY
 
 # 2. Start vLLM from RAM (about 2 min)
 NO_PROXY=127.0.0.1,localhost MACA_SMALL_PAGESIZE_ENABLE=1 TILELANG_CLEANUP_TEMP_FILES=0 setsid nohup \
-  vllm serve $RAM --served-model-name deepseek-v4-flash-w8a8 \
+  vllm serve $RAM --served-model-name deepseek-v4-flash-preview \
   --tensor-parallel-size 8 --distributed-executor-backend mp \
   --quantization compressed-tensors --dtype bfloat16 --kv-cache-dtype bfloat16 \
   --block-size 256 --gpu-memory-utilization 0.85 --tokenizer-mode deepseek_v4 --trust-remote-code \
