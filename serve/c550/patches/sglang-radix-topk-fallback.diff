@@ -1,0 +1,40 @@
+Fall back to torch.topk when flashinfer has no top_k attribute on MACA.
+
+sglang-version: 1.0.0
+
+sglang/kernels/ops/sampling/topk.py checks is_flashinfer_available() and creates
+a LazyImport("flashinfer", "top_k"). On MetaX C550 with SGLang 1.0.0, flashinfer
+is installed so is_flashinfer_available() is True, but the wheel does not expose
+flashinfer.top_k. During DFlash2 decode CUDA graph capture, candidate_topk calls
+radix_topk and crashes with:
+
+    AttributeError: module 'flashinfer' has no attribute 'top_k'
+
+Catch AttributeError on first resolution, clear _flashinfer_top_k so later calls
+go straight to torch.topk, and fall back to torch.topk(scores, k, dim=-1) as the
+docstring already promises.
+
+Applied to the sglang 1.0.0 source tree installed into
+/opt/conda/lib/python3.12/site-packages.
+
+--- a/sglang/kernels/ops/sampling/topk.py
++++ b/sglang/kernels/ops/sampling/topk.py
+@@ -25,10 +25,14 @@
+     Without FlashInfer, or for a tensor that is not on the GPU, this is
+     ``torch.topk``.
+     """
++    global _flashinfer_top_k
+     if _flashinfer_top_k is not None and scores.is_cuda:
+-        # FlashInfer only reads dense rows.
+-        return _flashinfer_top_k(
+-            scores.contiguous(), k, sorted=True, deterministic=True
+-        )
++        # FlashInfer only reads dense rows; MACA's wheel lacks flashinfer.top_k.
++        try:
++            return _flashinfer_top_k(
++                scores.contiguous(), k, sorted=True, deterministic=True
++            )
++        except AttributeError:
++            _flashinfer_top_k = None
+     return torch.topk(scores, k, dim=-1)
+ 
