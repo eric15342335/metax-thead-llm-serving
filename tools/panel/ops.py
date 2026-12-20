@@ -21,12 +21,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+import launch_profile
+
 WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
 SERVER_ENV_PATH = WORKSPACE_ROOT / "server.env"
 MODELS_DIR = WORKSPACE_ROOT / "serve" / "c550" / "models"
 NODES_PATH = WORKSPACE_ROOT / ".private" / "panel-nodes.json"
 REMOTE_BASE = "/root/deepseek-w8a8"
-
 SSH_EXE = r"C:\Windows\System32\OpenSSH\ssh.exe"
 SCP_EXE = r"C:\Windows\System32\OpenSSH\scp.exe"
 BASH_EXE = r"C:\Program Files\Git\bin\bash.exe"
@@ -52,146 +53,7 @@ PORT_ACTIONS = frozenset(
 MULTI_PORT_ACTIONS = frozenset({"pull_logs_dry", "pull_logs_apply"})
 VALID_ACTIONS = PORT_ACTIONS | MULTI_PORT_ACTIONS
 
-REMOTE_STATUS_SCRIPT = r"""
-import json, os, re, subprocess, time, urllib.request
-from datetime import datetime, timezone
-from pathlib import Path
-
-t0 = time.monotonic()
-opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-
-def http_text(url, timeout=3):
-    try:
-        with opener.open(url, timeout=timeout) as resp:
-            return resp.read().decode("utf-8", "replace")
-    except Exception:
-        return None
-
-def parse_metric(text, name):
-    pat = re.compile(
-        r"^" + re.escape(name) + r"(?:\{([^}]*)\})?\s+([0-9.eE+-]+)$", re.M
-    )
-    first = None
-    for labels, val in pat.findall(text):
-        num = float(val)
-        if 'tp_rank="0"' in labels:
-            return num
-        if first is None:
-            first = num
-    return first
-
-def read_int(path):
-    try:
-        raw = Path(path).read_text(encoding="utf-8").strip()
-        return int(raw) if raw.isdigit() else None
-    except OSError:
-        return None
-
-def read_hbm():
-    try:
-        out = subprocess.check_output(
-            ["mx-smi", "--show-memory"], text=True, stderr=subprocess.DEVNULL, timeout=5
-        )
-    except Exception:
-        return {"source": None, "gpus": 0, "used_gib_avg": None, "total_gib_avg": None,
-                "used_gib_total": None, "total_gib_total": None, "pct": None}
-    used = [int(v) for v in re.findall(r"vis_vram used\s*:\s*(\d+)\s*KB", out)]
-    total = [int(v) for v in re.findall(r"vis_vram total\s*:\s*(\d+)\s*KB", out)]
-    if not total or len(used) != len(total):
-        return {"source": "mx-smi", "gpus": 0, "used_gib_avg": None,
-                "total_gib_avg": None, "used_gib_total": None,
-                "total_gib_total": None, "pct": None}
-    kb_to_gib = 1024.0 * 1024.0
-    u_sum, t_sum, n = sum(used), sum(total), len(total)
-    return {
-        "source": "mx-smi", "gpus": n,
-        "used_gib_avg": round(u_sum / n / kb_to_gib, 1),
-        "total_gib_avg": round(t_sum / n / kb_to_gib, 1),
-        "used_gib_total": round(u_sum / kb_to_gib, 1),
-        "total_gib_total": round(t_sum / kb_to_gib, 1),
-        "pct": round(100.0 * u_sum / t_sum, 1) if t_sum else None,
-    }
-
-def read_governor():
-    vals = set()
-    for p in Path("/sys/devices/system/cpu").glob("cpu*/cpufreq/scaling_governor"):
-        try:
-            vals.add(p.read_text(encoding="utf-8").strip())
-        except OSError:
-            continue
-    return ",".join(sorted(v for v in vals if v)) or None
-def read_ram_keepers():
-    keepers = []
-    for entry in Path("/proc").iterdir():
-        if not entry.name.isdigit():
-            continue
-        try:
-            raw = (entry / "cmdline").read_bytes()
-        except OSError:
-            continue
-        if b"ram_stage.py" not in raw:
-            continue
-        parts = [p.decode("utf-8", "replace") for p in raw.split(b"\x00") if p]
-        idx = next((i for i, p in enumerate(parts) if p.endswith("ram_stage.py")), None)
-        if idx is None or idx + 1 >= len(parts):
-            continue
-        name = Path(parts[idx + 1]).name
-        if name.startswith("model-ram-"):
-            name = name[len("model-ram-"):]
-        name = re.sub(r"-\d{8}-\d{6}$", "", name)
-        keepers.append({"pid": int(entry.name), "name": name})
-    keepers.sort(key=lambda item: item["pid"])
-    return keepers
-def read_watch():
-    base = Path("/root/deepseek-w8a8/logs")
-    stopped, pid = (base / "stopped").exists(), read_int(base / "watch.pid")
-    if pid is not None:
-        try:
-            return os.kill(pid, 0) or {"running": True, "pid": pid, "stopped": stopped}
-        except OSError:
-            pass
-    return {"running": False, "pid": None, "stopped": stopped}
-models_raw = http_text("http://127.0.0.1:8000/v1/models")
-model_id = None
-sglang_up = False
-if models_raw:
-    try:
-        model_id = json.loads(models_raw)["data"][0]["id"]
-        sglang_up = True
-    except Exception:
-        pass
-if not sglang_up:
-    sglang_up = http_text("http://127.0.0.1:8000/health") is not None
-
-m_raw = http_text("http://127.0.0.1:8000/metrics", timeout=4) if sglang_up else None
-running_reqs = parse_metric(m_raw, "sglang:num_running_reqs") if m_raw else None
-queue_reqs = parse_metric(m_raw, "sglang:num_queue_reqs") if m_raw else None
-kv_mem_gb = parse_metric(m_raw, "sglang:kv_cache_memory_usage_gb") if m_raw else None
-embed_up = http_text("http://127.0.0.1:8001/health", timeout=2) is not None
-cur_b = read_int("/sys/fs/cgroup/memory.current")
-max_b = read_int("/sys/fs/cgroup/memory.max")
-gib = float(1024 ** 3)
-free_b = (max_b - cur_b) if (cur_b is not None and max_b is not None) else None
-ram = {
-    "current_gib": round(cur_b / gib, 1) if cur_b is not None else None,
-    "max_gib": round(max_b / gib, 1) if max_b is not None else None,
-    "free_gib": round(free_b / gib, 1) if free_b is not None else None,
-}
-result = {
-    "reachable": True, "hostname": os.uname().nodename,
-    "collected_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-    "latency_ms": int((time.monotonic() - t0) * 1000),
-    "sglang": {
-        "up": sglang_up, "model": model_id,
-        "running_reqs": int(running_reqs) if running_reqs is not None else None,
-        "queue_reqs": int(queue_reqs) if queue_reqs is not None else None,
-        "kv_cache_memory_gb": round(kv_mem_gb, 2) if kv_mem_gb is not None else None,
-    },
-    "embed": {"up": embed_up}, "watch": read_watch(), "hbm": read_hbm(), "ram": ram,
-    "governor": read_governor(), "ram_keepers": read_ram_keepers(),
-}
-print(json.dumps(result))
-"""
+REMOTE_STATUS_SCRIPT = launch_profile.REMOTE_STATUS_SCRIPT
 
 REMOTE_KV_SPEC_SCRIPT = r"""
 import json, re, subprocess, urllib.request
