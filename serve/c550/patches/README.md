@@ -44,7 +44,18 @@ place, and syntax-checks every file it touched:
 ```
 bash apply.sh sglang-dcp-norope-kv.diff
 bash apply.sh --check sglang-dcp-norope-kv.diff
+bash apply.sh --reset
 ```
+
+Before modifying a file for the first time, `apply.sh` saves a pristine copy in
+`<site-packages>/.sglang-patch-state/orig/` and records each applied diff in
+`.sglang-patch-state/applied/<name>.diff`. When a patch file is updated later and conflicts with
+the previously applied copy, `apply.sh` automatically reverses the recorded prior diff and reapplies
+the new one (rolling back if the new patch fails to apply or compile). If the recorded copy cannot be
+reversed, it also tries any shipped `<stem>.prev*.diff` snapshots (for example,
+`sglang-dsv4-index-logits-int8.prev.diff`); it restores the version it actually reversed if the update
+fails to apply or compile. Run `bash apply.sh --reset` to restore every backed-up original file when
+you need to reapply the full patch set cleanly without rebuilding the image.
 
 Run the `--check` form before starting a profile with `DCP_SIZE`; `dsctl.sh start` runs it and refuses
 to start when it fails. Unpatched, DCP crashes within minutes under concurrent load, with every GPU
