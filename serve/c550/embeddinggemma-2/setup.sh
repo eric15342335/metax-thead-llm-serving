@@ -9,7 +9,7 @@ STORE=${1:?usage: setup.sh MODEL_STORE}
 BASE=$(cd "$(dirname "$0")" && pwd)
 MODEL_DIR=$STORE/embeddinggemma-2-GGUF
 UV_DIR=/root/tools/uv
-MIRROR=http://mirrors.aliyun.com/pypi/simple
+MIRROR=https://mirror.nju.edu.cn/pypi/web/simple
 # No package cache on the node's own disk: it counts toward the saved image size.
 export UV_NO_CACHE=1 UV_HTTP_TIMEOUT=300
 
@@ -17,13 +17,13 @@ log() { printf '%s %s\n' "$(date '+%F %T')" "$*"; }
 
 # Downloads the newest file of PyPI project $1 matching regex $2 from the mirror to path $3.
 fetch_from_mirror() {
-    local page file href
-    page=$(curl -sSf "$MIRROR/$1/")
+    local page file href root=${MIRROR%/simple}
+    page=$(curl --noproxy '*' -sSf "$MIRROR/$1/")
     file=$(grep -o "$2" <<<"$page" | sort -uV | tail -1)
     href=$(grep -o "[^\"]*$file" <<<"$page" | head -1)
-    case $href in http*) ;; *) href=http://mirrors.aliyun.com/pypi/${href#../../} ;; esac
+    case $href in http*) ;; *) href=$root/${href#../../} ;; esac
     # The mirror sometimes stalls mid-file; abort below 1 KiB/s for 60 s and retry.
-    curl -sSfL --speed-limit 1024 --speed-time 60 --retry 3 -o "$3" "$href"
+    curl --noproxy '*' -sSfL --speed-limit 1024 --speed-time 60 --retry 3 -o "$3" "$href"
 }
 
 if [ ! -x "$UV_DIR/uv" ]; then
