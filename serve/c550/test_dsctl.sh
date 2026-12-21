@@ -624,6 +624,11 @@ check "complete download left alone" "$(cmd_download | grep -c 'Already complete
     exit "$fails"
 ) || fails=$((fails + $?))
 
+# pd-router.sh: managed start/status/stop and exact launch args.
+router_rc=0
+bash "$here/test_pd_router.sh" || router_rc=$?
+[ "$router_rc" -eq 0 ] || fails=$((fails + 1))
+
 if [ "$fails" -ne 0 ]; then
     echo "$fails check(s) failed; files in $BASE"
     exit 1
