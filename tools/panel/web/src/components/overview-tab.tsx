@@ -7,7 +7,7 @@ import { ActionButton } from "./action-button";
 import { OutputText } from "./fields";
 import { Meter, Notice } from "./status";
 
-const QUICK: ActionId[] = ["status", "test", "start", "restart", "stop"];
+const QUICK: ActionId[] = ["status", "test", "start", "restart", "stop", "abort_all"];
 
 interface Metric {
   label: string;

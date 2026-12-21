@@ -32,6 +32,19 @@ function respond(url: URL, init?: RequestInit) {
     const body = JSON.parse(String(init.body));
     posts.push({ url: url.pathname, body });
     if (url.pathname === "/api/nodes") return { nodes: [...nodes, body] };
+    if (url.pathname === "/api/pd-router/apply") {
+      const decodeUrls = (body.decodePorts as number[]).map(() => "http://172.20.14.92:8000");
+      return {
+        ok: true,
+        prefill_port: body.prefillPort,
+        decode_ports: body.decodePorts,
+        decode_urls: decodeUrls,
+        decode_policy: decodeUrls.length >= 2 ? "power_of_two" : "round_robin",
+        healthy: true,
+        status: "pd-router running",
+        warning: "Mooncake d20261111 (#2930): if an existing Decode node restarts, restart the Prefill node too.",
+      };
+    }
     return { ...JOB, action: body.action, port: body.port ?? null, ports: body.ports ?? [] };
   }
   switch (url.pathname) {
@@ -134,6 +147,22 @@ test("stopping a node takes two clicks, then streams the job", async () => {
   expect(within(drawer).queryByRole("button", { name: "Stop job" })).toBeNull();
 });
 
+test("aborting all requests takes two clicks and sends abort_all", async () => {
+  const user = renderApp();
+  await openNode(user);
+  await user.click(screen.getByRole("button", { name: "Abort all" }));
+  expect(posts).toEqual([]);
+  await user.click(screen.getByRole("button", { name: "Confirm abort all" }));
+  await waitFor(() =>
+    expect(posts).toEqual([
+      {
+        url: "/api/actions",
+        body: { action: "abort_all", port: 20001, profile: "example-model-a" },
+      },
+    ]),
+  );
+});
+
 test("a half-confirmed button resets by itself", () => {
   vi.useFakeTimers();
   const onConfirm = vi.fn();
@@ -191,4 +220,28 @@ test("the theme choice is applied and remembered", async () => {
     expect(document.documentElement.classList.contains("dark")).toBe(dark);
     expect(localStorage.getItem("panel-theme")).toBe(theme);
   }
+});
+
+test("PD Router card shows policy, snippet, and posts apply", async () => {
+  const user = renderApp();
+  const section = await screen.findByRole("region", { name: "PD Router" });
+  expect(await within(section).findByText("Policy: round_robin (1 D)")).toBeVisible();
+  expect(
+    within(section).getByText(
+      "Reconfigures pd-router on the selected P node using the checked D nodes. Does not restart or convert GPU workers.",
+    ),
+  ).toBeVisible();
+  expect(await within(section).findByText(/20001 8000 8001 m:8002/)).toBeVisible();
+  expect(within(section).getByText(/20002 8001 m:8000/)).toBeVisible();
+
+  await user.click(within(section).getByRole("button", { name: "Copy snippet" }));
+  expect(await within(section).findByText("Copied")).toBeVisible();
+
+  await user.click(within(section).getByRole("button", { name: "Apply to 20001" }));
+  await waitFor(() =>
+    expect(posts).toEqual([
+      { url: "/api/pd-router/apply", body: { prefillPort: 20001, decodePorts: [20002] } },
+    ]),
+  );
+  expect(await within(section).findByText(/#2930/)).toBeVisible();
 });

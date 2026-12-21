@@ -66,6 +66,8 @@ export interface KvSpecReport {
     num_steps?: Num;
     num_draft_tokens?: Num;
     verify_calls_total?: Num;
+    max_cuda_graph_bs?: Num;
+    max_running_requests?: Num;
     launch_args?: Record<string, string | number> | null;
     rows?: SpecRow[] | null;
   } | null;

@@ -155,11 +155,29 @@ def read_ram_keepers():
         idx = next((i for i, p in enumerate(parts) if p.endswith("ram_stage.py")), None)
         if idx is None or idx + 1 >= len(parts):
             continue
-        name = Path(parts[idx + 1]).name
+        raw_path = parts[idx + 1]
+        name = Path(raw_path).name
         if name.startswith("model-ram-"):
             name = name[len("model-ram-"):]
         name = re.sub(r"-\d{8}-\d{6}$", "", name)
-        keepers.append({"pid": int(entry.name), "name": name})
+        size_bytes = None
+        if raw_path.startswith("/"):
+            try:
+                p_obj = Path(raw_path)
+                if p_obj.is_dir():
+                    size_bytes = sum(
+                        f.stat().st_size for f in p_obj.rglob("*") if f.is_file()
+                    )
+                elif p_obj.is_file():
+                    size_bytes = p_obj.stat().st_size
+            except OSError:
+                size_bytes = None
+        keepers.append({
+            "pid": int(entry.name),
+            "name": name,
+            "path": raw_path,
+            "size_bytes": size_bytes,
+        })
     keepers.sort(key=lambda item: item["pid"])
     return keepers
 def read_watch():

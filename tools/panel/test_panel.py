@@ -266,6 +266,21 @@ class ActionSpecTests(unittest.TestCase):
         self.assertIsNone(status.profile)
         self.assertIn("dsctl.sh status", status.argv[-1])
 
+        abort_no_prof = ops.build_action_spec(
+            self.cfg, ops.ActionRequest("abort_all", port=20001)
+        )
+        self.assertIsNone(abort_no_prof.profile)
+        self.assertEqual(abort_no_prof.argv[0], ops.SSH_EXE)
+        self.assertIn("/abort_request", abort_no_prof.argv[-1])
+        self.assertIn("abort_all", abort_no_prof.display_command)
+
+        abort_prof = ops.build_action_spec(
+            self.cfg, ops.ActionRequest("abort_all", port=20001, profile=TEST_PROFILE)
+        )
+        self.assertEqual(abort_prof.profile, TEST_PROFILE)
+        self.assertIn(TEST_PROFILE, abort_prof.display_command)
+        self.assertIn(TEST_PROFILE, abort_prof.argv[-1])
+
     def test_pull_logs_dry_and_apply(self) -> None:
         """Construct multi-port pull-server-logs dry-run and apply commands."""
         dry = ops.build_action_spec(
@@ -607,6 +622,131 @@ class HttpServerTests(unittest.TestCase):
 
         status, _, _ = self._request("GET", "/api/jobs/deadbeef00/stream")
         self.assertEqual(status, 404)
+
+
+class PdRouterTests(unittest.TestCase):
+    """Tests for PD router policy, validation, IP resolution and apply flow."""
+
+    def test_decode_policy_and_command(self) -> None:
+        self.assertEqual(ops.decode_policy_for(1), "round_robin")
+        self.assertEqual(ops.decode_policy_for(2), "power_of_two")
+        self.assertEqual(ops.decode_policy_for(3), "power_of_two")
+        cmd = ops.build_pd_router_apply_command(
+            ["http://172.20.14.92:8000", "http://172.20.14.93:8000"]
+        )
+        self.assertIn("./pd-router.sh stop", cmd)
+        self.assertIn(
+            'DECODE_URLS="http://172.20.14.92:8000 http://172.20.14.93:8000"', cmd
+        )
+        with self.assertRaises(ValueError):
+            ops.build_pd_router_apply_command([])
+
+    def test_apply_pd_router_1d_and_2d(self) -> None:
+        cfg = ops.ServerConfig(server=TEST_SERVER, model_store=TEST_STORE, default_model="m")
+        statuses = {
+            30652: {
+                "reachable": True,
+                "pd_role": "prefill",
+                "eth0_ip": "172.20.25.40",
+                "pd_router": {"running": True, "healthy": True, "smg_staged": True},
+            },
+            32490: {"reachable": True, "pd_role": "decode", "eth0_ip": "172.20.14.92"},
+            32491: {"reachable": True, "pd_role": "decode", "eth0_ip": "172.20.14.93"},
+        }
+        calls: list[list[str] | None] = []
+
+        def fake_ssh(_cfg: Any, _port: int, _script: str, args: list[str] | None = None, timeout: int = 25) -> dict[str, Any]:
+            calls.append(args)
+            return {"ok": True, "healthy": True, "status": "pd-router running"}
+
+        res1 = ops.apply_pd_router(
+            cfg, 30652, [32490], status_fn=lambda _c, p: statuses[p], ssh_fn=fake_ssh
+        )
+        self.assertEqual(res1["decode_policy"], "round_robin")
+        self.assertEqual(res1["decode_urls"], ["http://172.20.14.92:8000"])
+        self.assertTrue(res1["healthy"])
+        self.assertIn("2930", res1["warning"])
+
+        res2 = ops.apply_pd_router(
+            cfg,
+            30652,
+            [32490, 32491],
+            status_fn=lambda _c, p: statuses[p],
+            ssh_fn=fake_ssh,
+        )
+        self.assertEqual(res2["decode_policy"], "power_of_two")
+        self.assertEqual(
+            res2["decode_urls"],
+            ["http://172.20.14.92:8000", "http://172.20.14.93:8000"],
+        )
+        self.assertEqual(len(calls), 2)
+
+    def test_apply_pd_router_rejects_invalid_nodes(self) -> None:
+        cfg = ops.ServerConfig(server=TEST_SERVER, model_store=TEST_STORE, default_model="m")
+        statuses = {
+            30652: {
+                "reachable": True,
+                "pd_role": "prefill",
+                "eth0_ip": "172.20.25.40",
+                "pd_router": {"running": False, "healthy": False, "smg_staged": True},
+            },
+            30653: {
+                "reachable": True,
+                "pd_role": "prefill",
+                "eth0_ip": "172.20.25.41",
+                "pd_router": {"running": False, "healthy": False, "smg_staged": False},
+            },
+            32490: {"reachable": True, "pd_role": "aggregated", "eth0_ip": "172.20.14.92"},
+            32491: {"reachable": True, "pd_role": "decode", "eth0_ip": None},
+            32492: {"reachable": False, "error": "timeout"},
+        }
+        with self.assertRaisesRegex(ValueError, "Duplicate decode port"):
+            ops.apply_pd_router(cfg, 30652, [32490, 32490], status_fn=lambda _c, p: statuses[p])
+        with self.assertRaisesRegex(ValueError, "not running pd-decode"):
+            ops.apply_pd_router(cfg, 30652, [32490], status_fn=lambda _c, p: statuses[p])
+        with self.assertRaisesRegex(ValueError, "no eth0 IPv4"):
+            ops.apply_pd_router(cfg, 30652, [32491], status_fn=lambda _c, p: statuses[p])
+        with self.assertRaisesRegex(ValueError, "unreachable"):
+            ops.apply_pd_router(cfg, 30652, [32492], status_fn=lambda _c, p: statuses[p])
+        with self.assertRaisesRegex(ValueError, "smg is not staged"):
+            ops.apply_pd_router(cfg, 30653, [32490], status_fn=lambda _c, p: statuses[p])
+
+
+class RamKeeperTests(unittest.TestCase):
+    def test_validate_pid_rejects_invalid_values(self) -> None:
+        self.assertEqual(ops.validate_pid(4321), 4321)
+        self.assertEqual(ops.validate_pid(" 9001 "), 9001)
+        for bad in (0, -1, True, False, "", "abc", None, 1.5):
+            with self.assertRaises(ValueError):
+                ops.validate_pid(bad)
+
+    def test_stop_ram_keeper_success_and_rejection(self) -> None:
+        cfg = ops.ServerConfig(server=TEST_SERVER, model_store=TEST_STORE, default_model="m")
+        seen: list[tuple[int, list[str]]] = []
+
+        def ok_ssh(_cfg: object, port: int, _script: str, *, args: list[str], timeout: int) -> dict[str, object]:
+            self.assertEqual(timeout, 20)
+            seen.append((port, args))
+            return {
+                "ok": True,
+                "pid": int(args[0]),
+                "name": "example-model-a",
+                "path": "/root/model-ram-example-model-a",
+                "stopped": True,
+            }
+
+        res = ops.stop_ram_keeper(cfg, 20001, 4321, ssh_fn=ok_ssh)
+        self.assertTrue(res["ok"])
+        self.assertEqual(res["port"], 20001)
+        self.assertEqual(res["pid"], 4321)
+        self.assertTrue(res["stopped"])
+        self.assertEqual(seen, [(20001, ["4321"])])
+
+        def refuse_ssh(_cfg: object, _port: int, _script: str, *, args: list[str], timeout: int) -> dict[str, object]:
+            return {"ok": False, "error": f"Refusing to stop PID {args[0]}: not a ram_stage.py keeper"}
+
+        with self.assertRaisesRegex(ValueError, "not a ram_stage.py keeper"):
+            ops.stop_ram_keeper(cfg, 20001, 1234, ssh_fn=refuse_ssh)
 
 
 if __name__ == "__main__":

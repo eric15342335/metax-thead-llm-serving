@@ -47,7 +47,7 @@ PROFILE_ACTIONS = frozenset({"push_env", "stage", "start", "restart", "test"})
 PORT_ACTIONS = frozenset(
     (
         "deploy bootstrap push_env stage start stop restart test status "
-        "embed_setup embed_start embed_stop embed_status"
+        "abort_all embed_setup embed_start embed_stop embed_status"
     ).split()
 )
 MULTI_PORT_ACTIONS = frozenset({"pull_logs_dry", "pull_logs_apply"})
@@ -156,6 +156,30 @@ if pools:
     l2["v4_host_gb_total"] = round(per_rank * len(ranks), 2) if ranks else None
     if l2.get("host_gb") is None:
         l2["host_gb"] = per_rank
+
+spec = data.setdefault("spec", {})
+launch_args = spec.get("launch_args") or {}
+info = {}
+try:
+    with opener.open("http://127.0.0.1:8000/get_server_info", timeout=3) as resp:
+        info = json.loads(resp.read().decode("utf-8", "replace"))
+except Exception:
+    pass
+max_cg = info.get("max_cuda_graph_bs")
+if max_cg is None:
+    max_cg = launch_args.get("--cuda-graph-max-bs")
+if max_cg is None:
+    cg_list = info.get("cuda_graph_bs")
+    if isinstance(cg_list, list) and cg_list:
+        try:
+            max_cg = max(int(x) for x in cg_list)
+        except Exception:
+            max_cg = None
+max_rr = info.get("max_running_requests")
+if max_rr is None:
+    max_rr = launch_args.get("--max-running-requests")
+spec["max_cuda_graph_bs"] = int(max_cg) if max_cg is not None else None
+spec["max_running_requests"] = int(max_rr) if max_rr is not None else None
 print(json.dumps(data))
 """
 
@@ -186,6 +210,112 @@ print(json.dumps({
     "mtime_utc": mtime_iso,
     "lines": tail,
 }))
+"""
+
+REMOTE_ABORT_ALL_SCRIPT = r"""
+import json, re, sys, urllib.error, urllib.request
+from pathlib import Path
+
+BASE = Path("/root/deepseek-w8a8")
+profile = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] else None
+
+def find_flag(argv, flag):
+    for i, part in enumerate(argv):
+        if part == flag and i + 1 < len(argv):
+            return argv[i + 1]
+        if part.startswith(flag + "="):
+            return part.split("=", 1)[1]
+    return None
+
+def scan_live_sglang():
+    for entry in Path("/proc").iterdir():
+        if not entry.name.isdigit():
+            continue
+        try:
+            raw = (entry / "cmdline").read_bytes()
+        except OSError:
+            continue
+        if b"sglang.launch_server" not in raw:
+            continue
+        argv = [p.decode("utf-8", "replace") for p in raw.split(b"\x00") if p]
+        return (
+            find_flag(argv, "--port"),
+            find_flag(argv, "--admin-api-key"),
+            find_flag(argv, "--api-key"),
+        )
+    return None, None, None
+
+def scan_profile_env(name):
+    if not name:
+        return None, None, None
+    path = BASE / "models" / f"{name}.env"
+    if not path.is_file():
+        return None, None, None
+    text = path.read_text(encoding="utf-8", errors="replace")
+    port = admin_key = api_key = None
+    m = re.search(
+        r"^\s*(?:export\s+)?PORT=(?:\$\{PORT:-(\d+)\}|[\"']?(\d+))", text, re.M
+    )
+    if m:
+        port = m.group(1) or m.group(2)
+    m = re.search(r"--admin-api-key(?:=|\s+)[\"']?([^\s\"')]+)", text)
+    if m and not m.group(1).startswith("$"):
+        admin_key = m.group(1)
+    m = re.search(r"(?<!admin-)--api-key(?:=|\s+)[\"']?([^\s\"')]+)", text)
+    if m and not m.group(1).startswith("$"):
+        api_key = m.group(1)
+    if not admin_key:
+        m = re.search(r"^\s*(?:export\s+)?ADMIN_API_KEY=[\"']?([^\s\"']+)", text, re.M)
+        if m and not m.group(1).startswith("$"):
+            admin_key = m.group(1)
+    if not api_key:
+        m = re.search(
+            r"^\s*(?:export\s+)?(?:SGLANG_)?API_KEY=[\"']?([^\s\"']+)", text, re.M
+        )
+        if m and not m.group(1).startswith("$"):
+            api_key = m.group(1)
+    return port, admin_key, api_key
+
+l_port, l_admin, l_api = scan_live_sglang()
+p_port, p_admin, p_api = scan_profile_env(profile)
+port_raw = l_port or p_port or "8000"
+port = int(port_raw) if str(port_raw).isdigit() else 8000
+
+key = None
+auth_source = "none"
+if l_admin:
+    key, auth_source = l_admin, "live --admin-api-key"
+elif l_api:
+    key, auth_source = l_api, "live --api-key"
+elif p_admin:
+    key, auth_source = p_admin, f"profile {profile} admin-api-key"
+elif p_api:
+    key, auth_source = p_api, f"profile {profile} api-key"
+
+url = f"http://127.0.0.1:{port}/abort_request"
+headers = {"Content-Type": "application/json"}
+if key:
+    headers["Authorization"] = f"Bearer {key}"
+req = urllib.request.Request(
+    url, data=b'{"abort_all": true}', headers=headers, method="POST"
+)
+opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+print(f"POST {url} (auth: {auth_source})")
+try:
+    with opener.open(req, timeout=30) as resp:
+        body = resp.read().decode("utf-8", "replace").strip()
+        print(f"HTTP {resp.status}")
+        if body:
+            print(body)
+except urllib.error.HTTPError as exc:
+    body = exc.read().decode("utf-8", "replace").strip()
+    print(f"HTTP {exc.code}: {exc.reason}")
+    if body:
+        print(body)
+    raise SystemExit(1)
+except Exception as exc:
+    print(f"ERROR: {exc}")
+    raise SystemExit(1)
 """
 
 _NODES_LOCK = threading.Lock()
@@ -573,8 +703,21 @@ def _pull_logs_script(ws_posix: str, apply: bool, ports: list[int]) -> tuple[str
     return script, display
 
 
+def _abort_all_cmd(profile: str | None) -> tuple[str, str]:
+    q_script = shlex.quote(REMOTE_ABORT_ALL_SCRIPT)
+    cmd = f"python3 -c {q_script}"
+    if profile:
+        cmd += f" {shlex.quote(profile)}"
+    label = "POST /abort_request {abort_all: true}"
+    if profile:
+        label += f" ({profile})"
+    return cmd, label
+
+
 def _remote_action_cmd(action: str, profile: str | None) -> tuple[str, str]:
     q_prof = shlex.quote(profile) if profile else ""
+    if action == "abort_all":
+        return _abort_all_cmd(profile)
     if action == "restart":
         cmd = (
             f"set -euo pipefail; {REMOTE_BASE}/dsctl.sh stop; "
@@ -660,6 +803,16 @@ def _push_env_spec(cfg: ServerConfig, port: int, profile: str) -> ActionSpec:
     return ActionSpec("push_env", argv, display, clean_win_env(), port, [port], profile)
 
 
+def _resolve_action_profile(cfg: ServerConfig, req: ActionRequest) -> str | None:
+    if req.action in PROFILE_ACTIONS or req.action in {"deploy", "bootstrap"}:
+        return validate_profile(
+            req.profile or cfg.default_model, list_profiles(MODELS_DIR)
+        )
+    if req.action == "abort_all" and req.profile:
+        return validate_profile(req.profile, list_profiles(MODELS_DIR))
+    return None
+
+
 def build_action_spec(cfg: ServerConfig, req: ActionRequest) -> ActionSpec:
     """Validate inputs and construct a safe subprocess spec for a supported action."""
     if not cfg.server:
@@ -676,11 +829,7 @@ def build_action_spec(cfg: ServerConfig, req: ActionRequest) -> ActionSpec:
         return _bash_spec(req, script, display, target_ports)
 
     port = validate_port(req.port)
-    profile: str | None = None
-    if action in PROFILE_ACTIONS or action in {"deploy", "bootstrap"}:
-        profile = validate_profile(
-            req.profile or cfg.default_model, list_profiles(MODELS_DIR)
-        )
+    profile = _resolve_action_profile(cfg, req)
     if action in {"deploy", "bootstrap"}:
         script, flag = (
             ("deploy.sh", " --no-embed" if req.no_embed else "")
@@ -856,3 +1005,260 @@ class JobManager:
         with state.io.lock:
             if sub in state.io.subscribers:
                 state.io.subscribers.remove(sub)
+
+
+MOONCAKE_RESTART_WARNING = (
+    "Mooncake d20261111 (#2930): if an existing Decode node restarts, "
+    "restart the Prefill node too."
+)
+
+REMOTE_PD_ROUTER_APPLY_SCRIPT = r"""
+import json, subprocess, sys, time, urllib.request
+
+decode_urls = json.loads(sys.argv[1])
+cmd = (
+    "cd /root/deepseek-w8a8 && ./pd-router.sh stop && "
+    f'DECODE_URLS="{" ".join(decode_urls)}" ./pd-router.sh start'
+)
+proc = subprocess.run(
+    ["bash", "-lc", cmd],
+    capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=45,
+)
+output = ((proc.stdout or "") + "\n" + (proc.stderr or "")).strip()
+if proc.returncode != 0:
+    print(json.dumps({"ok": False, "error": output or f"pd-router exited {proc.returncode}"}))
+    raise SystemExit(0)
+
+opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+healthy = False
+for _ in range(15):
+    try:
+        with opener.open("http://127.0.0.1:8000/health", timeout=2) as resp:
+            if resp.status == 200:
+                healthy = True
+                break
+    except Exception:
+        pass
+    time.sleep(1)
+
+status_proc = subprocess.run(
+    ["bash", "-lc", "cd /root/deepseek-w8a8 && ./pd-router.sh status"],
+    capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10,
+)
+print(json.dumps({
+    "ok": healthy,
+    "healthy": healthy,
+    "output": output,
+    "status": ((status_proc.stdout or "") + "\n" + (status_proc.stderr or "")).strip(),
+    "error": None if healthy else "pd-router started but /health did not return HTTP 200 within 15s",
+}))
+"""
+
+
+def decode_policy_for(count: int) -> str:
+    """Match pd-router.sh policy: power_of_two for >=2 decode workers, else round_robin."""
+    return "power_of_two" if count >= 2 else "round_robin"
+
+
+def build_pd_router_apply_command(decode_urls: list[str]) -> str:
+    """Build the shell command that restarts pd-router with the given decode URLs."""
+    if not decode_urls:
+        raise ValueError("At least one decode URL is required")
+    quoted = " ".join(decode_urls)
+    return (
+        f"cd {REMOTE_BASE} && ./pd-router.sh stop && "
+        f'DECODE_URLS="{quoted}" ./pd-router.sh start'
+    )
+
+
+def _validate_pd_router_ports(
+    prefill_port: Any, decode_ports: Any
+) -> tuple[int, list[int]]:
+    p_port = validate_port(prefill_port)
+    if not isinstance(decode_ports, list) or not decode_ports:
+        raise ValueError("decodePorts must be a non-empty list of ports")
+    d_ports: list[int] = []
+    seen: set[int] = set()
+    for raw in decode_ports:
+        port = validate_port(raw)
+        if port == p_port:
+            raise ValueError(f"Prefill port {p_port} cannot also be a decode port")
+        if port in seen:
+            raise ValueError(f"Duplicate decode port: {port}")
+        seen.add(port)
+        d_ports.append(port)
+    return p_port, d_ports
+
+
+def apply_pd_router(
+    cfg: ServerConfig,
+    prefill_port: Any,
+    decode_ports: Any,
+    *,
+    status_fn: Any = None,
+    ssh_fn: Any = None,
+) -> dict[str, Any]:
+    """Resolve live eth0 IPs, validate roles, restart pd-router on Prefill, check /health."""
+    p_port, d_ports = _validate_pd_router_ports(prefill_port, decode_ports)
+    fetch_status = status_fn or fetch_node_status
+    run_ssh = ssh_fn or _run_ssh_python
+
+    p_status = fetch_status(cfg, p_port)
+    if not p_status.get("reachable"):
+        raise ValueError(f"Prefill node {p_port} is unreachable: {p_status.get('error')}")
+    if p_status.get("pd_role") != "prefill":
+        raise ValueError(
+            f"Node {p_port} is not running pd-prefill (detected role: {p_status.get('pd_role')})"
+        )
+    router_info = p_status.get("pd_router") or {}
+    if router_info and router_info.get("smg_staged") is False:
+        raise ValueError(
+            f"smg is not staged on prefill node {p_port}; copy .smg-site.tar and "
+            ".smg-runtime-libs.tar to /root/deepseek-w8a8/ and run ./stage-smg.sh"
+        )
+
+    decode_urls: list[str] = []
+    seen_ips: set[str] = set()
+    for d_port in d_ports:
+        d_status = fetch_status(cfg, d_port)
+        if not d_status.get("reachable"):
+            raise ValueError(f"Decode node {d_port} is unreachable: {d_status.get('error')}")
+        if d_status.get("pd_role") != "decode":
+            raise ValueError(
+                f"Node {d_port} is not running pd-decode (detected role: {d_status.get('pd_role')})"
+            )
+        ip = str(d_status.get("eth0_ip") or "").strip()
+        if not ip:
+            raise ValueError(f"Decode node {d_port} has no eth0 IPv4 address")
+        if ip in seen_ips:
+            raise ValueError(f"Duplicate decode eth0 IP: {ip}")
+        seen_ips.add(ip)
+        decode_urls.append(f"http://{ip}:8000")
+
+    policy = decode_policy_for(len(decode_urls))
+    res = run_ssh(
+        cfg,
+        p_port,
+        REMOTE_PD_ROUTER_APPLY_SCRIPT,
+        args=[json.dumps(decode_urls)],
+        timeout=70,
+    )
+    if not res.get("ok"):
+        raise ValueError(str(res.get("error") or "Failed to apply pd-router"))
+
+    return {
+        "ok": True,
+        "prefill_port": p_port,
+        "decode_ports": d_ports,
+        "decode_urls": decode_urls,
+        "decode_policy": policy,
+        "healthy": bool(res.get("healthy")),
+        "status": res.get("status") or "",
+        "warning": MOONCAKE_RESTART_WARNING,
+    }
+
+
+REMOTE_STOP_RAM_KEEPER_SCRIPT = r"""
+import json, os, re, signal, sys, time
+from pathlib import Path
+
+pid = int(sys.argv[1])
+cmdline_path = Path(f"/proc/{pid}/cmdline")
+if not cmdline_path.is_file():
+    print(json.dumps({"ok": False, "error": f"PID {pid} is not running"}))
+    raise SystemExit(0)
+try:
+    raw = cmdline_path.read_bytes()
+except OSError as exc:
+    print(json.dumps({"ok": False, "error": f"Cannot inspect PID {pid}: {exc}"}))
+    raise SystemExit(0)
+parts = [p.decode("utf-8", "replace") for p in raw.split(b"\x00") if p]
+idx = next((i for i, p in enumerate(parts) if p.endswith("ram_stage.py")), None)
+if idx is None:
+    print(json.dumps({"ok": False, "error": f"Refusing to stop PID {pid}: not a ram_stage.py keeper"}))
+    raise SystemExit(0)
+raw_path = parts[idx + 1] if idx + 1 < len(parts) else ""
+name = Path(raw_path).name if raw_path else f"pid-{pid}"
+if name.startswith("model-ram-"):
+    name = name[len("model-ram-"):]
+name = re.sub(r"-\d{8}-\d{6}$", "", name)
+try:
+    os.kill(pid, signal.SIGTERM)
+except ProcessLookupError:
+    print(json.dumps({"ok": True, "pid": pid, "name": name, "path": raw_path, "stopped": True}))
+    raise SystemExit(0)
+except OSError as exc:
+    print(json.dumps({"ok": False, "error": f"Failed to signal PID {pid}: {exc}"}))
+    raise SystemExit(0)
+
+stopped = False
+for _ in range(25):
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        stopped = True
+        break
+    stat_path = Path(f"/proc/{pid}/stat")
+    if stat_path.is_file():
+        try:
+            if " Z " in stat_path.read_text(encoding="utf-8", errors="replace"):
+                stopped = True
+                break
+        except OSError:
+            pass
+    time.sleep(0.2)
+
+print(json.dumps({
+    "ok": stopped,
+    "pid": pid,
+    "name": name,
+    "path": raw_path,
+    "stopped": stopped,
+    "error": None if stopped else f"Keeper PID {pid} did not exit within 5s after SIGTERM",
+}))
+"""
+
+
+def validate_pid(raw_pid: Any) -> int:
+    """Validate a positive integer PID (rejecting booleans and non-digits)."""
+    if isinstance(raw_pid, bool):
+        raise ValueError("pid must be a positive integer")
+    if isinstance(raw_pid, int):
+        pid = raw_pid
+    elif isinstance(raw_pid, str) and raw_pid.strip().isascii() and raw_pid.strip().isdigit():
+        pid = int(raw_pid.strip())
+    else:
+        raise ValueError("pid must be a positive integer")
+    if pid < 1:
+        raise ValueError("pid must be a positive integer")
+    return pid
+
+
+def stop_ram_keeper(
+    cfg: ServerConfig,
+    port: Any,
+    raw_pid: Any,
+    *,
+    ssh_fn: Any = None,
+) -> dict[str, Any]:
+    """Stop one verified `ram_stage.py` keeper PID on a node via SIGTERM."""
+    node_port = validate_port(port)
+    pid = validate_pid(raw_pid)
+    run_ssh = ssh_fn or _run_ssh_python
+    res = run_ssh(
+        cfg,
+        node_port,
+        REMOTE_STOP_RAM_KEEPER_SCRIPT,
+        args=[str(pid)],
+        timeout=20,
+    )
+    if not res.get("ok"):
+        raise ValueError(str(res.get("error") or f"Failed to stop keeper PID {pid}"))
+    return {
+        "ok": True,
+        "port": node_port,
+        "pid": int(res.get("pid", pid)),
+        "name": res.get("name") or "",
+        "path": res.get("path") or "",
+        "stopped": bool(res.get("stopped", True)),
+    }

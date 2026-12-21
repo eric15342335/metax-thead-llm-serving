@@ -6,6 +6,7 @@ export type ActionId =
   | "stop"
   | "test"
   | "status"
+  | "abort_all"
   | "deploy"
   | "bootstrap"
   | "embed_setup"
@@ -35,6 +36,12 @@ export const ACTIONS: Record<ActionId, ActionSpec> = {
   stop: { label: "Stop", hint: "Stop the model server", confirm: "Confirm stop", tone: "danger" },
   test: { label: "Test", hint: "Send a test request" },
   status: { label: "Status", hint: "Run dsctl.sh status" },
+  abort_all: {
+    label: "Abort all",
+    hint: "Clear stuck prefill and queued requests via /abort_request",
+    confirm: "Confirm abort all",
+    tone: "danger",
+  },
   deploy: {
     label: "Full deploy",
     hint: "Run deploy.sh from start to finish",
@@ -65,7 +72,7 @@ export const ACTIONS: Record<ActionId, ActionSpec> = {
 export const ACTION_GROUPS: { title: string; actions: ActionId[] }[] = [
   {
     title: "Model serving",
-    actions: ["push_env", "stage", "start", "restart", "stop", "test", "status"],
+    actions: ["push_env", "stage", "start", "restart", "stop", "abort_all", "test", "status"],
   },
   { title: "Provisioning", actions: ["deploy", "bootstrap"] },
   {

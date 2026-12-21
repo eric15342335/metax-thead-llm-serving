@@ -15,7 +15,15 @@ import { type ActionPayload, api, errorText, type Job } from "./api";
 import { refreshPorts } from "./fleet";
 import { appendJobLine, clearJobLog } from "./job-logs";
 
-const CHANGES_STATUS = new Set(["start", "stop", "restart", "embed_start", "embed_stop", "deploy"]);
+const CHANGES_STATUS = new Set([
+  "start",
+  "stop",
+  "restart",
+  "abort_all",
+  "embed_start",
+  "embed_stop",
+  "deploy",
+]);
 const POLL_MS = 3000;
 
 export interface JobTimes {

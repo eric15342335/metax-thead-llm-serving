@@ -55,7 +55,16 @@ export function nodeStatus(port) {
       ? { free_gib: 51.2, current_gib: 972.8, max_gib: 1024 }
       : { free_gib: 880, current_gib: 144, max_gib: 1024 },
     governor: first ? "performance" : "powersave",
-    ram_keepers: first ? [{ name: "example-model-a", pid: 4321 }] : [],
+    ram_keepers: first
+      ? [
+          {
+            name: "example-model-a",
+            pid: 4321,
+            path: "/root/model-ram-example-model-a-20260101-000000",
+            size_bytes: 120 * GIB,
+          },
+        ]
+      : [],
   };
 }
 
@@ -111,6 +120,8 @@ export function kvSpec(port) {
       num_steps: 3,
       num_draft_tokens: 4,
       verify_calls_total: 182340,
+      max_cuda_graph_bs: 32,
+      max_running_requests: 384,
       launch_args: { "--max-running-requests": 384 },
       rows: SPEC_ROWS.map(([batch_size, samples, accept_len, accept_rate, mean, peak]) => ({
         batch_size,

@@ -30,6 +30,7 @@ GZIP_MIN_BYTES = 1024
 MUTATING_METHODS = frozenset({"POST", "DELETE", "PUT", "PATCH"})
 LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost"})
 NODE_DELETE_RE = re.compile(r"^/api/nodes/(\d+)$")
+NODE_KEEPER_STOP_RE = re.compile(r"^/api/nodes/(\d+)/ram-keepers/stop$")
 JOB_STREAM_RE = re.compile(r"^/api/jobs/([a-f0-9]+)/stream$")
 JOB_STOP_RE = re.compile(r"^/api/jobs/([a-f0-9]+)/stop$")
 
@@ -470,6 +471,11 @@ class PanelHandler(BaseHTTPRequestHandler):
                 result = ops.apply_pd_router(
                     cfg, body.get("prefillPort"), body.get("decodePorts")
                 )
+                self._send_json(result)
+            elif (match := NODE_KEEPER_STOP_RE.match(path)) is not None:
+                cfg = ops.load_server_config(ops.SERVER_ENV_PATH)
+                body = self._read_json()
+                result = ops.stop_ram_keeper(cfg, match.group(1), body.get("pid"))
                 self._send_json(result)
             elif (match := JOB_STOP_RE.match(path)) is not None:
                 job = JOBS.stop(match.group(1))

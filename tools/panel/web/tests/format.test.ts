@@ -51,5 +51,5 @@ test("only milestone and frequent batch sizes are shown", () => {
 test("every action appears once in the groups", () => {
   const grouped = ACTION_GROUPS.flatMap((group) => group.actions);
   expect(grouped.toSorted()).toEqual(Object.keys(ACTIONS).toSorted());
-  expect(grouped).toHaveLength(15);
+  expect(grouped).toHaveLength(16);
 });

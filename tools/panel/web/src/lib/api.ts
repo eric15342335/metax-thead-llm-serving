@@ -9,6 +9,22 @@ export interface PanelNode {
   label: string;
 }
 
+export interface RamKeeper {
+  name: string;
+  pid: number;
+  path?: string | null;
+  size_bytes?: number | null;
+}
+
+export interface RamKeeperStopResult {
+  ok: boolean;
+  port: number;
+  pid: number;
+  name: string;
+  path: string;
+  stopped: boolean;
+}
+
 export interface NodeStatus {
   port: number;
   reachable: boolean;
@@ -44,7 +60,7 @@ export interface NodeStatus {
   } | null;
   ram?: { free_gib: number | null; current_gib: number | null; max_gib: number | null } | null;
   governor?: string | null;
-  ram_keepers?: { name: string; pid: number }[] | null;
+  ram_keepers?: RamKeeper[] | null;
 }
 
 export interface Job {
