@@ -13,7 +13,9 @@ printf 'MODEL_STORE=/store\nFORBIDDEN=/staff\nDOWNLOAD_PROXY=http://127.0.0.1:31
 # shellcheck source=dsctl.sh
 . "$here/dsctl.sh"
 unset MAX_MODEL_LEN MAX_NUM_SEQS MAX_BATCHED_TOKENS GPU_MEM_UTIL PORT EXTRA_ARGS START_TIMEOUT \
-    REVISION DOWNLOAD_ROUNDS DOWNLOAD_WORKERS REQUEST_LOG LOG_ARCHIVE_KEY
+    REVISION DOWNLOAD_ROUNDS DOWNLOAD_WORKERS REQUEST_LOG LOG_ARCHIVE_KEY HOST CUDA_GRAPH_BS_DECODE \
+    DISABLE_CUDA_GRAPH DISABLE_SCHEDULE_POLICY SCHEDULE_POLICY SHORTEST_PREFILL_AGING_FACTOR \
+    PREFILL_DECODE_INTERVAL_MIN_BS
 BASE=$PWD/.cache/quality/dsctl-tests/$(date +%Y%m%d-%H%M%S)-$$
 STAGER=$here/../../lib/ram_stage.py
 eval "real_$(declare -f cmd_stage)" # kept for the RECURSIVE check; the start checks stub cmd_stage out
@@ -115,6 +117,19 @@ val() {
     local i v=''
     for i in "${!new[@]}"; do [ "${new[i]}" != "$1" ] || v=${new[i + 1]}; done
     echo "$v"
+}
+# listval FLAG: the numeric words after FLAG, joined by spaces (for repeatable bucket flags).
+listval() {
+    local i j out=''
+    for i in "${!new[@]}"; do
+        [ "${new[i]}" != "$1" ] || {
+            for ((j = i + 1; j < ${#new[@]}; j++)); do
+                [[ ${new[j]} =~ ^[0-9]+$ ]] || break
+                out+="${out:+ }${new[j]}"
+            done
+        }
+    done
+    echo "$out"
 }
 
 check "keeper command line" \
@@ -260,6 +275,7 @@ check "sglang launcher serves the RAM stage under MODEL" \
 check "the profile's knobs reach sglang" \
     "$(val --mem-fraction-static) $(val --max-running-requests) $(val --chunked-prefill-size) $(val --tp)" \
     "0.78 128 4096 8"
+check "sglang binds loopback by default" "$(val --host)" 127.0.0.1
 check "sglang environment and flags, no vLLM ones" \
     "$(($(at SGLANG_FIXTURE_ENV=1) < $(at /opt/conda/bin/python))) $(($(at --profile-flag) > 0)) $(at --gpu-memory-utilization) $(at --dcp-size)" \
     "1 1 -1 -1"
@@ -269,6 +285,9 @@ check "the shared observability flags reach sglang, once each" \
     "10 60 1 1 1"
 check "an sglang profile without them is refused" \
     "$( (MODEL=noobs-sglang && load_profile) 2>&1 | grep -c 'sglang-observability.env')" 1
+(export HOST=0.0.0.0; MODEL=fixture-sglang; load_profile; cmd_start) > /dev/null
+mapfile -d '' new < "$BASE/launch.txt"
+check "SGLang HOST override reaches --host" "$(val --host)" 0.0.0.0
 # A stub apply.sh stands in for the DCP patch check: it reports applied when PATCHED=1.
 printf '[ "${PATCHED:-}" = 1 ]\n' > "$BASE/patches/apply.sh"
 check "DCP_SIZE without the patch refused" \
@@ -285,6 +304,58 @@ rm -f "$BASE/apply-calls"
     SGLANG_PATCHES=(sglang-dsv4-index-logits-int8.diff sglang-dsv4-scoring-decode-memory.diff) && cmd_start) > /dev/null
 check "sglang start applies each profile patch in order" "$(cat "$BASE/apply-calls")" \
     "$(printf 'sglang-glm4v-cpu-jpeg-decode.diff\nsglang-dsv4-index-logits-int8.diff\nsglang-dsv4-scoring-decode-memory.diff')"
+
+# V4.1 aggregated profiles: keep 4K chunks and 0.76 memory in the parent, inherit SPF/aging/min-bs,
+# and carry configurable per-bucket decode graph rows without shell re-splitting.
+# Their parent writes generation_config.json into the RAM stage, so point it at writable test storage.
+command mkdir -p "$BASE/ram-stage-dir"
+ready_stage() { echo "$BASE/ram-stage-dir"; }
+v41_bad=''
+v41_want='0.76|16|4096|4096|shortest-prefill-first|0.2|4|1|127.0.0.1|1 2 3 4 5 6 7 8 10 12 16|1|-1'
+for name in deepseek-v4.1-flash-1214-w4a8 deepseek-v4.1-flash-1214-w4a8-nodspark \
+    deepseek-v4.1-flash-1214-w4a8-int8-index deepseek-v4.1-flash-1214-w4a8-int8-index-nodspark \
+    deepseek-v4.1-flash-1214-w4a8-int8-index-dspark-draft6; do
+    (unset MAX_MODEL_LEN MAX_NUM_SEQS GPU_MEM_UTIL MAX_BATCHED_TOKENS MAX_PREFILL_TOKENS PORT HOST PREFILL_DECODE_INTERVAL HICACHE DISABLE_CUDA_GRAPH DISABLE_SCHEDULE_POLICY CUDA_GRAPH_BS_DECODE SCHEDULE_POLICY SHORTEST_PREFILL_AGING_FACTOR PREFILL_DECODE_INTERVAL_MIN_BS; MODEL=$name; load_profile; cmd_start) > /dev/null 2>&1
+    mapfile -d '' new < "$BASE/launch.txt"
+    got="$(val --mem-fraction-static)|$(val --max-running-requests)|$(val --chunked-prefill-size)|
+$(val --max-prefill-tokens)|$(val --schedule-policy)|$(val --shortest-prefill-aging-factor)|
+$(val --prefill-decode-interval)|$(val --prefill-decode-interval-min-bs)|$(val --host)|
+$(listval --cuda-graph-bs-decode)|$(($(at --disable-prefill-cuda-graph) > 0))|$(at --disable-decode-cuda-graph)"
+    got=${got//$'\n'/}
+    [ "$got" = "$v41_want" ] || v41_bad+=" $name=[$got]"
+done
+check "all non-PD V4.1 profiles inherit 4K/0.76, SPF/0.2/min-bs 1 and 16 default graph buckets" "$v41_bad" ""
+(unset MAX_MODEL_LEN MAX_NUM_SEQS GPU_MEM_UTIL MAX_BATCHED_TOKENS MAX_PREFILL_TOKENS PORT HOST PREFILL_DECODE_INTERVAL HICACHE DISABLE_CUDA_GRAPH DISABLE_SCHEDULE_POLICY CUDA_GRAPH_BS_DECODE SCHEDULE_POLICY SHORTEST_PREFILL_AGING_FACTOR PREFILL_DECODE_INTERVAL_MIN_BS; export CUDA_GRAPH_BS_DECODE='1  2 4 8 16 24 32'; MODEL=deepseek-v4.1-flash-1214-w4a8-int8-index-dspark-draft6; load_profile; cmd_start) > /dev/null 2>&1
+mapfile -d '' new < "$BASE/launch.txt"
+check "CUDA_GRAPH_BS_DECODE override splits into separate --cuda-graph-bs-decode words" \
+    "$(listval --cuda-graph-bs-decode)" "1 2 4 8 16 24 32"
+(unset MAX_MODEL_LEN MAX_NUM_SEQS GPU_MEM_UTIL MAX_BATCHED_TOKENS MAX_PREFILL_TOKENS PORT HOST PREFILL_DECODE_INTERVAL HICACHE DISABLE_CUDA_GRAPH DISABLE_SCHEDULE_POLICY CUDA_GRAPH_BS_DECODE SCHEDULE_POLICY SHORTEST_PREFILL_AGING_FACTOR PREFILL_DECODE_INTERVAL_MIN_BS; export SCHEDULE_POLICY=none; MODEL=deepseek-v4.1-flash-1214-w4a8-int8-index-dspark-draft6; load_profile; cmd_start) > /dev/null 2>&1
+mapfile -d '' new < "$BASE/launch.txt"
+check "SCHEDULE_POLICY=none omits policy and aging flags" "$(at --schedule-policy) $(at --shortest-prefill-aging-factor)" "-1 -1"
+(unset MAX_MODEL_LEN MAX_NUM_SEQS GPU_MEM_UTIL MAX_BATCHED_TOKENS MAX_PREFILL_TOKENS PORT HOST PREFILL_DECODE_INTERVAL HICACHE DISABLE_CUDA_GRAPH DISABLE_SCHEDULE_POLICY CUDA_GRAPH_BS_DECODE SCHEDULE_POLICY SHORTEST_PREFILL_AGING_FACTOR PREFILL_DECODE_INTERVAL_MIN_BS; export SCHEDULE_POLICY=''; MODEL=deepseek-v4.1-flash-1214-w4a8-int8-index-dspark-draft6; load_profile; cmd_start) > /dev/null 2>&1
+mapfile -d '' new < "$BASE/launch.txt"
+check "explicitly empty SCHEDULE_POLICY omits policy and aging flags" "$(at --schedule-policy) $(at --shortest-prefill-aging-factor)" "-1 -1"
+
+# PD decode: 32 running requests and graph buckets covering every row from 1 through 32, no SPF.
+(unset MAX_MODEL_LEN MAX_NUM_SEQS GPU_MEM_UTIL MAX_BATCHED_TOKENS MAX_PREFILL_TOKENS PORT HOST PREFILL_DECODE_INTERVAL HICACHE DISABLE_CUDA_GRAPH DISABLE_SCHEDULE_POLICY CUDA_GRAPH_BS_DECODE SCHEDULE_POLICY SHORTEST_PREFILL_AGING_FACTOR PREFILL_DECODE_INTERVAL_MIN_BS; MODEL=deepseek-v4.1-flash-1214-w4a8-int8-index-dspark-draft6-pd-decode; load_profile; cmd_start) > /dev/null 2>&1
+mapfile -d '' new < "$BASE/launch.txt"
+check "PD decode resolves 0.80 memory, 32 requests, 1M context and 1..32 graph buckets" \
+    "$(val --mem-fraction-static)|$(val --max-running-requests)|$(val --context-length)|$(val --chunked-prefill-size)|$(val --max-prefill-tokens)|$(val --port)|$(val --host)|$(listval --cuda-graph-bs-decode)" \
+    "0.80|32|1048576|4096|4096|8000|0.0.0.0|1 2 3 4 5 6 7 8 10 12 16 24 32"
+check "PD decode keeps graphs on and omits prefill/decode scheduling flags" \
+    "$(($(at --disable-prefill-cuda-graph) > 0)) $(at --disable-decode-cuda-graph) $(at --disable-cuda-graph) $(at --schedule-policy) $(at --shortest-prefill-aging-factor) $(at --prefill-decode-interval) $(at --prefill-decode-interval-min-bs)" \
+    "1 -1 -1 -1 -1 -1 -1"
+
+# PD prefill keeps its proven 8192/8192 chunks at 0.72 memory, graphs off, and SPF/aging.
+(unset MAX_MODEL_LEN MAX_NUM_SEQS GPU_MEM_UTIL MAX_BATCHED_TOKENS MAX_PREFILL_TOKENS PORT HOST PREFILL_DECODE_INTERVAL HICACHE DISABLE_CUDA_GRAPH DISABLE_SCHEDULE_POLICY CUDA_GRAPH_BS_DECODE SCHEDULE_POLICY SHORTEST_PREFILL_AGING_FACTOR PREFILL_DECODE_INTERVAL_MIN_BS; MODEL=deepseek-v4.1-flash-1214-w4a8-int8-index-dspark-draft6-pd-prefill; load_profile; cmd_start) > /dev/null 2>&1
+mapfile -d '' new < "$BASE/launch.txt"
+check "PD prefill keeps 8192 chunks, 0.72 memory, 64 requests and bootstrap 8998" \
+    "$(val --mem-fraction-static)|$(val --max-running-requests)|$(val --chunked-prefill-size)|$(val --max-prefill-tokens)|$(val --context-length)|$(val --port)|$(val --host)|$(val --disaggregation-bootstrap-port)" \
+    "0.72|64|8192|8192|1048576|8002|0.0.0.0|8998"
+check "PD prefill disables both CUDA graphs but keeps SPF with aging and no interleaving" \
+    "$(($(at --disable-prefill-cuda-graph) > 0))|$(($(at --disable-decode-cuda-graph) > 0))|$(at --disable-cuda-graph)|$(at --cuda-graph-bs-decode)|$(val --schedule-policy)|$(val --shortest-prefill-aging-factor)|$(at --prefill-decode-interval)|$(at --prefill-decode-interval-min-bs)" \
+    "1|1|-1|-1|shortest-prefill-first|0.2|-1|-1"
+ready_stage() { echo /root/ram-stage-dir; }
 
 # Request logs: level 3 as JSON into their own folder under logs/requests; REQUEST_LOG=0 leaves them
 # to the profile.
