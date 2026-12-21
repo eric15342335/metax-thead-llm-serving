@@ -76,22 +76,21 @@ FORMAT = r"(?i:bf|fp|int|mxfp|nvfp)\d+"
 DERISKED = r"-(?i:abliterated|uncensored)"
 
 # EDIT
-MS_USER = "eric310"
+MS_USER = os.environ.get("MS_USER", "")
 MODEL = "DeepSeek-V4.1-Flash-1214"  # a key of REFERENCES
-SRC = "ressl/DeepSeek-V4.1-Flash-1214-uncensored"
+SRC = os.environ.get("SRC", "")
 # A commit of SRC, so that a resumed run reads the same files as the first one.
 # Change it together with SRC; the script names the newest commit if it is wrong.
 SRC_REVISION = "a16ae994d7c0c91e74287361023fb3868d365734"
-# GLM: MODEL = "GLM-5.3-Flash", SRC = "Blackfrost-AI/GLM-5.3-Flash-Derisked-BF16",
+# GLM: MODEL = "GLM-5.3-Flash", SRC = "<org>/GLM-5.3-Flash-BF16",
 # SRC_REVISION = "645b66a9fa6b75e9a660a2ca31466427c042c69a"
 # DeepSeek: MODEL = "DeepSeek-V4-Flash-0731",
 # SRC = "prem-research/DeepSeek-V4-Flash-0731-abliterated",
 # SRC_REVISION = "457210de3a9d27d8142407cd0dac7b6ed6ad9325"
 # Qwen3.8: MODEL = "Qwen3.8-Flash-Next",
 # SRC = "trohrbaugh/Qwen3.8-Flash-Next-heretic-2",
-# SRC_REVISION = "207cd22c347a81e8d60e2f536c955da885641afb"; or the gated
-# SRC = "orcarouter/Qwen3.8-Flash-Next-Uncensored", whose gate HF_TOKEN's account
-# must accept, SRC_REVISION = "32a925741f0eb3c61954e72f1e63316d5fa039ac"
+# SRC_REVISION = "207cd22c347a81e8d60e2f536c955da885641afb"; or a gated
+# Qwen3.8-Flash-Next variant, whose gate HF_TOKEN's account must accept.
 # Its two engram shards each need 206 GB of disk, which only a paid Colab runtime
 # has. Qwen4: MODEL = "Qwen4-35B-A3B", SRC = "nokeepai/Qwen4-35B-A3B-Unbound",
 # SRC_REVISION = "c146f219d26e1422080c307ef1ea39e64fef69b8"

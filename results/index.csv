@@ -26,7 +26,7 @@ run,date,gpu,cards,model,engine,version,kind,status,speculative,title
 20261122-c550-glm-5.3-flash-vllm-rerun,2026-11-22,c550,8,glm-5.3-flash,vllm,0.30.0,benchmark,superseded,none,"GLM-5.3-Flash W8A8 on 8x C550, rerun, 22 November 2026"
 20261122-ppu-zw810-glm-5.3-flash-first-run,2026-11-22,ppu-zw810,8,glm-5.3-flash,sglang,unknown,benchmark,historical,none,GLM-5.3-Flash W8A8 on eight ZW810 PPUs
 20261122-ppu-zw810-glm-5.3-flash-rerun,2026-11-22,ppu-zw810,8,glm-5.3-flash,sglang,unknown,benchmark,historical,none,"GLM-5.3-Flash W8A8 on eight ZW810 PPUs, rerun"
-20261123-c550-glm-5.3-flash-fp8-orca,2026-11-23,c550,8,glm-5.3-flash,vllm,unknown,benchmark,historical,none,Orca GLM-5.3-Flash W8A8 on 8 C550s
+20261123-c550-glm-5.3-flash-fp8-orca,2026-11-23,c550,8,glm-5.3-flash,vllm,unknown,benchmark,historical,none,GLM-5.3-Flash W8A8 on 8 C550s
 20261124-c550-glm-5.3-flash-prefill-memory,2026-11-24,c550,8,glm-5.3-flash,vllm,unknown,diagnosis,historical,none,GLM-5.3-Flash near-limit prefill memory
 20261127-c550-deepseek-v4-flash-0731-sglang,2026-11-27,c550,8,deepseek-v4-flash,sglang,0.5.19,benchmark,historical,none,"DeepSeek-V4-Flash-0731 W8A8 on 8x C550, SGLang, no speculation"
 20261127-c550-deepseek-v4-flash-0731-sglang-dspark,2026-11-27,c550,8,deepseek-v4-flash,sglang,0.5.19,benchmark,historical,none,"DeepSeek-V4-Flash-0731 W8A8 on 8x C550, SGLang, DSpark"

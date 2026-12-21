@@ -1,7 +1,7 @@
 # The GLM-5.3-Flash DSpark speculator loads into SGLang — 8 December 2026
 
 RedHatAI's DSpark draft for GLM-5.3-Flash
-(`eric310/RedHatAI-GLM-5.3-Flash-speculator.dspark`, revision
+(`RedHatAI-GLM-5.3-Flash-speculator.dspark`, revision
 `f10b5b151c50f0d0e6e5212b504f50b6bba87bca`) ships in speculators format, which
 `AutoConfig` cannot parse. The checkpoint itself is fine: translate the config
 and **every weight lands, with no renaming and no missing parameters.**

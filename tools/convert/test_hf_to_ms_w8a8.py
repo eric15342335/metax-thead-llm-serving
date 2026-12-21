@@ -808,8 +808,8 @@ class PlanTests(unittest.TestCase):
         ]
         code = compile(ast.Expression(expression), "DST", "eval")
         sources = {
-            "Blackfrost-AI/GLM-5.3-Flash-Derisked-BF16": (
-                "u/Blackfrost-AI-GLM-5.3-Flash-Derisked-W8A8-INT8"
+            "org/GLM-5.3-Flash-Derisked-BF16": (
+                "u/org-GLM-5.3-Flash-Derisked-W8A8-INT8"
             ),
             # The output is the same weights quantized, so it keeps the model's name.
             "prem-research/DeepSeek-V4-Flash-0731-abliterated": (
@@ -817,8 +817,8 @@ class PlanTests(unittest.TestCase):
             ),
             "o/Qwen4-35B-A3B-Unbound": "u/o-Qwen4-35B-A3B-Unbound-W8A8-INT8",
             "o/Model-fp8": "u/o-Model-W8A8-INT8",
-            "ressl/DeepSeek-V4.1-Flash-1214-uncensored": (
-                "u/ressl-DeepSeek-V4.1-Flash-1214-W8A8-INT8"
+            "org/DeepSeek-V4.1-Flash-1214-uncensored": (
+                "u/org-DeepSeek-V4.1-Flash-1214-W8A8-INT8"
             ),
         }
         for source, destination in sources.items():

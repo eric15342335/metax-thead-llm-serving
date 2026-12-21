@@ -235,12 +235,12 @@ expected_model_id() {
         glm-5.3-flash-dflash2 | glm-5.3-flash-speculator-dspark | glm-5.3-flash-w8a8 | \
             glm-5.3-flash-w8a8-int8-v2 | glm-5.3-flash-w8a8-int8-v2-sglang | \
             glm-5.3-flash-w8a8-int8-v2-sglang-dspark-offload | glm-5.3-flash-w8a8-int8-v2-sglang-nodcp-hicache | \
-            glm-5.3-flash-w8a8-int8-v2-sglang-spec-off | glm-5.3-flash-w8a8-int8-v3 | \
+            glm-5.3-flash-w8a8-int8-v2-sglang-spec-off | \
             glm-5.3-flash-w8a8-int8-v3-sglang | glm-5.3-flash-w8a8-int8-v3-sglang-dflash2 | \
-            glm-5.3-flash-w8a8-int8-v3-sglang-nol3 | orca-glm-5.3-flash-fp8) echo glm-5.3-flash ;;
+            glm-5.3-flash-w8a8-int8-v3-sglang-nol3) echo glm-5.3-flash ;;
         magistral-small-2509) echo magistral-small-2509 ;;
         minimax-h3-fl2va) echo minimax-h3 ;;
-        orca-qwen3.8-flash-next | qwen3.8-flash-next-w8a8) echo qwen3.8-flash-next ;;
+        qwen3.8-flash-next-w8a8) echo qwen3.8-flash-next ;;
         qwen3.8-27b) echo qwen3.8-27b ;;
         qwen4-35b-a3b-w8a8-sglang) echo qwen4-35b-a3b ;;
         *) echo "UNLISTED" ;;
