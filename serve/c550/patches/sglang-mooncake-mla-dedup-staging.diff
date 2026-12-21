@@ -1,0 +1,646 @@
+Add opt-in 1x MLA main-KV send with contiguous GPU staging and /dev/shm
+fan-out for Mooncake TCP PD (SGLANG_MOONCAKE_MLA_DEDUP_STAGING=1).
+
+sglang-version: 1.0.0
+
+Adapted from sgl-project/sglang PR #37950 (1-rank MLA pull + decode-side
+relay) and PR #35036 (contiguous staging for fragmented KV transfers).
+Uses pure /dev/shm host tmpfs + per-rank H2D/D2H copies (no CUDA IPC, no
+NCCL collectives in transfer_worker) with a multi-slot refcounted ring
+(7 consumer acks). Leaves SWA_RING, DSV4_REQUEST_STATE, and aux per-rank.
+
+--- a/sglang/srt/disaggregation/mooncake/conn.py
++++ b/sglang/srt/disaggregation/mooncake/conn.py
+@@ -4,11 +4,15 @@
+ import concurrent.futures
+ import dataclasses
+ import logging
++import mmap
+ import os
++import queue
++import shutil
++import socket
+ import struct
+ import threading
+ import time
+-from collections import defaultdict
++from collections import defaultdict, deque
+ from typing import Dict, List, Optional, Set, Tuple, Union
+ 
+ import numpy as np
+@@ -282,6 +286,544 @@
+         self.opened = time.monotonic()
+ 
+ 
++def _mla_dedup_recv_exact(sock: socket.socket, n: int) -> bytes:
++    buf = bytearray(n)
++    mv = memoryview(buf)
++    got = 0
++    while got < n:
++        r = sock.recv_into(mv[got:], n - got)
++        if r == 0:
++            raise ConnectionError("MLA dedup socket closed")
++        got += r
++    return bytes(buf)
++
++
++class _MlaDedupCudaPtrView:
++    def __init__(self, ptr: int, nbytes: int):
++        self.__cuda_array_interface__ = {
++            "shape": (nbytes,),
++            "typestr": "|u1",
++            "data": (ptr, False),
++            "version": 3,
++        }
++
++
++class _MlaDedupStaging:
++    """Opt-in 1x MLA main-KV send + contiguous GPU staging + /dev/shm fan-out.
++
++    Adapted from sgl-project/sglang PR #37950 (one-rank MLA pull + decode relay)
++    and PR #35036 (contiguous staging for fragmented KV transfers) for MetaX
++    SGLang 1.0.0 V41_INT8 PD without CUDA IPC or NCCL collectives in
++    transfer_worker.
++
++    Only the main kv_data_ptrs (e.g. 4 KV + 8 indexer buffers on V41_INT8) are
++    deduplicated; SWA_RING, DSV4_REQUEST_STATE, and aux remain per-rank.
++    """
++
++    CMD_ALLOC = 1
++    CMD_COMMIT = 2
++    CMD_ROOM_READY = 3
++    READY_RING_CAP = 4096
++
++    def __init__(self, kv_mgr: "MooncakeKVManager"):
++        self.kv_mgr = kv_mgr
++        self.gpu_id = kv_mgr.kv_args.gpu_id
++        self.device = torch.device(f"cuda:{self.gpu_id}")
++        self.tp_rank = kv_mgr.attn_tp_rank
++        self.tp_size = kv_mgr.attn_tp_size
++        self.slot_bytes = (
++            int(os.environ.get("SGLANG_MOONCAKE_MLA_DEDUP_SLOT_MIB", "128"))
++            * 1024
++            * 1024
++        )
++        self.num_slots = int(os.environ.get("SGLANG_MOONCAKE_MLA_DEDUP_SLOTS", "4"))
++        self.ctrl_port = int(
++            os.environ.get("SGLANG_MOONCAKE_MLA_DEDUP_CTRL_PORT", "19199")
++        )
++        self.shm_dir = f"/dev/shm/sglang_mla_dedup_{self.ctrl_port}"
++        self.fanout_sock_path = os.path.join(self.shm_dir, "fanout.sock")
++        self.ready_ring_path = os.path.join(self.shm_dir, "ready_ring.bin")
++        self.item_lens = list(kv_mgr.kv_args.kv_item_lens)
++        self.data_ptrs = list(kv_mgr.kv_args.kv_data_ptrs)
++        self.data_lens = list(kv_mgr.kv_args.kv_data_lens)
++        self.bytes_per_page = sum(self.item_lens)
++        self.pages_per_chunk = max(1, self.slot_bytes // max(1, self.bytes_per_page))
++        self.stream = torch.cuda.Stream(device=self.device)
++        self._buf_views: List[torch.Tensor] = []
++        self._closed = False
++        self._ready_lock = threading.Lock()
++        self._last_ready_seq = 0
++        self._ready_rooms: Set[int] = set()
++        self._ready_order: deque[int] = deque()
++        self._ready_mmap: Optional[mmap.mmap] = None
++        self._ready_file = None
++        self._shm_files = []
++        self._shm_mmaps: List[mmap.mmap] = []
++        self._shm_tensors: List[torch.Tensor] = []
++        self._gpu_slots: List[torch.Tensor] = []
++        self._free_slots: queue.Queue[int] = queue.Queue()
++        self._peer_conns: Dict[int, socket.socket] = {}
++        self._peer_lock = threading.Lock()
++        self._peer_ready = threading.Event()
++        self._p_sock: Optional[socket.socket] = None
++        self._p_sock_ep: Optional[str] = None
++        self._p_sock_lock = threading.Lock()
++        self._p_stage: Optional[torch.Tensor] = None
++        self._d_scratch: Optional[torch.Tensor] = None
++        self._d_slot_ptrs: List[int] = []
++        self._ctrl_sock: Optional[socket.socket] = None
++        self._fanout_srv: Optional[socket.socket] = None
++
++        self._init_buf_views()
++        if kv_mgr.disaggregation_mode == DisaggregationMode.PREFILL:
++            if self.tp_rank == 0:
++                self._p_stage = torch.empty(
++                    self.slot_bytes, dtype=torch.uint8, device=self.device
++                )
++                kv_mgr.engine.batch_register([self._p_stage.data_ptr()], [self.slot_bytes])
++                logger.info(
++                    "[MLA-DEDUP] P0 staging ready: %d MiB, %d bufs, %d B/page, %d pages/chunk",
++                    self.slot_bytes // (1024 * 1024),
++                    len(self._buf_views),
++                    self.bytes_per_page,
++                    self.pages_per_chunk,
++                )
++            else:
++                logger.info("[MLA-DEDUP] P%d will skip main KV/index send", self.tp_rank)
++        elif kv_mgr.disaggregation_mode == DisaggregationMode.DECODE:
++            if self.tp_rank == 0:
++                self._init_decode_rank0()
++            else:
++                self._init_decode_worker()
++
++    def _init_buf_views(self) -> None:
++        views: List[torch.Tensor] = []
++        for ptr, dlen, ilen in zip(self.data_ptrs, self.data_lens, self.item_lens):
++            if ilen <= 0:
++                raise ValueError(f"[MLA-DEDUP] invalid item_len={ilen}")
++            nrows = dlen // ilen
++            flat = torch.as_tensor(
++                _MlaDedupCudaPtrView(ptr, nrows * ilen), device=self.device
++            )
++            views.append(flat.view(nrows, ilen))
++        self._buf_views = views
++
++    def _create_shm_files_rank0(self) -> None:
++        if os.path.exists(self.shm_dir):
++            shutil.rmtree(self.shm_dir, ignore_errors=True)
++        os.makedirs(self.shm_dir, exist_ok=True)
++        ring_bytes = 8 + self.READY_RING_CAP * 8
++        rf = open(self.ready_ring_path, "w+b")
++        rf.truncate(ring_bytes)
++        rf.flush()
++        self._ready_file = rf
++        self._ready_mmap = mmap.mmap(rf.fileno(), ring_bytes, access=mmap.ACCESS_WRITE)
++        for sid in range(self.num_slots):
++            path = os.path.join(self.shm_dir, f"slot_{sid}.bin")
++            f = open(path, "w+b")
++            f.truncate(self.slot_bytes)
++            f.flush()
++            mm = mmap.mmap(f.fileno(), self.slot_bytes, access=mmap.ACCESS_WRITE)
++            t = torch.frombuffer(mm, dtype=torch.uint8, count=self.slot_bytes)
++            self._shm_files.append(f)
++            self._shm_mmaps.append(mm)
++            self._shm_tensors.append(t)
++
++    def _open_shm_files_worker(self) -> None:
++        deadline = time.monotonic() + 120.0
++        while not os.path.exists(self.ready_ring_path):
++            if time.monotonic() > deadline:
++                raise RuntimeError("[MLA-DEDUP] timed out waiting for D0 shm files")
++            time.sleep(0.1)
++        ring_bytes = 8 + self.READY_RING_CAP * 8
++        rf = open(self.ready_ring_path, "r+b")
++        self._ready_file = rf
++        self._ready_mmap = mmap.mmap(rf.fileno(), ring_bytes, access=mmap.ACCESS_READ)
++        for sid in range(self.num_slots):
++            path = os.path.join(self.shm_dir, f"slot_{sid}.bin")
++            while not os.path.exists(path):
++                if time.monotonic() > deadline:
++                    raise RuntimeError(f"[MLA-DEDUP] timed out waiting for {path}")
++                time.sleep(0.05)
++            f = open(path, "r+b")
++            mm = mmap.mmap(f.fileno(), self.slot_bytes, access=mmap.ACCESS_WRITE)
++            t = torch.frombuffer(mm, dtype=torch.uint8, count=self.slot_bytes)
++            self._shm_files.append(f)
++            self._shm_mmaps.append(mm)
++            self._shm_tensors.append(t)
++
++    def _init_decode_rank0(self) -> None:
++        self._create_shm_files_rank0()
++        ptrs: List[int] = []
++        lens: List[int] = []
++        for sid in range(self.num_slots):
++            t = torch.empty(self.slot_bytes, dtype=torch.uint8, device=self.device)
++            self._gpu_slots.append(t)
++            ptrs.append(t.data_ptr())
++            lens.append(self.slot_bytes)
++            self._free_slots.put(sid)
++        self._d_slot_ptrs = ptrs
++        self.kv_mgr.engine.batch_register(ptrs, lens)
++
++        fsrv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
++        fsrv.bind(self.fanout_sock_path)
++        fsrv.listen(self.tp_size)
++        self._fanout_srv = fsrv
++        threading.Thread(
++            target=self._accept_fanout_peers, name="MlaDedupFanoutAccept", daemon=True
++        ).start()
++
++        csrv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
++        csrv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
++        csrv.bind(("0.0.0.0", self.ctrl_port))
++        csrv.listen(16)
++        self._ctrl_sock = csrv
++        threading.Thread(
++            target=self._serve_ctrl, name="MlaDedupCtrlServer", daemon=True
++        ).start()
++        logger.info(
++            "[MLA-DEDUP] D0 ready: %d slots x %d MiB, %d bufs, ctrl_port=%d, shm=%s",
++            self.num_slots,
++            self.slot_bytes // (1024 * 1024),
++            len(self._buf_views),
++            self.ctrl_port,
++            self.shm_dir,
++        )
++
++    def _accept_fanout_peers(self) -> None:
++        assert self._fanout_srv is not None
++        need = self.tp_size - 1
++        while not self._closed:
++            try:
++                conn, _ = self._fanout_srv.accept()
++                conn.settimeout(None)
++                (peer_rank,) = struct.unpack("<I", _mla_dedup_recv_exact(conn, 4))
++                with self._peer_lock:
++                    self._peer_conns[peer_rank] = conn
++                    if len(self._peer_conns) >= need:
++                        self._peer_ready.set()
++                logger.info(
++                    "[MLA-DEDUP] D0 accepted fanout peer D%d (%d/%d)",
++                    peer_rank,
++                    len(self._peer_conns),
++                    need,
++                )
++            except OSError:
++                break
++
++    def _init_decode_worker(self) -> None:
++        self._open_shm_files_worker()
++        self._d_scratch = torch.empty(
++            self.slot_bytes, dtype=torch.uint8, device=self.device
++        )
++        threading.Thread(
++            target=self._fanout_worker_loop,
++            name=f"MlaDedupWorker{self.tp_rank}",
++            daemon=True,
++        ).start()
++        logger.info("[MLA-DEDUP] D%d fanout worker started", self.tp_rank)
++
++    def _fanout_worker_loop(self) -> None:
++        torch.cuda.set_device(self.gpu_id)
++        deadline = time.monotonic() + 120.0
++        sock: Optional[socket.socket] = None
++        while not self._closed:
++            try:
++                s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
++                s.connect(self.fanout_sock_path)
++                s.sendall(struct.pack("<I", self.tp_rank))
++                sock = s
++                break
++            except OSError:
++                if time.monotonic() > deadline:
++                    raise RuntimeError(
++                        f"[MLA-DEDUP] D{self.tp_rank} failed connecting to D0 fanout.sock"
++                    )
++                time.sleep(0.1)
++        assert sock is not None and self._d_scratch is not None
++        while not self._closed:
++            hdr = _mla_dedup_recv_exact(sock, 20)
++            slot_id, total_bytes, num_pages, idx_bytes = struct.unpack("<IQII", hdr)
++            idx_raw = _mla_dedup_recv_exact(sock, idx_bytes)
++            dst_idx_np = np.frombuffer(idx_raw, dtype=np.int32).copy()
++            # Copy directly from /dev/shm mmap (no IPC, pure H2D copy).
++            src_cpu = self._shm_tensors[slot_id][:total_bytes]
++            with torch.cuda.stream(self.stream):
++                self._d_scratch[:total_bytes].copy_(src_cpu, non_blocking=False)
++                dst_idx_gpu = torch.from_numpy(dst_idx_np).to(
++                    device=self.device, dtype=torch.long, non_blocking=True
++                )
++                self._scatter_into_buffers(self._d_scratch, dst_idx_gpu, num_pages)
++            self.stream.synchronize()
++            sock.sendall(b"\x01")
++
++    def _scatter_into_buffers(
++        self, stage: torch.Tensor, dst_idx_gpu: torch.Tensor, num_pages: int
++    ) -> None:
++        off = 0
++        for buf, ilen in zip(self._buf_views, self.item_lens):
++            nbytes = num_pages * ilen
++            chunk = stage[off : off + nbytes].view(num_pages, ilen)
++            buf.index_copy_(0, dst_idx_gpu, chunk)
++            off += nbytes
++
++    def _gather_from_buffers(
++        self, stage: torch.Tensor, src_idx_gpu: torch.Tensor, num_pages: int
++    ) -> int:
++        off = 0
++        for buf, ilen in zip(self._buf_views, self.item_lens):
++            nbytes = num_pages * ilen
++            out_view = stage[off : off + nbytes].view(num_pages, ilen)
++            torch.index_select(buf, 0, src_idx_gpu, out=out_view)
++            off += nbytes
++        return off
++
++    def _serve_ctrl(self) -> None:
++        assert self._ctrl_sock is not None
++        while not self._closed:
++            try:
++                conn, _ = self._ctrl_sock.accept()
++            except OSError:
++                break
++            conn.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
++            threading.Thread(
++                target=self._handle_ctrl_conn,
++                args=(conn,),
++                name="MlaDedupCtrlConn",
++                daemon=True,
++            ).start()
++
++    def _handle_ctrl_conn(self, conn: socket.socket) -> None:
++        torch.cuda.set_device(self.gpu_id)
++        try:
++            while not self._closed:
++                hdr = _mla_dedup_recv_exact(conn, 1)
++                cmd = hdr[0]
++                if cmd == self.CMD_ALLOC:
++                    num_bufs, bytes_per_page = struct.unpack(
++                        "<II", _mla_dedup_recv_exact(conn, 8)
++                    )
++                    if (
++                        num_bufs != len(self._buf_views)
++                        or bytes_per_page != self.bytes_per_page
++                    ):
++                        logger.error(
++                            "[MLA-DEDUP] layout mismatch: peer=(%d,%d) D0=(%d,%d)",
++                            num_bufs,
++                            bytes_per_page,
++                            len(self._buf_views),
++                            self.bytes_per_page,
++                        )
++                        conn.sendall(struct.pack("<BQI", 0, 0, 0))
++                        continue
++                    slot_id = self._free_slots.get()
++                    conn.sendall(
++                        struct.pack("<BQI", 1, self._d_slot_ptrs[slot_id], slot_id)
++                    )
++                elif cmd == self.CMD_COMMIT:
++                    slot_id, total_bytes, num_pages, idx_bytes = struct.unpack(
++                        "<IQII", _mla_dedup_recv_exact(conn, 20)
++                    )
++                    idx_raw = _mla_dedup_recv_exact(conn, idx_bytes)
++                    if not self._peer_ready.wait(timeout=60.0):
++                        raise RuntimeError(
++                            f"[MLA-DEDUP] D0 only has {len(self._peer_conns)}/{self.tp_size - 1} fanout peers"
++                        )
++                    # Copy D0 GPU slot -> /dev/shm host file before signaling workers.
++                    slot_gpu = self._gpu_slots[slot_id]
++                    with torch.cuda.stream(self.stream):
++                        self._shm_tensors[slot_id][:total_bytes].copy_(
++                            slot_gpu[:total_bytes], non_blocking=False
++                        )
++                    self.stream.synchronize()
++                    # Signal all 7 worker ranks concurrently.
++                    job = (
++                        struct.pack("<IQII", slot_id, total_bytes, num_pages, idx_bytes)
++                        + idx_raw
++                    )
++                    with self._peer_lock:
++                        peers = list(self._peer_conns.items())
++                    for _, pconn in peers:
++                        pconn.sendall(job)
++                    # Scatter on D0 in parallel with D1..D7 H2D copies.
++                    dst_idx_np = np.frombuffer(idx_raw, dtype=np.int32).copy()
++                    with torch.cuda.stream(self.stream):
++                        dst_idx_gpu = torch.from_numpy(dst_idx_np).to(
++                            device=self.device, dtype=torch.long, non_blocking=True
++                        )
++                        self._scatter_into_buffers(slot_gpu, dst_idx_gpu, num_pages)
++                    self.stream.synchronize()
++                    # Wait for all 7 consumer acks before freeing slot_id.
++                    for peer_rank, pconn in peers:
++                        ack = _mla_dedup_recv_exact(pconn, 1)
++                        if ack != b"\x01":
++                            raise RuntimeError(
++                                f"[MLA-DEDUP] bad ack from D{peer_rank}: {ack!r}"
++                            )
++                    self._free_slots.put(slot_id)
++                    conn.sendall(b"\x01")
++                elif cmd == self.CMD_ROOM_READY:
++                    (room,) = struct.unpack("<Q", _mla_dedup_recv_exact(conn, 8))
++                    self._publish_room_ready(room)
++                    conn.sendall(b"\x01")
++                else:
++                    raise ValueError(f"[MLA-DEDUP] unknown cmd={cmd}")
++        except (ConnectionError, OSError):
++            pass
++        finally:
++            conn.close()
++
++    def _publish_room_ready(self, room: int) -> None:
++        with self._ready_lock:
++            assert self._ready_mmap is not None
++            seq = self._last_ready_seq
++            pos = 8 + (seq % self.READY_RING_CAP) * 8
++            struct.pack_into("<Q", self._ready_mmap, pos, room & 0xFFFFFFFFFFFFFFFF)
++            seq += 1
++            struct.pack_into("<Q", self._ready_mmap, 0, seq)
++            self._last_ready_seq = seq
++            self._record_ready_local(room & 0xFFFFFFFFFFFFFFFF)
++
++    def _record_ready_local(self, room: int) -> None:
++        if room in self._ready_rooms:
++            return
++        self._ready_rooms.add(room)
++        self._ready_order.append(room)
++        if len(self._ready_order) > self.READY_RING_CAP * 2:
++            old = self._ready_order.popleft()
++            self._ready_rooms.discard(old)
++
++    def is_room_ready(self, room: int) -> bool:
++        key = room & 0xFFFFFFFFFFFFFFFF
++        with self._ready_lock:
++            if key in self._ready_rooms:
++                return True
++            if self._ready_mmap is None:
++                return True
++            (cur_seq,) = struct.unpack_from("<Q", self._ready_mmap, 0)
++            start = max(self._last_ready_seq, cur_seq - self.READY_RING_CAP)
++            for s in range(start, cur_seq):
++                pos = 8 + (s % self.READY_RING_CAP) * 8
++                (r,) = struct.unpack_from("<Q", self._ready_mmap, pos)
++                self._record_ready_local(r)
++            self._last_ready_seq = cur_seq
++            return key in self._ready_rooms
++
++    def _get_prefill_sock(self, endpoint: str) -> socket.socket:
++        if self._p_sock is not None and self._p_sock_ep == endpoint:
++            return self._p_sock
++        if self._p_sock is not None:
++            try:
++                self._p_sock.close()
++            except OSError:
++                pass
++        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
++        s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
++        s.settimeout(60.0)
++        s.connect((endpoint, self.ctrl_port))
++        self._p_sock = s
++        self._p_sock_ep = endpoint
++        return s
++
++    def send_kvcache_dedup(
++        self,
++        mooncake_session_id: str,
++        endpoint: str,
++        prefill_kv_indices: npt.NDArray[np.int32],
++        dst_kv_indices: npt.NDArray[np.int32],
++    ) -> int:
++        if self.tp_rank != 0:
++            return 0
++        total_pages = int(len(prefill_kv_indices))
++        if total_pages == 0:
++            return 0
++        assert self._p_stage is not None
++        stage_ptr = self._p_stage.data_ptr()
++        src_np = np.asarray(prefill_kv_indices, dtype=np.int32)
++        dst_np = np.asarray(dst_kv_indices, dtype=np.int32)
++        with self._p_sock_lock:
++            sock = self._get_prefill_sock(endpoint)
++            for start in range(0, total_pages, self.pages_per_chunk):
++                end = min(start + self.pages_per_chunk, total_pages)
++                k = end - start
++                src_slice = src_np[start:end]
++                dst_slice = dst_np[start:end]
++                # 1. Allocate free staging slot on D0.
++                sock.sendall(
++                    struct.pack(
++                        "<BII",
++                        self.CMD_ALLOC,
++                        len(self._buf_views),
++                        self.bytes_per_page,
++                    )
++                )
++                ok, dst_slot_ptr, slot_id = struct.unpack(
++                    "<BQI", _mla_dedup_recv_exact(sock, 13)
++                )
++                if not ok:
++                    logger.error("[MLA-DEDUP] D0 rejected ALLOC")
++                    return -1
++                # 2. Gather 12 replicated buffers into contiguous GPU staging buffer.
++                with torch.cuda.stream(self.stream):
++                    src_idx_gpu = torch.from_numpy(src_slice).to(
++                        device=self.device, dtype=torch.long, non_blocking=False
++                    )
++                    total_bytes = self._gather_from_buffers(
++                        self._p_stage, src_idx_gpu, k
++                    )
++                self.stream.synchronize()
++                # 3. Single contiguous Mooncake TCP write.
++                ret = self.kv_mgr._transfer_data(
++                    mooncake_session_id, [(stage_ptr, dst_slot_ptr, total_bytes)]
++                )
++                if ret != 0:
++                    logger.error(
++                        "[MLA-DEDUP] contiguous TCP write failed ret=%d bytes=%d",
++                        ret,
++                        total_bytes,
++                    )
++                    return ret
++                # 4. Commit slot to D0 (D0 copies to /dev/shm, fans out to D1..D7, waits 7 acks).
++                idx_raw = dst_slice.tobytes()
++                sock.sendall(
++                    struct.pack(
++                        "<BIQII",
++                        self.CMD_COMMIT,
++                        slot_id,
++                        total_bytes,
++                        k,
++                        len(idx_raw),
++                    )
++                    + idx_raw
++                )
++                ack = _mla_dedup_recv_exact(sock, 1)
++                if ack != b"\x01":
++                    logger.error("[MLA-DEDUP] bad COMMIT ack: %r", ack)
++                    return -1
++        return 0
++
++    def mark_room_ready(self, endpoint: str, room: int) -> None:
++        if self.tp_rank != 0:
++            return
++        with self._p_sock_lock:
++            sock = self._get_prefill_sock(endpoint)
++            sock.sendall(
++                struct.pack("<BQ", self.CMD_ROOM_READY, room & 0xFFFFFFFFFFFFFFFF)
++            )
++            ack = _mla_dedup_recv_exact(sock, 1)
++            if ack != b"\x01":
++                logger.error("[MLA-DEDUP] bad ROOM_READY ack: %r", ack)
++
++    def close(self) -> None:
++        self._closed = True
++        for s in (self._ctrl_sock, self._fanout_srv, self._p_sock):
++            if s is not None:
++                try:
++                    s.close()
++                except OSError:
++                    pass
++
++
+ class MooncakeKVManager(StagingManagerMixin, CommonKVManager):
+     sender_trace_module = "mooncake"
+ 
+@@ -307,6 +849,16 @@
+         super().__init__(args, disaggregation_mode, server_args, is_mla_backend)
+         self.init_engine()
+         self.register_buffer_to_engine()
++        self._mla_dedup: Optional[_MlaDedupStaging] = None
++        if (
++            os.environ.get("SGLANG_MOONCAKE_MLA_DEDUP_STAGING", "0") == "1"
++            and self.is_mla_backend
++            and self.attn_tp_size > 1
++            and self.pp_size == 1
++            and self.kv_args.kv_data_ptrs
++            and len(self.kv_args.kv_data_ptrs) == len(self.kv_args.kv_item_lens)
++        ):
++            self._mla_dedup = _MlaDedupStaging(self)
+         self.enable_staging = envs.SGLANG_DISAGG_STAGING_BUFFER.get()
+         self.max_transfer_batch_indices = (
+             envs.SGLANG_MOONCAKE_MAX_TRANSFER_BATCH_INDICES.get()
+@@ -477,7 +1029,20 @@
+             with self.connection_lock:
+                 self.connection_pool.clear()
+ 
++    def check_status(self, bootstrap_room: int) -> KVPoll:
++        status = super().check_status(bootstrap_room)
++        if (
++            status == KVPoll.Success
++            and self._mla_dedup is not None
++            and self.disaggregation_mode == DisaggregationMode.DECODE
++            and not self._mla_dedup.is_room_ready(bootstrap_room)
++        ):
++            return KVPoll.WaitingForInput
++        return status
++
+     def teardown(self) -> None:
++        if self._mla_dedup is not None:
++            self._mla_dedup.close()
+         """Stop worker threads and release transport resources so this
+         KVManager can be discarded during a P<->D role switch.
+ 
+@@ -3057,6 +3622,18 @@
+                                 dsa_index_k=self.dsa_index_k_dcp_entries(
+                                     target_rank_registration_info
+                                 ),
++                            )
++                        elif (
++                            self._mla_dedup is not None
++                            and self.is_mla_backend
++                            and self.attn_tp_size
++                            == target_rank_registration_info.dst_attn_tp_size
++                        ):
++                            ret = self._mla_dedup.send_kvcache_dedup(
++                                req.mooncake_session_id,
++                                req.endpoint,
++                                kv_chunk.prefill_kv_indices,
++                                chunked_dst_kv_indice,
+                             )
+                         elif (
+                             self.is_mla_backend
+@@ -3128,6 +3705,13 @@
+                             break
+ 
+                         if kv_chunk.is_last_chunk:
++                            if (
++                                self._mla_dedup is not None
++                                and self.attn_tp_rank == 0
++                            ):
++                                self._mla_dedup.mark_room_ready(
++                                    req.endpoint, kv_chunk.room
++                                )
+                             is_request_peer = (
+                                 not self.kv_shard_state_peer_only
+                                 or self._is_request_peer(
