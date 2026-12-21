@@ -7,6 +7,7 @@ import { useJobs } from "../lib/jobs";
 import { Button, ConfirmButton } from "./button";
 import { DataTable } from "./data-table";
 import { Field, Select } from "./fields";
+import { PdRouterCard, roleBadge } from "./pd-router-card";
 import { Badge, embedLevel, Meter, requestText, sglangLevel, watchLevel } from "./status";
 
 interface FleetRow {
@@ -48,6 +49,19 @@ function columnsFor(onSelect: (port: number) => void): ColumnDef<FleetRow>[] {
     {
       ...value("port", "Port", ({ node }) => node.port),
       cell: ({ row: { original } }) => <span className="font-mono">{original.node.port}</span>,
+    },
+    {
+      ...value("role", "Role", ({ status }) => status?.pd_role),
+      cell: ({ row: { original } }) => {
+        const [level, text] = roleBadge(original.status?.pd_role);
+        return <Badge level={level}>{text}</Badge>;
+      },
+    },
+    {
+      ...value("eth0_ip", "eth0 IP", ({ status }) => status?.eth0_ip),
+      cell: ({ row: { original } }) => (
+        <span className="font-mono text-xs">{original.status?.eth0_ip || "-"}</span>
+      ),
     },
     {
       ...value("sglang", "SGLang", ({ status }) => sglangLevel(status)[1]),
@@ -223,6 +237,7 @@ export function FleetView(props: FleetViewProps) {
         numeric={NUMERIC}
         empty={loading ? "Loading nodes" : "No nodes yet. Choose Add port to register one."}
       />
+      <PdRouterCard nodes={nodes} statuses={statuses} />
     </section>
   );
 }

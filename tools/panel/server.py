@@ -464,6 +464,13 @@ class PanelHandler(BaseHTTPRequestHandler):
                 self._send_json({"nodes": nodes}, status=HTTPStatus.CREATED)
             elif path == "/api/actions":
                 self._handle_start_action()
+            elif path == "/api/pd-router/apply":
+                cfg = ops.load_server_config(ops.SERVER_ENV_PATH)
+                body = self._read_json()
+                result = ops.apply_pd_router(
+                    cfg, body.get("prefillPort"), body.get("decodePorts")
+                )
+                self._send_json(result)
             elif (match := JOB_STOP_RE.match(path)) is not None:
                 job = JOBS.stop(match.group(1))
                 if job is None:

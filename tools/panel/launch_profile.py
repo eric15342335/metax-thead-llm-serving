@@ -171,6 +171,78 @@ def read_watch():
         except OSError:
             pass
     return {"running": False, "pid": None, "stopped": stopped}
+def read_eth0_ip():
+    try:
+        out = subprocess.check_output(
+            ["ip", "-4", "addr", "show", "eth0"],
+            text=True, stderr=subprocess.DEVNULL, timeout=3,
+        )
+    except Exception:
+        return None
+    m = re.search(r"\binet\s+(\d+\.\d+\.\d+\.\d+)", out)
+    return m.group(1) if m else None
+def _find_flag(argv, flag):
+    for i, part in enumerate(argv):
+        if part == flag and i + 1 < len(argv):
+            return argv[i + 1]
+        if part.startswith(flag + "="):
+            return part.split("=", 1)[1]
+    return None
+def read_pd_role(profile):
+    for entry in Path("/proc").iterdir():
+        if not entry.name.isdigit():
+            continue
+        try:
+            raw = (entry / "cmdline").read_bytes()
+        except OSError:
+            continue
+        if b"sglang.launch_server" not in raw:
+            continue
+        argv = [p.decode("utf-8", "replace") for p in raw.split(b"\x00") if p]
+        mode = (_find_flag(argv, "--disaggregation-mode") or "").lower()
+        if mode in ("prefill", "decode"):
+            return mode
+        return "aggregated"
+    if profile and profile.endswith("-pd-prefill"):
+        return "prefill"
+    if profile and profile.endswith("-pd-decode"):
+        return "decode"
+    return "aggregated"
+def read_pd_router(role):
+    base = Path("/root/deepseek-w8a8")
+    smg_staged = os.access(base / "bin" / "smg", os.X_OK)
+    pid = read_int(base / "logs" / "pd-router.pid")
+    running = False
+    decode_urls = []
+    decode_policy = None
+    if pid is not None:
+        try:
+            os.kill(pid, 0)
+            stat_path = Path(f"/proc/{pid}/stat")
+            stat_text = stat_path.read_text(encoding="utf-8", errors="replace") if stat_path.is_file() else ""
+            if " Z " not in stat_text:
+                running = True
+                raw = (Path(f"/proc/{pid}/cmdline")).read_bytes()
+                argv = [p.decode("utf-8", "replace") for p in raw.split(b"\x00") if p]
+                for i, part in enumerate(argv):
+                    if part == "--decode" and i + 1 < len(argv):
+                        decode_urls.append(argv[i + 1])
+                    elif part.startswith("--decode="):
+                        decode_urls.append(part.split("=", 1)[1])
+                decode_policy = _find_flag(argv, "--decode-policy")
+        except OSError:
+            pass
+    if role != "prefill" and not running:
+        return None
+    healthy = http_text("http://127.0.0.1:8000/health", timeout=2) is not None if running else False
+    return {
+        "running": running,
+        "pid": pid if running else None,
+        "healthy": healthy,
+        "decode_urls": decode_urls,
+        "decode_policy": decode_policy,
+        "smg_staged": smg_staged,
+    }
 __LAUNCH_PROFILE__
 models_raw = http_text("http://127.0.0.1:8000/v1/models")
 model_id = None
@@ -198,13 +270,18 @@ ram = {
     "max_gib": round(max_b / gib, 1) if max_b is not None else None,
     "free_gib": round(free_b / gib, 1) if free_b is not None else None,
 }
+live_profile = read_launch_profile()
+pd_role = read_pd_role(live_profile)
 result = {
     "reachable": True, "hostname": os.uname().nodename,
     "collected_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     "latency_ms": int((time.monotonic() - t0) * 1000),
+    "eth0_ip": read_eth0_ip(),
+    "pd_role": pd_role,
+    "pd_router": read_pd_router(pd_role),
     "sglang": {
         "up": sglang_up, "model": model_id,
-        "profile": read_launch_profile(),
+        "profile": live_profile,
         "running_reqs": int(running_reqs) if running_reqs is not None else None,
         "queue_reqs": int(queue_reqs) if queue_reqs is not None else None,
         "kv_cache_memory_gb": round(kv_mem_gb, 2) if kv_mem_gb is not None else None,

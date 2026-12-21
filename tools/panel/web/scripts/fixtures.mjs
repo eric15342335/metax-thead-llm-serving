@@ -23,6 +23,18 @@ export function nodeStatus(port) {
     hostname: `node-${first ? 1 : 2}.example.invalid`,
     latency_ms: first ? 212 : 248,
     collected_utc: WHEN,
+    eth0_ip: first ? "172.20.25.40" : "172.20.14.92",
+    pd_role: first ? "prefill" : "decode",
+    pd_router: first
+      ? {
+          running: true,
+          pid: 7777,
+          healthy: true,
+          decode_urls: ["http://172.20.14.92:8000"],
+          decode_policy: "round_robin",
+          smg_staged: true,
+        }
+      : null,
     sglang: first
       ? {
           up: true,

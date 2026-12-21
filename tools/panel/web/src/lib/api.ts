@@ -16,6 +16,16 @@ export interface NodeStatus {
   hostname?: string | null;
   latency_ms?: number | null;
   collected_utc?: string | null;
+  eth0_ip?: string | null;
+  pd_role?: "prefill" | "decode" | "aggregated" | null;
+  pd_router?: {
+    running: boolean;
+    pid: number | null;
+    healthy: boolean;
+    decode_urls: string[];
+    decode_policy: string | null;
+    smg_staged: boolean;
+  } | null;
   sglang?: {
     up: boolean;
     model: string | null;
