@@ -5,6 +5,7 @@ import { useJobLog } from "../lib/job-logs";
 import { useJobs } from "../lib/jobs";
 import { ActionButton } from "./action-button";
 import { OutputText } from "./fields";
+import { RamKeepers } from "./ram-keepers";
 import { Meter, Notice } from "./status";
 
 const QUICK: ActionId[] = ["status", "test", "start", "restart", "stop", "abort_all"];
@@ -18,7 +19,6 @@ interface Metric {
 
 function metricsOf(status: NodeStatus): Metric[] {
   const { sglang, hbm, ram, governor } = status;
-  const keepers = status.ram_keepers ?? [];
   const running = sglang?.running_reqs ?? null;
   const hbmUsed = hbm?.used_gib_avg ?? null;
   const ramFree = ram?.free_gib ?? null;
@@ -75,10 +75,8 @@ function metricsOf(status: NodeStatus): Metric[] {
     { label: "CPU governor", value: governor || "unavailable" },
     {
       label: "RAM stage keepers",
-      value: String(keepers.length),
-      note:
-        keepers.map((keeper) => `${keeper.name} (PID ${keeper.pid})`).join(", ") ||
-        "No ram_stage.py process is alive",
+      value: String(status.ram_keepers?.length ?? 0),
+      note: status.ram_keepers?.length ? "Listed with stop controls below" : "None alive",
     },
   ];
 }
@@ -94,33 +92,36 @@ export function OverviewTab({ port, status, profile }: OverviewTabProps) {
   const statusJob = jobs.find((job) => job.action === "status" && job.port === port);
   const { lines } = useJobLog(statusJob?.job_id);
   return (
-    <div className="grid grid-cols-1 gap-4">
+    <div className="grid grid-cols-1 gap-5">
       {!status && <p className="text-muted">Not checked yet. Choose Refresh to read this node.</p>}
       {status && !status.reachable && (
         <Notice>{`Cannot reach this node: ${status.error || "SSH failed"}`}</Notice>
       )}
       {status?.reachable && (
-        <dl className="grid gap-px overflow-hidden rounded-md border bg-hairline sm:grid-cols-2 xl:grid-cols-3">
+        <dl className="glass grid gap-px bg-hairline sm:grid-cols-2 xl:grid-cols-4">
           {metricsOf(status).map(({ label, value, note, percent }) => (
-            <div key={label} className="min-w-0 bg-surface px-4 py-3">
-              <dt className="text-muted">{label}</dt>
-              <dd className="break-words font-medium text-base tabular-nums">{value}</dd>
+            <div key={label} className="grid min-w-0 content-start gap-1 bg-glass-strong px-4 py-3">
+              <dt className="text-muted text-xs">{label}</dt>
+              <dd className="font-medium font-mono text-[15px] [overflow-wrap:anywhere]">
+                {value}
+              </dd>
               {percent !== undefined && (
-                <dd className="my-1">
+                <dd className="my-0.5">
                   <Meter percent={percent} />
                 </dd>
               )}
-              {note && <dd className="break-words text-muted tabular-nums">{note}</dd>}
+              {note && <dd className="text-muted text-xs [overflow-wrap:anywhere]">{note}</dd>}
             </div>
           ))}
         </dl>
       )}
-      <div className="flex flex-wrap gap-2">
+      <section aria-label="Quick actions" className="flex flex-wrap gap-2">
         {QUICK.map((action) => (
           <ActionButton key={action} action={action} port={port} profile={profile} />
         ))}
-      </div>
-      <div className="grid gap-2">
+      </section>
+      {status?.reachable && <RamKeepers port={port} status={status} />}
+      <section className="glass grid gap-2 p-4">
         <h2 className="font-semibold">dsctl.sh status</h2>
         {lines.length > 0 ? (
           <OutputText
@@ -131,7 +132,7 @@ export function OverviewTab({ port, status, profile }: OverviewTabProps) {
         ) : (
           <p className="text-muted">Choose Status to run it. The output appears here.</p>
         )}
-      </div>
+      </section>
     </div>
   );
 }

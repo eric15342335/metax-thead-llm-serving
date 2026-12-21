@@ -32,6 +32,12 @@ function respond(url: URL, init?: RequestInit) {
     const body = JSON.parse(String(init.body));
     posts.push({ url: url.pathname, body });
     if (url.pathname === "/api/nodes") return { nodes: [...nodes, body] };
+    const keeperStop = url.pathname.match(/^\/api\/nodes\/(\d+)\/ram-keepers\/stop$/);
+    if (keeperStop) {
+      const targetPort = Number(keeperStop[1]);
+      const keeper = nodeStatus(targetPort).ram_keepers.find((item) => item.pid === body.pid);
+      return { ok: true, port: targetPort, ...keeper, stopped: true };
+    }
     if (url.pathname === "/api/pd-router/apply") {
       const decodeUrls = (body.decodePorts as number[]).map(() => "http://172.20.14.92:8000");
       return {
@@ -42,7 +48,8 @@ function respond(url: URL, init?: RequestInit) {
         decode_policy: decodeUrls.length >= 2 ? "power_of_two" : "round_robin",
         healthy: true,
         status: "pd-router running",
-        warning: "Mooncake d20261111 (#2930): if an existing Decode node restarts, restart the Prefill node too.",
+        warning:
+          "Mooncake d20261111 (#2930): if an existing Decode node restarts, restart the Prefill node too.",
       };
     }
     return { ...JOB, action: body.action, port: body.port ?? null, ports: body.ports ?? [] };
@@ -61,7 +68,7 @@ function respond(url: URL, init?: RequestInit) {
     case "/api/kv-spec":
       return kvSpec(port);
     case "/api/log-tail":
-      return logTail(port, 3);
+      return logTail(port, Number(url.searchParams.get("lines")));
   }
 }
 
@@ -90,14 +97,15 @@ function renderApp() {
 async function openNode(user: ReturnType<typeof userEvent.setup>) {
   const table = screen.getByRole("table", { name: "All nodes" });
   await user.click(await within(table).findByRole("button", { name: "node-1" }));
-  await screen.findByRole("heading", { level: 1, name: "node-1" });
+  // The node view is a lazy chunk; its first, cold import can take over a second.
+  await screen.findByRole("heading", { level: 1, name: "node-1" }, { timeout: 10_000 });
 }
 
 test("the fleet table shows each node's state and sorts", async () => {
   const user = renderApp();
   const table = screen.getByRole("table", { name: "All nodes" });
-  expect(await within(table).findByText("example-model-a")).toBeVisible();
-  expect(within(table).getByText("example-model-a-sglang")).toBeVisible();
+  // The model and the dsctl profile column.
+  expect(await within(table).findAllByText("example-model-b")).toHaveLength(2);
   expect(within(table).getByText("12/3")).toBeVisible();
   expect(within(table).getByText("58.4/64 GiB (8)")).toBeVisible();
 
@@ -127,7 +135,7 @@ test("stopping a node takes two clicks, then streams the job", async () => {
   await user.click(screen.getByRole("button", { name: "Confirm stop" }));
   await waitFor(() =>
     expect(posts).toEqual([
-      { url: "/api/actions", body: { action: "stop", port: 20001, profile: "example-model-a" } },
+      { url: "/api/actions", body: { action: "stop", port: 20001, profile: "example-model-b" } },
     ]),
   );
   const drawer = await screen.findByRole("region", { name: "Live output" });
@@ -157,7 +165,7 @@ test("aborting all requests takes two clicks and sends abort_all", async () => {
     expect(posts).toEqual([
       {
         url: "/api/actions",
-        body: { action: "abort_all", port: 20001, profile: "example-model-a" },
+        body: { action: "abort_all", port: 20001, profile: "example-model-b" },
       },
     ]),
   );
@@ -228,7 +236,7 @@ test("PD Router card shows policy, snippet, and posts apply", async () => {
   expect(await within(section).findByText("Policy: round_robin (1 D)")).toBeVisible();
   expect(
     within(section).getByText(
-      "Reconfigures pd-router on the selected P node using the checked D nodes. Does not restart or convert GPU workers.",
+      "Reconfigures pd-router on the P node to route to the checked D nodes, without restarting GPU workers.",
     ),
   ).toBeVisible();
   expect(await within(section).findByText(/20001 8000 8001 m:8002/)).toBeVisible();
@@ -244,4 +252,68 @@ test("PD Router card shows policy, snippet, and posts apply", async () => {
     ]),
   );
   expect(await within(section).findByText(/#2930/)).toBeVisible();
+});
+
+test("the Actions tab defaults to the profile the node is running", async () => {
+  const user = renderApp();
+  await openNode(user);
+  await user.click(screen.getByRole("tab", { name: "Actions" }));
+  const select = screen.getByLabelText<HTMLSelectElement>("Profile");
+  expect(select.value).toBe("example-model-b");
+  expect(screen.getByText("Matches running")).toBeVisible();
+
+  await user.selectOptions(select, "example-model-a");
+  expect(screen.getByText("Differs from running")).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Restart" }));
+  await user.click(screen.getByRole("button", { name: "Confirm restart" }));
+  await waitFor(() =>
+    expect(posts).toEqual([
+      {
+        url: "/api/actions",
+        body: { action: "restart", port: 20001, profile: "example-model-a" },
+      },
+    ]),
+  );
+});
+
+test("stopping one RAM keeper takes two clicks and names only its PID", async () => {
+  const user = renderApp();
+  await openNode(user);
+  const keepers = screen.getByRole("region", { name: /RAM stage keepers/ });
+  expect(
+    within(keepers).getByText("/root/model-ram-example-model-a-20260101-000000"),
+  ).toBeVisible();
+  // Only the keeper of the live server's checkpoint is flagged.
+  expect(within(keepers).getAllByText("Serving model")).toHaveLength(1);
+
+  await user.click(
+    within(keepers).getByRole("button", { name: "Stop keeper example-model-a (PID 4321)" }),
+  );
+  expect(posts).toEqual([]);
+  await user.click(within(keepers).getByRole("button", { name: /Confirm stop PID 4321/ }));
+  await waitFor(() =>
+    expect(posts).toEqual([{ url: "/api/nodes/20001/ram-keepers/stop", body: { pid: 4321 } }]),
+  );
+  expect(await screen.findByText("Stopped keeper example-model-a (PID 4321)")).toBeInTheDocument();
+});
+
+test("the log viewer hides noise and filters by category", async () => {
+  const user = renderApp();
+  await openNode(user);
+  await user.click(screen.getByRole("tab", { name: "Logs" }));
+  expect(await screen.findByText(/^\d+ of 500 lines$/)).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /^Hide noise/ })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+
+  await user.click(screen.getByRole("button", { name: /^Errors \/ Warn/ }));
+  await user.click(screen.getByRole("button", { name: "Copy filtered" }));
+  const copied = (await navigator.clipboard.readText()).split("\n");
+  expect(copied.length).toBeGreaterThan(3);
+  expect(copied.every((line) => /WARNING|ERROR|Traceback|^\s+File/.test(line))).toBe(true);
+  expect(copied.at(-1)).toContain("conn.py");
+
+  await user.type(screen.getByLabelText("Search lines"), "KVTransferError");
+  expect(await screen.findByText("1 of 500 lines, 1 matches")).toBeInTheDocument();
 });

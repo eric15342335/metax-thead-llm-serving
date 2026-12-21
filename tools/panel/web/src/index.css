@@ -1,86 +1,198 @@
 @import "tailwindcss";
 
+/* Official Radix scales: every colour below is a step of one of these, never a hand-picked hex. */
+@import "@radix-ui/colors/slate.css";
+@import "@radix-ui/colors/slate-dark.css";
+@import "@radix-ui/colors/slate-alpha.css";
+@import "@radix-ui/colors/slate-dark-alpha.css";
+@import "@radix-ui/colors/iris.css";
+@import "@radix-ui/colors/iris-dark.css";
+@import "@radix-ui/colors/iris-alpha.css";
+@import "@radix-ui/colors/iris-dark-alpha.css";
+@import "@radix-ui/colors/cyan.css";
+@import "@radix-ui/colors/cyan-dark.css";
+@import "@radix-ui/colors/cyan-alpha.css";
+@import "@radix-ui/colors/cyan-dark-alpha.css";
+@import "@radix-ui/colors/jade.css";
+@import "@radix-ui/colors/jade-dark.css";
+@import "@radix-ui/colors/jade-alpha.css";
+@import "@radix-ui/colors/jade-dark-alpha.css";
+@import "@radix-ui/colors/amber.css";
+@import "@radix-ui/colors/amber-dark.css";
+@import "@radix-ui/colors/amber-alpha.css";
+@import "@radix-ui/colors/amber-dark-alpha.css";
+@import "@radix-ui/colors/crimson.css";
+@import "@radix-ui/colors/crimson-dark.css";
+@import "@radix-ui/colors/crimson-alpha.css";
+@import "@radix-ui/colors/crimson-dark-alpha.css";
+
+/*
+ * Light glass. Text tokens are measured, not guessed: step 12 text clears 9:1 on every panel,
+ * and --muted (step 11 pulled toward 12) clears 7:1. Light step-11 hues only pass 4.5:1 on
+ * white, so status text uses step 12 and step 11 is kept for marks (icons, meters, lines).
+ */
 :root {
   color-scheme: light;
-  --canvas: #f4f6f9;
-  --surface: #ffffff;
-  --elevated: #ffffff;
-  --subtle: #eaeef4;
-  --ink: #0f172a;
-  --muted: #475569;
-  --hairline: #dde3ec;
-  --hairline-strong: #c2ccd9;
-  --accent: #1d4ed8;
-  --accent-soft: #eff6ff;
-  --on-accent: #ffffff;
-  --ok: #15803d;
-  --ok-soft: #f0fdf4;
-  --warn: #a16207;
-  --warn-soft: #fefce8;
-  --err: #b91c1c;
-  --err-soft: #fef2f2;
-  --info: #1d4ed8;
-  --info-soft: #eff6ff;
-  --series-1: #2563eb;
-  --series-2: #ea580c;
-  --series-3: #059669;
-  --series-rest: #64748b;
+  --canvas: var(--slate-2);
+  --glass: color-mix(in oklab, white 74%, transparent);
+  --glass-strong: color-mix(in oklab, white 92%, transparent);
+  --surface: white;
+  --field: color-mix(in oklab, white 88%, transparent);
+  --subtle: var(--slate-a3);
+  --ink: var(--slate-12);
+  --muted: color-mix(in oklab, var(--slate-11) 55%, var(--slate-12));
+  --hairline: var(--slate-a5);
+  --hairline-strong: var(--slate-a8);
+  --specular: rgb(255 255 255 / 0.95);
+  --shadow: var(--slate-a7);
+  --grid-minor: var(--slate-a3);
+  --grid-major: var(--slate-a4);
+  --wash-1: var(--iris-a4);
+  --wash-2: var(--cyan-a3);
+  --accent: var(--iris-9);
+  --accent-ink: var(--iris-12);
+  --accent-soft: var(--iris-a3);
+  --accent-line: var(--iris-a8);
+  --on-accent: white;
+  --focus: var(--iris-10);
+  --ok: var(--jade-12);
+  --ok-mark: var(--jade-11);
+  --ok-soft: var(--jade-a3);
+  --ok-line: var(--jade-a7);
+  --warn: var(--amber-12);
+  --warn-mark: var(--amber-11);
+  --warn-soft: var(--amber-a3);
+  --warn-line: var(--amber-a7);
+  --err: var(--crimson-12);
+  --err-mark: var(--crimson-11);
+  --err-soft: var(--crimson-a3);
+  --err-line: var(--crimson-a7);
+  --info: var(--cyan-12);
+  --info-mark: var(--cyan-11);
+  --info-soft: var(--cyan-a3);
+  --info-line: var(--cyan-a7);
+  /* KV tiers are ordinal (closest to the GPU first), so they share one hue, darkest first. */
+  --tier-1: var(--cyan-11);
+  --tier-2: var(--cyan-9);
+  --tier-3: var(--cyan-7);
+  --tier-miss: var(--slate-8);
+  --line: var(--cyan-11);
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%2360646c' stroke-width='1.5'/%3E%3C/svg%3E");
 }
 
 .dark {
   color-scheme: dark;
-  --canvas: #090c10;
-  --surface: #0f141b;
-  --elevated: #151b24;
-  --subtle: #1b222e;
-  --ink: #f0f4f8;
-  --muted: #98a6b8;
-  --hairline: #232c3a;
-  --hairline-strong: #323f52;
-  --accent: #60a5fa;
-  --accent-soft: #132238;
-  --on-accent: #090c10;
-  --ok: #4ade80;
-  --ok-soft: #0e2419;
-  --warn: #fbbf24;
-  --warn-soft: #261e0c;
-  --err: #f87171;
-  --err-soft: #2a1215;
-  --info: #60a5fa;
-  --info-soft: #132238;
-  --series-1: #60a5fa;
-  --series-2: #fb923c;
-  --series-3: #34d399;
-  --series-rest: #7c8aa0;
+  --canvas: var(--slate-1);
+  --glass: color-mix(in oklab, var(--slate-2) 66%, transparent);
+  --glass-strong: color-mix(in oklab, var(--slate-2) 90%, transparent);
+  --surface: var(--slate-2);
+  --field: color-mix(in oklab, var(--slate-1) 70%, transparent);
+  --subtle: var(--slate-a3);
+  --ink: var(--slate-12);
+  --muted: var(--slate-11);
+  --hairline: var(--slate-a5);
+  --hairline-strong: var(--slate-a8);
+  --specular: rgb(255 255 255 / 0.08);
+  --shadow: rgb(0 0 0 / 0.6);
+  --grid-minor: var(--slate-a2);
+  --grid-major: var(--slate-a3);
+  --wash-1: var(--iris-a4);
+  --wash-2: var(--cyan-a3);
+  --accent: var(--iris-9);
+  --accent-ink: var(--iris-11);
+  --accent-soft: var(--iris-a4);
+  --accent-line: var(--iris-a8);
+  --on-accent: white;
+  --focus: var(--iris-11);
+  --ok: var(--jade-11);
+  --ok-mark: var(--jade-11);
+  --ok-soft: var(--jade-a3);
+  --ok-line: var(--jade-a7);
+  --warn: var(--amber-11);
+  --warn-mark: var(--amber-11);
+  --warn-soft: var(--amber-a3);
+  --warn-line: var(--amber-a7);
+  --err: var(--crimson-11);
+  --err-mark: var(--crimson-11);
+  --err-soft: var(--crimson-a3);
+  --err-line: var(--crimson-a7);
+  --info: var(--cyan-11);
+  --info-mark: var(--cyan-11);
+  --info-soft: var(--cyan-a3);
+  --info-line: var(--cyan-a7);
+  --tier-1: var(--cyan-11);
+  --tier-2: var(--cyan-9);
+  --tier-3: var(--cyan-7);
+  --tier-miss: var(--slate-9);
+  --line: var(--cyan-11);
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%23b0b4ba' stroke-width='1.5'/%3E%3C/svg%3E");
 }
 
 @theme inline {
   --color-canvas: var(--canvas);
+  --color-glass: var(--glass);
+  --color-glass-strong: var(--glass-strong);
   --color-surface: var(--surface);
-  --color-elevated: var(--elevated);
+  --color-field: var(--field);
   --color-subtle: var(--subtle);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-hairline: var(--hairline);
   --color-hairline-strong: var(--hairline-strong);
   --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
+  --color-accent-line: var(--accent-line);
   --color-on-accent: var(--on-accent);
   --color-ok: var(--ok);
+  --color-ok-mark: var(--ok-mark);
   --color-ok-soft: var(--ok-soft);
+  --color-ok-line: var(--ok-line);
   --color-warn: var(--warn);
+  --color-warn-mark: var(--warn-mark);
   --color-warn-soft: var(--warn-soft);
+  --color-warn-line: var(--warn-line);
   --color-err: var(--err);
+  --color-err-mark: var(--err-mark);
   --color-err-soft: var(--err-soft);
+  --color-err-line: var(--err-line);
   --color-info: var(--info);
+  --color-info-mark: var(--info-mark);
   --color-info-soft: var(--info-soft);
-  --font-sans: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+  --color-info-line: var(--info-line);
+  --font-sans: "Geist Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "Cascadia Mono", Consolas, monospace;
+}
+
+/* A translucent pane: blurred backdrop, 1px hairline, and a specular top edge. */
+@utility glass {
+  background-color: var(--glass);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--hairline);
+  box-shadow:
+    inset 0 1px 0 var(--specular),
+    0 18px 40px -24px var(--shadow);
+}
+
+@utility glass-strong {
+  background-color: var(--glass-strong);
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  border: 1px solid var(--hairline-strong);
+  box-shadow:
+    inset 0 1px 0 var(--specular),
+    0 24px 60px -20px var(--shadow);
 }
 
 @layer base {
-  * {
+  /* Strict sharp geometry. Important declarations in a layer beat every library's own radius. */
+  *,
+  *::before,
+  *::after {
     border-color: var(--hairline);
+    /* biome-ignore lint/complexity/noImportantStyles: the one rule that must beat sonner, xterm and recharts inline radii. */
+    border-radius: 0 !important;
   }
 
   html,
@@ -90,28 +202,148 @@
   }
 
   body {
-    background: var(--canvas);
+    background-color: var(--canvas);
+    /* Directional washes over a fine 16px grid with a 128px major grid, so the glass has something to blur. */
+    background-image:
+      radial-gradient(70rem 40rem at 0% -10%, var(--wash-1), transparent 65%),
+      radial-gradient(60rem 36rem at 100% 110%, var(--wash-2), transparent 65%),
+      linear-gradient(var(--grid-major) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+      linear-gradient(var(--grid-minor) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+    background-size:
+      auto,
+      auto,
+      128px 128px,
+      128px 128px,
+      16px 16px,
+      16px 16px;
+    background-attachment: fixed;
     color: var(--ink);
+    font-family: var(--font-sans);
     font-size: 13px;
     line-height: 1.5;
+    font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
   }
 
   button:not(:disabled),
   select,
+  summary,
   input[type="checkbox"] {
     cursor: pointer;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      /* biome-ignore lint/complexity/noImportantStyles: reduced motion must override every transition. */
+      transition-duration: 0s !important;
+      /* biome-ignore lint/complexity/noImportantStyles: same, for spinners and other animations. */
+      animation-duration: 0s !important;
+    }
+  }
+
   :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--focus);
     outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--iris-a6);
+  }
+
+  select {
+    appearance: none;
+    background-image: var(--chevron);
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 12px 12px;
+  }
+
+  select option {
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  input[type="checkbox"] {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    border: 1px solid var(--hairline-strong);
+    background: var(--field);
+  }
+
+  input[type="checkbox"]::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    transform: scale(0);
+    background: var(--on-accent);
+    clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+  }
+
+  input[type="checkbox"]:checked {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+
+  input[type="checkbox"]:checked::before {
+    transform: scale(1);
+  }
+
+  mark {
+    background: var(--amber-a6);
+    color: inherit;
+    outline: 1px solid var(--amber-a8);
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--slate-a6);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--slate-a9);
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--slate-a7) transparent;
+    }
   }
 }
 
 /* Outside the layers, because sonner's own unlayered styles would win over a layered rule. */
 html [data-sonner-toaster][data-sonner-theme] {
-  --normal-bg: var(--surface);
-  --normal-border: var(--hairline);
+  --normal-bg: var(--glass-strong);
+  --normal-border: var(--hairline-strong);
   --normal-text: var(--ink);
+  --border-radius: 0;
+  font-family: var(--font-sans);
+}
+
+html [data-sonner-toast] {
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
 }

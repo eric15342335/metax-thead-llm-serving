@@ -96,6 +96,13 @@ async function answer(req, { pathname, searchParams }) {
     case "GET nodes":
       return { nodes };
     case "POST nodes": {
+      if (id && verb === "ram-keepers") {
+        const body = await readJson(req);
+        const targetPort = Number(id);
+        const keeper = nodeStatus(targetPort).ram_keepers.find((item) => item.pid === body.pid);
+        if (!pathname.endsWith("/ram-keepers/stop") || !keeper) return undefined;
+        return { ok: true, port: targetPort, ...keeper, stopped: true };
+      }
       const body = await readJson(req);
       const label = body.label || `node-${body.port}`;
       nodes = [...nodes.filter((node) => node.port !== body.port), { port: body.port, label }];

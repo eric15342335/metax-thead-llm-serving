@@ -1,27 +1,48 @@
+import {
+  amber,
+  amberDark,
+  crimson,
+  crimsonDark,
+  cyan,
+  cyanDark,
+  iris,
+  irisDark,
+  jade,
+  jadeDark,
+  slate,
+  slateDark,
+} from "@radix-ui/colors";
 import { FitAddon } from "@xterm/addon-fit";
 import { Terminal } from "@xterm/xterm";
 import "@xterm/xterm/css/xterm.css";
 import { useEffect, useRef } from "react";
 import type { JobLog } from "../lib/job-logs";
 
+// The same Radix steps as the CSS tokens; xterm draws on a canvas, so it needs the values.
 const THEMES = {
   light: {
-    background: "#ffffff",
-    foreground: "#14181f",
-    cursor: "#ffffff",
-    selectionBackground: "#c9d8e6",
-    green: "#17702f",
-    yellow: "#855600",
-    red: "#b42318",
-    blue: "#1e4e79",
-    white: "#525b69",
-    brightWhite: "#14181f",
+    background: slate.slate1,
+    foreground: slate.slate12,
+    cursor: slate.slate1,
+    selectionBackground: iris.iris5,
+    green: jade.jade12,
+    yellow: amber.amber12,
+    red: crimson.crimson12,
+    blue: cyan.cyan12,
+    white: slate.slate11,
+    brightWhite: slate.slate12,
   },
   dark: {
-    background: "#11161f",
-    foreground: "#e6edf3",
-    cursor: "#11161f",
-    selectionBackground: "#2b4a6b",
+    background: slateDark.slate1,
+    foreground: slateDark.slate12,
+    cursor: slateDark.slate1,
+    selectionBackground: irisDark.iris6,
+    green: jadeDark.jade11,
+    yellow: amberDark.amber11,
+    red: crimsonDark.crimson11,
+    blue: cyanDark.cyan11,
+    white: slateDark.slate11,
+    brightWhite: slateDark.slate12,
   },
 };
 
@@ -39,7 +60,7 @@ export default function TerminalView({ log, dark }: { log: JobLog; dark: boolean
       scrollback: 5000,
       fontSize: 12,
       minimumContrastRatio: 4.5,
-      fontFamily: '"JetBrains Mono", "Cascadia Mono", Consolas, monospace',
+      fontFamily: '"JetBrains Mono Variable", "Cascadia Mono", Consolas, monospace',
     });
     const fit = new FitAddon();
     term.loadAddon(fit);

@@ -2,7 +2,8 @@ import { expect, test } from "vitest";
 import { kvSpec } from "../scripts/fixtures.mjs";
 import { ACTION_GROUPS, ACTIONS } from "../src/lib/actions";
 import { fmtElapsed, fmtNum, fmtPct, stripAnsi } from "../src/lib/format";
-import { kvSpecToMarkdown, specRows } from "../src/lib/kv-spec";
+import { kvSpecToMarkdown, specAxis, specPoints, specRows } from "../src/lib/kv-spec";
+import { countMatches, filterLog, lineJson, lineTag, parseLog } from "../src/lib/log-lines";
 
 test("formats numbers, shares and elapsed time", () => {
   expect(fmtNum(1234567.891, 1)).toBe("1,234,567.9");
@@ -52,4 +53,63 @@ test("every action appears once in the groups", () => {
   const grouped = ACTION_GROUPS.flatMap((group) => group.actions);
   expect(grouped.toSorted()).toEqual(Object.keys(ACTIONS).toSorted());
   expect(grouped).toHaveLength(16);
+});
+
+test("the batch-size axis runs from 1 to the decode ceiling, never just the measured range", () => {
+  const report = kvSpec(20001);
+  const two = (report.spec?.rows ?? []).filter((row) => row.batch_size <= 2);
+  expect(specAxis({ ...report, spec: { ...report.spec, rows: two } }, two)).toEqual({
+    max: 32,
+    ticks: [1, 2, 4, 8, 16, 32],
+    graphMax: 32,
+  });
+  // A measured batch beyond the CUDA graphs stretches the axis to include it.
+  expect(specAxis(report, specRows(report)).max).toBe(64);
+  // Without a graph ceiling, --max-running-requests bounds it; without either, the data does.
+  expect(specAxis({ port: 1, spec: { max_running_requests: 48 } }, two).ticks).toEqual([
+    1, 2, 4, 8, 16, 32, 48,
+  ]);
+  expect(specAxis({ port: 1 }, two).max).toBe(2);
+
+  const points = specPoints(two, [1, 2, 4, 8]);
+  expect(points.map((point) => [point.batch_size, point.accept_len])).toEqual([
+    [1, 2.91],
+    [2, 2.88],
+    [4, null],
+    [8, null],
+  ]);
+});
+
+test("log lines are sorted into categories, severities and noise", () => {
+  const lines = parseLog([
+    "[x] Prefill batch, #new-seq: 2",
+    "[x] Decode batch, #running-req: 12",
+    '[x] "GET /v1/loads HTTP/1.1" 200',
+    "[x] HEALTH_CHECK ok",
+    '[x] "POST /v1/chat/completions HTTP/1.1" 200',
+    "[x] transfer_engine_impl.cpp:512 MLA-DEDUP-TIMING",
+    '[x] ReqTimeStats {"rid": "a", "queue_ms": 3}',
+    "[x] WARNING queue is growing",
+    "[x] ERROR KVTransferError: timed out",
+    '  File "conn.py", line 210',
+  ]);
+  expect(lines.map(lineTag)).toEqual([
+    "PRE",
+    "DEC",
+    "NOISE",
+    "NOISE",
+    "HTTP",
+    "XFR",
+    "REQ",
+    "WRN",
+    "ERR",
+    "ERR",
+  ]);
+  const quiet = { categories: new Set<never>(), hideNoise: true, search: "" };
+  expect(filterLog(lines, quiet)).toHaveLength(8);
+  const transfer = filterLog(lines, { ...quiet, categories: new Set(["transfer" as const]) });
+  expect(transfer.map((line) => line.number)).toEqual([6, 9]);
+  expect(countMatches(lines, "batch")).toBe(2);
+  expect(lineJson(lines[6]?.text ?? "")).toBe('{\n  "rid": "a",\n  "queue_ms": 3\n}');
+  expect(lineJson("no json here")).toBeNull();
 });

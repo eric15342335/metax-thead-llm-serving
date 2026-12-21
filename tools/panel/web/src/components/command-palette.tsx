@@ -52,7 +52,7 @@ export default function CommandPalette(props: CommandPaletteProps) {
       <Command label="Command palette">
         <Command.Input
           placeholder="Find a node, tab or action"
-          className="h-11 w-full border-b bg-surface px-4 text-sm outline-none placeholder:text-muted"
+          className="h-12 w-full border-hairline-strong border-b bg-transparent px-4 text-[15px] outline-none placeholder:text-muted"
         />
         <Command.List label="Results" className="max-h-[50vh] overflow-y-auto p-2">
           <Command.Empty className="px-2 py-6 text-center text-muted">
@@ -60,8 +60,8 @@ export default function CommandPalette(props: CommandPaletteProps) {
           </Command.Empty>
           {/* Nodes come first, so Enter right after opening never runs an action. */}
           <Group heading="Nodes">
-            <Item value="All nodes" onSelect={then(() => onSelect(null))}>
-              All nodes
+            <Item value="Fleet overview all nodes" onSelect={then(() => onSelect(null))}>
+              Fleet overview
             </Item>
             {nodes.flatMap((node) =>
               TABS.map(({ id, label }) => (
@@ -116,7 +116,7 @@ function Group({ heading, children }: { heading: string; children: ReactNode }) 
   return (
     <Command.Group
       heading={heading}
-      className="**:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:py-1.5 **:[[cmdk-group-heading]]:text-muted"
+      className="**:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:py-1.5 **:[[cmdk-group-heading]]:font-semibold **:[[cmdk-group-heading]]:text-muted **:[[cmdk-group-heading]]:text-xs"
     >
       {children}
     </Command.Group>
@@ -134,7 +134,7 @@ function Item({ value, onSelect, children }: ItemProps) {
     <Command.Item
       value={value}
       onSelect={onSelect}
-      className="flex h-8 cursor-pointer items-center gap-2 rounded px-2 data-[selected=true]:bg-subtle"
+      className="flex h-9 cursor-pointer items-center gap-2 border-l-2 border-transparent px-2 data-[selected=true]:border-accent data-[selected=true]:bg-accent-soft"
     >
       {children}
     </Command.Item>

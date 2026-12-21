@@ -120,6 +120,44 @@ export function specRows(report: KvSpecReport) {
   return shown.length ? shown : rows;
 }
 
+/**
+ * The batch-size axis runs from 1 to the server's decode ceiling (the largest CUDA graph, else
+ * --max-running-requests), or further if the log measured a bigger batch. Ticks are powers of
+ * two plus the end, so a log with only BS 1 and 2 still shows how far the axis could go.
+ */
+export function specAxis(report: KvSpecReport, rows: SpecRow[]) {
+  const measured = Math.max(1, ...rows.map((row) => row.batch_size));
+  const ceiling = report.spec?.max_cuda_graph_bs ?? report.spec?.max_running_requests ?? measured;
+  const max = Math.max(1, ceiling, measured);
+  const ticks: number[] = [];
+  for (let size = 1; size < max; size *= 2) ticks.push(size);
+  ticks.push(max);
+  return { max, ticks, graphMax: report.spec?.max_cuda_graph_bs ?? null };
+}
+
+export interface SpecPoint {
+  batch_size: number;
+  /** Null for a tick the log never measured: the line breaks there instead of guessing. */
+  row: SpecRow | null;
+  accept_len: Num;
+  mean_throughput: Num;
+}
+
+/** Measured rows plus an empty point on every unmeasured tick, sorted by batch size. */
+export function specPoints(rows: SpecRow[], ticks: number[]): SpecPoint[] {
+  const measured = new Map(rows.map((row) => [row.batch_size, row]));
+  const sizes = [...new Set([...ticks, ...measured.keys()])].toSorted((a, b) => a - b);
+  return sizes.map((size) => {
+    const row = measured.get(size) ?? null;
+    return {
+      batch_size: size,
+      row,
+      accept_len: row?.accept_len ?? null,
+      mean_throughput: row?.mean_throughput ?? null,
+    };
+  });
+}
+
 function l1Row({ l1 }: KvSpecReport) {
   const pools = l1?.pools ?? [];
   const full = l1?.max_total_num_tokens ?? null;

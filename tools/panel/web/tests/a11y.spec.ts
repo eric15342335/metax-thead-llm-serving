@@ -32,7 +32,8 @@ const VIEWS: Record<string, (page: Page) => Promise<void>> = {
   },
   Logs: async (page) => {
     await openTab(page, "Logs");
-    await expect(page.getByRole("textbox", { name: "Server log tail" })).toBeVisible();
+    await expect(page.getByRole("log", { name: "Server log tail" })).toBeVisible();
+    await expect(page.getByText(/of 500 lines/)).toBeVisible();
   },
   "Deploy dialog": async (page) => {
     await page.getByRole("button", { name: "Deploy new" }).click();

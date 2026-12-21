@@ -39,7 +39,7 @@ function columnsFor(onSelect: (port: number) => void): ColumnDef<FleetRow>[] {
         // The button covers its whole row, so a click anywhere on the row opens the node.
         <button
           type="button"
-          className="whitespace-nowrap font-medium after:absolute after:inset-0"
+          className="max-w-56 text-left font-semibold [overflow-wrap:anywhere] after:absolute after:inset-0"
           onClick={() => onSelect(original.node.port)}
         >
           {original.node.label}
@@ -123,7 +123,10 @@ function ModelCell({ status }: Pick<FleetRow, "status">) {
   if (status && !status.reachable) {
     const error = status.error || "SSH failed";
     return (
-      <span title={error} className="block max-w-72 truncate text-muted">
+      <span
+        title={error}
+        className="block max-w-72 whitespace-normal text-err [overflow-wrap:anywhere]"
+      >
         {error}
       </span>
     );
@@ -138,7 +141,10 @@ function ProfileCell({ status }: Pick<FleetRow, "status">) {
   const profile = status?.sglang?.profile;
   if (!profile) return <span className="text-muted">-</span>;
   return (
-    <span className="inline-block max-w-52 truncate whitespace-nowrap font-mono text-xs" title={profile}>
+    <span
+      className="inline-block max-w-52 truncate whitespace-nowrap font-mono text-xs"
+      title={profile}
+    >
       {shortProfile(profile)}
     </span>
   );
@@ -201,19 +207,18 @@ export function FleetView(props: FleetViewProps) {
   const ports = nodes.map((node) => node.port);
   let meta = updatedAt ? `Updated ${new Date(updatedAt).toLocaleTimeString()}` : "Not checked yet";
   if (refreshing) meta = "Refreshing";
+  const up = nodes.filter((node) => statuses[node.port]?.sglang?.up).length;
 
   return (
     <section className="grid grid-cols-1 gap-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <h1 className="font-semibold text-lg tracking-tight">All nodes</h1>
-        <span aria-live="polite" className="mr-auto text-muted text-xs tabular-nums">
-          {meta}
-        </span>
-        <Field
-          id="auto-refresh"
-          label="Auto-refresh"
-          className="flex items-center gap-2 text-muted"
-        >
+      <header className="glass flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
+        <div className="mr-auto grid gap-0.5">
+          <h1 className="font-semibold text-xl tracking-tight">Fleet</h1>
+          <p aria-live="polite" className="font-mono text-muted text-xs">
+            {`${nodes.length} nodes · ${up} serving · ${meta}`}
+          </p>
+        </div>
+        <Field id="auto-refresh" label="Auto-refresh" className="flex items-center gap-2">
           <Select
             id="auto-refresh"
             value={String(refreshMs || 0)}
@@ -237,7 +242,7 @@ export function FleetView(props: FleetViewProps) {
         >
           Pull logs (apply)
         </ConfirmButton>
-      </div>
+      </header>
       <DataTable
         label="All nodes"
         columns={columns}

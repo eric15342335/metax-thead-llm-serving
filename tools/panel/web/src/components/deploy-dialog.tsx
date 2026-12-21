@@ -64,8 +64,8 @@ export default function DeployDialog(props: DeployDialogProps) {
             <ProfileOptions profiles={profiles} />
           </Select>
         </Field>
-        <label className="flex items-center gap-2">
-          <input type="checkbox" name="embed" defaultChecked className="size-4 accent-accent" />
+        <label className="flex min-h-9 items-center gap-2">
+          <input type="checkbox" name="embed" defaultChecked />
           Include embedding server
         </label>
         <div className="flex justify-end gap-2">

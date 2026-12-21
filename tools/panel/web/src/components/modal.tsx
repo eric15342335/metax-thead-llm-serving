@@ -19,15 +19,15 @@ export function Modal({ title, description, bare, onClose, children }: ModalProp
     <Motion>
       <Dialog.Root open onOpenChange={(open) => open || onClose()}>
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-40 bg-black/40" />
+          <Dialog.Overlay className="fixed inset-0 z-40 bg-(--slate-a8) backdrop-blur-[2px]" />
           <Dialog.Content asChild>
             <m.div
               initial={{ y: -8 }}
               animate={{ y: 0 }}
               transition={{ duration: 0.15 }}
-              className="fixed inset-x-4 top-[12vh] z-50 mx-auto max-w-lg overflow-hidden rounded-lg border bg-surface"
+              className="glass-strong fixed inset-x-4 top-[12vh] z-50 mx-auto max-w-xl overflow-hidden"
             >
-              <div className={cn(bare ? "sr-only" : "border-b px-4 py-3")}>
+              <div className={cn(bare ? "sr-only" : "border-hairline border-b px-4 py-3")}>
                 <Dialog.Title className="font-semibold text-base">{title}</Dialog.Title>
                 <Dialog.Description className="text-muted">{description}</Dialog.Description>
               </div>

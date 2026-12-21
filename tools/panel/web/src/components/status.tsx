@@ -3,12 +3,12 @@ import { cn } from "../lib/cn";
 
 export type Level = "ok" | "warn" | "err" | "unknown" | "info";
 
-const DOTS = {
-  ok: "bg-ok",
-  warn: "bg-warn",
-  err: "bg-err",
-  unknown: "bg-muted",
-  info: "bg-info",
+const MARKS = {
+  ok: "text-ok-mark",
+  warn: "text-warn-mark",
+  err: "text-err-mark",
+  unknown: "text-muted",
+  info: "text-info-mark",
 };
 const TEXTS = {
   ok: "text-ok",
@@ -17,27 +17,68 @@ const TEXTS = {
   unknown: "text-muted",
   info: "text-info",
 };
-const PILLS = {
-  ok: "border-ok/30 bg-ok-soft text-ok",
-  warn: "border-warn/30 bg-warn-soft text-warn",
-  err: "border-err/30 bg-err-soft text-err",
-  unknown: "border-hairline-strong bg-subtle text-muted",
-  info: "border-info/30 bg-info-soft text-info",
+const TAGS = {
+  ok: "border-ok-line bg-ok-soft text-ok",
+  warn: "border-warn-line bg-warn-soft text-warn",
+  err: "border-err-line bg-err-soft text-err",
+  unknown: "border-hairline-strong bg-subtle text-ink",
+  info: "border-info-line bg-info-soft text-info",
 };
 
-export function Dot({ level }: { level: Level }) {
-  return <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-full", DOTS[level])} />;
+/** Each level has its own shape, so status never depends on colour alone. */
+const SHAPES = {
+  ok: <rect x="1" y="1" width="8" height="8" fill="currentColor" />,
+  warn: <path d="M5 0.5 9.5 9.5H0.5Z" fill="currentColor" />,
+  err: (
+    <path
+      d="M1 1 9 9M9 1 1 9"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="square"
+      fill="none"
+    />
+  ),
+  unknown: (
+    <rect
+      x="1.5"
+      y="1.5"
+      width="7"
+      height="7"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+    />
+  ),
+  info: <path d="M5 0.5 9.5 5 5 9.5 0.5 5Z" fill="currentColor" />,
+};
+
+export function Dot({ level, className }: { level: Level; className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 10 10"
+      className={cn("size-2.5 shrink-0", MARKS[level], className)}
+    >
+      {SHAPES[level]}
+    </svg>
+  );
 }
 
 export function Badge({ level, children }: { level: Level; children: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium", TEXTS[level])}>
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 whitespace-nowrap font-medium text-xs",
+        TEXTS[level],
+      )}
+    >
       <Dot level={level} />
       {children}
     </span>
   );
 }
 
+/** A square tag; its text carries the meaning and the tint only reinforces it. */
 export function Pill({
   level,
   children,
@@ -50,8 +91,8 @@ export function Pill({
   return (
     <span
       className={cn(
-        "inline-flex items-center justify-center whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[11px] font-medium leading-none",
-        PILLS[level],
+        "inline-flex h-6 items-center justify-center gap-1.5 whitespace-nowrap border px-2 font-medium font-mono text-xs leading-none",
+        TAGS[level],
         className,
       )}
     >
@@ -93,8 +134,9 @@ export function Notice({ children }: { children: string }) {
   return (
     <p
       role="alert"
-      className="rounded-md border border-err/40 bg-err-soft px-3 py-2 text-err"
+      className="flex items-start gap-2 border border-err-line border-l-4 border-l-err-mark bg-err-soft px-3 py-2 text-err"
     >
+      <Dot level="err" className="mt-1" />
       {children}
     </p>
   );
@@ -103,10 +145,13 @@ export function Notice({ children }: { children: string }) {
 /** A crisp usage bar; the number beside it carries the value, so it is hidden from readers. */
 export function Meter({ percent }: { percent: number }) {
   const clamped = Math.min(100, Math.max(0, percent));
-  const fill = clamped >= 95 ? "bg-err" : clamped >= 85 ? "bg-warn" : "bg-accent";
+  const fill = clamped >= 95 ? "bg-err-mark" : clamped >= 85 ? "bg-warn-mark" : "bg-accent";
   return (
-    <span aria-hidden="true" className="block h-1.5 w-full overflow-hidden rounded-full bg-hairline">
-      <span className={cn("block h-full rounded-full transition-all", fill)} style={{ width: `${clamped}%` }} />
+    <span aria-hidden="true" className="block h-1.5 w-full overflow-hidden bg-subtle">
+      <span
+        className={cn("block h-full transition-[width] duration-300", fill)}
+        style={{ width: `${clamped}%` }}
+      />
     </span>
   );
 }

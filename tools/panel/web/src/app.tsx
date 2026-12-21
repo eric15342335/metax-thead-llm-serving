@@ -6,7 +6,7 @@ import { Notice } from "./components/status";
 import { TopBar } from "./components/top-bar";
 import { useFleet } from "./lib/fleet";
 import { JobsProvider, useJobs } from "./lib/jobs";
-import type { TabId } from "./lib/tabs";
+import { TABS, type TabId } from "./lib/tabs";
 import { useTheme } from "./lib/theme";
 
 const NodeView = lazy(() => import("./components/node-view"));
@@ -29,7 +29,7 @@ function Panel() {
   const jobs = useJobs();
   const [selected, setSelected] = useState<number | null>(null);
   const [tab, setTab] = useState<TabId>("overview");
-  const [chosenProfile, setProfile] = useState("");
+  const [chosenProfiles, setChosenProfiles] = useState<Record<number, string>>({});
   const [dialog, setDialog] = useState<"deploy" | "search" | null>(null);
   const [railOpen, setRailOpen] = useState(false);
 
@@ -37,8 +37,15 @@ function Panel() {
   const node = nodes.find((item) => item.port === selected);
   const profiles = fleet.config?.profiles ?? [];
   const fallback = fleet.config?.default_model ?? "";
+  const defaultProfile = profiles.includes(fallback) ? fallback : (profiles[0] ?? "");
+  // A node's actions default to the profile it is running now, not the first one in the list.
+  const runningProfile = node ? statuses[node.port]?.sglang?.profile : undefined;
   const profile =
-    [chosenProfile, fallback].find((name) => profiles.includes(name)) ?? profiles[0] ?? "";
+    [node && chosenProfiles[node.port], runningProfile].find(
+      (name): name is string => !!name && profiles.includes(name),
+    ) ?? defaultProfile;
+  const setProfile = (name: string) =>
+    node && setChosenProfiles((old) => ({ ...old, [node.port]: name }));
 
   const select = useCallback((port: number | null, nextTab?: TabId) => {
     setSelected(port);
@@ -69,6 +76,7 @@ function Panel() {
         onDeploy={() => setDialog("deploy")}
         onRefresh={fleet.refreshAll}
         canRefresh={nodes.length > 0 && !fleet.refreshing}
+        location={node ? [node.label, TABS.find((item) => item.id === tab)?.label ?? ""] : []}
       />
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         <NodeRail
@@ -80,7 +88,7 @@ function Panel() {
           addNode={fleet.addNode}
           removeNode={fleet.removeNode}
         />
-        <main className="grid min-w-0 flex-1 auto-rows-min grid-cols-1 gap-4 overflow-y-auto p-4 md:p-6">
+        <main className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto p-4 md:p-6">
           {fleet.problem && <Notice>{fleet.problem}</Notice>}
           {node ? (
             <Suspense fallback={<p className="text-muted">Loading {node.label}</p>}>
@@ -94,6 +102,7 @@ function Panel() {
                 profiles={profiles}
                 profile={profile}
                 setProfile={setProfile}
+                runningProfile={runningProfile}
               />
             </Suspense>
           ) : (
@@ -115,7 +124,7 @@ function Panel() {
         {dialog === "deploy" && (
           <DeployDialog
             profiles={profiles}
-            defaultProfile={profile}
+            defaultProfile={defaultProfile}
             ports={nodes.map((item) => item.port)}
             addNode={fleet.addNode}
             onClose={closeDialog}

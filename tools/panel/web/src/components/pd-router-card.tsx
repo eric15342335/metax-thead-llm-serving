@@ -78,7 +78,9 @@ export function PdRouterCard({
   const activePrefill = prefillPort === "" ? null : statuses[prefillPort];
   const router = activePrefill?.pd_router;
   const activePolicy = router?.decode_policy || null;
-  const policyChanged = Boolean(activePolicy && selectedDecode.length > 0 && activePolicy !== policy);
+  const policyChanged = Boolean(
+    activePolicy && selectedDecode.length > 0 && activePolicy !== policy,
+  );
 
   const snippet = useMemo(() => {
     const lines: string[] = [];
@@ -129,13 +131,10 @@ export function PdRouterCard({
       : `Apply to ${prefillPort}`;
 
   return (
-    <section
-      aria-label="PD Router"
-      className="grid gap-4 rounded-lg border border-hairline bg-surface p-4"
-    >
+    <section aria-label="PD Router" className="glass grid gap-4 p-4">
       <div className="grid gap-1">
         <div className="flex flex-wrap items-center gap-2.5">
-          <h2 className="font-semibold text-base tracking-tight">PD Router</h2>
+          <h2 className="font-semibold text-base">PD Router</h2>
           <div aria-live="polite" className="flex flex-wrap items-center gap-2">
             {router ? (
               <Badge level={router.healthy ? "ok" : router.running ? "warn" : "err"}>
@@ -143,23 +142,23 @@ export function PdRouterCard({
               </Badge>
             ) : null}
             {router?.decode_urls?.length ? (
-              <span className="font-mono text-muted text-xs tabular-nums">
+              <span className="font-mono text-muted text-xs [overflow-wrap:anywhere]">
                 active: {router.decode_urls.join(", ")}
               </span>
             ) : null}
           </div>
         </div>
-        <p className="text-muted text-xs">
-          Reconfigures pd-router on the selected P node using the checked D nodes. Does not restart
-          or convert GPU workers.
+        <p className="text-muted">
+          Reconfigures pd-router on the P node to route to the checked D nodes, without restarting
+          GPU workers.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 items-end gap-4 lg:grid-cols-[minmax(210px,260px)_1fr_auto_auto]">
-        <Field id="pd-prefill-select" label="Prefill node (P)" className="text-xs font-medium text-muted">
+      <div className="grid grid-cols-1 items-end gap-x-3 gap-y-4 lg:grid-cols-[minmax(14rem,18rem)_auto_minmax(0,1fr)_auto]">
+        <Field id="pd-prefill-select" label="Prefill node (P)">
           <Select
             id="pd-prefill-select"
-            className="w-full font-mono text-xs text-ink tabular-nums"
+            className="w-full font-mono text-xs"
             value={String(prefillPort)}
             onChange={(e) => setPrefillPort(e.target.value ? Number(e.target.value) : "")}
           >
@@ -175,11 +174,26 @@ export function PdRouterCard({
           </Select>
         </Field>
 
+        {/* The policy sits on the P to D link it governs. */}
+        <div className="grid justify-items-center gap-1">
+          <Pill level={policyChanged ? "warn" : "info"}>
+            {`Policy: ${policy} (${decodeCountLabel})`}
+          </Pill>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 120 10"
+            className="hidden h-2.5 w-full min-w-28 lg:block"
+          >
+            <path d="M0 5H114" stroke="var(--hairline-strong)" strokeWidth="1.5" />
+            <path d="M112 1 119 5 112 9Z" fill="var(--hairline-strong)" />
+          </svg>
+        </div>
+
         <fieldset className="grid min-w-0 gap-1">
           <legend className="mb-1 font-medium text-muted text-xs">Decode nodes (D)</legend>
-          <div className="flex min-h-8 flex-wrap items-center gap-2">
+          <div className="flex min-h-9 flex-wrap items-center gap-2">
             {decodeCandidates.length === 0 ? (
-              <span className="text-muted text-xs">No active decode nodes detected</span>
+              <span className="text-muted">No active decode nodes detected</span>
             ) : (
               decodeCandidates.map((node) => {
                 const st = statuses[node.port];
@@ -189,13 +203,12 @@ export function PdRouterCard({
                     key={node.port}
                     className={
                       checked
-                        ? "inline-flex h-8 cursor-pointer items-center gap-2 rounded-md border border-accent/50 bg-accent-soft px-2.5 font-mono text-ink text-xs tabular-nums transition-colors"
-                        : "inline-flex h-8 cursor-pointer items-center gap-2 rounded-md border border-hairline-strong bg-elevated px-2.5 font-mono text-muted text-xs tabular-nums transition-colors hover:text-ink"
+                        ? "inline-flex h-9 cursor-pointer items-center gap-2 border border-accent-line bg-accent-soft px-2.5 font-mono text-ink text-xs transition-colors"
+                        : "inline-flex h-9 cursor-pointer items-center gap-2 border border-hairline-strong bg-field px-2.5 font-mono text-ink text-xs transition-colors hover:border-accent-line"
                     }
                   >
                     <input
                       type="checkbox"
-                      className="size-3.5 accent-accent"
                       checked={checked}
                       onChange={() => toggleDecode(node.port)}
                     />
@@ -210,15 +223,8 @@ export function PdRouterCard({
           </div>
         </fieldset>
 
-        <div className="flex h-8 items-center gap-1.5 whitespace-nowrap">
-          <Pill level={policyChanged ? "warn" : "info"}>
-            {`Policy: ${policy} (${decodeCountLabel})`}
-          </Pill>
-        </div>
-
         <Button
           tone="primary"
-          className="h-8 tabular-nums"
           disabled={applying || prefillPort === "" || selectedDecode.length === 0}
           onClick={() => void apply()}
         >
@@ -227,9 +233,9 @@ export function PdRouterCard({
       </div>
 
       {policyChanged || aggCount > 0 ? (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted text-xs">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted">
           {policyChanged ? (
-            <span className="font-mono tabular-nums">
+            <span className="font-mono text-warn text-xs">
               {`Policy change: ${activePolicy} -> ${policy}`}
             </span>
           ) : null}
@@ -242,20 +248,14 @@ export function PdRouterCard({
       ) : null}
 
       {error ? (
-        <p
-          role="alert"
-          className="rounded-md border border-err/40 bg-err-soft px-3 py-2 text-err text-xs"
-        >
+        <p role="alert" className="border border-err-line bg-err-soft px-3 py-2 text-err">
           {error}
         </p>
       ) : null}
 
       {result ? (
-        <div
-          aria-live="polite"
-          className="rounded-md border border-ok/30 bg-ok-soft px-3 py-2 text-xs text-ink"
-        >
-          <span className="font-medium text-ok">
+        <div aria-live="polite" className="border border-ok-line bg-ok-soft px-3 py-2 text-ink">
+          <span className="font-semibold text-ok">
             {`Applied ${result.decode_urls.join(", ")} (${result.decode_policy}).`}
           </span>{" "}
           {result.warning ? <span className="text-muted">{result.warning}</span> : null}
@@ -263,31 +263,31 @@ export function PdRouterCard({
       ) : null}
 
       {snippet ? (
-        <div className="overflow-hidden rounded-md border border-hairline bg-canvas">
-          <div className="flex items-center justify-between gap-2 border-b border-hairline bg-elevated px-3 py-1.5">
+        <div className="border border-hairline bg-field">
+          <div className="flex items-center justify-between gap-2 border-hairline border-b px-3 py-1">
             <span className="font-medium text-muted text-xs">
               tunnel/nodes.txt snippet (read-only helper for 192.168.31.37)
             </span>
             <Button
               tone="ghost"
-              className="h-7 px-2 text-xs"
+              className="h-8 px-2 text-xs"
               aria-label={copied ? "Snippet copied" : "Copy snippet"}
               onClick={() => void copySnippet()}
             >
               {copied ? (
                 <>
-                  <Check aria-hidden="true" className="size-3.5 text-ok" />
+                  <Check aria-hidden="true" className="size-4 text-ok-mark" />
                   <span className="text-ok">Copied</span>
                 </>
               ) : (
                 <>
-                  <Copy aria-hidden="true" className="size-3.5" />
+                  <Copy aria-hidden="true" className="size-4" />
                   Copy snippet
                 </>
               )}
             </Button>
           </div>
-          <pre className="overflow-x-auto px-3 py-2 font-mono text-ink text-xs leading-5 tabular-nums">
+          <pre className="overflow-x-auto px-3 py-2 font-mono text-ink text-xs leading-5">
             {snippet}
           </pre>
         </div>

@@ -21,5 +21,7 @@ export default defineConfig({
     environment: "happy-dom",
     include: ["tests/**/*.test.{ts,tsx}"],
     setupFiles: ["tests/setup.ts"],
+    // The first test to open a node pays for the cold transform of the lazy node view.
+    testTimeout: 15_000,
   },
 });

@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../lib/cn";
 
 const CONTROL =
-  "h-8 rounded-md border border-hairline-strong bg-elevated px-2.5 text-ink placeholder:text-muted transition-colors hover:border-muted/60";
+  "h-9 border border-hairline-strong bg-field px-2.5 text-ink placeholder:text-muted transition-colors hover:border-accent-line";
 
 interface FieldProps {
   /** The id of the control inside. */
@@ -15,7 +15,9 @@ interface FieldProps {
 export function Field({ id, label, className, children }: FieldProps) {
   return (
     <div className={cn("grid gap-1", className)}>
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id} className="font-medium text-muted text-xs">
+        {label}
+      </label>
       {children}
     </div>
   );
@@ -26,7 +28,7 @@ export function Input({ className, ...props }: ComponentProps<"input">) {
 }
 
 export function Select({ className, ...props }: ComponentProps<"select">) {
-  return <select className={cn(CONTROL, className)} {...props} />;
+  return <select className={cn(CONTROL, "pr-8", className)} {...props} />;
 }
 
 export function PortInput(props: ComponentProps<"input">) {
@@ -62,7 +64,7 @@ export function OutputText({ label, text, className }: OutputTextProps) {
       spellCheck={false}
       value={text}
       className={cn(
-        "block w-full resize-none overflow-auto whitespace-pre rounded-md border bg-surface p-3 font-mono text-xs leading-5",
+        "block w-full resize-none overflow-auto whitespace-pre-wrap break-all border border-hairline bg-field p-3 font-mono text-ink text-xs leading-5",
         className,
       )}
     />

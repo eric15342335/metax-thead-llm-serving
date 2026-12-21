@@ -61,7 +61,7 @@ function Drawer({ dark }: { dark: boolean }) {
       exit={{ y: "100%" }}
       transition={{ duration: 0.18 }}
       style={{ height }}
-      className="flex shrink-0 flex-col border-t bg-surface"
+      className="glass-strong relative z-10 flex shrink-0 flex-col border-x-0 border-b-0"
     >
       <button
         type="button"
@@ -71,9 +71,9 @@ function Drawer({ dark }: { dark: boolean }) {
         onPointerMove={drag}
         onKeyDown={nudge}
       >
-        <span className="h-0.5 w-8 rounded-full bg-hairline group-hover:bg-muted" />
+        <span className="h-0.5 w-10 bg-hairline-strong group-hover:bg-muted" />
       </button>
-      <div className="flex flex-wrap items-center gap-2 border-b px-3 pb-2">
+      <div className="flex flex-wrap items-center gap-2 border-hairline border-b px-3 pb-2">
         <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto p-0.5">
           {jobs.slice(0, SHOWN_JOBS).map((item) => {
             const [level, text] = jobLevel(item);
@@ -82,7 +82,9 @@ function Drawer({ dark }: { dark: boolean }) {
                 key={item.job_id}
                 tone="ghost"
                 aria-pressed={item.job_id === activeId}
-                className={cn(item.job_id === activeId && "bg-subtle font-medium")}
+                className={cn(
+                  item.job_id === activeId && "border-accent-line bg-accent-soft font-semibold",
+                )}
                 onClick={() => select(item.job_id)}
               >
                 <Dot level={level} />
@@ -113,7 +115,7 @@ function Drawer({ dark }: { dark: boolean }) {
         </Button>
         <Button onClick={() => setOpen(false)}>Close</Button>
       </div>
-      <p className="max-h-16 overflow-y-auto break-all border-b px-3 py-1.5 font-mono text-muted text-xs">
+      <p className="max-h-16 overflow-y-auto break-all border-hairline border-b px-3 py-1.5 font-mono text-muted text-xs">
         {job ? job.display_command : "No jobs yet. Run an action to see its output here."}
       </p>
       {job && (

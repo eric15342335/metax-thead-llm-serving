@@ -38,8 +38,9 @@ export function nodeStatus(port) {
     sglang: first
       ? {
           up: true,
-          model: "example-model-a",
-          profile: "example-model-a-sglang",
+          model: "example-model-b",
+          // Not the first profile in the list, so the Actions tab must pick it up from here.
+          profile: "example-model-b",
           running_reqs: 12,
           queue_reqs: 3,
         }
@@ -62,6 +63,12 @@ export function nodeStatus(port) {
             pid: 4321,
             path: "/root/model-ram-example-model-a-20260101-000000",
             size_bytes: 120 * GIB,
+          },
+          {
+            name: "example-model-b",
+            pid: 4322,
+            path: "/root/model-ram-example-model-b-20260102-000000",
+            size_bytes: 96 * GIB,
           },
         ]
       : [],
@@ -136,15 +143,43 @@ export function kvSpec(port) {
   };
 }
 
+// One of each kind the log viewer sorts lines into, repeated to the requested length.
+const LOG_KINDS = [
+  (i) =>
+    `[2026-01-01 00:00:${pad(i)} TP0] Prefill batch, #new-seq: 2, #new-token: 8192, #cached-token: 24576`,
+  (i) =>
+    `[2026-01-01 00:00:${pad(i)} TP0] Decode batch, #running-req: 12, #token: 41230, gen throughput (token/s): ${600 + (i % 40)}`,
+  (i) =>
+    `[2026-01-01 00:00:${pad(i)}] INFO:     127.0.0.1:5${pad(i)} - "GET /v1/loads HTTP/1.1" 200 OK`,
+  (i) => `[2026-01-01 00:00:${pad(i)}] HEALTH_CHECK ok`,
+  (i) =>
+    `[2026-01-01 00:00:${pad(i)}] INFO:     10.0.0.7:4${pad(i)} - "POST /v1/chat/completions HTTP/1.1" 200 OK`,
+  (i) =>
+    `[2026-01-01 00:00:${pad(i)}] transfer_engine_impl.cpp:512 MLA-DEDUP-TIMING stage=${i % 3} ms=1.${pad(i)}`,
+  (i) =>
+    `[2026-01-01 00:00:${pad(i)}] ReqTimeStats {"rid": "req-${i}", "queue_ms": 3.1, "prefill_ms": 41.7, "decode_ms": 812.4}`,
+  (i) => `[2026-01-01 00:00:${pad(i)}] WARNING scheduler.py: queue is growing (${i % 9} waiting)`,
+];
+const LOG_TAIL = [
+  "[2026-01-01 00:01:00] ERROR KVTransferError: bootstrap room 41 timed out",
+  "Traceback (most recent call last):",
+  '  File "/sgl/srt/disaggregation/mooncake/conn.py", line 210, in poll',
+];
+
+function pad(i) {
+  return String(i % 60).padStart(2, "0");
+}
+
 export function logTail(port, count) {
+  const body = Math.max(0, count - LOG_TAIL.length);
   return {
     port,
     log: "/root/logs/sglang-example.log",
     size_bytes: 482113,
     mtime_utc: WHEN,
-    lines: Array.from(
-      { length: count },
-      (_, i) => `[INFO] Decode batch ${i + 1}, #running-req: 12, gen throughput: ${600 + (i % 40)}`,
-    ),
+    lines: [
+      ...Array.from({ length: body }, (_, i) => LOG_KINDS[i % LOG_KINDS.length](i)),
+      ...LOG_TAIL,
+    ].slice(-count),
   };
 }

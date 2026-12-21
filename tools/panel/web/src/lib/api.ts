@@ -101,6 +101,14 @@ export async function api<T>(url: string, init?: { method: string; body?: unknow
   return data;
 }
 
+/** Stops one ram_stage.py keeper by PID, leaving the node's other keepers alone. */
+export function stopRamKeeper(port: number, pid: number) {
+  return api<RamKeeperStopResult>(`/api/nodes/${port}/ram-keepers/stop`, {
+    method: "POST",
+    body: { pid },
+  });
+}
+
 export function errorText(err: unknown) {
   return err instanceof Error ? err.message : String(err);
 }

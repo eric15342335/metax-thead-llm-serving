@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
+import { ClipboardCopy, RefreshCw } from "lucide-react";
 import { lazy, Suspense, useMemo } from "react";
 import { api } from "../lib/api";
 import { copyText } from "../lib/clipboard";
@@ -44,40 +45,45 @@ const SPEC_COLUMNS: ColumnDef<SpecRow>[] = SPEC_HEADERS.map((header, index) => (
   header,
   accessorFn: (row) => SPEC_VALUES[index]?.(row) ?? undefined,
   sortUndefined: "last",
-  cell: ({ row }) => specCells(row.original)[index],
+  cell: ({ row }) => <span className="font-mono">{specCells(row.original)[index]}</span>,
 }));
 
 const SWATCHES: Record<string, string> = {
-  device_hit: "bg-(--series-1)",
-  host_hit: "bg-(--series-2)",
-  storage_hit: "bg-(--series-3)",
-  input: "bg-(--series-rest)",
+  device_hit: "bg-(--tier-1)",
+  host_hit: "bg-(--tier-2)",
+  storage_hit: "bg-(--tier-3)",
+  input: "bg-(--tier-miss)",
 };
 
-function Stats({ stats }: { stats: [name: string, value: string][] }) {
+function Stats({ label, stats }: { label: string; stats: [name: string, value: string][] }) {
   return (
-    <dl className="flex flex-wrap gap-x-6 gap-y-2">
+    <dl aria-label={label} className="flex flex-wrap gap-px bg-hairline">
       {stats.map(([name, value]) => (
-        <div key={name}>
+        <div key={name} className="min-w-36 flex-1 bg-glass-strong px-3 py-2">
           <dt className="flex items-center gap-1.5 font-mono text-muted text-xs">
             {SWATCHES[name] && (
-              <span aria-hidden="true" className={cn("size-2 rounded-xs", SWATCHES[name])} />
+              <span aria-hidden="true" className={cn("size-2.5 shrink-0", SWATCHES[name])} />
             )}
             {name}
           </dt>
-          <dd className="font-medium tabular-nums">{value}</dd>
+          <dd className="font-medium font-mono text-[15px]">{value}</dd>
         </div>
       ))}
     </dl>
   );
 }
 
+/** Tier, the two token counts, then free text that wraps instead of being cut. */
+const KV_CELL = ["whitespace-nowrap", "min-w-40", "", "", "min-w-72"];
+
 function KvTable({ report }: { report: KvSpecReport }) {
   return (
-    <div className="overflow-x-auto rounded-md border bg-surface">
+    // A scroll region with nothing focusable inside must take focus itself, or keys cannot scroll it.
+    // biome-ignore lint/a11y/noNoninteractiveTabindex: WCAG 2.1.1, see the comment above.
+    <section aria-label="KV cache table" tabIndex={0} className="glass overflow-x-auto">
       <table aria-label="KV cache" className="w-full border-collapse">
-        <thead>
-          <tr className="border-b">
+        <thead className="border-hairline-strong border-b bg-subtle">
+          <tr>
             {KV_HEADERS.map((header, index) => (
               <th key={header} scope="col" className={cn(TH, isKvNumber(index) && NUM)}>
                 {header}
@@ -87,12 +93,23 @@ function KvTable({ report }: { report: KvSpecReport }) {
         </thead>
         <tbody>
           {kvRows(report).map(([tier, ...cells]) => (
-            <tr key={tier} className="border-b last:border-0">
-              <th scope="row" className={cn(TD, "text-left font-medium")}>
+            <tr key={tier} className="border-hairline border-b align-top last:border-0">
+              <th scope="row" className={cn(TD, "text-left align-top font-semibold")}>
                 {tier}
               </th>
               {cells.map((cell, index) => (
-                <td key={KV_HEADERS[index + 1]} className={cn(TD, isKvNumber(index + 1) && NUM)}>
+                <td
+                  key={KV_HEADERS[index + 1]}
+                  title={cell}
+                  className={cn(
+                    TD,
+                    "align-top",
+                    isKvNumber(index + 1)
+                      ? cn(NUM, "font-mono")
+                      : cn("whitespace-normal [overflow-wrap:anywhere]", KV_CELL[index + 1]),
+                    index + 1 === 4 && "font-mono text-xs leading-5",
+                  )}
+                >
                   {cell}
                 </td>
               ))}
@@ -100,7 +117,7 @@ function KvTable({ report }: { report: KvSpecReport }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </section>
   );
 }
 
@@ -118,19 +135,27 @@ export function KvSpecTab({ port }: { port: number }) {
   return (
     <div className="grid grid-cols-1 gap-8">
       <div className="flex flex-wrap items-center gap-2">
-        <p className="mr-auto text-muted">
+        <p
+          aria-live="polite"
+          className="mr-auto font-mono text-muted text-xs [overflow-wrap:anywhere]"
+        >
           {report
             ? `${report.model || "Unknown model"}, read ${report.collected_utc || "just now"}`
             : ""}
           {query.isPending && "Reading the metrics and the newest log"}
         </p>
         <Button disabled={query.isFetching} onClick={() => void query.refetch()}>
+          <RefreshCw
+            aria-hidden="true"
+            className={query.isFetching ? "size-4 animate-spin" : "size-4"}
+          />
           {query.isFetching ? "Refreshing" : "Refresh"}
         </Button>
         <Button
           disabled={!report}
           onClick={() => report && void copyText(kvSpecToMarkdown(report), "Markdown")}
         >
+          <ClipboardCopy aria-hidden="true" className="size-4" />
           Copy Markdown
         </Button>
       </div>
@@ -147,25 +172,31 @@ function Report({ report }: { report: KvSpecReport }) {
   const launchArgs = Object.entries(spec?.launch_args ?? {});
   return (
     <>
-      <section className="grid grid-cols-1 gap-3">
-        <h2 className="font-semibold text-sm">KV cache</h2>
+      <section aria-labelledby="kv-title" className="grid grid-cols-1 gap-3">
+        <h2 id="kv-title" className="font-semibold text-base">
+          KV cache
+        </h2>
         <KvTable report={report} />
-        <h3 className="mt-2 font-semibold">Prefill tokens by source</h3>
-        {tokens && (
-          <Suspense fallback={<div className="h-12" />}>
-            <PrefillChart tokens={tokens} />
-          </Suspense>
-        )}
-        <Stats stats={prefillStats(report)} />
-        <p className="text-muted tabular-nums">
-          Effective hit rate {fmtPct(tokens?.hit_rate)} of {fmtNum(tokens?.total)} tokens. The log
-          shows {fmtNum(prefill?.cached_tokens)} cached and {fmtNum(prefill?.new_tokens)} new tokens
-          in {fmtNum(prefill?.batches)} prefill batches.
-        </p>
+        <div className="glass grid gap-3 p-4">
+          <h3 className="font-semibold">Prefill tokens by source</h3>
+          {tokens && (
+            <Suspense fallback={<div className="h-10" />}>
+              <PrefillChart tokens={tokens} />
+            </Suspense>
+          )}
+          <Stats label="Prefill hit breakdown" stats={prefillStats(report)} />
+          <p className="text-muted">
+            Effective hit rate {fmtPct(tokens?.hit_rate)} of {fmtNum(tokens?.total)} tokens. The log
+            shows {fmtNum(prefill?.cached_tokens)} cached and {fmtNum(prefill?.new_tokens)} new
+            tokens in {fmtNum(prefill?.batches)} prefill batches.
+          </p>
+        </div>
       </section>
-      <section className="grid grid-cols-1 gap-3">
-        <h2 className="font-semibold text-sm">Speculative decoding</h2>
-        <Stats stats={specConfig(report)} />
+      <section aria-labelledby="spec-title" className="grid grid-cols-1 gap-3">
+        <h2 id="spec-title" className="font-semibold text-base">
+          Speculative decoding
+        </h2>
+        <Stats label="Active config" stats={specConfig(report)} />
         <DataTable
           label="Speculative decoding"
           columns={SPEC_COLUMNS}
@@ -177,16 +208,16 @@ function Report({ report }: { report: KvSpecReport }) {
           <p className="text-muted">* This batch size has no captured CUDA graph.</p>
         )}
         {launchArgs.length > 0 && (
-          <p className="break-words text-muted">
+          <p className="text-muted [overflow-wrap:anywhere]">
             Launch arguments:{" "}
-            <span className="font-mono text-xs">
+            <span className="font-mono text-ink text-xs">
               {launchArgs.map(([name, value]) => `${name} ${value}`).join(", ")}
             </span>
           </p>
         )}
         {rows.length > 0 && (
-          <Suspense fallback={<div className="h-56" />}>
-            <SpecCharts rows={rows} />
+          <Suspense fallback={<div className="h-72" />}>
+            <SpecCharts report={report} rows={rows} />
           </Suspense>
         )}
       </section>
