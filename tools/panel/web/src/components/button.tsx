@@ -2,11 +2,16 @@ import { type ComponentProps, useEffect, useState } from "react";
 import { cn } from "../lib/cn";
 
 const TONES = {
-  plain: "bg-surface hover:bg-subtle",
-  primary: "border-accent bg-accent text-on-accent hover:opacity-90",
-  danger: "bg-surface text-err hover:bg-subtle",
-  confirm: "border-err bg-surface font-medium text-err",
-  ghost: "border-transparent hover:bg-subtle",
+  plain:
+    "border-hairline-strong bg-elevated text-ink hover:bg-subtle",
+  primary:
+    "border-accent bg-accent font-medium text-on-accent hover:brightness-110",
+  danger:
+    "border-hairline-strong bg-elevated text-err hover:border-err hover:bg-err-soft",
+  confirm:
+    "border-err bg-err-soft font-medium text-err",
+  ghost:
+    "border-transparent text-ink hover:bg-subtle",
 };
 
 export interface ButtonProps extends ComponentProps<"button"> {
@@ -18,7 +23,7 @@ export function Button({ tone = "plain", className, ...props }: ButtonProps) {
     <button
       type="button"
       className={cn(
-        "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 disabled:cursor-not-allowed disabled:opacity-60",
+        "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3 font-medium text-[13px] transition-colors disabled:cursor-not-allowed disabled:opacity-50",
         TONES[tone],
         className,
       )}

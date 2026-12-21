@@ -1,7 +1,8 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../lib/cn";
 
-const CONTROL = "h-8 rounded-md border bg-surface px-2 text-ink placeholder:text-muted";
+const CONTROL =
+  "h-8 rounded-md border border-hairline-strong bg-elevated px-2.5 text-ink placeholder:text-muted transition-colors hover:border-muted/60";
 
 interface FieldProps {
   /** The id of the control inside. */

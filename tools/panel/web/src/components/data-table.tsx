@@ -10,8 +10,9 @@ import { ArrowDown, ArrowUp } from "lucide-react";
 import { useState } from "react";
 import { cn } from "../lib/cn";
 
-export const TH = "whitespace-nowrap px-3 py-2 text-left font-medium text-muted";
-export const TD = "px-3 py-2 align-middle";
+export const TH =
+  "whitespace-nowrap px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wide text-muted";
+export const TD = "px-3 py-2 align-middle whitespace-nowrap";
 export const NUM = "text-right tabular-nums";
 
 const ARIA_SORT = { asc: "ascending", desc: "descending" } as const;
@@ -37,11 +38,11 @@ export function DataTable<Row>({ label, columns, rows, numeric, empty }: DataTab
   });
   const align = (id: string) => numeric.includes(id) && NUM;
   return (
-    <div className="overflow-x-auto rounded-md border bg-surface">
+    <div className="overflow-x-auto rounded-lg border border-hairline bg-surface">
       <table aria-label={label} className="w-full border-collapse">
-        <thead>
+        <thead className="bg-elevated/80">
           {table.getHeaderGroups().map((group) => (
-            <tr key={group.id} className="border-b">
+            <tr key={group.id} className="border-b border-hairline">
               {group.headers.map(({ id, column, getContext }) => {
                 const sorted = column.getIsSorted();
                 const Arrow = sorted === "desc" ? ArrowDown : ArrowUp;
@@ -54,7 +55,7 @@ export function DataTable<Row>({ label, columns, rows, numeric, empty }: DataTab
                   >
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1 hover:text-ink"
+                      className="inline-flex min-h-7 items-center gap-1 rounded-sm hover:text-ink"
                       onClick={column.getToggleSortingHandler()}
                     >
                       {flexRender(column.columnDef.header, getContext())}
@@ -68,7 +69,10 @@ export function DataTable<Row>({ label, columns, rows, numeric, empty }: DataTab
         </thead>
         <tbody>
           {table.getRowModel().rows.map((row) => (
-            <tr key={row.id} className="relative border-b last:border-0 hover:bg-subtle">
+            <tr
+              key={row.id}
+              className="relative border-b border-hairline last:border-0 transition-colors hover:bg-subtle/70"
+            >
               {row.getVisibleCells().map((cell) => (
                 <td key={cell.id} className={cn(TD, align(cell.column.id))}>
                   {flexRender(cell.column.columnDef.cell, cell.getContext())}

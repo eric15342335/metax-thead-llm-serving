@@ -2,54 +2,78 @@
 
 :root {
   color-scheme: light;
-  --canvas: #f7f8fa;
+  --canvas: #f4f6f9;
   --surface: #ffffff;
-  --subtle: #f0f2f5;
-  --ink: #14181f;
-  --muted: #525b69;
-  --hairline: #e3e7ec;
-  --accent: #1e4e79;
+  --elevated: #ffffff;
+  --subtle: #eaeef4;
+  --ink: #0f172a;
+  --muted: #475569;
+  --hairline: #dde3ec;
+  --hairline-strong: #c2ccd9;
+  --accent: #1d4ed8;
+  --accent-soft: #eff6ff;
   --on-accent: #ffffff;
-  --ok: #17702f;
-  --warn: #855600;
-  --err: #b42318;
-  --series-1: #257de0;
-  --series-2: #f47230;
-  --series-3: #00b894;
-  --series-rest: #8b95a3;
+  --ok: #15803d;
+  --ok-soft: #f0fdf4;
+  --warn: #a16207;
+  --warn-soft: #fefce8;
+  --err: #b91c1c;
+  --err-soft: #fef2f2;
+  --info: #1d4ed8;
+  --info-soft: #eff6ff;
+  --series-1: #2563eb;
+  --series-2: #ea580c;
+  --series-3: #059669;
+  --series-rest: #64748b;
 }
 
 .dark {
   color-scheme: dark;
-  --canvas: #0b0e14;
-  --surface: #11161f;
-  --subtle: #161c27;
-  --ink: #e6edf3;
-  --muted: #8b949e;
-  --hairline: #222a36;
-  --accent: #58a6ff;
-  --on-accent: #0b0e14;
-  --ok: #3fb950;
-  --warn: #d29922;
-  --err: #ff7b72;
-  --series-1: #338ced;
-  --series-2: #e76624;
-  --series-3: #00a888;
-  --series-rest: #6b7685;
+  --canvas: #090c10;
+  --surface: #0f141b;
+  --elevated: #151b24;
+  --subtle: #1b222e;
+  --ink: #f0f4f8;
+  --muted: #98a6b8;
+  --hairline: #232c3a;
+  --hairline-strong: #323f52;
+  --accent: #60a5fa;
+  --accent-soft: #132238;
+  --on-accent: #090c10;
+  --ok: #4ade80;
+  --ok-soft: #0e2419;
+  --warn: #fbbf24;
+  --warn-soft: #261e0c;
+  --err: #f87171;
+  --err-soft: #2a1215;
+  --info: #60a5fa;
+  --info-soft: #132238;
+  --series-1: #60a5fa;
+  --series-2: #fb923c;
+  --series-3: #34d399;
+  --series-rest: #7c8aa0;
 }
 
 @theme inline {
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
+  --color-elevated: var(--elevated);
   --color-subtle: var(--subtle);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
   --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
   --color-on-accent: var(--on-accent);
   --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
   --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
   --color-err: var(--err);
+  --color-err-soft: var(--err-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
   --font-sans: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
 }
@@ -70,16 +94,18 @@
     color: var(--ink);
     font-size: 13px;
     line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
   }
 
   button:not(:disabled),
-  select {
+  select,
+  input[type="checkbox"] {
     cursor: pointer;
   }
 
   :focus-visible {
     outline: 2px solid var(--accent);
-    outline-offset: 1px;
+    outline-offset: 2px;
   }
 }
 

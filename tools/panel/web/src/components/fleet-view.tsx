@@ -2,13 +2,13 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { useMemo } from "react";
 import type { NodeStatus, PanelNode } from "../lib/api";
 import type { Statuses } from "../lib/fleet";
-import { fmtNum } from "../lib/format";
+import { fmtNum, shortProfile } from "../lib/format";
 import { useJobs } from "../lib/jobs";
 import { Button, ConfirmButton } from "./button";
 import { DataTable } from "./data-table";
 import { Field, Select } from "./fields";
 import { PdRouterCard, roleBadge } from "./pd-router-card";
-import { Badge, embedLevel, Meter, requestText, sglangLevel, watchLevel } from "./status";
+import { Badge, embedLevel, Meter, Pill, requestText, sglangLevel, watchLevel } from "./status";
 
 interface FleetRow {
   node: PanelNode;
@@ -48,19 +48,23 @@ function columnsFor(onSelect: (port: number) => void): ColumnDef<FleetRow>[] {
     },
     {
       ...value("port", "Port", ({ node }) => node.port),
-      cell: ({ row: { original } }) => <span className="font-mono">{original.node.port}</span>,
+      cell: ({ row: { original } }) => (
+        <span className="font-mono text-xs tabular-nums">{original.node.port}</span>
+      ),
     },
     {
       ...value("role", "Role", ({ status }) => status?.pd_role),
       cell: ({ row: { original } }) => {
         const [level, text] = roleBadge(original.status?.pd_role);
-        return <Badge level={level}>{text}</Badge>;
+        return <Pill level={level}>{text}</Pill>;
       },
     },
     {
       ...value("eth0_ip", "eth0 IP", ({ status }) => status?.eth0_ip),
       cell: ({ row: { original } }) => (
-        <span className="font-mono text-xs">{original.status?.eth0_ip || "-"}</span>
+        <span className="font-mono text-xs tabular-nums">
+          {original.status?.eth0_ip || <span className="text-muted">-</span>}
+        </span>
       ),
     },
     {
@@ -130,22 +134,24 @@ function ModelCell({ status }: Pick<FleetRow, "status">) {
 }
 
 function ProfileCell({ status }: Pick<FleetRow, "status">) {
-  if (status && !status.reachable) return "-";
+  if (status && !status.reachable) return <span className="text-muted">-</span>;
   const profile = status?.sglang?.profile;
   if (!profile) return <span className="text-muted">-</span>;
   return (
-    <span className="whitespace-nowrap font-mono text-xs" title={profile}>
-      {profile}
+    <span className="inline-block max-w-52 truncate whitespace-nowrap font-mono text-xs" title={profile}>
+      {shortProfile(profile)}
     </span>
   );
 }
 
 function HbmCell({ hbm }: { hbm: NodeStatus["hbm"] | undefined }) {
   const used = hbm?.used_gib_avg ?? null;
-  if (!hbm || used === null) return "-";
+  if (!hbm || used === null) return <span className="text-muted">-</span>;
   return (
-    <span className="inline-grid gap-1 whitespace-nowrap">
-      {fmtNum(used, 1)}/{fmtNum(hbm.total_gib_avg)} GiB ({hbm.gpus})
+    <span className="inline-grid w-28 gap-1 whitespace-nowrap text-xs tabular-nums">
+      <span>
+        {fmtNum(used, 1)}/{fmtNum(hbm.total_gib_avg)} GiB ({hbm.gpus})
+      </span>
       <Meter percent={hbm.total_gib_avg ? (used / hbm.total_gib_avg) * 100 : 0} />
     </span>
   );
@@ -153,10 +159,10 @@ function HbmCell({ hbm }: { hbm: NodeStatus["hbm"] | undefined }) {
 
 function RamCell({ ram }: { ram: NodeStatus["ram"] | undefined }) {
   const free = ram?.free_gib ?? null;
-  if (!ram || free === null) return "-";
+  if (!ram || free === null) return <span className="text-muted">-</span>;
   return (
-    <span className="inline-grid gap-1 whitespace-nowrap">
-      {fmtNum(free, 1)} GiB
+    <span className="inline-grid w-24 gap-1 whitespace-nowrap text-xs tabular-nums">
+      <span>{fmtNum(free, 1)} GiB</span>
       {ram.max_gib ? <Meter percent={(1 - free / ram.max_gib) * 100} /> : null}
     </span>
   );
@@ -199,8 +205,10 @@ export function FleetView(props: FleetViewProps) {
   return (
     <section className="grid grid-cols-1 gap-4">
       <div className="flex flex-wrap items-center gap-2">
-        <h1 className="font-semibold text-lg">All nodes</h1>
-        <span className="mr-auto text-muted tabular-nums">{meta}</span>
+        <h1 className="font-semibold text-lg tracking-tight">All nodes</h1>
+        <span aria-live="polite" className="mr-auto text-muted text-xs tabular-nums">
+          {meta}
+        </span>
         <Field
           id="auto-refresh"
           label="Auto-refresh"

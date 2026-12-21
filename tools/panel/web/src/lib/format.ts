@@ -30,3 +30,12 @@ export function fmtElapsed(ms: number) {
   const rest = `${pad(Math.floor(total / 60) % 60)}:${pad(total % 60)}`;
   return hours ? `${hours}:${rest}` : rest;
 }
+
+/** Shortens long profile names for compact table cells while keeping short names intact. */
+export function shortProfile(profile: string, maxLen = 28) {
+  if (profile.length <= maxLen) return profile;
+  const tailMatch = profile.match(/(pd-(?:prefill|decode)|w[0-9]+a[0-9]+.*)$/);
+  const tail = tailMatch?.[1] ?? profile.slice(-12);
+  const head = profile.slice(0, Math.max(8, maxLen - tail.length - 3));
+  return `${head}...${tail}`;
+}

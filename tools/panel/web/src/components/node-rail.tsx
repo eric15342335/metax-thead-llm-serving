@@ -18,7 +18,7 @@ interface NodeRailProps {
   removeNode: (port: number) => Promise<void>;
 }
 
-const ITEM = "flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-left";
+const ITEM = "flex min-w-0 min-h-8 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-left transition-colors";
 
 export function NodeRail(props: NodeRailProps) {
   const { nodes, statuses, selected, open, onSelect, addNode, removeNode } = props;
@@ -37,7 +37,7 @@ export function NodeRail(props: NodeRailProps) {
     <nav
       aria-label="Nodes"
       className={cn(
-        "max-h-1/2 w-full shrink-0 flex-col gap-1 overflow-y-auto border-b bg-surface p-2 md:flex md:max-h-none md:w-60 md:border-r md:border-b-0",
+        "max-h-1/2 w-full shrink-0 flex-col gap-1 overflow-y-auto border-b border-hairline bg-surface p-2 md:flex md:max-h-none md:w-56 md:border-r md:border-b-0",
         open ? "flex" : "hidden",
       )}
     >
@@ -47,14 +47,14 @@ export function NodeRail(props: NodeRailProps) {
         onClick={() => onSelect(null)}
         className={cn(
           ITEM,
-          "flex-none hover:bg-subtle",
-          selected === null && "bg-subtle font-medium",
+          "flex-none text-xs hover:bg-subtle",
+          selected === null && "bg-subtle font-semibold text-ink",
         )}
       >
         All nodes
-        <span className="ml-auto text-muted tabular-nums">{nodes.length}</span>
+        <span className="ml-auto font-mono text-muted tabular-nums">{nodes.length}</span>
       </button>
-      <ul className="flex flex-col gap-1">
+      <ul className="flex flex-col gap-0.5">
         {nodes.map((node) => {
           const status = statuses[node.port];
           const [level, text] = nodeLevel(status);
@@ -62,7 +62,10 @@ export function NodeRail(props: NodeRailProps) {
           return (
             <li
               key={node.port}
-              className={cn("flex items-center rounded-md hover:bg-subtle", active && "bg-subtle")}
+              className={cn(
+                "flex items-center rounded-md border border-transparent transition-colors hover:bg-subtle/80",
+                active && "border-hairline-strong bg-subtle",
+              )}
             >
               <button
                 type="button"
@@ -71,18 +74,22 @@ export function NodeRail(props: NodeRailProps) {
                 className={ITEM}
               >
                 <Dot level={level} />
-                <span className="min-w-0 flex-1">
-                  <span className={cn("block truncate", active && "font-medium")}>
+                <span className="min-w-0 flex-1 leading-tight">
+                  <span className={cn("block truncate text-[13px]", active && "font-semibold")}>
                     {node.label}
                   </span>
-                  <span className="block font-mono text-muted text-xs">{node.port}</span>
+                  <span className="block font-mono text-[11px] text-muted tabular-nums">
+                    {node.port}
+                  </span>
                 </span>
                 <span className="sr-only">{text}, requests running and queued</span>
-                <span className="text-muted tabular-nums">{requestText(status)}</span>
+                <span className="font-mono text-[11px] text-muted tabular-nums">
+                  {requestText(status)}
+                </span>
               </button>
               <Button
                 tone="ghost"
-                className="mr-1 size-6 px-0 text-muted hover:text-err"
+                className="mr-0.5 size-8 px-0 text-muted hover:bg-err-soft hover:text-err"
                 aria-label={`Remove ${node.label}`}
                 title={`Remove ${node.label}`}
                 onClick={() => void remove(node)}

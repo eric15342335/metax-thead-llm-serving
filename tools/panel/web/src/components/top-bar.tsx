@@ -22,21 +22,28 @@ export function TopBar(props: TopBarProps) {
   const { jobs, open, setOpen } = useJobs();
   const running = jobs.filter((job) => job.status === "running").length;
   return (
-    <header className="flex flex-wrap items-center gap-2 border-b bg-surface px-3 py-2">
+    <header className="flex flex-wrap items-center gap-2 border-b border-hairline bg-surface px-3 py-1.5">
       <Button
         tone="ghost"
-        className="w-8 px-0 md:hidden"
+        className="size-8 px-0 md:hidden"
         aria-label="Nodes"
         aria-expanded={props.railOpen}
         onClick={props.onToggleRail}
       >
         <PanelLeft aria-hidden="true" className="size-4" />
       </Button>
-      <div className="mr-auto font-semibold text-sm">C550 control plane</div>
-      <Button className="text-muted" aria-keyshortcuts="Control+K Meta+K" onClick={props.onSearch}>
+      <div className="mr-auto font-semibold text-sm tracking-tight">C550 control plane</div>
+      <Button
+        tone="ghost"
+        className="border border-hairline-strong bg-elevated text-muted hover:text-ink"
+        aria-keyshortcuts="Control+K Meta+K"
+        onClick={props.onSearch}
+      >
         <Search aria-hidden="true" className="size-3.5" />
         Search
-        <kbd className="hidden font-mono text-xs sm:inline">{SHORTCUT}</kbd>
+        <kbd className="hidden rounded border border-hairline bg-surface px-1 font-mono text-[10px] text-muted sm:inline">
+          {SHORTCUT}
+        </kbd>
       </Button>
       <Button onClick={props.onRefresh} disabled={!props.canRefresh}>
         Refresh all
@@ -58,7 +65,7 @@ function ThemeMenu({ theme, setTheme }: Pick<TopBarProps, "theme" | "setTheme">)
   return (
     <Menu.Root>
       <Menu.Trigger asChild>
-        <Button tone="ghost" className="w-8 px-0" aria-label="Theme">
+        <Button tone="ghost" className="size-8 px-0" aria-label="Theme">
           <Icon aria-hidden="true" className="size-4" />
         </Button>
       </Menu.Trigger>
