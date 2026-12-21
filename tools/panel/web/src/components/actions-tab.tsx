@@ -1,6 +1,6 @@
 import { ACTION_GROUPS, ACTIONS } from "../lib/actions";
 import { ActionButton } from "./action-button";
-import { Field, ProfileOptions, Select } from "./fields";
+import { Field, profileOptions, Select } from "./fields";
 import { Pill } from "./status";
 
 interface ActionsTabProps {
@@ -63,10 +63,10 @@ export function ActionsTab({
             id="node-profile"
             className="w-full max-w-xl font-mono"
             value={profile}
-            onChange={(event) => setProfile(event.target.value)}
-          >
-            <ProfileOptions profiles={profiles} />
-          </Select>
+            onValueChange={setProfile}
+            options={profileOptions(profiles)}
+            placeholder="No profiles found"
+          />
         </Field>
         <div aria-live="polite">
           <ProfileState

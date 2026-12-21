@@ -1,4 +1,4 @@
-import { ACTIONS, type ActionId, nodePayload } from "../lib/actions";
+import { ACTIONS, type ActionId, actionLabel, nodePayload } from "../lib/actions";
 import { useJobs } from "../lib/jobs";
 import { Button, ConfirmButton } from "./button";
 
@@ -11,7 +11,7 @@ interface ActionButtonProps {
 
 export function ActionButton({ action, port, profile, className }: ActionButtonProps) {
   const { start } = useJobs();
-  const { label, confirm, tone } = ACTIONS[action];
+  const { label, hint, confirm, tone } = ACTIONS[action];
   const run = () => void start(nodePayload(action, port, profile));
   if (!confirm)
     return (
@@ -20,7 +20,14 @@ export function ActionButton({ action, port, profile, className }: ActionButtonP
       </Button>
     );
   return (
-    <ConfirmButton tone={tone} className={className} confirmLabel={confirm} onConfirm={run}>
+    <ConfirmButton
+      tone={tone}
+      className={className}
+      title={`${actionLabel(action)} on port ${port}?`}
+      description={`${hint}.`}
+      confirmLabel={confirm}
+      onConfirm={run}
+    >
       {label}
     </ConfirmButton>
   );

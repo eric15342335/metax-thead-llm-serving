@@ -1,4 +1,3 @@
-import * as Menu from "@radix-ui/react-dropdown-menu";
 import {
   Check,
   Monitor,
@@ -10,12 +9,14 @@ import {
   Sun,
   Terminal,
 } from "lucide-react";
+import { DropdownMenu as Menu, ToggleGroup } from "radix-ui";
 import { useJobs } from "../lib/jobs";
-import { THEMES, type Theme } from "../lib/theme";
+import { SCALES, type Scale, THEMES, type Theme, useScale } from "../lib/theme";
 import { Button } from "./button";
+import { Tip } from "./tooltip";
 
 const ICONS = { light: Sun, dark: Moon, system: Monitor };
-const SHORTCUT = /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘K" : "Ctrl+K";
+const SHORTCUT = /Mac|iPhone|iPad/.test(navigator.userAgent) ? "Cmd+K" : "Ctrl+K";
 
 interface TopBarProps {
   theme: Theme;
@@ -37,7 +38,8 @@ export function TopBar(props: TopBarProps) {
     <header className="glass-strong relative z-20 flex flex-wrap items-center gap-2 border-x-0 border-t-0 px-3 py-2">
       <Button
         tone="ghost"
-        className="size-9 px-0 md:hidden"
+        size="icon"
+        className="md:hidden"
         aria-label="Nodes"
         aria-expanded={props.railOpen}
         onClick={props.onToggleRail}
@@ -47,8 +49,8 @@ export function TopBar(props: TopBarProps) {
       <div className="flex min-w-0 items-center gap-3">
         <BrandMark />
         <div className="flex min-w-0 items-baseline gap-2">
-          <span className="font-mono font-semibold text-[15px] tracking-tight">C550</span>
-          <span className="hidden text-muted sm:inline">control plane</span>
+          <span className="font-mono font-semibold text-base tracking-tight">C550</span>
+          <span className="hidden text-muted 2xl:inline">control plane</span>
         </div>
         <nav aria-label="Breadcrumb" className="hidden min-w-0 lg:block">
           <ol className="flex items-center gap-1.5 text-muted">
@@ -70,13 +72,15 @@ export function TopBar(props: TopBarProps) {
       </div>
       <Button
         tone="plain"
-        className="ml-auto w-9 justify-start px-0 text-muted sm:w-64 sm:px-3"
+        className="ml-auto w-9 justify-start px-0 text-muted sm:w-60 sm:px-3 2xl:w-72"
         aria-keyshortcuts="Control+K Meta+K"
         onClick={props.onSearch}
       >
         <Search aria-hidden="true" className="mx-auto size-4 sm:mx-0" />
-        <span className="sr-only sm:not-sr-only">Find a node or action</span>
-        <kbd className="ml-auto hidden border border-hairline-strong px-1.5 font-mono text-[12px] text-ink sm:inline">
+        <span className="sr-only sm:not-sr-only">
+          <span className="whitespace-nowrap">Find a node or action</span>
+        </span>
+        <kbd className="ml-auto hidden border border-hairline-strong px-1.5 font-mono text-ink text-xs sm:inline">
           {SHORTCUT}
         </kbd>
       </Button>
@@ -97,6 +101,7 @@ export function TopBar(props: TopBarProps) {
         <Plus aria-hidden="true" className="size-4" />
         Deploy new
       </Button>
+      <ScaleToggle />
       <ThemeMenu theme={props.theme} setTheme={props.setTheme} />
     </header>
   );
@@ -115,12 +120,47 @@ function BrandMark() {
   );
 }
 
+const SCALE_LABELS: Record<Scale, [label: string, size: string]> = {
+  compact: ["Compact text", "text-[0.75rem]"],
+  default: ["Default text", "text-[0.9375rem]"],
+  large: ["Large text", "text-[1.125rem]"],
+};
+
+/** Three sizes of the letter A; index.css scales the whole panel from the root font size. */
+function ScaleToggle() {
+  const { scale, setScale } = useScale();
+  return (
+    <ToggleGroup.Root
+      type="single"
+      aria-label="Text size"
+      value={scale}
+      onValueChange={(value) => value && setScale(value as Scale)}
+      className="hidden h-9 border border-hairline-strong bg-field lg:flex"
+    >
+      {SCALES.map((option) => {
+        const [label, size] = SCALE_LABELS[option];
+        return (
+          <Tip key={option} content={label}>
+            <ToggleGroup.Item
+              value={option}
+              aria-label={label}
+              className={`w-8 font-semibold text-muted leading-none transition-colors hover:bg-accent-soft hover:text-ink data-[state=on]:bg-accent-soft data-[state=on]:text-ink ${size}`}
+            >
+              A
+            </ToggleGroup.Item>
+          </Tip>
+        );
+      })}
+    </ToggleGroup.Root>
+  );
+}
+
 function ThemeMenu({ theme, setTheme }: Pick<TopBarProps, "theme" | "setTheme">) {
   const Icon = ICONS[theme];
   return (
     <Menu.Root>
       <Menu.Trigger asChild>
-        <Button tone="ghost" className="size-9 px-0" aria-label="Theme">
+        <Button tone="ghost" size="icon" aria-label="Theme">
           <Icon aria-hidden="true" className="size-4" />
         </Button>
       </Menu.Trigger>

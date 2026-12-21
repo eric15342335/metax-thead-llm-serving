@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { errorText } from "../lib/api";
 import { useJobs } from "../lib/jobs";
 import { Button } from "./button";
-import { Field, Input, PortInput, ProfileOptions, readNodeForm, Select } from "./fields";
+import { Checkbox, Field, Input, PortInput, profileOptions, readNodeForm, Select } from "./fields";
 import { Modal } from "./modal";
 
 interface DeployDialogProps {
@@ -59,15 +59,17 @@ export default function DeployDialog(props: DeployDialogProps) {
             name="profile"
             required
             defaultValue={defaultProfile}
-            className="font-mono"
-          >
-            <ProfileOptions profiles={profiles} />
-          </Select>
+            className="w-full font-mono"
+            options={profileOptions(profiles)}
+            placeholder="No profiles found"
+          />
         </Field>
-        <label className="flex min-h-9 items-center gap-2">
-          <input type="checkbox" name="embed" defaultChecked />
-          Include embedding server
-        </label>
+        <div className="flex min-h-9 items-center gap-2.5">
+          <Checkbox id="deploy-embed" name="embed" defaultChecked />
+          <label htmlFor="deploy-embed" className="cursor-pointer">
+            Include embedding server
+          </label>
+        </div>
         <div className="flex justify-end gap-2">
           <Button onClick={onClose}>Cancel</Button>
           <Button type="submit" tone="primary" disabled={busy}>

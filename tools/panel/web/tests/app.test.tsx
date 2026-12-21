@@ -1,10 +1,10 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { config, kvSpec, logTail, nodeStatus, nodes } from "../scripts/fixtures.mjs";
 import { App } from "../src/app";
-import { CONFIRM_MS, ConfirmButton } from "../src/components/button";
+import { ConfirmButton } from "../src/components/button";
 import { createQueryClient } from "../src/lib/query-client";
 
 class FakeEventSource extends EventTarget {
@@ -127,12 +127,18 @@ test("opening a node and copying its KV report", async () => {
   expect(await navigator.clipboard.readText()).toContain("## Speculative Decoding Table");
 });
 
-test("stopping a node takes two clicks, then streams the job", async () => {
+/** Confirms in the alert dialog a disruptive button opened. */
+async function confirm(user: ReturnType<typeof userEvent.setup>, name: string | RegExp) {
+  const dialog = await screen.findByRole("alertdialog");
+  expect(posts).toEqual([]);
+  await user.click(within(dialog).getByRole("button", { name }));
+}
+
+test("stopping a node asks first, then streams the job", async () => {
   const user = renderApp();
   await openNode(user);
   await user.click(screen.getByRole("button", { name: "Stop" }));
-  expect(posts).toEqual([]);
-  await user.click(screen.getByRole("button", { name: "Confirm stop" }));
+  await confirm(user, "Confirm stop");
   await waitFor(() =>
     expect(posts).toEqual([
       { url: "/api/actions", body: { action: "stop", port: 20001, profile: "example-model-b" } },
@@ -155,12 +161,11 @@ test("stopping a node takes two clicks, then streams the job", async () => {
   expect(within(drawer).queryByRole("button", { name: "Stop job" })).toBeNull();
 });
 
-test("aborting all requests takes two clicks and sends abort_all", async () => {
+test("aborting all requests asks first and sends abort_all", async () => {
   const user = renderApp();
   await openNode(user);
   await user.click(screen.getByRole("button", { name: "Abort all" }));
-  expect(posts).toEqual([]);
-  await user.click(screen.getByRole("button", { name: "Confirm abort all" }));
+  await confirm(user, "Confirm abort all");
   await waitFor(() =>
     expect(posts).toEqual([
       {
@@ -171,19 +176,29 @@ test("aborting all requests takes two clicks and sends abort_all", async () => {
   );
 });
 
-test("a half-confirmed button resets by itself", () => {
-  vi.useFakeTimers();
+test("cancelling the confirm dialog runs nothing", async () => {
+  const user = userEvent.setup();
   const onConfirm = vi.fn();
   render(
-    <ConfirmButton confirmLabel="Confirm stop" onConfirm={onConfirm}>
+    <ConfirmButton
+      title="Stop node-1?"
+      description="Stop the model server."
+      confirmLabel="Confirm stop"
+      onConfirm={onConfirm}
+    >
       Stop
     </ConfirmButton>,
   );
-  fireEvent.click(screen.getByRole("button", { name: "Stop" }));
-  act(() => vi.advanceTimersByTime(CONFIRM_MS));
-  fireEvent.click(screen.getByRole("button", { name: "Stop" }));
+  await user.click(screen.getByRole("button", { name: "Stop" }));
+  const dialog = screen.getByRole("alertdialog", { name: "Stop node-1?" });
+  // Cancel has the first focus, so Enter right away is the safe choice.
+  expect(within(dialog).getByRole("button", { name: "Cancel" })).toHaveFocus();
+  await user.keyboard("{Enter}");
+  expect(screen.queryByRole("alertdialog")).toBeNull();
   expect(onConfirm).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("button", { name: "Confirm stop" }));
+
+  await user.click(screen.getByRole("button", { name: "Stop" }));
+  await user.click(screen.getByRole("button", { name: "Confirm stop" }));
   expect(onConfirm).toHaveBeenCalledOnce();
 });
 
@@ -205,15 +220,14 @@ test("deploying registers a new node, then starts the job", async () => {
   );
 });
 
-test("the command palette also asks twice before a disruptive action", async () => {
+test("the command palette also asks before a disruptive action", async () => {
   const user = renderApp();
   await openNode(user);
   await user.keyboard("{Control>}k{/Control}");
   await user.type(await screen.findByPlaceholderText("Find a node, tab or action"), "restart");
   await user.keyboard("{Enter}");
-  expect(await screen.findByText("Confirm restart: select again")).toBeVisible();
-  expect(posts).toEqual([]);
-  await user.keyboard("{Enter}");
+  expect(await screen.findByRole("alertdialog", { name: "Restart on port 20001?" })).toBeVisible();
+  await confirm(user, "Confirm restart");
   await waitFor(() => expect(posts).toHaveLength(1));
 });
 
@@ -245,6 +259,12 @@ test("PD Router card shows policy, snippet, and posts apply", async () => {
   await user.click(within(section).getByRole("button", { name: "Copy snippet" }));
   expect(await within(section).findByText("Copied")).toBeVisible();
 
+  // Only prefill nodes are offered as the router's host.
+  await user.click(within(section).getByLabelText("Prefill node (P)"));
+  const options = await screen.findAllByRole("option");
+  expect(options.map((option) => option.textContent)).toEqual(["node-1 (20001, 172.20.25.40)"]);
+  await user.keyboard("{Escape}");
+
   await user.click(within(section).getByRole("button", { name: "Apply to 20001" }));
   await waitFor(() =>
     expect(posts).toEqual([
@@ -258,14 +278,15 @@ test("the Actions tab defaults to the profile the node is running", async () => 
   const user = renderApp();
   await openNode(user);
   await user.click(screen.getByRole("tab", { name: "Actions" }));
-  const select = screen.getByLabelText<HTMLSelectElement>("Profile");
-  expect(select.value).toBe("example-model-b");
+  const select = screen.getByLabelText("Profile");
+  expect(select).toHaveTextContent("example-model-b");
   expect(screen.getByText("Matches running")).toBeVisible();
 
-  await user.selectOptions(select, "example-model-a");
+  await user.click(select);
+  await user.click(await screen.findByRole("option", { name: "example-model-a" }));
   expect(screen.getByText("Differs from running")).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Restart" }));
-  await user.click(screen.getByRole("button", { name: "Confirm restart" }));
+  await confirm(user, "Confirm restart");
   await waitFor(() =>
     expect(posts).toEqual([
       {
@@ -276,7 +297,7 @@ test("the Actions tab defaults to the profile the node is running", async () => 
   );
 });
 
-test("stopping one RAM keeper takes two clicks and names only its PID", async () => {
+test("stopping one RAM keeper asks first and names only its PID", async () => {
   const user = renderApp();
   await openNode(user);
   const keepers = screen.getByRole("region", { name: /RAM stage keepers/ });
@@ -289,8 +310,7 @@ test("stopping one RAM keeper takes two clicks and names only its PID", async ()
   await user.click(
     within(keepers).getByRole("button", { name: "Stop keeper example-model-a (PID 4321)" }),
   );
-  expect(posts).toEqual([]);
-  await user.click(within(keepers).getByRole("button", { name: /Confirm stop PID 4321/ }));
+  await confirm(user, /Confirm stop PID 4321/);
   await waitFor(() =>
     expect(posts).toEqual([{ url: "/api/nodes/20001/ram-keepers/stop", body: { pid: 4321 } }]),
   );
@@ -302,10 +322,15 @@ test("the log viewer hides noise and filters by category", async () => {
   await openNode(user);
   await user.click(screen.getByRole("tab", { name: "Logs" }));
   expect(await screen.findByText(/^\d+ of 500 lines$/)).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: /^Hide noise/ })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  expect(screen.getByRole("switch", { name: /^Hide noise/ })).toBeChecked();
+  // The server clamps a tail to 1000 lines, so no larger choice is offered.
+  await user.click(screen.getByLabelText("Lines"));
+  expect((await screen.findAllByRole("option")).map((option) => option.textContent)).toEqual([
+    "150",
+    "500",
+    "1000",
+  ]);
+  await user.keyboard("{Escape}");
 
   await user.click(screen.getByRole("button", { name: /^Errors \/ Warn/ }));
   await user.click(screen.getByRole("button", { name: "Copy filtered" }));

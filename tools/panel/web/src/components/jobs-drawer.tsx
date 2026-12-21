@@ -1,5 +1,6 @@
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
+import { ToggleGroup } from "radix-ui";
 import { type KeyboardEvent, lazy, type PointerEvent, Suspense, useEffect, useState } from "react";
 import type { Job } from "../lib/api";
 import { copyText } from "../lib/clipboard";
@@ -7,8 +8,9 @@ import { cn } from "../lib/cn";
 import { fmtElapsed, stripAnsi } from "../lib/format";
 import { clearJobLog, useJobLog } from "../lib/job-logs";
 import { type JobTimes, jobTarget, useJobs } from "../lib/jobs";
-import { Button } from "./button";
+import { Button, buttonVariants } from "./button";
 import { Motion } from "./motion";
+import { ScrollArea } from "./scroll-area";
 import { Badge, Dot, type Level } from "./status";
 
 const TerminalView = lazy(() => import("./terminal-view"));
@@ -74,29 +76,36 @@ function Drawer({ dark }: { dark: boolean }) {
         <span className="h-0.5 w-10 bg-hairline-strong group-hover:bg-muted" />
       </button>
       <div className="flex flex-wrap items-center gap-2 border-hairline border-b px-3 pb-2">
-        <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto p-0.5">
-          {jobs.slice(0, SHOWN_JOBS).map((item) => {
-            const [level, text] = jobLevel(item);
-            return (
-              <Button
-                key={item.job_id}
-                tone="ghost"
-                aria-pressed={item.job_id === activeId}
-                className={cn(
-                  item.job_id === activeId && "border-accent-line bg-accent-soft font-semibold",
-                )}
-                onClick={() => select(item.job_id)}
-              >
-                <Dot level={level} />
-                <span className="sr-only">{text}</span>
-                {item.action}
-                <span className="max-w-32 truncate font-mono text-muted text-xs">
-                  {jobTarget(item)}
-                </span>
-              </Button>
-            );
-          })}
-        </div>
+        <ScrollArea className="min-w-0 flex-1">
+          <ToggleGroup.Root
+            type="single"
+            aria-label="Jobs"
+            value={activeId ?? ""}
+            onValueChange={(id) => id && select(id)}
+            className="flex w-max gap-1 p-0.5 pb-2"
+          >
+            {jobs.slice(0, SHOWN_JOBS).map((item) => {
+              const [level, text] = jobLevel(item);
+              return (
+                <ToggleGroup.Item
+                  key={item.job_id}
+                  value={item.job_id}
+                  className={cn(
+                    buttonVariants({ tone: "ghost" }),
+                    "data-[state=on]:border-accent-line data-[state=on]:bg-accent-soft data-[state=on]:font-semibold",
+                  )}
+                >
+                  <Dot level={level} />
+                  <span className="sr-only">{text}</span>
+                  {item.action}
+                  <span className="max-w-32 truncate font-mono text-muted text-xs">
+                    {jobTarget(item)}
+                  </span>
+                </ToggleGroup.Item>
+              );
+            })}
+          </ToggleGroup.Root>
+        </ScrollArea>
         {job && <Badge level={jobLevel(job)[0]}>{jobLevel(job)[1]}</Badge>}
         {job && <Elapsed times={times[job.job_id]} />}
         {job?.status === "running" && (

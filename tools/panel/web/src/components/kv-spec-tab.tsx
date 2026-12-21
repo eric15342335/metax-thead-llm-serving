@@ -66,7 +66,7 @@ function Stats({ label, stats }: { label: string; stats: [name: string, value: s
             )}
             {name}
           </dt>
-          <dd className="font-medium font-mono text-[15px]">{value}</dd>
+          <dd className="font-medium font-mono text-base">{value}</dd>
         </div>
       ))}
     </dl>
@@ -74,7 +74,7 @@ function Stats({ label, stats }: { label: string; stats: [name: string, value: s
 }
 
 /** Tier, the two token counts, then free text that wraps instead of being cut. */
-const KV_CELL = ["whitespace-nowrap", "min-w-40", "", "", "min-w-72"];
+const KV_CELL = ["whitespace-nowrap", "min-w-32", "", "", "min-w-56"];
 
 function KvTable({ report }: { report: KvSpecReport }) {
   return (
@@ -105,7 +105,7 @@ function KvTable({ report }: { report: KvSpecReport }) {
                     TD,
                     "align-top",
                     isKvNumber(index + 1)
-                      ? cn(NUM, "font-mono")
+                      ? cn(NUM, "whitespace-normal font-mono")
                       : cn("whitespace-normal [overflow-wrap:anywhere]", KV_CELL[index + 1]),
                     index + 1 === 4 && "font-mono text-xs leading-5",
                   )}

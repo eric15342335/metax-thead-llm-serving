@@ -58,7 +58,7 @@ export default function TerminalView({ log, dark }: { log: JobLog; dark: boolean
       convertEol: true,
       screenReaderMode: true,
       scrollback: 5000,
-      fontSize: 12,
+      fontSize: 13,
       minimumContrastRatio: 4.5,
       fontFamily: '"JetBrains Mono Variable", "Cascadia Mono", Consolas, monospace',
     });

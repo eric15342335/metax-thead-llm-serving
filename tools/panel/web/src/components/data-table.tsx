@@ -10,7 +10,8 @@ import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { useState } from "react";
 import { cn } from "../lib/cn";
 
-export const TH = "whitespace-nowrap px-3 py-2 text-left font-semibold text-muted text-xs";
+// Headers wrap (balanced), so long metric names never force a sideways scroll.
+export const TH = "px-3 py-2 text-left align-bottom font-semibold text-balance text-muted text-xs";
 export const TD = "px-3 py-2.5 align-middle whitespace-nowrap";
 export const NUM = "text-right tabular-nums";
 
@@ -23,9 +24,12 @@ interface DataTableProps<Row> {
   /** Column ids that hold numbers: right aligned, tabular figures. */
   numeric: string[];
   empty: string;
+  /** The column that takes the leftover width and truncates, so the table never scrolls sideways. */
+  grow?: string;
 }
 
-export function DataTable<Row>({ label, columns, rows, numeric, empty }: DataTableProps<Row>) {
+export function DataTable<Row>(props: DataTableProps<Row>) {
+  const { label, columns, rows, numeric, empty, grow } = props;
   const [sorting, setSorting] = useState<SortingState>([]);
   const table = useReactTable({
     data: rows,
@@ -35,7 +39,7 @@ export function DataTable<Row>({ label, columns, rows, numeric, empty }: DataTab
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
   });
-  const align = (id: string) => numeric.includes(id) && NUM;
+  const align = (id: string) => cn(numeric.includes(id) && NUM, id === grow && "w-full");
   return (
     <div className="glass overflow-x-auto">
       <table aria-label={label} className="w-full border-collapse">
@@ -80,7 +84,11 @@ export function DataTable<Row>({ label, columns, rows, numeric, empty }: DataTab
               className="relative border-hairline border-b transition-colors last:border-0 hover:bg-accent-soft"
             >
               {row.getVisibleCells().map((cell) => (
-                <td key={cell.id} className={cn(TD, align(cell.column.id))}>
+                // max-w-0 lets the grow column's cells truncate; its header still sets the minimum.
+                <td
+                  key={cell.id}
+                  className={cn(TD, align(cell.column.id), cell.column.id === grow && "max-w-0")}
+                >
                   {flexRender(cell.column.columnDef.cell, cell.getContext())}
                 </td>
               ))}

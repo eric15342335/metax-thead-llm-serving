@@ -1,3 +1,4 @@
+import { cva } from "class-variance-authority";
 import type { NodeStatus } from "../lib/api";
 import { cn } from "../lib/cn";
 
@@ -17,13 +18,20 @@ const TEXTS = {
   unknown: "text-muted",
   info: "text-info",
 };
-const TAGS = {
-  ok: "border-ok-line bg-ok-soft text-ok",
-  warn: "border-warn-line bg-warn-soft text-warn",
-  err: "border-err-line bg-err-soft text-err",
-  unknown: "border-hairline-strong bg-subtle text-ink",
-  info: "border-info-line bg-info-soft text-info",
-};
+const pillVariants = cva(
+  "inline-flex h-6 items-center justify-center gap-1.5 whitespace-nowrap border px-2 font-medium font-mono text-xs leading-none",
+  {
+    variants: {
+      level: {
+        ok: "border-ok-line bg-ok-soft text-ok",
+        warn: "border-warn-line bg-warn-soft text-warn",
+        err: "border-err-line bg-err-soft text-err",
+        unknown: "border-hairline-strong bg-subtle text-ink",
+        info: "border-info-line bg-info-soft text-info",
+      },
+    },
+  },
+);
 
 /** Each level has its own shape, so status never depends on colour alone. */
 const SHAPES = {
@@ -88,17 +96,7 @@ export function Pill({
   children: string;
   className?: string;
 }) {
-  return (
-    <span
-      className={cn(
-        "inline-flex h-6 items-center justify-center gap-1.5 whitespace-nowrap border px-2 font-medium font-mono text-xs leading-none",
-        TAGS[level],
-        className,
-      )}
-    >
-      {children}
-    </span>
-  );
+  return <span className={cn(pillVariants({ level }), className)}>{children}</span>;
 }
 
 export function nodeLevel(status: NodeStatus | undefined): [level: Level, text: string] {

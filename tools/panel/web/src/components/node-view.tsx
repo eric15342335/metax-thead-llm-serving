@@ -1,7 +1,7 @@
-import * as Tabs from "@radix-ui/react-tabs";
 import { useQueryClient } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
 import * as m from "motion/react-m";
+import { Tabs } from "radix-ui";
 import { type ReactNode, useState } from "react";
 import type { NodeStatus, PanelNode } from "../lib/api";
 import { cn } from "../lib/cn";

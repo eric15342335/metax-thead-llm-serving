@@ -1,11 +1,11 @@
-import { Check, Copy } from "lucide-react";
+import { ArrowRight, Check, Copy } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { api, errorText, type PanelNode } from "../lib/api";
 import { copyText } from "../lib/clipboard";
 import type { Statuses } from "../lib/fleet";
 import { Button } from "./button";
-import { Field, Select } from "./fields";
+import { Checkbox, Field, Select } from "./fields";
 import { Badge, Pill } from "./status";
 
 interface PdRouterApplyResult {
@@ -26,6 +26,12 @@ export function roleBadge(
   if (role === "decode") return ["ok", "D"];
   if (role === "aggregated") return ["unknown", "Agg"];
   return ["unknown", "-"];
+}
+
+/** "node-1 (20001, 172.20.25.40)": the label, then the SSH port and the eth0 address. */
+function nodeName(node: PanelNode, statuses: Statuses) {
+  const ip = statuses[node.port]?.eth0_ip;
+  return `${node.label} (${node.port}${ip ? `, ${ip}` : ""})`;
 }
 
 export function PdRouterCard({
@@ -59,10 +65,9 @@ export function PdRouterCard({
   const copyTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
-    const first = prefillCandidates[0];
-    if (prefillPort === "" && first) {
-      setPrefillPort(first.port);
-    }
+    // A node that is no longer a prefill node cannot host the router, so fall back to the first.
+    if (prefillCandidates.some((node) => node.port === prefillPort)) return;
+    setPrefillPort(prefillCandidates[0]?.port ?? "");
   }, [prefillCandidates, prefillPort]);
 
   useEffect(() => {
@@ -154,69 +159,57 @@ export function PdRouterCard({
         </p>
       </div>
 
-      <div className="grid grid-cols-1 items-end gap-x-3 gap-y-4 lg:grid-cols-[minmax(14rem,18rem)_auto_minmax(0,1fr)_auto]">
-        <Field id="pd-prefill-select" label="Prefill node (P)">
+      <div className="flex flex-wrap items-end gap-x-3 gap-y-4">
+        <Field id="pd-prefill-select" label="Prefill node (P)" className="w-full sm:w-80">
           <Select
             id="pd-prefill-select"
-            className="w-full font-mono text-xs"
-            value={String(prefillPort)}
-            onChange={(e) => setPrefillPort(e.target.value ? Number(e.target.value) : "")}
-          >
-            <option value="">Select P node</option>
-            {nodes.map((node) => {
-              const st = statuses[node.port];
-              return (
-                <option key={node.port} value={node.port}>
-                  {node.label} ({node.port}){st?.eth0_ip ? ` · ${st.eth0_ip}` : ""}
-                </option>
-              );
-            })}
-          </Select>
+            className="w-full font-mono text-sm"
+            value={prefillPort === "" ? "" : String(prefillPort)}
+            onValueChange={(next) => setPrefillPort(Number(next))}
+            placeholder={
+              prefillCandidates.length ? "Select P node" : "No prefill (P) nodes detected"
+            }
+            // Only prefill nodes can host the router; D and Agg nodes are never offered here.
+            options={prefillCandidates.map((node) => ({
+              value: String(node.port),
+              label: nodeName(node, statuses),
+            }))}
+          />
         </Field>
 
         {/* The policy sits on the P to D link it governs. */}
-        <div className="grid justify-items-center gap-1">
+        <div className="flex h-9 items-center gap-2">
           <Pill level={policyChanged ? "warn" : "info"}>
             {`Policy: ${policy} (${decodeCountLabel})`}
           </Pill>
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 120 10"
-            className="hidden h-2.5 w-full min-w-28 lg:block"
-          >
-            <path d="M0 5H114" stroke="var(--hairline-strong)" strokeWidth="1.5" />
-            <path d="M112 1 119 5 112 9Z" fill="var(--hairline-strong)" />
-          </svg>
+          <ArrowRight aria-hidden="true" className="hidden size-5 text-muted lg:block" />
         </div>
 
-        <fieldset className="grid min-w-0 gap-1">
+        <fieldset className="grid min-w-0 flex-1 basis-64 gap-1">
           <legend className="mb-1 font-medium text-muted text-xs">Decode nodes (D)</legend>
           <div className="flex min-h-9 flex-wrap items-center gap-2">
             {decodeCandidates.length === 0 ? (
               <span className="text-muted">No active decode nodes detected</span>
             ) : (
               decodeCandidates.map((node) => {
-                const st = statuses[node.port];
-                const checked = selectedDecode.includes(node.port);
+                const id = `pd-decode-${node.port}`;
                 return (
-                  <label
+                  <span
                     key={node.port}
-                    className={
-                      checked
-                        ? "inline-flex h-9 cursor-pointer items-center gap-2 border border-accent-line bg-accent-soft px-2.5 font-mono text-ink text-xs transition-colors"
-                        : "inline-flex h-9 cursor-pointer items-center gap-2 border border-hairline-strong bg-field px-2.5 font-mono text-ink text-xs transition-colors hover:border-accent-line"
-                    }
+                    className="inline-flex h-9 items-center gap-2 border border-hairline-strong bg-field px-2.5 transition-colors hover:border-accent-line has-data-[state=checked]:border-accent-line has-data-[state=checked]:bg-accent-soft"
                   >
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() => toggleDecode(node.port)}
+                    <Checkbox
+                      id={id}
+                      checked={selectedDecode.includes(node.port)}
+                      onCheckedChange={() => toggleDecode(node.port)}
                     />
-                    <span>
-                      {node.label} ({node.port}
-                      {st?.eth0_ip ? ` · ${st.eth0_ip}` : ""})
-                    </span>
-                  </label>
+                    <label
+                      htmlFor={id}
+                      className="cursor-pointer whitespace-nowrap font-mono text-ink text-sm"
+                    >
+                      {nodeName(node, statuses)}
+                    </label>
+                  </span>
                 );
               })
             )}
@@ -225,6 +218,7 @@ export function PdRouterCard({
 
         <Button
           tone="primary"
+          className="ml-auto"
           disabled={applying || prefillPort === "" || selectedDecode.length === 0}
           onClick={() => void apply()}
         >
@@ -235,8 +229,11 @@ export function PdRouterCard({
       {policyChanged || aggCount > 0 ? (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted">
           {policyChanged ? (
-            <span className="font-mono text-warn text-xs">
-              {`Policy change: ${activePolicy} -> ${policy}`}
+            <span className="inline-flex items-center gap-1.5 font-mono text-warn text-xs">
+              {`Policy change: ${activePolicy}`}
+              <ArrowRight aria-hidden="true" className="size-3.5" />
+              <span className="sr-only">to</span>
+              {policy}
             </span>
           ) : null}
           {aggCount > 0 ? (
@@ -270,7 +267,7 @@ export function PdRouterCard({
             </span>
             <Button
               tone="ghost"
-              className="h-8 px-2 text-xs"
+              size="sm"
               aria-label={copied ? "Snippet copied" : "Copy snippet"}
               onClick={() => void copySnippet()}
             >

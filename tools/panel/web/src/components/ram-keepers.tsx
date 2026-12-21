@@ -87,6 +87,12 @@ function Keeper({ port, keeper, inUse }: { port: number; keeper: RamKeeper; inUs
       <ConfirmButton
         tone="danger"
         disabled={busy}
+        title={`Stop RAM keeper ${keeper.name} (PID ${keeper.pid})?`}
+        description={
+          inUse
+            ? "The running server was started from this checkpoint. Stopping its keeper frees the RAM copy; the other keepers keep running."
+            : "This frees its RAM copy of the checkpoint. The other keepers keep running."
+        }
         confirmLabel={`Confirm stop PID ${keeper.pid}`}
         onConfirm={() => void stop()}
       >

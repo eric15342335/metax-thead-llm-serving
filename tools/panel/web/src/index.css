@@ -77,7 +77,6 @@
   --tier-3: var(--cyan-7);
   --tier-miss: var(--slate-8);
   --line: var(--cyan-11);
-  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%2360646c' stroke-width='1.5'/%3E%3C/svg%3E");
 }
 
 .dark {
@@ -125,7 +124,6 @@
   --tier-3: var(--cyan-7);
   --tier-miss: var(--slate-9);
   --line: var(--cyan-11);
-  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%23b0b4ba' stroke-width='1.5'/%3E%3C/svg%3E");
 }
 
 @theme inline {
@@ -201,6 +199,25 @@
     height: 100%;
   }
 
+  /* Every size is in rem, so the text-size choice scales type, controls and spacing together. */
+  html {
+    font-size: 112.5%;
+  }
+
+  html[data-scale="compact"] {
+    font-size: 100%;
+  }
+
+  html[data-scale="large"] {
+    font-size: 125%;
+  }
+
+  /* Radix lays the viewport out as a table, which lets long names widen it instead of wrapping. */
+  [data-radix-scroll-area-viewport] > div {
+    /* biome-ignore lint/complexity/noImportantStyles: overrides Radix's inline display: table. */
+    display: block !important;
+  }
+
   body {
     background-color: var(--canvas);
     /* Directional washes over a fine 16px grid with a 128px major grid, so the glass has something to blur. */
@@ -221,16 +238,14 @@
     background-attachment: fixed;
     color: var(--ink);
     font-family: var(--font-sans);
-    font-size: 13px;
-    line-height: 1.5;
+    font-size: 0.8333rem; /* 15px at Default, about the old 13px at Compact */
+    line-height: 1.55;
     font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
   }
 
   button:not(:disabled),
-  select,
-  summary,
-  input[type="checkbox"] {
+  summary {
     cursor: pointer;
   }
 
@@ -252,49 +267,6 @@
 
   ::selection {
     background: var(--iris-a6);
-  }
-
-  select {
-    appearance: none;
-    background-image: var(--chevron);
-    background-repeat: no-repeat;
-    background-position: right 10px center;
-    background-size: 12px 12px;
-  }
-
-  select option {
-    background: var(--surface);
-    color: var(--ink);
-  }
-
-  input[type="checkbox"] {
-    appearance: none;
-    display: inline-grid;
-    place-content: center;
-    flex: none;
-    width: 16px;
-    height: 16px;
-    margin: 0;
-    border: 1px solid var(--hairline-strong);
-    background: var(--field);
-  }
-
-  input[type="checkbox"]::before {
-    content: "";
-    width: 10px;
-    height: 10px;
-    transform: scale(0);
-    background: var(--on-accent);
-    clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
-  }
-
-  input[type="checkbox"]:checked {
-    border-color: var(--accent);
-    background: var(--accent);
-  }
-
-  input[type="checkbox"]:checked::before {
-    transform: scale(1);
   }
 
   mark {

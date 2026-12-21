@@ -1,3 +1,4 @@
+import { Tooltip } from "radix-ui";
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { Toaster } from "sonner";
 import { FleetView } from "./components/fleet-view";
@@ -17,7 +18,9 @@ const CommandPalette = lazy(() => import("./components/command-palette"));
 export function App() {
   return (
     <JobsProvider>
-      <Panel />
+      <Tooltip.Provider delayDuration={300}>
+        <Panel />
+      </Tooltip.Provider>
     </JobsProvider>
   );
 }

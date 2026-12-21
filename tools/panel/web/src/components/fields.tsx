@@ -1,3 +1,9 @@
+import { Check, ChevronDown, ChevronUp } from "lucide-react";
+import {
+  Checkbox as CheckboxPrimitive,
+  Select as SelectPrimitive,
+  Switch as SwitchPrimitive,
+} from "radix-ui";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../lib/cn";
 
@@ -27,8 +33,109 @@ export function Input({ className, ...props }: ComponentProps<"input">) {
   return <input className={cn(CONTROL, className)} {...props} />;
 }
 
-export function Select({ className, ...props }: ComponentProps<"select">) {
-  return <select className={cn(CONTROL, "pr-8", className)} {...props} />;
+export interface Option {
+  value: string;
+  label: ReactNode;
+}
+
+interface SelectProps {
+  id: string;
+  options: Option[];
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  /** Shown when nothing is chosen, and on its own (disabled) when there are no options. */
+  placeholder?: string;
+  name?: string;
+  required?: boolean;
+  disabled?: boolean;
+  className?: string;
+}
+
+export function Select({ id, options, placeholder, className, disabled, ...props }: SelectProps) {
+  return (
+    <SelectPrimitive.Root disabled={disabled || options.length === 0} {...props}>
+      <SelectPrimitive.Trigger
+        id={id}
+        className={cn(
+          CONTROL,
+          "inline-flex min-w-0 items-center justify-between gap-2 text-left disabled:cursor-not-allowed disabled:text-muted data-placeholder:text-muted",
+          className,
+        )}
+      >
+        <span className="min-w-0 truncate">
+          <SelectPrimitive.Value placeholder={placeholder} />
+        </span>
+        <SelectPrimitive.Icon>
+          <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted" />
+        </SelectPrimitive.Icon>
+      </SelectPrimitive.Trigger>
+      <SelectPrimitive.Portal>
+        <SelectPrimitive.Content
+          position="popper"
+          sideOffset={4}
+          className="glass-strong z-50 max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) overflow-hidden"
+        >
+          <SelectPrimitive.ScrollUpButton className="flex h-7 items-center justify-center text-muted">
+            <ChevronUp aria-hidden="true" className="size-4" />
+          </SelectPrimitive.ScrollUpButton>
+          <SelectPrimitive.Viewport className="p-1">
+            {options.map((option) => (
+              <SelectPrimitive.Item
+                key={option.value}
+                value={option.value}
+                className="relative flex min-h-9 cursor-pointer select-none items-center gap-2 py-1.5 pr-3 pl-8 text-ink outline-none data-disabled:cursor-not-allowed data-highlighted:bg-accent-soft data-[state=checked]:font-semibold data-disabled:text-muted"
+              >
+                <SelectPrimitive.ItemIndicator className="absolute left-2 inline-flex">
+                  <Check aria-hidden="true" className="size-4 text-accent-ink" />
+                </SelectPrimitive.ItemIndicator>
+                <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
+              </SelectPrimitive.Item>
+            ))}
+          </SelectPrimitive.Viewport>
+          <SelectPrimitive.ScrollDownButton className="flex h-7 items-center justify-center text-muted">
+            <ChevronDown aria-hidden="true" className="size-4" />
+          </SelectPrimitive.ScrollDownButton>
+        </SelectPrimitive.Content>
+      </SelectPrimitive.Portal>
+    </SelectPrimitive.Root>
+  );
+}
+
+const BOX =
+  "grid size-[1.125rem] shrink-0 place-content-center border border-hairline-strong bg-field text-on-accent transition-colors hover:border-accent-line data-[state=checked]:border-accent data-[state=checked]:bg-accent";
+
+export function Checkbox({ className, ...props }: ComponentProps<typeof CheckboxPrimitive.Root>) {
+  return (
+    <CheckboxPrimitive.Root className={cn(BOX, className)} {...props}>
+      <CheckboxPrimitive.Indicator>
+        <Check aria-hidden="true" strokeWidth={3} className="size-3.5" />
+      </CheckboxPrimitive.Indicator>
+    </CheckboxPrimitive.Root>
+  );
+}
+
+interface SwitchProps extends ComponentProps<typeof SwitchPrimitive.Root> {
+  id: string;
+  label: ReactNode;
+}
+
+/** A labelled on/off switch; the whole label is the click target. */
+export function Switch({ id, label, className, ...props }: SwitchProps) {
+  return (
+    <span className={cn("inline-flex h-9 items-center gap-2", className)}>
+      <SwitchPrimitive.Root
+        id={id}
+        className="group inline-flex h-5 w-9 shrink-0 items-center border border-hairline-strong bg-subtle p-px transition-colors data-[state=checked]:border-accent data-[state=checked]:bg-accent"
+        {...props}
+      >
+        <SwitchPrimitive.Thumb className="block size-4 bg-muted transition-transform duration-150 data-[state=checked]:translate-x-4 data-[state=checked]:bg-on-accent" />
+      </SwitchPrimitive.Root>
+      <label htmlFor={id} className="inline-flex cursor-pointer items-center gap-1.5 font-medium">
+        {label}
+      </label>
+    </span>
+  );
 }
 
 export function PortInput(props: ComponentProps<"input">) {
@@ -45,8 +152,8 @@ export function PortInput(props: ComponentProps<"input">) {
   );
 }
 
-export function ProfileOptions({ profiles }: { profiles: string[] }) {
-  return profiles.map((profile) => <option key={profile}>{profile}</option>);
+export function profileOptions(profiles: string[]): Option[] {
+  return profiles.map((profile) => ({ value: profile, label: profile }));
 }
 
 interface OutputTextProps {

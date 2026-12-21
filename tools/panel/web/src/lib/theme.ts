@@ -30,3 +30,22 @@ export function useTheme() {
 
   return { theme, dark, setTheme };
 }
+
+export const SCALES = ["compact", "default", "large"] as const;
+export type Scale = (typeof SCALES)[number];
+
+const SCALE_KEY = "panel-scale";
+
+/** The text size: index.css scales the root font size, and every size in the panel is in rem. */
+export function useScale() {
+  const [scale, setScale] = useState<Scale>(
+    () => SCALES.find((item) => item === localStorage.getItem(SCALE_KEY)) ?? "default",
+  );
+
+  useEffect(() => {
+    localStorage.setItem(SCALE_KEY, scale);
+    document.documentElement.dataset.scale = scale;
+  }, [scale]);
+
+  return { scale, setScale };
+}

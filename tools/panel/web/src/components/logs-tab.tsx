@@ -9,6 +9,7 @@ import {
   WrapText,
   X,
 } from "lucide-react";
+import { Separator, ToggleGroup } from "radix-ui";
 import { type ReactNode, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { api, type LogTail } from "../lib/api";
 import { copyText } from "../lib/clipboard";
@@ -26,12 +27,13 @@ import {
 } from "../lib/log-lines";
 import { ActionButton } from "./action-button";
 import { Button } from "./button";
-import { Field, Input, Select } from "./fields";
+import { Field, Input, Select, Switch } from "./fields";
 import { Notice } from "./status";
 
-const LINE_COUNTS = [150, 500, 1000, 2000];
+// The panel server clamps a tail to 1000 lines, so a larger choice would be a lie.
+const LINE_OPTIONS = [150, 500, 1000].map((lines) => ({ value: String(lines), label: lines }));
 const FOLLOW_MS = 5000;
-const ROW_PX = 22;
+const ROW_PX = 24;
 
 const GUTTER: Record<string, string> = {
   ERR: "bg-err-mark",
@@ -43,43 +45,15 @@ const GUTTER: Record<string, string> = {
   HTTP: "bg-(--slate-a7)",
 };
 
+const ALL = "all";
+const DIVIDER = "h-6 w-px bg-hairline-strong";
+const CHIP =
+  "group inline-flex h-8 items-center gap-2 border border-hairline-strong bg-field px-2.5 font-medium text-ink transition-colors hover:border-accent-line hover:bg-accent-soft data-[state=on]:border-accent data-[state=on]:bg-accent data-[state=on]:text-on-accent";
+
 const ROW_TINT: Record<string, string> = {
   ERR: "bg-err-soft",
   WRN: "bg-warn-soft",
 };
-
-/** A pressed-state switch that reads as one: square box, ticked when on. */
-function Toggle({
-  pressed,
-  onChange,
-  icon,
-  children,
-}: {
-  pressed: boolean;
-  onChange: (pressed: boolean) => void;
-  icon: ReactNode;
-  children: string;
-}) {
-  return (
-    <Button
-      aria-pressed={pressed}
-      onClick={() => onChange(!pressed)}
-      className={cn(pressed && "border-accent-line bg-accent-soft text-ink")}
-    >
-      <span
-        aria-hidden="true"
-        className={cn(
-          "grid size-3.5 place-content-center border",
-          pressed ? "border-accent bg-accent" : "border-hairline-strong",
-        )}
-      >
-        {pressed && <span className="size-1.5 bg-on-accent" />}
-      </span>
-      {icon}
-      {children}
-    </Button>
-  );
-}
 
 function Highlight({ text, needle }: { text: string; needle: string }) {
   if (!needle) return text;
@@ -149,14 +123,6 @@ export function LogsTab({ port, profile }: { port: number; profile: string }) {
     if (wrap !== undefined) virtual.measure();
   }, [wrap, virtual]);
 
-  function toggle(id: Category) {
-    setCategories((old) => {
-      const next = new Set(old);
-      if (!next.delete(id)) next.add(id);
-      return next;
-    });
-  }
-
   const summary = deferredSearch
     ? `${fmtNum(shown.length)} of ${fmtNum(lines.length)} lines, ${fmtNum(matches)} matches`
     : `${fmtNum(shown.length)} of ${fmtNum(lines.length)} lines`;
@@ -199,28 +165,12 @@ export function LogsTab({ port, profile }: { port: number; profile: string }) {
             <Field id="line-count" label="Lines" className="flex items-center gap-2">
               <Select
                 id="line-count"
-                value={count}
-                onChange={(event) => setCount(Number(event.target.value))}
-              >
-                {LINE_COUNTS.map((lines) => (
-                  <option key={lines}>{lines}</option>
-                ))}
-              </Select>
+                className="w-24 font-mono"
+                value={String(count)}
+                onValueChange={(next) => setCount(Number(next))}
+                options={LINE_OPTIONS}
+              />
             </Field>
-            <Toggle
-              pressed={wrap}
-              onChange={setWrap}
-              icon={<WrapText aria-hidden="true" className="size-4" />}
-            >
-              Wrap
-            </Toggle>
-            <Toggle
-              pressed={follow}
-              onChange={setFollow}
-              icon={<ArrowDownToLine aria-hidden="true" className="size-4" />}
-            >
-              Follow tail
-            </Toggle>
             <Button disabled={tail.isFetching} onClick={() => void tail.refetch()}>
               <RefreshCw
                 aria-hidden="true"
@@ -241,31 +191,73 @@ export function LogsTab({ port, profile }: { port: number; profile: string }) {
               Copy filtered
             </Button>
           </div>
-          <fieldset className="flex flex-wrap items-center gap-1.5">
-            <legend className="sr-only">Categories</legend>
-            <Chip pressed={categories.size === 0} onClick={() => setCategories(new Set())}>
-              All
-            </Chip>
-            {CATEGORIES.map(({ id, label }) => (
-              <Chip
-                key={id}
-                pressed={categories.has(id)}
-                count={counts[id]}
-                tone={id === "problem" && counts[id] > 0 ? "err" : undefined}
-                onClick={() => toggle(id)}
-              >
-                {label}
-              </Chip>
-            ))}
-            <span aria-hidden="true" className="mx-1 h-6 w-px bg-hairline-strong" />
-            <Toggle
-              pressed={hideNoise}
-              onChange={setHideNoise}
-              icon={<EyeOff aria-hidden="true" className="size-4" />}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <ToggleGroup.Root
+              type="multiple"
+              aria-label="Categories"
+              // "All" is pressed exactly when no category is, and pressing it clears the others.
+              value={categories.size ? [...categories] : [ALL]}
+              onValueChange={(next) => {
+                const picked = next.filter((id): id is Category => id !== ALL);
+                setCategories(new Set(next.includes(ALL) && categories.size ? [] : picked));
+              }}
+              className="flex flex-wrap items-center gap-1.5"
             >
-              {`Hide noise (${fmtNum(noise)})`}
-            </Toggle>
-          </fieldset>
+              <ToggleGroup.Item value={ALL} className={CHIP}>
+                All
+              </ToggleGroup.Item>
+              {CATEGORIES.map(({ id, label }) => (
+                <ToggleGroup.Item key={id} value={id} className={CHIP}>
+                  {label}
+                  <span
+                    className={cn(
+                      "font-mono text-xs group-data-[state=on]:text-on-accent",
+                      id === "problem" && counts[id] > 0 ? "text-err" : "text-muted",
+                    )}
+                  >
+                    {fmtNum(counts[id])}
+                  </span>
+                </ToggleGroup.Item>
+              ))}
+            </ToggleGroup.Root>
+            {/* The view switches stay together, right-aligned, wherever the chips wrap. */}
+            <div className="ml-auto flex items-center gap-3">
+              <Switch
+                id="log-hide-noise"
+                checked={hideNoise}
+                onCheckedChange={setHideNoise}
+                label={
+                  <>
+                    <EyeOff aria-hidden="true" className="size-4 text-muted" />
+                    {`Hide noise (${fmtNum(noise)})`}
+                  </>
+                }
+              />
+              <Separator.Root decorative orientation="vertical" className={DIVIDER} />
+              <Switch
+                id="log-wrap"
+                checked={wrap}
+                onCheckedChange={setWrap}
+                label={
+                  <>
+                    <WrapText aria-hidden="true" className="size-4 text-muted" />
+                    Wrap
+                  </>
+                }
+              />
+              <Switch
+                id="log-follow"
+                checked={follow}
+                onCheckedChange={setFollow}
+                label={
+                  <>
+                    <ArrowDownToLine aria-hidden="true" className="size-4 text-muted" />
+                    Follow tail
+                  </>
+                }
+              />
+            </div>
+          </div>
         </div>
         <div
           ref={scroller}
@@ -273,7 +265,7 @@ export function LogsTab({ port, profile }: { port: number; profile: string }) {
           aria-label="Server log tail"
           // role=log is polite by default; re-reading hundreds of lines on every poll is noise.
           aria-live="off"
-          className="relative min-h-0 flex-1 overflow-auto bg-field font-mono text-xs leading-[22px]"
+          className="relative min-h-0 flex-1 overflow-auto bg-field font-mono text-xs leading-6"
         >
           {tail.isPending && <p className="p-4 text-muted">Reading the newest sglang log</p>}
           {data && !shown.length && (
@@ -332,46 +324,6 @@ export function LogsTab({ port, profile }: { port: number; profile: string }) {
   );
 }
 
-function Chip({
-  pressed,
-  count,
-  tone,
-  onClick,
-  children,
-}: {
-  pressed: boolean;
-  count?: number;
-  tone?: "err";
-  onClick: () => void;
-  children: string;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={pressed}
-      onClick={onClick}
-      className={cn(
-        "inline-flex h-8 items-center gap-2 border px-2.5 font-medium text-[13px] transition-colors",
-        pressed
-          ? "border-accent bg-accent text-on-accent"
-          : "border-hairline-strong bg-field text-ink hover:border-accent-line hover:bg-accent-soft",
-      )}
-    >
-      {children}
-      {count !== undefined && (
-        <span
-          className={cn(
-            "font-mono text-xs",
-            !pressed && (tone === "err" ? "text-err" : "text-muted"),
-          )}
-        >
-          {fmtNum(count)}
-        </span>
-      )}
-    </button>
-  );
-}
-
 function LineDetail({ line, onClose }: { line: LogLine; onClose: () => void }) {
   const json = lineJson(line.text);
   return (
@@ -388,16 +340,11 @@ function LineDetail({ line, onClose }: { line: LogLine; onClose: () => void }) {
               .join(", ") || "Uncategorised"}
           </span>
         </h3>
-        <Button className="h-8" onClick={() => void copyText(line.text, `line ${line.number}`)}>
+        <Button size="sm" onClick={() => void copyText(line.text, `line ${line.number}`)}>
           <ClipboardCopy aria-hidden="true" className="size-4" />
           Copy line
         </Button>
-        <Button
-          tone="ghost"
-          className="size-8 px-0"
-          aria-label="Close line detail"
-          onClick={onClose}
-        >
+        <Button tone="ghost" size="icon-sm" aria-label="Close line detail" onClick={onClose}>
           <X aria-hidden="true" className="size-4" />
         </Button>
       </div>

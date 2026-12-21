@@ -31,12 +31,13 @@ const PANEL: CSSProperties = {
   borderRadius: 0,
   boxShadow: "inset 0 1px 0 var(--specular), 0 16px 40px -20px var(--shadow)",
   color: "var(--ink)",
-  fontSize: 12,
+  fontSize: "0.8125rem",
   fontVariantNumeric: "tabular-nums",
   padding: "8px 10px",
 };
 
-const TICK = { fill: "var(--muted)", fontSize: 12 };
+// In rem, so the axes follow the panel's text size.
+const TICK = { fill: "var(--muted)", fontSize: "0.75rem" };
 
 /** One stacked bar; the values listed under it are its legend and its table view. */
 export function PrefillChart({ tokens }: { tokens: Tokens }) {
@@ -156,8 +157,8 @@ function SpecLine({ title, points, dataKey, decimals, axis, floor }: SpecLinePro
       <figcaption className="mb-3 grid gap-0.5">
         <span className="font-semibold">{title}</span>
         <span className="text-muted text-xs">
-          Batch size 1 to {max} on a log scale · filled square: CUDA graph · hollow: none · gap: not
-          measured
+          Batch size 1 to {max} on a log scale. Filled square: CUDA graph. Hollow: none. Gap: not
+          measured.
         </span>
       </figcaption>
       <ResponsiveContainer width="100%" height={220}>
@@ -191,7 +192,7 @@ function SpecLine({ title, points, dataKey, decimals, axis, floor }: SpecLinePro
                 value: `CUDA graph max ${graphMax}`,
                 position: "insideTopRight",
                 fill: "var(--muted)",
-                fontSize: 12,
+                fontSize: "0.75rem",
               }}
             />
           )}

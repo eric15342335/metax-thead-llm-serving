@@ -1,11 +1,11 @@
 import { Command } from "cmdk";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { ACTION_GROUPS, ACTIONS, type ActionId, actionLabel, nodePayload } from "../lib/actions";
 import type { PanelNode } from "../lib/api";
 import { useJobs } from "../lib/jobs";
 import { TABS, type TabId } from "../lib/tabs";
 import { THEMES, type Theme } from "../lib/theme";
-import { CONFIRM_MS } from "./button";
+import { ConfirmDialog } from "./button";
 import { Modal } from "./modal";
 
 interface CommandPaletteProps {
@@ -21,12 +21,8 @@ interface CommandPaletteProps {
 export default function CommandPalette(props: CommandPaletteProps) {
   const { nodes, selected, profile, onSelect, onDeploy, setTheme, onClose } = props;
   const { start } = useJobs();
-  const [armed, setArmed] = useState<ActionId | null>(null);
-  useEffect(() => {
-    if (!armed) return;
-    const timer = setTimeout(() => setArmed(null), CONFIRM_MS);
-    return () => clearTimeout(timer);
-  }, [armed]);
+  // A disruptive action waits here for the confirm dialog.
+  const [pending, setPending] = useState<ActionId | null>(null);
 
   const then = (run: () => void) => () => {
     onClose();
@@ -34,8 +30,8 @@ export default function CommandPalette(props: CommandPaletteProps) {
   };
 
   function runAction(action: ActionId, port: number) {
-    if (ACTIONS[action].confirm && armed !== action) {
-      setArmed(action);
+    if (ACTIONS[action].confirm && pending !== action) {
+      setPending(action);
       return;
     }
     onClose();
@@ -52,7 +48,7 @@ export default function CommandPalette(props: CommandPaletteProps) {
       <Command label="Command palette">
         <Command.Input
           placeholder="Find a node, tab or action"
-          className="h-12 w-full border-hairline-strong border-b bg-transparent px-4 text-[15px] outline-none placeholder:text-muted"
+          className="h-12 w-full border-hairline-strong border-b bg-transparent px-4 text-base outline-none placeholder:text-muted"
         />
         <Command.List label="Results" className="max-h-[50vh] overflow-y-auto p-2">
           <Command.Empty className="px-2 py-6 text-center text-muted">
@@ -85,13 +81,7 @@ export default function CommandPalette(props: CommandPaletteProps) {
                   value={`action ${actionLabel(action)}`}
                   onSelect={() => runAction(action, selected.port)}
                 >
-                  {armed === action ? (
-                    <span className="font-medium text-err">
-                      {ACTIONS[action].confirm}: select again
-                    </span>
-                  ) : (
-                    actionLabel(action)
-                  )}
+                  {actionLabel(action)}
                 </Item>
               ))}
             </Group>
@@ -108,6 +98,16 @@ export default function CommandPalette(props: CommandPaletteProps) {
           </Group>
         </Command.List>
       </Command>
+      {selected && pending && (
+        <ConfirmDialog
+          open
+          onOpenChange={(open) => open || setPending(null)}
+          title={`${actionLabel(pending)} on port ${selected.port}?`}
+          description={`${ACTIONS[pending].hint}.`}
+          confirmLabel={ACTIONS[pending].confirm ?? "Confirm"}
+          onConfirm={() => runAction(pending, selected.port)}
+        />
+      )}
     </Modal>
   );
 }

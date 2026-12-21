@@ -1,5 +1,5 @@
-import * as Dialog from "@radix-ui/react-dialog";
 import * as m from "motion/react-m";
+import { Dialog } from "radix-ui";
 import type { ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { Motion } from "./motion";

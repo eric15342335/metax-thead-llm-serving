@@ -7,7 +7,9 @@ import type { Statuses } from "../lib/fleet";
 import { Button } from "./button";
 import { Input, PortInput, readNodeForm } from "./fields";
 import { roleBadge } from "./pd-router-card";
+import { ScrollArea } from "./scroll-area";
 import { Dot, nodeLevel, requestText } from "./status";
+import { Tip } from "./tooltip";
 
 interface NodeRailProps {
   nodes: PanelNode[];
@@ -39,76 +41,84 @@ export function NodeRail(props: NodeRailProps) {
     <nav
       aria-label="Nodes"
       className={cn(
-        "glass max-h-1/2 w-full shrink-0 flex-col gap-2 overflow-y-auto border-x-0 border-t-0 p-2 md:flex md:max-h-none md:w-64 md:border-r md:border-b-0",
+        "glass max-h-1/2 w-full shrink-0 flex-col border-x-0 border-t-0 md:flex md:max-h-none md:w-56 md:border-r md:border-b-0",
         open ? "flex" : "hidden",
       )}
     >
-      <button
-        type="button"
-        aria-current={selected === null ? "page" : undefined}
-        onClick={() => onSelect(null)}
-        className={cn(
-          ITEM,
-          "flex-none items-center border border-transparent hover:bg-subtle",
-          selected === null && "border-accent-line bg-accent-soft font-semibold",
-        )}
+      <ScrollArea
+        className="min-h-0 flex-1"
+        viewportClassName="[&>div]:grid [&>div]:gap-2 [&>div]:p-2"
       >
-        <LayoutGrid aria-hidden="true" className="size-4 text-muted" />
-        Fleet overview
-        <span className="ml-auto font-mono text-muted text-xs">{nodes.length}</span>
-      </button>
-      <h2 className="px-2.5 pt-1 font-semibold text-muted text-xs">Nodes</h2>
-      <ul className="flex flex-col">
-        {nodes.map((node) => {
-          const status = statuses[node.port];
-          const [level, text] = nodeLevel(status);
-          const [, role] = roleBadge(status?.pd_role);
-          const active = selected === node.port;
-          return (
-            <li
-              key={node.port}
-              className={cn(
-                "group relative flex items-start border-l-2 border-transparent transition-colors hover:bg-subtle",
-                active && "border-l-accent bg-accent-soft",
-              )}
-            >
-              <button
-                type="button"
-                aria-current={active ? "page" : undefined}
-                onClick={() => onSelect(node.port)}
-                title={node.label}
-                className={ITEM}
+        <button
+          type="button"
+          aria-current={selected === null ? "page" : undefined}
+          onClick={() => onSelect(null)}
+          className={cn(
+            ITEM,
+            "flex-none items-center border border-transparent hover:bg-subtle",
+            selected === null && "border-accent-line bg-accent-soft font-semibold",
+          )}
+        >
+          <LayoutGrid aria-hidden="true" className="size-4 text-muted" />
+          Fleet overview
+          <span className="ml-auto font-mono text-muted text-xs">{nodes.length}</span>
+        </button>
+        <h2 className="px-2.5 pt-1 font-semibold text-muted text-xs">Nodes</h2>
+        <ul className="flex flex-col">
+          {nodes.map((node) => {
+            const status = statuses[node.port];
+            const [level, text] = nodeLevel(status);
+            const [, role] = roleBadge(status?.pd_role);
+            const active = selected === node.port;
+            return (
+              <li
+                key={node.port}
+                className={cn(
+                  "group relative flex items-start border-l-2 border-transparent transition-colors hover:bg-subtle",
+                  active && "border-l-accent bg-accent-soft",
+                )}
               >
-                <Dot level={level} className="mt-1" />
-                <span className="min-w-0 flex-1 leading-snug">
-                  {/* Long labels wrap instead of being cut, so every name stays readable. */}
-                  <span className={cn("block [overflow-wrap:anywhere]", active && "font-semibold")}>
-                    {node.label}
+                <button
+                  type="button"
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => onSelect(node.port)}
+                  className={ITEM}
+                >
+                  <Dot level={level} className="mt-1" />
+                  <span className="min-w-0 flex-1 leading-snug">
+                    {/* Long labels wrap instead of being cut, so every name stays readable. */}
+                    <span
+                      className={cn("block [overflow-wrap:anywhere]", active && "font-semibold")}
+                    >
+                      {node.label}
+                    </span>
+                    <span className="mt-0.5 flex items-center gap-2 font-mono text-muted text-xs">
+                      {node.port}
+                      {role !== "-" && (
+                        <span className="border border-hairline-strong px-1 text-ink">{role}</span>
+                      )}
+                    </span>
                   </span>
-                  <span className="mt-0.5 flex items-center gap-2 font-mono text-muted text-xs">
-                    {node.port}
-                    {role !== "-" && (
-                      <span className="border border-hairline-strong px-1 text-ink">{role}</span>
-                    )}
-                  </span>
-                </span>
-                <span className="sr-only">{text}, requests running and queued</span>
-                <span className="mt-0.5 font-mono text-muted text-xs">{requestText(status)}</span>
-              </button>
-              <Button
-                tone="ghost"
-                className="mt-1 mr-1 size-8 px-0 text-muted hover:border-err-line hover:bg-err-soft hover:text-err"
-                aria-label={`Remove ${node.label}`}
-                title={`Remove ${node.label}`}
-                onClick={() => void remove(node)}
-              >
-                <X aria-hidden="true" className="size-4" />
-              </Button>
-            </li>
-          );
-        })}
-      </ul>
-      <AddNode addNode={addNode} />
+                  <span className="sr-only">{text}, requests running and queued</span>
+                  <span className="mt-0.5 font-mono text-muted text-xs">{requestText(status)}</span>
+                </button>
+                <Tip content={`Remove ${node.label} from the panel`}>
+                  <Button
+                    tone="ghost"
+                    size="icon-sm"
+                    className="mt-1 mr-1 text-muted hover:border-err-line hover:bg-err-soft hover:text-err"
+                    aria-label={`Remove ${node.label}`}
+                    onClick={() => void remove(node)}
+                  >
+                    <X aria-hidden="true" className="size-4" />
+                  </Button>
+                </Tip>
+              </li>
+            );
+          })}
+        </ul>
+        <AddNode addNode={addNode} />
+      </ScrollArea>
     </nav>
   );
 }

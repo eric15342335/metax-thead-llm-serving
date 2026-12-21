@@ -102,9 +102,7 @@ export function OverviewTab({ port, status, profile }: OverviewTabProps) {
           {metricsOf(status).map(({ label, value, note, percent }) => (
             <div key={label} className="grid min-w-0 content-start gap-1 bg-glass-strong px-4 py-3">
               <dt className="text-muted text-xs">{label}</dt>
-              <dd className="font-medium font-mono text-[15px] [overflow-wrap:anywhere]">
-                {value}
-              </dd>
+              <dd className="font-medium font-mono text-base [overflow-wrap:anywhere]">{value}</dd>
               {percent !== undefined && (
                 <dd className="my-0.5">
                   <Meter percent={percent} />
