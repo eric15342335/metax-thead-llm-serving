@@ -150,7 +150,10 @@ function AddNode({ addNode }: Pick<NodeRailProps, "addNode">) {
       </Button>
     );
   return (
-    <form onSubmit={submit} className="grid gap-2 border border-hairline-strong bg-field p-2">
+    <form
+      onSubmit={submit}
+      className="grid min-w-0 gap-2 border border-hairline-strong bg-field p-2"
+    >
       <PortInput aria-label="SSH port" placeholder="Port" ref={(input) => input?.focus()} />
       <Input name="label" aria-label="Label" maxLength={64} placeholder="Label (optional)" />
       <div className="flex gap-2">

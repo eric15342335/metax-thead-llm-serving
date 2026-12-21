@@ -30,7 +30,7 @@ export function Field({ id, label, className, children }: FieldProps) {
 }
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
-  return <input className={cn(CONTROL, className)} {...props} />;
+  return <input className={cn(CONTROL, "w-full min-w-0", className)} {...props} />;
 }
 
 export interface Option {
