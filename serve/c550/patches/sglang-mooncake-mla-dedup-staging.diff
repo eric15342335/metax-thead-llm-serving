@@ -1,13 +1,20 @@
-Add opt-in 1x MLA main-KV send with contiguous GPU staging and /dev/shm
-fan-out for Mooncake TCP PD (SGLANG_MOONCAKE_MLA_DEDUP_STAGING=1).
+Add opt-in 1x MLA main-KV send with direct TCP to /dev/shm (DIRECT_TCP=1 default)
+or contiguous GPU staging fallback for Mooncake TCP PD
+(SGLANG_MOONCAKE_MLA_DEDUP_STAGING=1).
 
 sglang-version: 1.0.0
 
 Adapted from sgl-project/sglang PR #37950 (1-rank MLA pull + decode-side
 relay) and PR #35036 (contiguous staging for fragmented KV transfers).
-Uses pure /dev/shm host tmpfs + per-rank H2D/D2H copies (no CUDA IPC, no
-NCCL collectives in transfer_worker) with a multi-slot refcounted ring
-(7 consumer acks). Leaves SWA_RING, DSV4_REQUEST_STATE, and aux per-rank.
+With DIRECT_TCP=1 (default), P0 streams pinned host memory directly into
+pre-faulted D0 /dev/shm mmap over persistent TCP sockets multiplexed on
+ctrl_port (CMD_DATA=5), eliminating D0's HBM staging buffer and D2H copy.
+TCP_LANES defaults to 4 striped sender/receiver lanes. RECV_BOUNCE defaults
+to 1: each D0 connection receives into a private, nonzero-stamped 128 MiB
+bytearray and copies the exact offset slice into shared memory before ACK;
+set RECV_BOUNCE=0 to roll back, or DIRECT_TCP=0 for Mooncake _transfer_data
+with TCP_STRIPES and HOST_STAGE options. Leaves SWA_RING, DSV4_REQUEST_STATE,
+and aux per-rank.
 
 --- a/sglang/srt/disaggregation/mooncake/conn.py
 +++ b/sglang/srt/disaggregation/mooncake/conn.py
@@ -28,7 +35,7 @@ NCCL collectives in transfer_worker) with a multi-slot refcounted ring
  from typing import Dict, List, Optional, Set, Tuple, Union
  
  import numpy as np
-@@ -282,6 +286,644 @@
+@@ -282,6 +286,894 @@
          self.opened = time.monotonic()
  
  
@@ -42,6 +49,22 @@ NCCL collectives in transfer_worker) with a multi-slot refcounted ring
 +            raise ConnectionError("MLA dedup socket closed")
 +        got += r
 +    return bytes(buf)
++
++
++def _mla_dedup_recv_exact_into(
++    conn: socket.socket,
++    recv_mv: memoryview,
++    offset: int,
++    nbytes: int,
++    chunk_bytes: int,
++) -> None:
++    got = 0
++    while got < nbytes:
++        want = min(chunk_bytes, nbytes - got)
++        r = conn.recv_into(recv_mv[offset + got : offset + got + want], want)
++        if r == 0:
++            raise ConnectionError("MLA dedup data socket closed")
++        got += r
 +
 +
 +class _MlaDedupCudaPtrView:
@@ -69,6 +92,8 @@ NCCL collectives in transfer_worker) with a multi-slot refcounted ring
 +    CMD_ALLOC = 1
 +    CMD_COMMIT = 2
 +    CMD_ROOM_READY = 3
++    CMD_FREE = 4
++    CMD_DATA = 5
 +    READY_RING_CAP = 4096
 +
 +    def __init__(self, kv_mgr: "MooncakeKVManager"):
@@ -86,8 +111,28 @@ NCCL collectives in transfer_worker) with a multi-slot refcounted ring
 +        self.ctrl_port = int(
 +            os.environ.get("SGLANG_MOONCAKE_MLA_DEDUP_CTRL_PORT", "19199")
 +        )
++        self.direct_tcp = (
++            os.environ.get("SGLANG_MOONCAKE_MLA_DEDUP_DIRECT_TCP", "1") == "1"
++        )
++        self.recv_bounce = (
++            os.environ.get("SGLANG_MOONCAKE_MLA_DEDUP_RECV_BOUNCE", "1") == "1"
++        )
++        self.tcp_lanes = max(
++            1, int(os.environ.get("SGLANG_MOONCAKE_MLA_DEDUP_TCP_LANES", "4"))
++        )
++        self.tcp_chunk_bytes = int(
++            os.environ.get(
++                "SGLANG_MOONCAKE_MLA_DEDUP_TCP_CHUNK", str(4 * 1024 * 1024)
++            )
++        )
++        self.tcp_stripes = max(
++            1, int(os.environ.get("SGLANG_MOONCAKE_MLA_DEDUP_TCP_STRIPES", "8"))
++        )
++        self.host_stage = (
++            os.environ.get("SGLANG_MOONCAKE_MLA_DEDUP_HOST_STAGE", "0") == "1"
++        )
 +        self.timing = os.environ.get("MLA_DEDUP_TIMING", "0") == "1"
-+        self.shm_dir = f"/dev/shm/sglang_mla_dedup_{self.ctrl_port}"
++        self.shm_dir = f"/dev/shm/sglang_mla_dedup_{self.ctrl_port}_{os.getppid()}"
 +        self.fanout_sock_path = os.path.join(self.shm_dir, "fanout.sock")
 +        self.ready_ring_path = os.path.join(self.shm_dir, "ready_ring.bin")
 +        self.item_lens = list(kv_mgr.kv_args.kv_item_lens)
@@ -109,14 +154,15 @@ NCCL collectives in transfer_worker) with a multi-slot refcounted ring
 +        self._shm_tensors: List[torch.Tensor] = []
 +        self._gpu_slots: List[torch.Tensor] = []
 +        self._free_slots: queue.Queue[int] = queue.Queue()
++        self._in_use_slots: Set[int] = set()
++        self._slot_lock = threading.Lock()
 +        self._peer_conns: Dict[int, socket.socket] = {}
 +        self._peer_lock = threading.Lock()
 +        self._peer_ready = threading.Event()
-+        self._p_sock: Optional[socket.socket] = None
-+        self._p_commit_sock: Optional[socket.socket] = None
-+        self._p_sock_ep: Optional[str] = None
++        self._p_conns: Dict[str, Tuple[List[socket.socket], socket.socket]] = {}
 +        self._p_sock_lock = threading.Lock()
 +        self._p_stage: Optional[torch.Tensor] = None
++        self._p_stage_cpu: Optional[torch.Tensor] = None
 +        self._d_scratch: Optional[torch.Tensor] = None
 +        self._d_slot_ptrs: List[int] = []
 +        self._ctrl_sock: Optional[socket.socket] = None
@@ -128,14 +174,46 @@ NCCL collectives in transfer_worker) with a multi-slot refcounted ring
 +                self._p_stage = torch.empty(
 +                    self.slot_bytes, dtype=torch.uint8, device=self.device
 +                )
-+                kv_mgr.engine.batch_register([self._p_stage.data_ptr()], [self.slot_bytes])
-+                logger.info(
-+                    "[MLA-DEDUP] P0 staging ready: %d MiB, %d bufs, %d B/page, %d pages/chunk",
-+                    self.slot_bytes // (1024 * 1024),
-+                    len(self._buf_views),
-+                    self.bytes_per_page,
-+                    self.pages_per_chunk,
-+                )
++                if self.direct_tcp:
++                    self._p_stage_cpu = torch.empty(
++                        self.slot_bytes, dtype=torch.uint8, pin_memory=True
++                    )
++                    logger.info(
++                        "[MLA-DEDUP] P0 staging ready: %d MiB, %d bufs, %d B/page, %d pages/chunk, direct_tcp(lanes=%d,chunk=%dKiB)",
++                        self.slot_bytes // (1024 * 1024),
++                        len(self._buf_views),
++                        self.bytes_per_page,
++                        self.pages_per_chunk,
++                        self.tcp_lanes,
++                        self.tcp_chunk_bytes // 1024,
++                    )
++                elif self.host_stage:
++                    self._p_stage_cpu = torch.empty(
++                        self.slot_bytes, dtype=torch.uint8, pin_memory=True
++                    )
++                    kv_mgr.engine.batch_register(
++                        [self._p_stage_cpu.data_ptr()], [self.slot_bytes]
++                    )
++                    logger.info(
++                        "[MLA-DEDUP] P0 staging ready: %d MiB, %d bufs, %d B/page, %d pages/chunk, mooncake_host_stage(stripes=%d)",
++                        self.slot_bytes // (1024 * 1024),
++                        len(self._buf_views),
++                        self.bytes_per_page,
++                        self.pages_per_chunk,
++                        self.tcp_stripes,
++                    )
++                else:
++                    kv_mgr.engine.batch_register(
++                        [self._p_stage.data_ptr()], [self.slot_bytes]
++                    )
++                    logger.info(
++                        "[MLA-DEDUP] P0 staging ready: %d MiB, %d bufs, %d B/page, %d pages/chunk, mooncake_gpu_stage(stripes=%d)",
++                        self.slot_bytes // (1024 * 1024),
++                        len(self._buf_views),
++                        self.bytes_per_page,
++                        self.pages_per_chunk,
++                        self.tcp_stripes,
++                    )
 +            else:
 +                logger.info("[MLA-DEDUP] P%d will skip main KV/index send", self.tp_rank)
 +        elif kv_mgr.disaggregation_mode == DisaggregationMode.DECODE:
@@ -156,16 +234,34 @@ NCCL collectives in transfer_worker) with a multi-slot refcounted ring
 +            views.append(flat.view(nrows, ilen))
 +        self._buf_views = views
 +
++    def _cleanup_stale_shm_dirs(self) -> None:
++        legacy = f"/dev/shm/sglang_mla_dedup_{self.ctrl_port}"
++        if os.path.exists(legacy):
++            shutil.rmtree(legacy, ignore_errors=True)
++        prefix = f"sglang_mla_dedup_{self.ctrl_port}_"
++        cur_name = os.path.basename(self.shm_dir)
++        try:
++            entries = os.listdir("/dev/shm")
++        except OSError:
++            return
++        for name in entries:
++            if not name.startswith(prefix) or name == cur_name:
++                continue
++            pid_str = name[len(prefix) :]
++            if not pid_str.isdigit():
++                continue
++            try:
++                os.kill(int(pid_str), 0)
++            except ProcessLookupError:
++                shutil.rmtree(os.path.join("/dev/shm", name), ignore_errors=True)
++            except PermissionError:
++                pass
++
 +    def _create_shm_files_rank0(self) -> None:
++        self._cleanup_stale_shm_dirs()
 +        if os.path.exists(self.shm_dir):
 +            shutil.rmtree(self.shm_dir, ignore_errors=True)
 +        os.makedirs(self.shm_dir, exist_ok=True)
-+        ring_bytes = 8 + self.READY_RING_CAP * 8
-+        rf = open(self.ready_ring_path, "w+b")
-+        rf.truncate(ring_bytes)
-+        rf.flush()
-+        self._ready_file = rf
-+        self._ready_mmap = mmap.mmap(rf.fileno(), ring_bytes, access=mmap.ACCESS_WRITE)
 +        for sid in range(self.num_slots):
 +            path = os.path.join(self.shm_dir, f"slot_{sid}.bin")
 +            f = open(path, "w+b")
@@ -173,9 +269,21 @@ NCCL collectives in transfer_worker) with a multi-slot refcounted ring
 +            f.flush()
 +            mm = mmap.mmap(f.fileno(), self.slot_bytes, access=mmap.ACCESS_WRITE)
 +            t = torch.frombuffer(mm, dtype=torch.uint8, count=self.slot_bytes)
++            if self.direct_tcp or self.host_stage:
++                t.zero_()
 +            self._shm_files.append(f)
 +            self._shm_mmaps.append(mm)
 +            self._shm_tensors.append(t)
++        # Atomically publish ready_ring.bin last so workers never see a half-ready dir.
++        ring_bytes = 8 + self.READY_RING_CAP * 8
++        tmp_ring = self.ready_ring_path + ".tmp"
++        with open(tmp_ring, "w+b") as tf:
++            tf.truncate(ring_bytes)
++            tf.flush()
++        os.replace(tmp_ring, self.ready_ring_path)
++        rf = open(self.ready_ring_path, "r+b")
++        self._ready_file = rf
++        self._ready_mmap = mmap.mmap(rf.fileno(), ring_bytes, access=mmap.ACCESS_WRITE)
 +
 +    def _open_shm_files_worker(self) -> None:
 +        deadline = time.monotonic() + 120.0
@@ -204,14 +312,23 @@ NCCL collectives in transfer_worker) with a multi-slot refcounted ring
 +        self._create_shm_files_rank0()
 +        ptrs: List[int] = []
 +        lens: List[int] = []
-+        for sid in range(self.num_slots):
-+            t = torch.empty(self.slot_bytes, dtype=torch.uint8, device=self.device)
-+            self._gpu_slots.append(t)
-+            ptrs.append(t.data_ptr())
-+            lens.append(self.slot_bytes)
-+            self._free_slots.put(sid)
-+        self._d_slot_ptrs = ptrs
-+        self.kv_mgr.engine.batch_register(ptrs, lens)
++        if self.direct_tcp:
++            self._d_scratch = torch.empty(
++                self.slot_bytes, dtype=torch.uint8, device=self.device
++            )
++            for sid in range(self.num_slots):
++                ptrs.append(0)
++                self._free_slots.put(sid)
++            self._d_slot_ptrs = ptrs
++        else:
++            for sid in range(self.num_slots):
++                t = torch.empty(self.slot_bytes, dtype=torch.uint8, device=self.device)
++                self._gpu_slots.append(t)
++                ptrs.append(t.data_ptr())
++                lens.append(self.slot_bytes)
++                self._free_slots.put(sid)
++            self._d_slot_ptrs = ptrs
++            self.kv_mgr.engine.batch_register(ptrs, lens)
 +
 +        fsrv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
 +        fsrv.bind(self.fanout_sock_path)
@@ -229,13 +346,20 @@ NCCL collectives in transfer_worker) with a multi-slot refcounted ring
 +        threading.Thread(
 +            target=self._serve_ctrl, name="MlaDedupCtrlServer", daemon=True
 +        ).start()
++        mode_str = (
++            f"direct_tcp(HOST /dev/shm, lanes={self.tcp_lanes}, "
++            f"chunk={self.tcp_chunk_bytes // 1024}KiB, recv_bounce={int(self.recv_bounce)})"
++            if self.direct_tcp
++            else f"mooncake_gpu_stage(stripes={self.tcp_stripes})"
++        )
 +        logger.info(
-+            "[MLA-DEDUP] D0 ready: %d slots x %d MiB, %d bufs, ctrl_port=%d, shm=%s",
++            "[MLA-DEDUP] D0 ready: %d slots x %d MiB, %d bufs, ctrl_port=%d, shm=%s, %s",
 +            self.num_slots,
 +            self.slot_bytes // (1024 * 1024),
 +            len(self._buf_views),
 +            self.ctrl_port,
 +            self.shm_dir,
++            mode_str,
 +        )
 +
 +    def _accept_fanout_peers(self) -> None:
@@ -352,14 +476,22 @@ NCCL collectives in transfer_worker) with a multi-slot refcounted ring
 +                break
 +            conn.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
 +            threading.Thread(
-+                target=self._handle_ctrl_conn,
++                target=self._serve_data_conn,
 +                args=(conn,),
 +                name="MlaDedupCtrlConn",
 +                daemon=True,
 +            ).start()
 +
-+    def _handle_ctrl_conn(self, conn: socket.socket) -> None:
++    def _serve_data_conn(self, conn: socket.socket) -> None:
 +        torch.cuda.set_device(self.gpu_id)
++        # Private bounce receive: one pre-touched buffer per connection. This
++        # memory is never handed to torch or mxos. Stamp each page nonzero so
++        # zero-page COW cannot undo the pre-touch. RECV_BOUNCE=0 receives
++        # straight into the shared /dev/shm slot mmap.
++        recv_buf = bytearray(self.slot_bytes) if self.recv_bounce else None
++        if recv_buf is not None:
++            recv_buf[::4096] = b"\x01" * ((len(recv_buf) + 4095) // 4096)
++        recv_mv = memoryview(recv_buf) if recv_buf is not None else None
 +        try:
 +            while not self._closed:
 +                hdr = _mla_dedup_recv_exact(conn, 1)
@@ -382,9 +514,37 @@ NCCL collectives in transfer_worker) with a multi-slot refcounted ring
 +                        conn.sendall(struct.pack("<BQI", 0, 0, 0))
 +                        continue
 +                    slot_id = self._free_slots.get()
++                    with self._slot_lock:
++                        self._in_use_slots.add(slot_id)
 +                    conn.sendall(
 +                        struct.pack("<BQI", 1, self._d_slot_ptrs[slot_id], slot_id)
 +                    )
++                elif cmd == self.CMD_FREE:
++                    (slot_id,) = struct.unpack("<I", _mla_dedup_recv_exact(conn, 4))
++                    with self._slot_lock:
++                        if slot_id in self._in_use_slots:
++                            self._in_use_slots.discard(slot_id)
++                            self._free_slots.put(slot_id)
++                    conn.sendall(b"\x01")
++                elif cmd == self.CMD_DATA:
++                    slot_id, offset, nbytes = struct.unpack(
++                        "<IQQ", _mla_dedup_recv_exact(conn, 20)
++                    )
++                    if nbytes <= 0 or offset + nbytes > self.slot_bytes:
++                        raise ValueError(
++                            f"[MLA-DEDUP] bad DATA range offset={offset} nbytes={nbytes}"
++                        )
++                    mv = memoryview(self._shm_mmaps[slot_id])
++                    if recv_mv is not None:
++                        _mla_dedup_recv_exact_into(
++                            conn, recv_mv, offset, nbytes, self.tcp_chunk_bytes
++                        )
++                        mv[offset : offset + nbytes] = recv_mv[offset : offset + nbytes]
++                    else:
++                        _mla_dedup_recv_exact_into(
++                            conn, mv, offset, nbytes, self.tcp_chunk_bytes
++                        )
++                    conn.sendall(b"\x01")
 +                elif cmd == self.CMD_COMMIT:
 +                    slot_id, total_bytes, num_pages, idx_bytes = struct.unpack(
 +                        "<IQII", _mla_dedup_recv_exact(conn, 20)
@@ -394,15 +554,18 @@ NCCL collectives in transfer_worker) with a multi-slot refcounted ring
 +                        raise RuntimeError(
 +                            f"[MLA-DEDUP] D0 only has {len(self._peer_conns)}/{self.tp_size - 1} fanout peers"
 +                        )
-+                    # Copy D0 GPU slot -> /dev/shm host file before signaling workers.
 +                    t_c0 = time.perf_counter() if self.timing else 0.0
-+                    slot_gpu = self._gpu_slots[slot_id]
-+                    with torch.cuda.stream(self.stream):
-+                        self._shm_tensors[slot_id][:total_bytes].copy_(
-+                            slot_gpu[:total_bytes], non_blocking=False
-+                        )
-+                    self.stream.synchronize()
-+                    t_c1 = time.perf_counter() if self.timing else 0.0
++                    if self.direct_tcp:
++                        # Data already arrived directly in /dev/shm mmap (d2h=0.00ms).
++                        t_c1 = t_c0
++                    else:
++                        slot_gpu = self._gpu_slots[slot_id]
++                        with torch.cuda.stream(self.stream):
++                            self._shm_tensors[slot_id][:total_bytes].copy_(
++                                slot_gpu[:total_bytes], non_blocking=False
++                            )
++                        self.stream.synchronize()
++                        t_c1 = time.perf_counter() if self.timing else 0.0
 +                    # Signal all 7 worker ranks concurrently.
 +                    job = (
 +                        struct.pack("<IQII", slot_id, total_bytes, num_pages, idx_bytes)
@@ -414,11 +577,27 @@ NCCL collectives in transfer_worker) with a multi-slot refcounted ring
 +                        pconn.sendall(job)
 +                    # Scatter on D0 in parallel with D1..D7 H2D copies.
 +                    dst_idx_np = np.frombuffer(idx_raw, dtype=np.int32).copy()
-+                    with torch.cuda.stream(self.stream):
-+                        dst_idx_gpu = torch.from_numpy(dst_idx_np).to(
-+                            device=self.device, dtype=torch.long, non_blocking=True
-+                        )
-+                        self._scatter_into_buffers(slot_gpu, dst_idx_gpu, num_pages)
++                    if self.direct_tcp:
++                        assert self._d_scratch is not None
++                        src_cpu = self._shm_tensors[slot_id][:total_bytes]
++                        with torch.cuda.stream(self.stream):
++                            self._d_scratch[:total_bytes].copy_(
++                                src_cpu, non_blocking=False
++                            )
++                            dst_idx_gpu = torch.from_numpy(dst_idx_np).to(
++                                device=self.device, dtype=torch.long, non_blocking=True
++                            )
++                            self._scatter_into_buffers(
++                                self._d_scratch, dst_idx_gpu, num_pages
++                            )
++                    else:
++                        with torch.cuda.stream(self.stream):
++                            dst_idx_gpu = torch.from_numpy(dst_idx_np).to(
++                                device=self.device, dtype=torch.long, non_blocking=True
++                            )
++                            self._scatter_into_buffers(
++                                self._gpu_slots[slot_id], dst_idx_gpu, num_pages
++                            )
 +                    self.stream.synchronize()
 +                    t_c2 = time.perf_counter() if self.timing else 0.0
 +                    # Wait for all 7 consumer acks before freeing slot_id.
@@ -441,7 +620,9 @@ NCCL collectives in transfer_worker) with a multi-slot refcounted ring
 +                            (t_c3 - t_c1) * 1000.0,
 +                            (t_c3 - t_c0) * 1000.0,
 +                        )
-+                    self._free_slots.put(slot_id)
++                    with self._slot_lock:
++                        self._in_use_slots.discard(slot_id)
++                        self._free_slots.put(slot_id)
 +                    conn.sendall(b"\x01")
 +                elif cmd == self.CMD_ROOM_READY:
 +                    (room,) = struct.unpack("<Q", _mla_dedup_recv_exact(conn, 8))
@@ -497,27 +678,30 @@ NCCL collectives in transfer_worker) with a multi-slot refcounted ring
 +        s.connect((endpoint, self.ctrl_port))
 +        return s
 +
-+    def _get_prefill_sock(self, endpoint: str) -> socket.socket:
-+        if self._p_sock is not None and self._p_sock_ep == endpoint:
-+            return self._p_sock
-+        self._close_prefill_socks()
-+        s = self._open_ctrl_sock(endpoint)
-+        c = self._open_ctrl_sock(endpoint)
-+        self._p_sock = s
-+        self._p_commit_sock = c
-+        self._p_sock_ep = endpoint
-+        return s
++    def _get_prefill_socks(
++        self, endpoint: str
++    ) -> Tuple[List[socket.socket], socket.socket]:
++        pair = self._p_conns.get(endpoint)
++        if pair is not None:
++            return pair
++        data_socks = [self._open_ctrl_sock(endpoint) for _ in range(self.tcp_lanes)]
++        commit_sock = self._open_ctrl_sock(endpoint)
++        self._p_conns[endpoint] = (data_socks, commit_sock)
++        return data_socks, commit_sock
 +
-+    def _close_prefill_socks(self) -> None:
-+        for attr in ("_p_sock", "_p_commit_sock"):
-+            s = getattr(self, attr)
-+            if s is not None:
++    def _close_prefill_endpoint(self, endpoint: str) -> None:
++        pair = self._p_conns.pop(endpoint, None)
++        if pair is not None:
++            data_socks, commit_sock = pair
++            for s in [*data_socks, commit_sock]:
 +                try:
 +                    s.close()
 +                except OSError:
 +                    pass
-+                setattr(self, attr, None)
-+        self._p_sock_ep = None
++
++    def _close_prefill_socks(self) -> None:
++        for ep in list(self._p_conns.keys()):
++            self._close_prefill_endpoint(ep)
 +
 +    def send_kvcache_dedup(
 +        self,
@@ -532,13 +716,11 @@ NCCL collectives in transfer_worker) with a multi-slot refcounted ring
 +        if total_pages == 0:
 +            return 0
 +        assert self._p_stage is not None
-+        stage_ptr = self._p_stage.data_ptr()
 +        src_np = np.asarray(prefill_kv_indices, dtype=np.int32)
 +        dst_np = np.asarray(dst_kv_indices, dtype=np.int32)
 +        with self._p_sock_lock:
-+            sock = self._get_prefill_sock(endpoint)
-+            commit_sock = self._p_commit_sock
-+            assert commit_sock is not None
++            socks, commit_sock = self._get_prefill_socks(endpoint)
++            sock = socks[0]
 +            pending_commit = False
 +            chunk_idx = 0
 +            p_alloc_tot = 0.0
@@ -577,26 +759,94 @@ NCCL collectives in transfer_worker) with a multi-slot refcounted ring
 +                        total_bytes = self._gather_from_buffers(
 +                            self._p_stage, src_idx_gpu, k
 +                        )
++                        if self.direct_tcp or self.host_stage:
++                            assert self._p_stage_cpu is not None
++                            self._p_stage_cpu[:total_bytes].copy_(
++                                self._p_stage[:total_bytes], non_blocking=False
++                            )
 +                    self.stream.synchronize()
 +                    t2 = time.perf_counter() if self.timing else 0.0
-+                    # 3. Single contiguous Mooncake TCP write (overlaps with previous chunk COMMIT on D0).
-+                    ret = self.kv_mgr._transfer_data(
-+                        mooncake_session_id, [(stage_ptr, dst_slot_ptr, total_bytes)]
-+                    )
++                    # 3. Transfer to D0.
++                    if self.direct_tcp:
++                        assert self._p_stage_cpu is not None
++                        mv = memoryview(self._p_stage_cpu.numpy())[:total_bytes]
++                        stripe = (
++                            ((total_bytes + len(socks) - 1) // len(socks) + 4095) // 4096 * 4096
++                        )
++                        lane_ranges = [
++                            (lane, lane * stripe, min(total_bytes, (lane + 1) * stripe))
++                            for lane in range(len(socks))
++                            if lane * stripe < total_bytes
++                        ]
++                        lane_errors: List[BaseException] = []
++
++                        def send_lane(lane: int, start: int, end: int) -> None:
++                            lane_sock = socks[lane]
++                            nbytes = end - start
++                            try:
++                                lane_sock.sendall(
++                                    struct.pack("<BIQQ", self.CMD_DATA, slot_id, start, nbytes)
++                                )
++                                sent = 0
++                                while sent < nbytes:
++                                    end_b = min(sent + self.tcp_chunk_bytes, nbytes)
++                                    lane_sock.sendall(mv[start + sent : start + end_b])
++                                    sent = end_b
++                                d_ack = _mla_dedup_recv_exact(lane_sock, 1)
++                                if d_ack != b"\x01":
++                                    raise ConnectionError(
++                                        f"MLA dedup lane {lane} bad ack: {d_ack!r}"
++                                    )
++                            except BaseException as exc:
++                                lane_errors.append(exc)
++
++                        lane_threads = [
++                            threading.Thread(
++                                target=send_lane,
++                                args=(lane, start, end),
++                                name=f"MlaDedupTx{lane}",
++                                daemon=True,
++                            )
++                            for lane, start, end in lane_ranges
++                        ]
++                        for t in lane_threads:
++                            t.start()
++                        for t in lane_threads:
++                            t.join()
++                        if lane_errors:
++                            raise ConnectionError(
++                                f"MLA dedup lane failed: {lane_errors[0]!r}"
++                            ) from lane_errors[0]
++                        ret = 0
++                    else:
++                        stage_ptr = (
++                            self._p_stage_cpu.data_ptr()
++                            if self.host_stage and self._p_stage_cpu is not None
++                            else self._p_stage.data_ptr()
++                        )
++                        ret = self.kv_mgr._transfer_data(
++                            mooncake_session_id,
++                            [(stage_ptr, dst_slot_ptr, total_bytes)],
++                        )
 +                    t3 = time.perf_counter() if self.timing else 0.0
 +                    if ret != 0:
 +                        logger.error(
-+                            "[MLA-DEDUP] contiguous TCP write failed ret=%d bytes=%d",
++                            "[MLA-DEDUP] transfer failed ret=%d bytes=%d",
 +                            ret,
 +                            total_bytes,
 +                        )
++                        try:
++                            sock.sendall(struct.pack("<BI", self.CMD_FREE, slot_id))
++                            _mla_dedup_recv_exact(sock, 1)
++                        except OSError:
++                            pass
 +                        if pending_commit:
 +                            try:
 +                                _mla_dedup_recv_exact(commit_sock, 1)
 +                            except OSError:
 +                                pass
 +                        return ret
-+                    # 4. Wait for previous chunk's COMMIT ack (usually already done during TCP write).
++                    # 4. Wait for previous chunk's COMMIT ack (usually already done during write).
 +                    if pending_commit:
 +                        prev_ack = _mla_dedup_recv_exact(commit_sock, 1)
 +                        if prev_ack != b"\x01":
@@ -632,7 +882,7 @@ NCCL collectives in transfer_worker) with a multi-slot refcounted ring
 +                    if self.timing:
 +                        p_commit_tot += (time.perf_counter() - tf0) * 1000.0
 +            except (ConnectionError, OSError):
-+                self._close_prefill_socks()
++                self._close_prefill_endpoint(endpoint)
 +                raise
 +            if self.timing:
 +                logger.info(
@@ -651,7 +901,8 @@ NCCL collectives in transfer_worker) with a multi-slot refcounted ring
 +        if self.tp_rank != 0:
 +            return
 +        with self._p_sock_lock:
-+            sock = self._get_prefill_sock(endpoint)
++            data_socks, _ = self._get_prefill_socks(endpoint)
++            sock = data_socks[0]
 +            sock.sendall(
 +                struct.pack("<BQ", self.CMD_ROOM_READY, room & 0xFFFFFFFFFFFFFFFF)
 +            )
@@ -668,12 +919,18 @@ NCCL collectives in transfer_worker) with a multi-slot refcounted ring
 +                    s.close()
 +                except OSError:
 +                    pass
++        if (
++            self.tp_rank == 0
++            and self.kv_mgr.disaggregation_mode == DisaggregationMode.DECODE
++            and os.path.exists(self.shm_dir)
++        ):
++            shutil.rmtree(self.shm_dir, ignore_errors=True)
 +
 +
  class MooncakeKVManager(StagingManagerMixin, CommonKVManager):
      sender_trace_module = "mooncake"
  
-@@ -307,6 +949,16 @@
+@@ -307,6 +1028,16 @@
          super().__init__(args, disaggregation_mode, server_args, is_mla_backend)
          self.init_engine()
          self.register_buffer_to_engine()
@@ -690,7 +947,7 @@ NCCL collectives in transfer_worker) with a multi-slot refcounted ring
          self.enable_staging = envs.SGLANG_DISAGG_STAGING_BUFFER.get()
          self.max_transfer_batch_indices = (
              envs.SGLANG_MOONCAKE_MAX_TRANSFER_BATCH_INDICES.get()
-@@ -477,7 +1129,20 @@
+@@ -477,7 +1208,20 @@
              with self.connection_lock:
                  self.connection_pool.clear()
  
@@ -711,7 +968,7 @@ NCCL collectives in transfer_worker) with a multi-slot refcounted ring
          """Stop worker threads and release transport resources so this
          KVManager can be discarded during a P<->D role switch.
  
-@@ -3057,6 +3722,18 @@
+@@ -3057,6 +3801,18 @@
                                  dsa_index_k=self.dsa_index_k_dcp_entries(
                                      target_rank_registration_info
                                  ),
@@ -730,7 +987,7 @@ NCCL collectives in transfer_worker) with a multi-slot refcounted ring
                              )
                          elif (
                              self.is_mla_backend
-@@ -3128,6 +3805,13 @@
+@@ -3128,6 +3884,13 @@
                              break
  
                          if kv_chunk.is_last_chunk:
