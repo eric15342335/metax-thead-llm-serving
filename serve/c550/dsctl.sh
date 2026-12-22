@@ -732,6 +732,18 @@ cmd_test() {
         die "Port $PORT serves $served, not $SERVED. Name the profile that started it: ./dsctl.sh test NAME"
     fi
     if [ "$ENGINE" = diffusion ]; then cmd_test_diffusion; return $?; fi
+    if [ "$ENGINE" = sglang ]; then
+        local i disagg=''
+        for ((i = 0; i < ${#SGLANG_ARGS[@]}; i++)); do
+            if [ "${SGLANG_ARGS[i]}" = --disaggregation-mode ] && [ -n "${SGLANG_ARGS[i + 1]:-}" ]; then
+                disagg=${SGLANG_ARGS[i + 1]}
+            fi
+        done
+        if [ "$disagg" = decode ] || [ "$disagg" = prefill ]; then
+            log "SKIP chat test: --disaggregation-mode $disagg requires a paired PD worker and router (health and served model checked)"
+            return 0
+        fi
+    fi
     log "Asking: What is 17*23-19*7? (expected 258, usually under 1 min)"
     reply=$(curl --noproxy '*' -fsS --max-time 600 "http://127.0.0.1:$PORT/v1/chat/completions" \
         -H 'Content-Type: application/json' \

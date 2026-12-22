@@ -513,6 +513,10 @@ check "test request names MODEL and adds TEST_KWARGS" \
     "${body:0:29} ${body: -32}" '{"model":"fixture","messages" ,"chat_template_kwargs":{"x":1}}'
 check "test prints the answer, finish reason and token count from the JSON reply" \
     "$(cmd_test 2> /dev/null | grep "^{")" '{"content":"258","finish_reason":"stop","completion_tokens":3}'
+pd_out=$(ENGINE=sglang; SGLANG_ARGS=(--disaggregation-mode decode); curl() { echo "CURL_CALLED"; return 1; }; cmd_test 2>&1) && pd_rc=0 || pd_rc=$?
+check "test skips chat query for PD decode worker" "$pd_rc $(grep -c CURL_CALLED <<< "$pd_out" || true) $(grep -o 'SKIP chat test: --disaggregation-mode decode' <<< "$pd_out")" "0 0 SKIP chat test: --disaggregation-mode decode"
+pd_out=$(ENGINE=sglang; SGLANG_ARGS=(--disaggregation-mode prefill); curl() { echo "CURL_CALLED"; return 1; }; cmd_test 2>&1) && pd_rc=0 || pd_rc=$?
+check "test skips chat query for PD prefill worker" "$pd_rc $(grep -c CURL_CALLED <<< "$pd_out" || true) $(grep -o 'SKIP chat test: --disaggregation-mode prefill' <<< "$pd_out")" "0 0 SKIP chat test: --disaggregation-mode prefill"
 check "status reads the served model and max_model_len from JSON" \
     "$(api() { echo '{"data": [{"id": "fixture", "max_model_len": 1000}]}'; } && served_model) $(api() { echo '{"data": [{"id": "fixture", "max_model_len": 1000}]}'; } && cmd_status 2> /dev/null | grep -oE '"max_model_len":[0-9]+')" \
     'fixture "max_model_len":1000'
